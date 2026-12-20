@@ -1,4 +1,4 @@
-# BASDORF — Alpha 0.1
+# BASDORF — Alpha 0.2
 
 [Играть в браузере](https://u5174541958-byte.github.io/basdorf-game/)
 
@@ -6,10 +6,16 @@
 
 На ПК используйте WASD для движения, Shift для бега, F для посадки и выхода, пробел для прыжка или ручника. L включает фары, C меняет камеру, M открывает карту, Esc ставит игру на паузу.
 
-Для локального запуска откройте index.html в браузере с WebGL. Версия для GitHub Pages находится в корне ветки gh-pages.
+Для игры требуется современный браузер с поддержкой DecompressionStream. Для локального запуска откройте index.html в браузере с WebGL. Версия для GitHub Pages находится в корне ветки gh-pages.
+
+## Модели зданий
+
+© GeoBasis-DE/LGB, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) (Daten geändert). [3D-Gebäudemodelle Brandenburg LoD2, CityGML](https://data.geobasis-bb.de/geobasis/daten/3d_gebaeude/lod2_gml/). Использованы участки 33393–33395, 5840–5842. Из геометрии сформированы массивы вершин и граней в локальных координатах с центром 52.713 N, 13.4367 E. Высоты отсчитаны от основания каждой постройки на плоской карте. В массиве city.D последовательно хранятся точки (восток, юг, высота), индексы оснований, крыш, стен и категория. В квадрат 1 × 1 км попадают 1346 объектов LoD2. За границей добавлен фон. Пробелы местами дополнены контурами OSM.
+
+Детали фасадов созданы вручную и по шаблонам. Ориентиры для стилизации — [вокзал Basdorf](https://de.wikipedia.org/wiki/Bahnhof_Basdorf), [REWE Siebert](https://rewe-siebert.de/) и [фото входа](https://barnim-aktuell.de/nachfolge-fuer-basdorfer-supermarkt-gesichert-fest-am-01-september/). Изображения в игру не встроены. Визуализация магазина на его сайте помечена AI. Детали не подтверждены натурными замерами.
 
 ## География
 
-Игровая зона 1 × 1 км. Данные © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Производная база данных встроена в index.html в переменную city и доступна по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Фасады, деревья, разметка и часть тротуаров смоделированы условно.
+Игровая зона 1 × 1 км. Улицы, пути и дополнительные контуры © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Производная база данных OSM встроена в index.html в переменную city и доступна по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Фасады, деревья, разметка и часть тротуаров смоделированы условно.
 
 Three.js r160 распространяется по лицензии MIT, текст включён в index.html.
