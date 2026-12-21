@@ -1,0 +1,69 @@
+name: BASDORF Unity 6 WebGL
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/basdorf-web.yml']
+permissions:
+  contents: read
+concurrency:
+  group: basdorf-web
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.license.outputs.ready }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fe7a9755be3e89b60167da9dd663ca76a7d9e08c
+          persist-credentials: false
+      - run: |
+          test -s Assets/Scenes/Basdorf.unity
+          grep -q '6000.0.62f1' ProjectSettings/ProjectVersion.txt
+          python3 Tests/check_world.py
+      - name: Check activation settings
+        id: license
+        env:
+          READY: ${{ secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then
+            echo "::notice::Activation settings missing. Map checked only. No WebGL build created."
+            echo "Unity Personal activation required. No build was produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+  webgl:
+    needs: verify
+    if: needs.verify.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fe7a9755be3e89b60167da9dd663ca76a7d9e08c
+          persist-credentials: false
+      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.62f1
+          targetPlatform: WebGL
+          buildMethod: BuildBasdorf.Web
+          versioning: None
+      - name: Verify WebGL output
+        run: |
+          test -s Builds/Web/index.html
+          test -s "$(find Builds/Web/Build -name '*.wasm' -print -quit)"
+          test -s "$(find Builds/Web/Build -name '*.data' -print -quit)"
+          test -s "$(find Builds/Web/Build -name '*.loader.js' -print -quit)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BASDORF-WebGL
+          path: Builds/Web/
+          if-no-files-found: error
+          retention-days: 7
