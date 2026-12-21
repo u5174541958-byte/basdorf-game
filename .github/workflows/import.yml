@@ -1,0 +1,42 @@
+name: Assemble BASDORF WebGL
+on:
+  push:
+    branches: [webgl-import-1]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: |
+          cat part0? > /tmp/source.zip
+          echo "b26b18d63820b8e83dc5ea88c8843669463e299c1a8c26d28a302508edaab155  /tmp/source.zip" | sha256sum -c -
+          mkdir /tmp/unity
+          cp index.html font-license.txt /tmp/unity/
+          unzip -jq /tmp/source.zip '*/Build/*' -d /tmp/unity
+          for f in /tmp/unity/BAS*; do mv "$f" "/tmp/unity/game${f#*Alpha 0.3}"; done
+          python - <<'PY'
+          from pathlib import Path
+          import struct
+          target=Path('/tmp/unity/game.data')
+          a=target.read_bytes()
+          d=Path('fixpart00').read_bytes()+Path('fixpart01').read_bytes()
+          b=bytearray()
+          p=0
+          while p<len(d):
+              n,i=struct.unpack_from('<II',d,p)
+              p+=8
+              b+=d[p:p+n]+a[i:i+65536]
+              p+=n
+          target.write_bytes(b)
+          PY
+          echo "ffcf0a6d8e5a43ae05d4c79e043deb1bec716846a089625b97d81e2908789442  /tmp/unity/game.data" | sha256sum -c -
+          git fetch origin gh-pages
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = 'ee847b9c46c5f47b499c7b1c75d08a4c72a4e412'
+          test ! -e unity
+          cp -r /tmp/unity .
+          git add unity
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish BASDORF Alpha 0.3 WebGL in unity folder'
+          git push origin HEAD:refs/heads/webgl-release-1
