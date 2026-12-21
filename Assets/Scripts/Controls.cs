@@ -1,0 +1,101 @@
+using UnityEngine;
+public sealed partial class Basdorf {
+ Texture2D atlas;Vector2 last;
+ bool drag;
+ static readonly Color ink=new Color(.035f,.08f,.13f,.88f),lime=new Color(.77f,1,.46f);
+ float W=>Screen.width/Scale;
+ float H=>Screen.height/Scale;
+ float Scale=>Mathf.Max(.48f,Mathf.Min(Screen.width/760f,Screen.height/495f));
+ bool Touch=>Input.touchSupported||Application.isMobilePlatform;
+ Rect Mini=>new Rect(15,Touch?62:H-179,Touch?130:156,Touch?130:156);
+ Rect PauseKey=>new Rect(W-70,12,54,44);
+ Rect CameraKey=>new Rect(W-145,12,68,44);
+ Rect EnterKey=>new Rect(W-207,H-148,93,57);
+ Rect LampKey=>new Rect(W-107,H-148,93,57);
+ Rect BrakeKey=>new Rect(W-107,H-83,93,64);
+ Rect RunKey=>new Rect(W-207,H-83,93,64);
+ Vector2 Origin=>new Vector2(103,H-106);
+ void SetupUI(){atlas=Resources.Load<Texture2D>("Atlas");Input.simulateMouseWithTouches=true;}
+ void Pause(){paused=!paused;stick=move=Vector2.zero;drag=false;Time.timeScale=paused?0:1;}
+ void OpenMap(){map=!map;drag=false;stick=move=Vector2.zero;Time.timeScale=map?0:1;}
+ void Look(Vector2 delta){yaw+=delta.x*.29f;pitch=Mathf.Clamp(pitch+delta.y*.27f,-6,65);delay=1.75f;}
+ Vector2 GuiPoint(Vector2 p)=>new Vector2(p.x,Screen.height-p.y)/Scale;
+ void Inputs(){
+  stick=Vector2.zero;
+  for(int i=0;i<Input.touchCount;i++){
+   var t=Input.GetTouch(i);if(t.phase==TouchPhase.Ended||t.phase==TouchPhase.Canceled)continue;
+   var p=GuiPoint(t.position);bool down=t.phase==TouchPhase.Began;
+   if(BrakeKey.Contains(p)){handbrake=true;if(down)jump=true;}
+   else if(RunKey.Contains(p))run=true;
+   else if(EnterKey.Contains(p)||LampKey.Contains(p)||Mini.Contains(p)||p.y<60)continue;
+   else if(p.x<222&&p.y>H-220){var d=p-Origin;stick=Vector2.ClampMagnitude(new Vector2(d.x,-d.y)/64,1);}
+   else if(t.phase==TouchPhase.Moved)Look(new Vector2(t.deltaPosition.x,-t.deltaPosition.y)/Scale);
+  }
+  if(Input.touchCount==0){
+   var cur=GuiPoint(Input.mousePosition);
+   if(Input.GetMouseButtonDown(0)){drag=!Mini.Contains(cur)&&cur.y>64;last=cur;}
+   if(!Input.GetMouseButton(0))drag=false;
+   if(drag){Look(cur-last);last=cur;}
+  }
+ }
+ GUIStyle label;
+ void Box(Rect r,Color color){GUI.color=color;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=Color.white;}
+ void Text(Rect r,string s,int size=16){label.fontSize=size;GUI.Label(r,s,label);}
+ bool Button(Rect r,string s){Box(r,ink);Text(r,s);return GUI.Button(r,GUIContent.none,GUIStyle.none);}
+ void Map(Rect r,bool full){
+  Vector3 focus=(driving?car:player).position;
+  Vector2 center=full?Vector2.zero:new Vector2(focus.x,focus.z);
+  float span=full?1060:195;
+  Box(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),Color.white);
+  GUI.DrawTextureWithTexCoords(r,atlas,new Rect(.5f+(center.x-span/2)/1200,.5f+(center.y-span/2)/1200,span/1200,span/1200));
+  Marker(r,center,span,new Vector3(210,0,-310),Color.red,full?"REWE":"");
+  Marker(r,center,span,new Vector3(-190,0,269),Color.cyan,full?"Basdorf Bf":"");
+  if(!driving)Marker(r,center,span,car.position,new Color(1,.64f,.22f),full?"Седан":"");
+  Marker(r,center,span,focus,lime,"");
+  var pivot=r.center+new Vector2(focus.x-center.x,center.y-focus.z)*r.width/span;
+  var old=GUI.matrix;GUIUtility.RotateAroundPivot(driving?car.eulerAngles.y:yaw,pivot);Box(new Rect(pivot.x-2,pivot.y-13,4,10),lime);GUI.matrix=old;
+  Text(new Rect(r.x+4,r.y+2,19,21),"N",13);
+ }
+ void Marker(Rect r,Vector2 center,float span,Vector3 p,Color color,string name){
+  var v=r.center+new Vector2(p.x-center.x,center.y-p.z)*r.width/span;if(!r.Contains(v))return;
+  Box(new Rect(v.x-5,v.y-5,10,10),color);
+  if(name.Length>0){var tag=new Rect(v.x-48,v.y+(name=="Седан"?9:-31),96,23);Box(tag,ink);Text(tag,name,14);}
+ }
+ void OnGUI(){
+  if(!atlas||!view)return;
+  GUI.matrix=Matrix4x4.Scale(new Vector3(Scale,Scale,1));
+  if(label==null)label=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold};
+  label.normal.textColor=Color.white;
+  float x=W/2,y=H/2;
+  if(paused){
+   Box(new Rect(0,0,W,H),ink);Text(new Rect(x-200,y-169,400,52),"BASDORF   /   0.3",30);
+   Text(new Rect(x-320,y-117,640,52),"WASD   Движение      F   Сесть / выйти      Shift   Бег      C   Вид\nПробел   Прыжок / ручник      L   Фары      M   Карта",15);
+   if(Button(new Rect(x-160,y-49,320,48),"Графика   •   "+new[]{"Низкая","Средняя","Высокая"}[quality]))SetQuality((quality+1)%3);
+   if(Button(new Rect(x-160,y+9,320,48),"К парковке REWE"))ResetTown();
+   if(Button(new Rect(x-160,y+67,320,48),"Продолжить"))Pause();
+   Text(new Rect(0,H-58,W,52),"© OpenStreetMap contributors · ODbL 1.0   /   © GeoBasis-DE/LGB · dl-de/by-2-0 (Daten geändert)\nТекстуры Poly Haven · CC0",12);
+   return;
+  }
+  if(map){
+   Box(new Rect(0,0,W,H),ink);float a=Mathf.Min(H,W)-67;Map(new Rect(x-a/2,y-a/2-15,a,a),true);
+   if(Button(new Rect(x-115,H-44,230,38),"Закрыть карту"))OpenMap();return;
+  }
+  var title=new Rect(15,12,190,40);Box(title,ink);Text(title,"BASDORF    α 0.3",19);
+  Text(new Rect(W-240,12,90,44),Mathf.RoundToInt(fps)+" FPS",15);
+  if(Button(PauseKey,"II"))Pause();if(Button(CameraKey,"Вид"))cameraMode=(cameraMode+1)%3;
+  Map(Mini,false);if(GUI.Button(Mini,GUIContent.none,GUIStyle.none))OpenMap();
+  if(Touch){
+   Box(new Rect(28,H-181,150,150),new Color(.04f,.06f,.08f,.38f));
+   Box(new Rect(Origin.x-19+stick.x*52,Origin.y-19-stick.y*52,38,38),Color.white);
+   if(Button(EnterKey,driving?"Выйти":"Сесть"))Use();if(Button(LampKey,"Фары"))ToggleLights();
+   if(!driving)Button(RunKey,"Бег");Button(BrakeKey,driving?"Ручник":"Прыжок");
+  }
+  if(driving){
+   var speed=new Rect(W-180,Touch?H-211:H-90,166,54);Box(speed,ink);Text(speed,(Speed<-.1f?"R  ":"D  ")+Mathf.RoundToInt(Mathf.Abs(Speed)*3.6f)+" км/ч",24);
+  }
+  if(!driving&&Vector3.Distance(car.position,player.position)<3.6f){
+   var hint=new Rect(x-119,H-84,238,44);Box(hint,ink);Text(hint,Touch?"Нажми «Сесть»":"F    Сесть в седан");
+  }
+  Text(new Rect(0,H-20,W,18),"© OpenStreetMap contributors · ODbL    © GeoBasis-DE/LGB · dl-de/by-2-0",11);
+ }
+}
