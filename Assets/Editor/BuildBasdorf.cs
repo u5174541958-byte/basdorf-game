@@ -37,7 +37,7 @@ public static class BuildBasdorf {
  public static void Linux(){Build(BuildTarget.StandaloneLinux64,"Builds/Linux/Basdorf.x86_64");}
  static void Build(BuildTarget target,string dest){
   if(!BuildPipeline.IsBuildTargetSupported(BuildPipeline.GetBuildTargetGroup(target),target))throw new InvalidOperationException("Install Build Support for "+target+" in Unity Hub");
-  PlayerSettings.productName="BASDORF";PlayerSettings.bundleVersion="0.4.0";
+  PlayerSettings.productName="BASDORF";PlayerSettings.bundleVersion="0.5.0";
   Directory.CreateDirectory(Path.GetDirectoryName(dest));
   var result=BuildPipeline.BuildPlayer(new[]{FileName},dest,target,BuildOptions.None);
   if(result.summary.result!=BuildResult.Succeeded)throw new Exception("Build failed: "+result.summary.result);

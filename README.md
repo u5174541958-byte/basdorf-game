@@ -1,6 +1,6 @@
-# BASDORF — Unity Alpha 0.4
+# BASDORF — Unity Alpha 0.5
 
-[Открыть WebGL](https://u5174541958-byte.github.io/basdorf-game/unity-04/) · [Alpha 0.3](https://u5174541958-byte.github.io/basdorf-game/unity/)
+[Открыть WebGL](https://u5174541958-byte.github.io/basdorf-game/unity-05/) · [Alpha 0.4](https://u5174541958-byte.github.io/basdorf-game/unity-04/)
 
 Обновление геометрии и текстур для Unity 6. Готовая версия использует WebGL-плеер из сборки №1 и обновлённые данные сцены. Исходники этой ветки можно отдельно пересобрать в Unity. Шрифт интерфейса DejaVu Sans, условия использования в font-license.txt.
 
@@ -57,3 +57,11 @@ python Tests/check_world.py
 Геометрия зданий © GeoBasis-DE/LGB, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) (Daten geändert). [3D-Gebäudemodelle Brandenburg LoD2](https://data.geobasis-bb.de/geobasis/daten/3d_gebaeude/lod2_gml/). Оригинальная геометрия преобразована в локальные координаты и треугольные сетки. Декоративные элементы фасадов приближённые.
 
 Материалы [Poly Haven, CC0](https://polyhaven.com/license), разрешение 1K, повторное кодирование в JPEG. Использованы [Asphalt 02](https://polyhaven.com/a/asphalt_02), [Grass Path 2](https://polyhaven.com/a/grass_path_2), [Brick Pavement](https://polyhaven.com/a/brick_pavement), [Rough Plaster 03](https://polyhaven.com/a/rough_plaster_03), [Roof Tiles 14](https://polyhaven.com/a/roof_tiles_14).
+
+## Жилая застройка 0.5
+
+С [ортофотоснимками DOP20 Brandenburg](https://data.geobasis-bb.de/geobasis/daten/dop/rgb_jpg/) © GeoBasis-DE/LGB, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) (Daten geändert) сопоставлены 1 709 контуров с учётом внешнего окружения. Из 1 421 пересекающего игровую зону для 1 300 оценён оттенок кровли по отфильтрованным пикселям. Тени, зелень и смещение объектов на снимках влияют на результат. Остальные оттенки приблизительны.
+
+В buildings.csv указаны локальные координаты в метрах (x на восток, z на юг), признак попадания в зону inside, цвет выборки rgb, прохождение фильтра reliable, ближайшая улица road, расчётное значение roof и число секций фасада bays. У вокзала и магазина собственная отделка. Для пяти низких объёмов в игровой зоне сохранена простая геометрия. Код kind относится к данным исходной модели. Признак matched означает совпадение с геометрией игры.
+
+Панорамы Google Street View на Bahnstraße использованы для визуальной сверки нескольких объектов. В частности, у здания 1545 добавлены два арочных входа, ступени, пояс и слуховое окно. Пиксели панорам в игру не включены. Большинство фасадов реконструировано приблизительно по высоте, ширине стен и типу здания. Входы, окна, ставни, ограды, трубы и палисадники декоративные. Контуры столкновений сохранены из 0.4.
