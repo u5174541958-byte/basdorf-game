@@ -1,0 +1,23 @@
+name: Package Alpha 0.4
+on:
+  push:
+    branches: [webgl-import-04]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: |
+          cat part0? > /tmp/game.data
+          echo "bc962126d21a4e28dba10b44e62292d3ea23d7b77d6e3b1b8994e9fb3c5a75f3  /tmp/game.data" | sha256sum -c -
+          cp index.html /tmp/index.html
+          git fetch origin gh-pages
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = '9a7e3bd83ae2acf93885fd9c5e4c50205f10f350'
+          mkdir unity-04
+          cp unity/game.*js unity/game.wasm unity/font-license.txt /tmp/game.data /tmp/index.html unity-04/
+          git add unity-04
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add BASDORF Alpha 0.4 with detailed market, station and residential streets'
+          git push origin HEAD:refs/heads/webgl-release-04
