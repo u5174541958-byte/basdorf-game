@@ -1,0 +1,23 @@
+name: Package Alpha 0.5
+on:
+  push:
+    branches: [webgl-import-05]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: |
+          cat part0? > /tmp/game.data
+          echo "f6d416b1b39efb68556cd71e3de52ec367818cf5b305edd2eb1c977d694a4633  /tmp/game.data" | sha256sum -c -
+          cp index.html /tmp/index.html
+          git fetch origin gh-pages
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = 'a8f7f99b4d9d5cb2ea7753137fd4c585516ae209'
+          mkdir unity-05
+          cp unity-04/game.*js unity-04/game.wasm unity-04/font-license.txt /tmp/game.data /tmp/index.html unity-05/
+          git add unity-05
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add BASDORF Alpha 0.5'
+          git push origin HEAD:refs/heads/webgl-release-05
