@@ -1,7 +1,7 @@
-name: Package Alpha 0.6
+name: Package Alpha 0.7
 on:
   push:
-    branches: [webgl-import-06]
+    branches: [webgl-import-07]
 permissions:
   contents: write
 jobs:
@@ -10,14 +10,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - run: |
-          cat part0? > /tmp/game.data
-          echo "1409d064b93e32801e585dc724ce845dc156347f7fbdc0b6016568075b2373a8  /tmp/game.data" | sha256sum -c -
-          cp index.html /tmp/index.html
+          cat delta-part* > /tmp/update.bin
+          cp index.html apply_delta.py /tmp/
           git fetch origin gh-pages
           git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = '8b7756dc9308e3427a86e4d502bf4272afd59054'
-          mkdir unity-06
-          cp unity-05/game.*js unity-05/game.wasm unity-05/font-license.txt /tmp/game.data /tmp/index.html unity-06/
-          git add unity-06
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add BASDORF Alpha 0.6'
-          git push origin HEAD:refs/heads/webgl-release-06
+          test "$(git rev-parse HEAD)" = '04ce73affc5eb2f934fdbbf8125a303a0df1d6dd'
+          python3 /tmp/apply_delta.py
+          mkdir unity-07
+          cp unity-06/game.*js unity-06/game.wasm unity-06/font-license.txt /tmp/game.data /tmp/index.html unity-07/
+          git add unity-07
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add BASDORF Alpha 0.7'
+          git push origin HEAD:refs/heads/webgl-release-07
