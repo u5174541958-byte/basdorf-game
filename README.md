@@ -1,6 +1,11 @@
-# BASDORF — Unity Alpha 0.3
+# BASDORF — Unity Alpha 0.4
 
-Исходный проект Unity 6 для карты Basdorf (Wandlitz). Проект из этой ветки открывается в Unity Hub на компьютере. Готовой сборки Windows или Web в этом архиве нет. До публикации Web-сборки в Safari доступна [браузерная Alpha 0.2](https://u5174541958-byte.github.io/basdorf-game/index.html?v=0.2.1).
+[Открыть WebGL](https://u5174541958-byte.github.io/basdorf-game/unity-04/) · [Alpha 0.3](https://u5174541958-byte.github.io/basdorf-game/unity/)
+
+Обновление геометрии и текстур для Unity 6. Готовая версия использует WebGL-плеер из сборки №1 и обновлённые данные сцены. Исходники этой ветки можно отдельно пересобрать в Unity. Шрифт интерфейса DejaVu Sans, условия использования в font-license.txt.
+
+По фотографиям [REWE Siebert](https://rewe-siebert.de/) и [вокзала Basdorf](https://commons.wikimedia.org/wiki/File:Bahnhof_Basdorf_2016-06-28_ama_fec_(1).JPG) смоделированы детали фасадов, лавки, велопарковка и опоры. Фотографии не включены. Размещение декора, отражения на стекле, окна, витрины и отделка приблизительные. Часы работы взяты со [страницы магазина](https://www.rewe.de/marktseite/wandlitz-ot-basdorf/1931073/rewe-markt-prenzlauer-str-71/). Бордюры рассчитаны из ширины дорог. Мелкие элементы, рельсы и кромки дорожного покрытия декоративные.
+
 
 ## Запуск на ПК
 
