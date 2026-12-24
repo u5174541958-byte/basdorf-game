@@ -15,7 +15,7 @@ jobs:
   logic:
     name: Map builder and audit on the real data
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - run: python3 Tests/check_world.py
