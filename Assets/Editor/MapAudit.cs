@@ -48,7 +48,7 @@ public sealed class MapAudit : EditorWindow {
 
  // ---- geometry of the scene
  sealed class Part {public int first,count,owner;public bool ground;public List<int> next=new List<int>();}
- static Vector3[] tri,normal,low,high;static int[] owner,partOf;static byte[] sheet;static readonly List<GameObject> objects=new List<GameObject>();static readonly List<Part> parts=new List<Part>();static BasdorfMap map;
+ static Vector3[] tri,normal,low,high;static int[] owner,partOf;static byte[] sheet;static uint[] look;static readonly List<GameObject> objects=new List<GameObject>();static readonly List<Part> parts=new List<Part>();static BasdorfMap map;
  static void Add(string kind,GameObject go,Vector3 at,string detail,int weight=2){
   if(Mathf.Abs(at.x)>500||Mathf.Abs(at.z)>500)return;found.Add(new Finding{kind=kind,go=go,name=go?go.name:"",at=at,detail=detail,weight=weight});
  }
@@ -74,20 +74,21 @@ public sealed class MapAudit : EditorWindow {
 
  // solid faces and trim of every MapObject except plants; decals lie in front of their wall on purpose
  static void Collect(){
-  var t=new List<Vector3>();var o=new List<int>();var k=new List<byte>();var v=new List<Vector3>();var ix=new List<int>();
+  var t=new List<Vector3>();var o=new List<int>();var k=new List<byte>();var v=new List<Vector3>();var ix=new List<int>();var looks=new List<uint>();var kinds=new List<Vector2>();var colours=new List<Color32>();
   foreach(var info in map.GetComponentsInChildren<MapObject>()){
    if(info.kind=="tree")continue;
    int id=objects.Count;objects.Add(info.gameObject);var group=info.GetComponent<LODGroup>();
    IEnumerable<Renderer> list=group?(IEnumerable<Renderer>)group.GetLODs()[0].renderers:info.GetComponentsInChildren<MeshRenderer>();
    foreach(var r in list){
-    var f=r?r.GetComponent<MeshFilter>():null;if(!f||!f.sharedMesh)continue;var m=f.sharedMesh;m.GetVertices(v);var to=f.transform.localToWorldMatrix;for(int i=0;i<v.Count;i++)v[i]=to.MultiplyPoint3x4(v[i]);
+    var f=r?r.GetComponent<MeshFilter>():null;if(!f||!f.sharedMesh)continue;var m=f.sharedMesh;m.GetVertices(v);m.GetUVs(1,kinds);m.GetColors(colours);var to=f.transform.localToWorldMatrix;for(int i=0;i<v.Count;i++)v[i]=to.MultiplyPoint3x4(v[i]);
     for(int s=0;s<m.subMeshCount;s++){
      var material=s<r.sharedMaterials.Length?r.sharedMaterials[s]:null;byte kind=(byte)(material&&material.name=="Decals"?1:material&&material.name=="Cutouts"?2:0);
-     m.GetTriangles(ix,s);for(int i=0;i<ix.Count;i+=3){t.Add(v[ix[i]]);t.Add(v[ix[i+1]]);t.Add(v[ix[i+2]]);o.Add(id);k.Add(kind);}
+     m.GetTriangles(ix,s);for(int i=0;i<ix.Count;i+=3){t.Add(v[ix[i]]);t.Add(v[ix[i+1]]);t.Add(v[ix[i+2]]);o.Add(id);k.Add(kind);
+       int c=ix[i];looks.Add(c<kinds.Count&&c<colours.Count?(uint)(kinds[c].x+.5f)<<24|(uint)colours[c].r<<16|(uint)colours[c].g<<8|colours[c].b:0);}
     }
    }
   }
-  tri=t.ToArray();owner=o.ToArray();sheet=k.ToArray();partOf=new int[owner.Length];
+  tri=t.ToArray();owner=o.ToArray();sheet=k.ToArray();look=looks.ToArray();partOf=new int[owner.Length];
   int n=owner.Length;normal=new Vector3[n];low=new Vector3[n];high=new Vector3[n];
   for(int i=0;i<n;i++){Vector3 a=tri[i*3],b=tri[i*3+1],c=tri[i*3+2];normal[i]=Vector3.Cross(b-a,c-a).normalized;low[i]=Vector3.Min(a,Vector3.Min(b,c));high[i]=Vector3.Max(a,Vector3.Max(b,c));}
   // connected parts: triangles of one object that share a corner
@@ -103,6 +104,8 @@ public sealed class MapAudit : EditorWindow {
   var id=new Dictionary<int,int>();
   for(int i=0;i<n;i++){int r=Root(i);if(!id.TryGetValue(r,out int p)){p=id[r]=parts.Count;parts.Add(new Part{first=first+i,owner=owner[first]});}partOf[first+i]=p;parts[p].count++;}
  }
+ // not a<<32|b: .NET would hash all neighbouring pairs to the same few values
+ static long Key(int a,int b)=>a*2147483659L+b;
  static Vector3 Middle(int t)=>(tri[t*3]+tri[t*3+1]+tri[t*3+2])/3;
 
  static void Doubles(){
@@ -144,7 +147,7 @@ public sealed class MapAudit : EditorWindow {
    Vector3 n=normal[p],o=tri[p*3];if(Vector3.Dot(n,normal[q])<.9994f||Mathf.Abs(Vector3.Dot(n,tri[q*3]-o))>.008f)return;
    Vector3 a=low[p],b=high[p],c=low[q],d=high[q];if(c.x>b.x||d.x<a.x||c.y>b.y+.008f||d.y<a.y-.008f||c.z>b.z||d.z<a.z)return;
    if(Mathf.Abs(Vector3.Dot(n,tri[q*3+1]-o))>.008f||Mathf.Abs(Vector3.Dot(n,tri[q*3+2]-o))>.008f)return;
-   int e=Mathf.Min(p,q),f=Mathf.Max(p,q);if(!seen.Add((long)e<<32|(uint)f))return;float area=Overlap(e,f,normal[e]);if(area<.012f)return;
+   int e=Mathf.Min(p,q),f=Mathf.Max(p,q);if(!seen.Add(Key(e,f)))return;float area=Overlap(e,f,normal[e]);if(area<.012f)return;if(owner[e]==owner[f]&&look[e]==look[f])return;     // same paint on the same thing: nothing to see
    var key=(owner[e],owner[f]);sum.TryGetValue(key,out var r);sum[key]=(r.n+1,r.area+area,Middle(e));
   }
   foreach(var h in new[]{g.large,g.small})foreach(var l in h.Values)for(int i=0;i<l.Count;i++)for(int j=i+1;j<l.Count;j++)Pair(l[i],l[j]);
@@ -183,7 +186,7 @@ public sealed class MapAudit : EditorWindow {
   foreach(int q in near){
    int o=partOf[q];if(o==p||parts[o].ground&&parts[p].ground)continue;Vector3 a=low[q],b=high[q];
    if(a.x>v.x+gap||b.x<v.x-gap||a.y>v.y+gap||b.y<v.y-gap||a.z>v.z+gap||b.z<v.z-gap)continue;
-   long key=(long)Mathf.Min(p,o)<<32|(uint)Mathf.Max(p,o);if(links.Contains(key)||Distance(v,tri[q*3],tri[q*3+1],tri[q*3+2])>gap*gap)continue;
+   long key=Key(Mathf.Min(p,o),Mathf.Max(p,o));if(links.Contains(key)||Distance(v,tri[q*3],tri[q*3+1],tri[q*3+2])>gap*gap)continue;
    links.Add(key);parts[p].next.Add(o);parts[o].next.Add(p);if(parts[p].ground||parts[o].ground)Carry(parts[p].ground?o:p);
   }
  }
