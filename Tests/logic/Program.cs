@@ -8,7 +8,7 @@ static class Program {
   // ground mesh and height function agree
   float worst=0;int n=0,above=0;foreach(var c in w.cells){var m=w.GroundMesh(c);if(!m)continue;for(int i=0;i<m.v.Count;i+=7){var p=m.v[i];if(Mathf.Abs(p.x)>600||Mathf.Abs(p.z)>600||Mathf.Abs(w.StreetDistance(p.x,p.z))<.9f)continue;float d=Mathf.Abs(w.Height(p.x,p.z)-p.y);n++;if(d>.06f)above++;worst=Mathf.Max(worst,d);}}
   Check(above<n*.002f,$"terrain mesh and height raster agree: {n} points, {above} differ by more than 6 cm, largest {worst:F2} m");
-  CityBuilder.Build();
+  var time=System.Diagnostics.Stopwatch.StartNew();CityBuilder.Build();Console.WriteLine($"city built in {time.Elapsed.TotalSeconds:F0} s");time.Restart();
   var map=UnityEngine.Object.FindFirstObjectByType<BasdorfMap>();Check(map,"map object in the scene");
   Check(map.player&&map.car&&map.carBody&&map.hips&&map.chest&&map.legs.Concat(map.shins).Concat(map.arms).Concat(map.forearms).Concat(map.axles).All(t=>t),"pedestrian and car are complete");
   Check(map.picture&&map.surface&&map.heights&&map.surface.bytes.Length==2048*2048&&map.heights.bytes.Length==1025*1025*4,"map picture, surface and height rasters");
@@ -22,7 +22,7 @@ static class Program {
   var tall=infos.Where(i=>i.kind=="tree").Select(i=>i.GetComponent<CapsuleCollider>()).Where(c=>c!=null).Select(c=>c.bounds.size).ToList();Console.WriteLine($"trunk colliders: radius {tall.Min(s=>s.x)/2:F2}-{tall.Max(s=>s.x)/2:F2} m, height {tall.Min(s=>s.y):F1}-{tall.Max(s=>s.y):F1} m");
   // moving an object moves its physics
   var one=infos.First(i=>i.kind=="building"&&i.GetComponent<MeshCollider>()!=null);var before=one.GetComponent<MeshCollider>().bounds.center;one.transform.position+=new Vector3(5,0,0);var after=one.GetComponent<MeshCollider>().bounds.center;Check(Mathf.Abs(after.x-before.x-5)<.01f,"collider follows a moved house");one.transform.position-=new Vector3(5,0,0);
-  var found=MapAudit.Run();MapAudit.Save("Audit");foreach(var g in found.GroupBy(f=>f.kind).OrderByDescending(g=>g.Count()))Console.WriteLine($"  {g.Key}: {g.Count()}   e.g. "+string.Join(" | ",g.Take(4).Select(f=>$"{f.name} ({f.at.x:F1};{f.at.y:F1};{f.at.z:F1}) {f.detail}")));
+  time.Restart();var found=MapAudit.Run();Console.WriteLine($"audit took {time.Elapsed.TotalSeconds:F0} s");MapAudit.Save("Audit");foreach(var g in found.GroupBy(f=>f.kind).OrderByDescending(g=>g.Count()))Console.WriteLine($"  {g.Key}: {g.Count()}   e.g. "+string.Join(" | ",g.Take(4).Select(f=>$"{f.name} ({f.at.x:F1};{f.at.y:F1};{f.at.z:F1}) {f.detail}")));
   Check(!found.Any(f=>f.kind=="на проезжей части"),"nothing on the carriageway");Check(!found.Any(f=>f.kind=="LOD"||f.kind=="материал"||f.kind=="масштаб"),"LOD groups, materials, scales");Check(found.Count(f=>f.kind=="висит в воздухе")==0,"nothing hangs in the air");
   // the tool must find defects that are put in on purpose
   var hang=infos.First(i=>i.kind=="sign"&&Mathf.Abs(i.transform.position.x)<400&&Mathf.Abs(i.transform.position.z)<400);hang.transform.position+=new Vector3(0,9,0);var house=infos.Where(i=>i.kind=="building").Skip(40).First(i=>Mathf.Abs(i.transform.position.x)<400&&Mathf.Abs(i.transform.position.z)<400&&i.GetComponent<LODGroup>().GetLODs()[0].renderers[0].bounds.size.y>3);

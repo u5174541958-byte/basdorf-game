@@ -48,7 +48,7 @@ public sealed class MapAudit : EditorWindow {
 
  // ---- geometry of the scene
  sealed class Part {public int first,count,owner;public bool ground;public List<int> next=new List<int>();}
- static Vector3[] tri;static int[] owner,partOf;static byte[] sheet;static readonly List<GameObject> objects=new List<GameObject>();static readonly List<Part> parts=new List<Part>();static BasdorfMap map;
+ static Vector3[] tri,normal,low,high;static int[] owner,partOf;static byte[] sheet;static readonly List<GameObject> objects=new List<GameObject>();static readonly List<Part> parts=new List<Part>();static BasdorfMap map;
  static void Add(string kind,GameObject go,Vector3 at,string detail,int weight=2){
   if(Mathf.Abs(at.x)>500||Mathf.Abs(at.z)>500)return;found.Add(new Finding{kind=kind,go=go,name=go?go.name:"",at=at,detail=detail,weight=weight});
  }
@@ -88,6 +88,8 @@ public sealed class MapAudit : EditorWindow {
    }
   }
   tri=t.ToArray();owner=o.ToArray();sheet=k.ToArray();partOf=new int[owner.Length];
+  int n=owner.Length;normal=new Vector3[n];low=new Vector3[n];high=new Vector3[n];
+  for(int i=0;i<n;i++){Vector3 a=tri[i*3],b=tri[i*3+1],c=tri[i*3+2];normal[i]=Vector3.Cross(b-a,c-a).normalized;low[i]=Vector3.Min(a,Vector3.Min(b,c));high[i]=Vector3.Max(a,Vector3.Max(b,c));}
   // connected parts: triangles of one object that share a corner
   int first=0;while(first<owner.Length){int end=first;while(end<owner.Length&&owner[end]==owner[first])end++;Split(first,end);first=end;}
  }
@@ -116,11 +118,11 @@ public sealed class MapAudit : EditorWindow {
 
  // hash of triangles in cells of 1.6 m
  const float Cell=1.6f;
- static Dictionary<Vector3Int,List<int>> Hash(Func<int,bool> take,float margin){
+static Dictionary<Vector3Int,List<int>> Hash(Func<int,bool> take,float margin){
   var h=new Dictionary<Vector3Int,List<int>>();
   for(int t=0;t<owner.Length;t++){
-   if(!take(t))continue;Vector3 a=tri[t*3],b=tri[t*3+1],c=tri[t*3+2],n=Vector3.Cross(b-a,c-a).normalized;if(n==Vector3.zero)continue;float d=Vector3.Dot(n,a),reach=(Mathf.Abs(n.x)+Mathf.Abs(n.y)+Mathf.Abs(n.z))*Cell*.5f+margin;
-   var lo=Vector3Int.FloorToInt((Vector3.Min(a,Vector3.Min(b,c))-Vector3.one*margin)/Cell);var hi=Vector3Int.FloorToInt((Vector3.Max(a,Vector3.Max(b,c))+Vector3.one*margin)/Cell);
+   var n=normal[t];if(n==Vector3.zero||!take(t))continue;float d=Vector3.Dot(n,tri[t*3]),reach=(Mathf.Abs(n.x)+Mathf.Abs(n.y)+Mathf.Abs(n.z))*Cell*.5f+margin;
+   var lo=Vector3Int.FloorToInt((low[t]-Vector3.one*margin)/Cell);var hi=Vector3Int.FloorToInt((high[t]+Vector3.one*margin)/Cell);
    for(int x=lo.x;x<=hi.x;x++)for(int y=lo.y;y<=hi.y;y++)for(int z=lo.z;z<=hi.z;z++){
     if(Mathf.Abs(Vector3.Dot(n,new Vector3(x+.5f,y+.5f,z+.5f)*Cell)-d)>reach)continue;var key=new Vector3Int(x,y,z);if(!h.TryGetValue(key,out var l))h[key]=l=new List<int>();l.Add(t);
    }
@@ -130,11 +132,15 @@ public sealed class MapAudit : EditorWindow {
  /// <summary>Overlapping faces that look the same way and lie less than 8 mm apart flicker.</summary>
  static void Coplanar(){
   var h=Hash(t=>sheet[t]==0,.005f);var seen=new HashSet<long>();var sum=new Dictionary<(int,int),(int n,float area,Vector3 at)>();
-  foreach(var l in h.Values)for(int i=0;i<l.Count;i++)for(int j=i+1;j<l.Count;j++){
-   int a=Mathf.Min(l[i],l[j]),b=Mathf.Max(l[i],l[j]);if(!seen.Add((long)a<<32|(uint)b))continue;
-   Vector3 n=Vector3.Cross(tri[a*3+1]-tri[a*3],tri[a*3+2]-tri[a*3]).normalized,m=Vector3.Cross(tri[b*3+1]-tri[b*3],tri[b*3+2]-tri[b*3]).normalized;if(Vector3.Dot(n,m)<.9994f)continue;
-   float d=0;for(int c=0;c<3;c++)d=Mathf.Max(d,Mathf.Abs(Vector3.Dot(n,tri[b*3+c]-tri[a*3])));if(d>.008f)continue;
-   float area=Overlap(a,b,n);if(area<.012f)continue;var key=(owner[a],owner[b]);sum.TryGetValue(key,out var e);sum[key]=(e.n+1,e.area+area,Middle(a));
+  foreach(var l in h.Values)for(int i=0;i<l.Count;i++){
+   int p=l[i];Vector3 n=normal[p],a=low[p],b=high[p],o=tri[p*3];
+   for(int j=i+1;j<l.Count;j++){
+    int q=l[j];if(Vector3.Dot(n,normal[q])<.9994f||Mathf.Abs(Vector3.Dot(n,tri[q*3]-o))>.008f)continue;
+    if(low[q].x>b.x||high[q].x<a.x||low[q].y>b.y+.008f||high[q].y<a.y-.008f||low[q].z>b.z||high[q].z<a.z)continue;
+    if(Mathf.Abs(Vector3.Dot(n,tri[q*3+1]-o))>.008f||Mathf.Abs(Vector3.Dot(n,tri[q*3+2]-o))>.008f)continue;
+    int e=Mathf.Min(p,q),f=Mathf.Max(p,q);if(!seen.Add((long)e<<32|(uint)f))continue;float area=Overlap(e,f,normal[e]);if(area<.012f)continue;
+    var key=(owner[e],owner[f]);sum.TryGetValue(key,out var r);sum[key]=(r.n+1,r.area+area,Middle(e));
+   }
   }
   foreach(var e in sum)Add("мерцание",objects[e.Key.Item1],e.Value.at,$"{e.Value.n} пар граней в одной плоскости, {e.Value.area:F2} м², с «{objects[e.Key.Item2].name}»",e.Value.area>.3f?3:2);
  }
@@ -151,19 +157,28 @@ public sealed class MapAudit : EditorWindow {
 
  /// <summary>A part is carried when it reaches the ground or comes within 12 cm of a part that is carried.</summary>
  static void Hanging(){
-  const float gap=.12f;var h=Hash(t=>true,gap);var links=new HashSet<long>();
+  const float gap=.12f;var one=new Vector3(gap,gap,gap);
+  for(int t=0;t<owner.Length;t++)if(!parts[partOf[t]].ground)for(int c=0;c<3;c++){var v=tri[t*3+c];if(v.y<map.Terrain(v.x,v.z)+gap){parts[partOf[t]].ground=true;break;}}
+  var loose=Hash(t=>!parts[partOf[t]].ground,gap);var all=Hash(t=>true,gap);var links=new HashSet<long>();var probe=new Vector3[7];
   for(int t=0;t<owner.Length;t++){
-   int p=partOf[t];Vector3 a=tri[t*3],b=tri[t*3+1],c=tri[t*3+2];
-   if(!parts[p].ground)foreach(var v in new[]{a,b,c})if(v.y<map.Terrain(v.x,v.z)+gap){parts[p].ground=true;break;}
-   foreach(var v in new[]{a,b,c,(a+b)*.5f,(b+c)*.5f,(c+a)*.5f,(a+b+c)/3}){
-    if(!h.TryGetValue(Vector3Int.FloorToInt(v/Cell),out var l))continue;
-    foreach(int q in l){int o=partOf[q];if(o==p||links.Contains((long)p<<32|(uint)o)||Distance(v,tri[q*3],tri[q*3+1],tri[q*3+2])>gap*gap)continue;links.Add((long)p<<32|(uint)o);links.Add((long)o<<32|(uint)p);parts[p].next.Add(o);parts[o].next.Add(p);}
+   int p=partOf[t];var h=parts[p].ground?loose:all;Vector3 a=tri[t*3],b=tri[t*3+1],c=tri[t*3+2];
+   probe[0]=a;probe[1]=b;probe[2]=c;probe[3]=(a+b)*.5f;probe[4]=(b+c)*.5f;probe[5]=(c+a)*.5f;probe[6]=(a+b+c)/3;
+   foreach(var v in probe){
+    if(!h.TryGetValue(Vector3Int.FloorToInt(v/Cell),out var l))continue;Vector3 lo=v-one,hi=v+one;
+    foreach(int q in l){
+     int o=partOf[q];if(o==p||parts[o].ground&&parts[p].ground)continue;
+     if(low[q].x>hi.x||high[q].x<lo.x||low[q].y>hi.y||high[q].y<lo.y||low[q].z>hi.z||high[q].z<lo.z)continue;
+     long key=(long)Mathf.Min(p,o)<<32|(uint)Mathf.Max(p,o);if(links.Contains(key)||Distance(v,tri[q*3],tri[q*3+1],tri[q*3+2])>gap*gap)continue;
+     links.Add(key);parts[p].next.Add(o);parts[o].next.Add(p);if(parts[p].ground||parts[o].ground)Carry(parts[p].ground?o:p);
+    }
    }
   }
-  var todo=new Stack<int>();for(int i=0;i<parts.Count;i++)if(parts[i].ground)todo.Push(i);
-  while(todo.Count>0)foreach(int o in parts[todo.Pop()].next)if(!parts[o].ground){parts[o].ground=true;todo.Push(o);}
   var sum=new Dictionary<int,(int n,Vector3 at)>();foreach(var p in parts)if(!p.ground){sum.TryGetValue(p.owner,out var e);sum[p.owner]=(e.n+1,Middle(p.first));}
   foreach(var e in sum)Add("висит в воздухе",objects[e.Key],e.Value.at,$"{e.Value.n} частей без опоры, {e.Value.at.y-map.Terrain(e.Value.at.x,e.Value.at.z):F2} м над землёй",3);
+ }
+ static void Carry(int p){
+  var todo=new Stack<int>();parts[p].ground=true;todo.Push(p);
+  while(todo.Count>0)foreach(int o in parts[todo.Pop()].next)if(!parts[o].ground){parts[o].ground=true;todo.Push(o);}
  }
  // squared distance of a point to a triangle
  static float Distance(Vector3 p,Vector3 a,Vector3 b,Vector3 c){
