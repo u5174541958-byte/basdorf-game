@@ -7,3 +7,9 @@
 *.csproj
 *.sln
 .vs/
+!/Tests/logic/logic.csproj
+/Tests/logic/bin/
+/Tests/logic/obj/
+/Audit/
+/Assets/Generated/
+/Assets/Generated.meta

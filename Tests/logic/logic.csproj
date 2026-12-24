@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems><Optimize>true</Optimize><InvariantGlobalization>true</InvariantGlobalization><DefineConstants>UNITY_EDITOR;LOGIC_TEST</DefineConstants><NoWarn>CS0649;CS0169;CS0067;CS0414;CS0660;CS0661;CS8632</NoWarn></PropertyGroup>
+ <ItemGroup><Compile Include="*.cs"/><Compile Include="../../Assets/Scripts/WorldData.cs;../../Assets/Scripts/BasdorfMap.cs;../../Assets/Scripts/MapObject.cs;../../Assets/Scripts/Paint.cs;../../Assets/Scripts/PlantField.cs;../../Assets/Editor/CityBuilder.cs;../../Assets/Editor/MapAudit.cs"/></ItemGroup>
+</Project>
