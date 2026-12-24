@@ -117,3 +117,4 @@ namespace UnityEditor.SceneManagement {
  public static class EditorSceneManager {public static Scene NewScene(NewSceneSetup a,NewSceneMode b)=>new Scene();public static bool SaveCurrentModifiedScenesIfUserWantsTo()=>true;public static Scene OpenScene(string s,OpenSceneMode m=OpenSceneMode.Single)=>new Scene();public static bool MarkSceneDirty(Scene s)=>true;public static bool SaveScene(Scene s,string p="")=>true;}
 }
 public static class BasdorfImport {public const string Folder="Assets/Data/Textures/";}
+public static class Basdorf {public static int Quality=>1;}
