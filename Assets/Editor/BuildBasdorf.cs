@@ -1,45 +1,34 @@
 using System;
 using System.IO;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
-public class BasdorfImport : AssetPostprocessor {
- void OnPreprocessTexture(){
-  if(!assetPath.StartsWith("Assets/Resources/"))return;
-  var t=(TextureImporter)assetImporter;
-  t.npotScale=TextureImporterNPOTScale.None;
-  t.mipmapEnabled=true;t.anisoLevel=4;t.maxTextureSize=2048;
-  if(assetPath.EndsWith("_nor_gl.jpg")){t.textureType=TextureImporterType.NormalMap;t.sRGBTexture=false;}
-  if(assetPath.EndsWith("_Rough.jpg"))t.sRGBTexture=false;
-  if(assetPath.EndsWith("Mask.png")||assetPath.EndsWith("Atlas.png")){
-   t.maxTextureSize=4096;t.wrapMode=TextureWrapMode.Clamp;
-   t.textureCompression=TextureImporterCompression.Uncompressed;
-  }
- }
-}
+/// <summary>Player builds. Every build starts from the current scene file; the city is built first when it is missing.</summary>
 public static class BuildBasdorf {
- const string FileName="Assets/Scenes/Basdorf.unity";
- [MenuItem("BASDORF/Open Scene")]
- public static void Open(){
-  if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-  EditorSceneManager.OpenScene(FileName);
+ [MenuItem("BASDORF/Собрать для Windows",priority=40)] public static void Win(){Build(BuildTarget.StandaloneWindows64,"Builds/Windows/Basdorf.exe",BuildOptions.None);}
+ [MenuItem("BASDORF/Собрать для браузера (WebGL)",priority=41)] public static void Web(){Build(BuildTarget.WebGL,"Builds/Web",BuildOptions.None);}
+ [MenuItem("BASDORF/Собрать для Linux",priority=42)] public static void Linux(){Build(BuildTarget.StandaloneLinux64,"Builds/Linux/Basdorf.x86_64",BuildOptions.None);}
+ /// <summary>Development build that checks itself: Basdorf.x86_64 -check writes check.txt and ends with code 0 or 1.</summary>
+ public static void LinuxCheck(){Build(BuildTarget.StandaloneLinux64,"Builds/LinuxCheck/Basdorf.x86_64",BuildOptions.Development);}
+
+ public static void Settings(){
+  PlayerSettings.productName="BASDORF";PlayerSettings.companyName="Basdorf";PlayerSettings.bundleVersion=CityBuilder.Version;
+  PlayerSettings.colorSpace=ColorSpace.Linear;PlayerSettings.bakeCollisionMeshes=true;PlayerSettings.runInBackground=false;
+  PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Disabled;   // simple web servers and GitHub Pages send no Content-Encoding header
+  PlayerSettings.WebGL.dataCaching=true;PlayerSettings.WebGL.initialMemorySize=256;PlayerSettings.WebGL.maximumMemorySize=2048;
  }
- [MenuItem("BASDORF/Build Web")]
- public static void Web(){
-  PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Disabled;
-  Build(BuildTarget.WebGL,"Builds/Web");
- }
- [MenuItem("BASDORF/Build Windows x64")]
- public static void Win(){Build(BuildTarget.StandaloneWindows64,"Builds/Windows/Basdorf.exe");}
- [MenuItem("BASDORF/Build Linux x64")]
- public static void Linux(){Build(BuildTarget.StandaloneLinux64,"Builds/Linux/Basdorf.x86_64");}
- static void Build(BuildTarget target,string dest){
-  if(!BuildPipeline.IsBuildTargetSupported(BuildPipeline.GetBuildTargetGroup(target),target))throw new InvalidOperationException("Install Build Support for "+target+" in Unity Hub");
-  PlayerSettings.productName="BASDORF";PlayerSettings.bundleVersion="0.7.0";
-  Directory.CreateDirectory(Path.GetDirectoryName(dest));
-  var result=BuildPipeline.BuildPlayer(new[]{FileName},dest,target,BuildOptions.None);
-  if(result.summary.result!=BuildResult.Succeeded)throw new Exception("Build failed: "+result.summary.result);
+ static void Build(BuildTarget target,string file,BuildOptions options){
+  var group=BuildPipeline.GetBuildTargetGroup(target);
+  if(!BuildPipeline.IsBuildTargetSupported(group,target))throw new InvalidOperationException("Install Build Support for "+target+" in Unity Hub");
+  if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
+  Settings();if(EditorUserBuildSettings.activeBuildTarget!=target)EditorUserBuildSettings.SwitchActiveBuildTarget(group,target);
+  if(File.Exists(CityBuilder.ScenePath))CityBuilder.RefreshTextures();else CityBuilder.Build();
+  // never mix with files of an older build
+  string folder=target==BuildTarget.WebGL?file:Path.GetDirectoryName(file);if(Directory.Exists(folder))Directory.Delete(folder,true);Directory.CreateDirectory(folder);
+  var report=BuildPipeline.BuildPlayer(new[]{CityBuilder.ScenePath},file,target,options);
+  if(report.summary.result!=BuildResult.Succeeded)throw new Exception("Build failed: "+report.summary.result+", "+report.summary.totalErrors+" errors");
+  Debug.Log($"BASDORF: {target} build in {folder}, {report.summary.totalSize/1048576} MB, {report.summary.totalTime.TotalMinutes:F1} min.");
  }
 }

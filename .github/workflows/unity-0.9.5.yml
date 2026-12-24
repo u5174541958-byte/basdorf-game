@@ -1,0 +1,40 @@
+# BASDORF 0.9.5: checks on every push; Windows and WebGL builds as soon as the three Unity secrets exist.
+name: BASDORF 0.9.5
+on:
+  workflow_dispatch:
+  push:
+    branches: ['unity-0.9.5', 'wip-unity-0.9.5']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+env:
+  UNITY: 6000.0.62f1
+jobs:
+  scripts:
+    name: C# against the real Unity assemblies
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          for t in base-3 base-3.2.0 base-3.1.0 linux-il2cpp-3 webgl-3; do docker pull -q unityci/editor:ubuntu-$UNITY-$t && IMAGE=unityci/editor:ubuntu-$UNITY-$t && break; done
+          echo "$IMAGE"; mkdir -p out && chmod 777 out
+          docker run --rm -v "$PWD:/project" -v "$PWD/out:/out" "$IMAGE" bash /project/Tests/ci/compile.sh /project /out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: cgincludes, path: out/CGIncludes, retention-days: 1}
+  shaders:
+    name: Shaders with the Direct3D compiler
+    needs: scripts
+    if: always()
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: cgincludes, path: cg}
+      - run: python Tests/ci/shaders.py . cg

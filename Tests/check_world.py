@@ -47,9 +47,9 @@ groups=count()
 for _ in range(groups):
     assert string() in parts
     style=string();styles.add(style)
-    if style.startswith('Surface'):assert (assets/(style+'.png')).is_file()
+    if style.startswith('Surface'):assert (assets/(('Surface30' if style=='Surface32' else style)+'.png')).is_file()
     triangles+=mesh()
-assert {'Ground','Light','Tail','Glass','Paint'}<=styles
+assert {'Ground','Light','Tail','Glass','Paint','Surface30','Surface31','Surface32'}<=styles
 proto=[mesh() for i in range(count())]
 batches=count()
 for _ in range(batches):

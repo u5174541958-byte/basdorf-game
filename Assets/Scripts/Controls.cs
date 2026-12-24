@@ -1,5 +1,6 @@
 using UnityEngine;
 public sealed partial class Basdorf {
+ bool about;
  Texture2D atlas;Vector2 last;
  bool drag;
  static readonly Color ink=new Color(.035f,.08f,.13f,.88f),lime=new Color(.77f,1,.46f);
@@ -15,7 +16,7 @@ public sealed partial class Basdorf {
  Rect BrakeKey=>new Rect(W-107,H-83,93,64);
  Rect RunKey=>new Rect(W-207,H-83,93,64);
  Vector2 Origin=>new Vector2(103,H-106);
- void SetupUI(){atlas=Resources.Load<Texture2D>("Atlas");Input.simulateMouseWithTouches=true;}
+ void SetupUI(){Input.simulateMouseWithTouches=true;}
  void Pause(){paused=!paused;stick=move=Vector2.zero;drag=false;Time.timeScale=paused?0:1;}
  void OpenMap(){map=!map;drag=false;stick=move=Vector2.zero;Time.timeScale=map?0:1;}
  void Look(Vector2 delta){yaw+=delta.x*.29f;pitch=Mathf.Clamp(pitch+delta.y*.27f,-6,65);delay=1.75f;}
@@ -47,7 +48,7 @@ public sealed partial class Basdorf {
   Vector2 center=full?Vector2.zero:new Vector2(focus.x,focus.z);
   float span=full?1060:195;
   Box(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),Color.white);
-  GUI.DrawTextureWithTexCoords(r,atlas,new Rect(.5f+(center.x-span/2)/1200,.5f+(center.y-span/2)/1200,span/1200,span/1200));
+  GUI.DrawTextureWithTexCoords(r,atlas,new Rect(.5f+(center.x-span/2)/1228.8f,.5f+(center.y-span/2)/1228.8f,span/1228.8f,span/1228.8f));
   Marker(r,center,span,new Vector3(210,0,-310),Color.red,full?"REWE":"");
   Marker(r,center,span,new Vector3(-190,0,269),Color.cyan,full?"Basdorf Bf":"");
   if(!driving)Marker(r,center,span,car.position,new Color(1,.64f,.22f),full?"Седан":"");
@@ -62,25 +63,28 @@ public sealed partial class Basdorf {
   if(name.Length>0){var tag=new Rect(v.x-48,v.y+(name=="Седан"?9:-31),96,23);Box(tag,ink);Text(tag,name,14);}
  }
  void OnGUI(){
-  if(!atlas||!view)return;
+  if(!view)return;
   GUI.matrix=Matrix4x4.Scale(new Vector3(Scale,Scale,1));
   if(label==null)label=new GUIStyle(GUI.skin.label){font=Resources.Load<Font>("BasdorfUI"),alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold};
   label.normal.textColor=Color.white;
   float x=W/2,y=H/2;
+  if(!ready){
+   Text(new Rect(x-200,y-70,400,56),"BASDORF",40);Text(new Rect(x-300,y-8,600,64),problem.Length>0?problem:"Запускаем карту…",15);return;
+  }
   if(paused){
-   Box(new Rect(0,0,W,H),ink);Text(new Rect(x-200,y-169,400,52),"BASDORF   /   0.7",30);
+   Box(new Rect(0,0,W,H),ink);Text(new Rect(x-200,y-169,400,52),"BASDORF   /   0.9.5",30);
    Text(new Rect(x-320,y-117,640,52),"WASD   Движение      F   Сесть / выйти      Shift   Бег      C   Вид\nПробел   Прыжок / ручник      L   Фары      M   Карта",15);
-   if(Button(new Rect(x-160,y-49,320,48),"Графика   •   "+new[]{"Низкая","Средняя","Высокая"}[quality]))SetQuality((quality+1)%3);
+   if(Button(new Rect(x-160,y-49,320,48),"Графика   •   "+new[]{"Низкая","Средняя","Высокая","Ультра"}[quality]))SetQuality((quality+1)%4);
    if(Button(new Rect(x-160,y+9,320,48),"К парковке REWE"))ResetTown();
-   if(Button(new Rect(x-160,y+67,320,48),"Продолжить"))Pause();
-   Text(new Rect(0,H-58,W,52),"© OpenStreetMap contributors · ODbL 1.0   /   © GeoBasis-DE/LGB · dl-de/by-2-0 (Daten geändert)\nТекстуры Poly Haven · CC0",12);
+   if(Button(new Rect(x-160,y+67,155,48),"Продолжить")){about=false;Pause();}if(Button(new Rect(x+5,y+67,155,48),"Об игре"))about=!about;
+   if(about)Text(new Rect(0,y+122,W,84),"Карта и адреса: © OpenStreetMap contributors · ODbL 1.0 · openstreetmap.org/copyright\nЗдания, высоты, аэрофото: © GeoBasis-DE/LGB · dl-de/by-2-0 · Daten geändert\nТекстуры: Poly Haven, ambientCG · CC0. Фасады и детали частично реконструированы приблизительно.",12);
    return;
   }
   if(map){
    Box(new Rect(0,0,W,H),ink);float a=Mathf.Min(H,W)-67;Map(new Rect(x-a/2,y-a/2-15,a,a),true);
    if(Button(new Rect(x-115,H-44,230,38),"Закрыть карту"))OpenMap();return;
   }
-  var title=new Rect(15,12,190,40);Box(title,ink);Text(title,"BASDORF    α 0.7",19);
+  var title=new Rect(15,12,190,40);Box(title,ink);Text(title,"BASDORF   α 0.9.5",19);
   Text(new Rect(W-240,12,90,44),Mathf.RoundToInt(fps)+" FPS",15);
   if(Button(PauseKey,"II"))Pause();if(Button(CameraKey,"Вид"))cameraMode=(cameraMode+1)%3;
   Map(Mini,false);if(GUI.Button(Mini,GUIContent.none,GUIStyle.none))OpenMap();
@@ -96,6 +100,5 @@ public sealed partial class Basdorf {
   if(!driving&&Vector3.Distance(car.position,player.position)<3.6f){
    var hint=new Rect(x-119,H-84,238,44);Box(hint,ink);Text(hint,Touch?"Нажми «Сесть»":"F    Сесть в седан");
   }
-  Text(new Rect(0,H-20,W,18),"© OpenStreetMap contributors · ODbL    © GeoBasis-DE/LGB · dl-de/by-2-0",11);
  }
 }
