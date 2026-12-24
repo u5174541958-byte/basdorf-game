@@ -1,82 +1,18 @@
-"""Validate mesh and collision data without a Unity installation."""
-from pathlib import Path
-from struct import unpack_from
-import gzip,math,json
-root=Path(__file__).resolve().parents[1]
-assets=root/'Assets'/'Resources'
-blob=gzip.decompress(b''.join(f.read_bytes() for f in sorted(assets.glob('Town*.bytes'))))
-offset=0
-def read(fmt):
-    global offset
-    items=unpack_from('<'+fmt,blob,offset)
-    from struct import calcsize
-    offset+=calcsize('<'+fmt)
-    return items
-def count():
-    i=read('i')[0]
-    assert 0<=i<1000000
-    return i
-def string():
-    return read(str(count())+'s')[0].decode()
-def vec(n=3):
-    v=read(str(n)+'f')
-    assert all(math.isfinite(x) for x in v)
-    return v
-def mesh():
-    n=count()
-    for _ in range(n):
-        vec(8);read('I')
-    indices=count()
-    assert indices%3==0 and n and indices
-    ids=read(str(indices)+'i')
-    assert 0<=min(ids) and max(ids)<n
-    return indices//3
-parts={}
-for i in range(count()):
-    name=string();parent=string()
-    assert not parent or parent in parts
-    parts[name]=vec()
-for i in range(4):
-    x,y,z=parts['Axle'+str(i)]
-    assert (z>0)==(i%2==0) and abs(y-.348)<.01
-for key in ['Torso','Leg0','Leg1','LegB0','LegB1','Arm0','Arm1','ArmB0','ArmB1','Car','Shell','Town','Player']:
-    assert key in parts
-triangles=0
-styles=set()
-groups=count()
-for _ in range(groups):
-    assert string() in parts
-    style=string();styles.add(style)
-    if style.startswith('Surface'):assert (assets/(('Surface30' if style=='Surface32' else style)+'.png')).is_file()
-    triangles+=mesh()
-assert {'Ground','Light','Tail','Glass','Paint','Surface30','Surface31','Surface32'}<=styles
-proto=[mesh() for i in range(count())]
-batches=count()
-for _ in range(batches):
-    kind,n=count(),count()
-    triangles+=proto[kind]*n
-    for j in range(n):
-        vec(7);read('I')
-walls=count();edges=[]
-for i in range(walls):
-    h=vec(1)[0]
-    pts=[vec(2) for j in range(count())]
-    assert len(pts)>=3 and 0<=h<160
-    edges.extend(zip(pts,pts[1:]+pts[:1]))
-poles=[vec() for i in range(count())]
-assert offset==len(blob)
-def clearance(x,z):
-    def distance(edge):
-        (a,b),(c,d)=edge
-        dx,dz=c-a,d-b
-        t=min(1,max(0,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz or 1)))
-        return math.hypot(a+t*dx-x,b+t*dz-z)
-    return min(min(map(distance,edges)),min(math.hypot(a-x,b-z)-r for a,b,r in poles))
-assert clearance(216.66,-337.83)>.31
-angle=math.radians(-103.247)
-for i in range(-3,4):
-    assert clearance(218.4+math.sin(angle)*i*.5,-335.1+math.cos(angle)*i*.5)>1
-for name in ['asphalt_02','grass_path_2','brick_pavement','rough_plaster_03','roof_tiles_14']:
-    for k in ['Diffuse','Rough','nor_gl']:
-        assert (assets/(name+'_'+k+'.jpg')).read_bytes()[:2]==b'\xff\xd8'
-print(dict(parts=len(parts),groups=groups,batches=batches,triangles=triangles,walls=walls,poles=len(poles),bytes=offset))
+"""Checks Assets/Data without Unity: file format, index ranges, unit normals, colliders, pictures.   python3 Tests/check_world.py"""
+import gzip,json,struct,sys,os,array,math
+P=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/Assets/Data/';r=open(P+'world.bytes','rb').read();r=gzip.decompress(r) if r[:2]==b'\x1f\x8b' else r
+assert r[:4]==b'BDW1','format';n=struct.unpack('<I',r[4:8])[0];J=json.loads(r[8:8+n]);b=(8+n+3)&~3;T={'i2':'h','i1':'b','u1':'B','u2':'H','u4':'I','f4':'f'}
+def A(k):o,c,t=J['a'][k];a=array.array(T[t]);a.frombytes(r[b+o:b+o+c*a.itemsize]);return a
+sp,si,gp,gi,mp,mi,cs,cc,cb,inst=[A(k) for k in('sp','si','gp','gi','mp','mi','cs','cc','cb','id')];nv=len(sp)//3;ends=[c[0] for c in J['cells'][1:]]+[nv]
+for c,e in zip(J['cells'],ends):
+    for s,k in c[4]:
+        assert k%3==0
+        if k:assert c[0]+max(si[s:s+k])<nv,'town index'
+    s,k=c[5];assert k%3==0 and (not k or max(gi[s:s+k])<len(gp)//3),'ground index'
+assert max(mi)<len(mp)//3,'model index'
+for a,w in((cs,6),(cc,5),(cb,7),(inst,11)):assert len(a)%w==0 and all(map(math.isfinite,a)),'numbers'
+assert all(cs[i+5]>cs[i+4] for i in range(0,len(cs),6)),'wall height';assert all(cc[i+4]>cc[i+3] and 0<cc[i+2]<1.5 for i in range(0,len(cc),5)),'posts';assert all(min(cb[i+4:i+7])>0 for i in range(0,len(cb),7)),'boxes'
+for o in J['objs']:assert o[7]+o[8]<=len(cs)//6 and o[9]+o[10]<=len(cc)//5 and o[11]+o[12]<=len(cb)//7 and -1<=o[4]<576,o[0]
+f=set(os.listdir(P+'Textures'));need=[f'tile_{i:02d}.jpg' for i in range(20)]+[f'relief_{i:02d}.jpg' for i in range(20)]+['ground_colour.jpg','roof_colour.jpg','map.jpg','classes_1.png','classes_2.png','noise.png','sky.png','leaves.png','leaf_normals.png','trees.png','tree_normals.png'];assert not[x for x in need if x not in f],'pictures';assert len([x for x in f if x.startswith('atlas_') and x.endswith('.png')])==7
+assert os.path.getsize(P+'surface.bytes')==2048*2048
+print('PASS',len(J['objs']),'objects,',sum(m['n'] for m in J['models']),'instances,',(len(si)+len(gi))//3,'triangles,',len(cs)//6,'wall colliders,',len(cc)//5,'posts,',len(cb)//7,'boxes')

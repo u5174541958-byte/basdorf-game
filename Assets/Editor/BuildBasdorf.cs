@@ -23,7 +23,11 @@ public static class BuildBasdorf {
   var group=BuildPipeline.GetBuildTargetGroup(target);
   if(!BuildPipeline.IsBuildTargetSupported(group,target))throw new InvalidOperationException("Install Build Support for "+target+" in Unity Hub");
   if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
-  Settings();if(EditorUserBuildSettings.activeBuildTarget!=target)EditorUserBuildSettings.SwitchActiveBuildTarget(group,target);
+  Settings();
+  if(EditorUserBuildSettings.activeBuildTarget!=target){
+   if(Application.isBatchMode)throw new InvalidOperationException("Start Unity with -buildTarget for "+target+": a running batch editor cannot change its platform.");
+   if(!EditorUserBuildSettings.SwitchActiveBuildTarget(group,target))throw new InvalidOperationException("Cannot switch to "+target);
+  }
   if(File.Exists(CityBuilder.ScenePath))CityBuilder.RefreshTextures();else CityBuilder.Build();
   // never mix with files of an older build
   string folder=target==BuildTarget.WebGL?file:Path.GetDirectoryName(file);if(Directory.Exists(folder))Directory.Delete(folder,true);Directory.CreateDirectory(folder);

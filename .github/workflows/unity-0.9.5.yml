@@ -3,7 +3,7 @@ name: BASDORF 0.9.5
 on:
   workflow_dispatch:
   push:
-    branches: ['unity-0.9.5', 'wip-unity-0.9.5']
+    branches: ['unity-0.9.5']
 permissions:
   contents: read
 concurrency:
@@ -12,6 +12,17 @@ concurrency:
 env:
   UNITY: 6000.0.62f1
 jobs:
+  logic:
+    name: Map builder and audit on the real data
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 Tests/check_world.py
+      - run: dotnet run -c Release --project Tests/logic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: audit, path: Audit, retention-days: 14, if-no-files-found: ignore}
   scripts:
     name: C# against the real Unity assemblies
     runs-on: ubuntu-latest
@@ -38,3 +49,56 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: cgincludes, path: cg}
       - run: python Tests/ci/shaders.py . cg
+  license:
+    name: Unity activation
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.look.outputs.ready }}
+    steps:
+      - id: look
+        env:
+          READY: ${{ secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          [ "$READY" = true ] || echo "Secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD are missing: scripts, shaders and map are checked, no player is built." | tee -a "$GITHUB_STEP_SUMMARY"
+  build:
+    name: Build ${{ matrix.target }}
+    needs: [license, scripts, logic]
+    if: needs.license.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: StandaloneWindows64, method: BuildBasdorf.Win, folder: Builds/Windows, name: BASDORF-Windows}
+          - {target: WebGL, method: BuildBasdorf.Web, folder: Builds/Web, name: BASDORF-WebGL}
+          - {target: StandaloneLinux64, method: BuildBasdorf.LinuxCheck, folder: Builds/LinuxCheck, name: BASDORF-Linux-check}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.62f1
+          targetPlatform: ${{ matrix.target }}
+          buildMethod: ${{ matrix.method }}
+          versioning: None
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v4
+        with: {name: '${{ matrix.name }}', path: '${{ matrix.folder }}', if-no-files-found: error, retention-days: 14}
+  play:
+    name: Walk, drive and test the built game
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: BASDORF-Linux-check, path: game}
+      - run: |
+          chmod +x game/Basdorf.x86_64
+          timeout 1200 game/Basdorf.x86_64 -batchmode -nographics -logFile play.log -check; CODE=$?
+          grep -A40 "gameplay check" play.log | head -60 | tee -a "$GITHUB_STEP_SUMMARY"; exit $CODE
