@@ -29,6 +29,8 @@ public static class BuildBasdorf {
    if(!EditorUserBuildSettings.SwitchActiveBuildTarget(group,target))throw new InvalidOperationException("Cannot switch to "+target);
   }
   if(File.Exists(CityBuilder.ScenePath))CityBuilder.RefreshTextures();else CityBuilder.Build();
+  EditorSceneManager.OpenScene(CityBuilder.ScenePath);
+  if(StaticOcclusionCulling.umbraDataSize==0)try{CityBuilder.Occlusion();}catch(Exception e){Debug.LogWarning("BASDORF: built without occlusion culling. "+e.Message);}
   // never mix with files of an older build
   string folder=target==BuildTarget.WebGL?file:Path.GetDirectoryName(file);if(Directory.Exists(folder))Directory.Delete(folder,true);Directory.CreateDirectory(folder);
   var report=BuildPipeline.BuildPlayer(new[]{CityBuilder.ScenePath},file,target,options);

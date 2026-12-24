@@ -224,7 +224,7 @@ public sealed class MapAudit : EditorWindow {
   var infos=map.GetComponentsInChildren<MapObject>();var road=new Dictionary<int,Vector3>();
   for(int t=0;t<owner.Length;t++){
    string kind=objects[owner[t]].GetComponent<MapObject>().kind;if(kind=="marking"||kind=="rail"||kind=="train"||kind=="car"||kind=="cars"||road.ContainsKey(owner[t]))continue;
-   var p=Middle(t);float y=p.y-map.Terrain(p.x,p.z);if(y>.3f&&y<3.6f&&map.StreetDistance(p.x,p.z)<-.4f)road[owner[t]]=p;
+   var p=Middle(t);float y=p.y-map.Terrain(p.x,p.z);if(y>.3f&&y<2.1f&&map.StreetDistance(p.x,p.z)<-.4f)road[owner[t]]=p;   // name plates hang higher and do no harm
   }
   foreach(var e in road)Add("на проезжей части",objects[e.Key],e.Value,"высота "+(e.Value.y-map.Terrain(e.Value.x,e.Value.z)).ToString("F2")+" м",3);
   foreach(var info in infos){
