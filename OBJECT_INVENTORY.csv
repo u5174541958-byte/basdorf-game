@@ -8,16 +8,16 @@ Rundbank 64 387;furniture;63.5;1.81;387.2;2.25;0.87;2.14;Nutzerfotos, Lage TrueD
 Rundbank 68 389;furniture;68.2;1.81;388.8;2.25;0.87;2.14;Nutzerfotos, Lage TrueDOP20;да;2
 Bogenbank Netto;furniture;71.31;1.64;388.35;1.06;0.51;3.34;Nutzerfoto, Lage TrueDOP20;да;2
 Poller und Papierkorb Netto;furniture;69.49;2.17;395.17;4.2;1.62;8.92;Nutzerfotos;да;5
-Kopfbaum Blumenmarkt;trees;-154.07;3.95;315.74;3.78;5.24;3.7;Nutzerfoto 04.2022;да;1
+Kopfbaum Blumenmarkt;trees;-154.07;3.95;315.74;3.78;5.24;3.7;Nutzerfoto 04.2022;да;6
 Fahnenmast;furniture;-159.33;4.03;337.0;0.09;6.3;0.09;Nutzerfoto 04.2022;да;1
 Fahnenmast;furniture;-159.61;4.01;338.37;0.09;6.3;0.09;Nutzerfoto 04.2022;да;1
 Fahnenmast;furniture;-159.89;4.01;339.74;0.09;6.3;0.09;Nutzerfoto 04.2022;да;1
 Zaun Bahnstrasse 11;fence;-150.55;1.88;297.65;8.17;1.34;17.57;Nutzerfoto 04.2022;да;7
-Zaun Bahnstrasse 12;fence;-142.62;1.85;237.42;23.3;1.37;26.9;Nutzerfoto 07.2023;да;23
+Zaun Bahnstrasse 12;fence;-142.37;1.88;237.42;22.8;1.43;26.9;Nutzerfoto 07.2023;да;23
 Zaun Seniorenheim -140 265;fence;-138.27;2.14;264.82;22.53;1.76;2.5;Nutzerfoto 07.2023;да;10
-Zaun Seniorenheim -115 268;fence;-116.09;1.97;268.17;26.48;1.51;5.02;Nutzerfoto 07.2023;да;10
+Zaun Seniorenheim -115 268;fence;-116.09;1.97;268.17;26.48;1.51;5.02;Nutzerfoto 07.2023;да;12
 Zaun Seniorenheim -90 273;fence;-89.44;1.9;273.32;26.89;1.63;5.36;Nutzerfoto 07.2023;да;11
-Zaun Seniorenheim -68 278;fence;-67.26;1.52;277.79;17.58;1.7;3.68;Nutzerfoto 07.2023;да;7
+Zaun Seniorenheim -68 278;fence;-67.26;1.52;277.79;17.58;1.7;3.68;Nutzerfoto 07.2023;да;8
 Umriss 00000cmdm;collider;-173.47;1.28;285.86;0.0;0.0;0.0;LGB LoD2;да;17
 Umriss 00000clhl;collider;103.31;1.46;330.29;0.0;0.0;0.0;LGB LoD2;да;68
 Umriss 1000c0XOH;collider;202.76;0.97;-325.44;0.0;0.0;0.0;LGB LoD2;да;5
@@ -107,7 +107,7 @@ Drucktastenampel West;signal;141.0;5.01;-186.21;3.2;6.04;0.84;"Lage: TrueDOP20; 
 Drucktastenampel Ost;signal;148.23;4.96;-190.51;3.2;6.04;0.86;"Lage: TrueDOP20; Ansicht: Nutzerfoto 07.2023";да;1
 Fussgaengersignal;signal;148.55;3.45;-184.93;0.37;3.0;0.32;Lage: TrueDOP20, Nutzerfoto;требует проверки;1
 Fussgaengersignal;signal;140.6;3.48;-191.64;0.37;3.0;0.32;Lage: TrueDOP20, Nutzerfoto;требует проверки;1
-Laternen 2-0;lamps;-463.12;1.03;-576.43;0.0;0.0;0.0;OpenStreetMap;да;1
+Laternen 2-0;lamps;-463.12;1.03;-576.43;0.0;0.0;0.0;OpenStreetMap;да;15
 Laternen 3-1;lamps;-453.27;1.17;-546.15;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 3-2;lamps;-442.32;0.83;-511.17;0.0;0.0;0.0;OpenStreetMap;да;2
 Laternen 3-3;lamps;-423.3;0.1;-449.54;0.0;0.0;0.0;OpenStreetMap;да;2
@@ -1770,32 +1770,32 @@ Sportplatz -485 -349;furniture;-484.69;1.08;-348.92;2.32;0.04;0.2;OpenStreetMap,
 Sportplatz -482 -334;furniture;-482.87;1.34;-334.12;2.46;0.03;2.32;OpenStreetMap, TrueDOP20;да;0
 Sportplatz -482 -348;furniture;-482.35;1.09;-347.74;2.38;0.07;2.4;OpenStreetMap, TrueDOP20;да;0
 Einfriedung -274 -25;furniture;-275.29;2.78;-25.98;17.68;1.32;4.24;OpenStreetMap, TrueDOP20;да;2
-Einfriedung -237 304;furniture;-237.24;2.38;303.68;2.33;1.35;7.23;OpenStreetMap, TrueDOP20;да;0
-Einfriedung -233 316;furniture;-233.36;2.3;315.73;5.5;1.45;16.92;OpenStreetMap, TrueDOP20;да;1
-Einfriedung -212 171;furniture;-212.44;1.39;171.64;0.25;1.46;15.15;OpenStreetMap, TrueDOP20;да;1
-Einfriedung -213 193;furniture;-212.69;1.26;191.77;0.38;1.32;25.18;OpenStreetMap, TrueDOP20;да;0
+Einfriedung -237 304;furniture;-237.24;2.38;303.68;2.33;1.35;7.23;OpenStreetMap, TrueDOP20;да;3
+Einfriedung -233 316;furniture;-233.36;2.3;315.73;5.5;1.45;16.92;OpenStreetMap, TrueDOP20;да;2
+Einfriedung -212 171;furniture;-212.44;1.39;171.64;0.25;1.46;15.15;OpenStreetMap, TrueDOP20;да;3
+Einfriedung -213 193;furniture;-212.69;1.26;191.77;0.38;1.32;25.18;OpenStreetMap, TrueDOP20;да;2
 Einfriedung -213 218;furniture;-213.03;1.23;218.17;0.35;1.34;27.67;OpenStreetMap, TrueDOP20;да;2
-Einfriedung -213 243;furniture;-213.35;1.19;243.33;0.35;1.38;27.67;OpenStreetMap, TrueDOP20;да;0
-Einfriedung -214 269;furniture;-213.67;1.09;268.48;0.35;1.4;27.67;OpenStreetMap, TrueDOP20;да;0
-Einfriedung -214 294;furniture;-213.8;0.98;295.07;0.35;1.34;25.58;OpenStreetMap, TrueDOP20;да;2
-Einfriedung -217 324;furniture;-221.4;1.51;320.81;18.47;2.59;25.95;OpenStreetMap, TrueDOP20;да;12
-Einfriedung -224 344;furniture;-223.79;2.0;345.37;9.04;1.42;27.97;OpenStreetMap, TrueDOP20;да;2
-Einfriedung -216 370;furniture;-216.68;1.99;370.6;6.68;1.39;27.14;OpenStreetMap, TrueDOP20;да;1
-Einfriedung -211 397;furniture;-211.3;1.84;396.55;4.16;1.61;24.82;OpenStreetMap, TrueDOP20;да;1
-Einfriedung -207 422;furniture;-207.79;1.43;422.36;2.92;1.66;26.87;OpenStreetMap, TrueDOP20;да;3
-Einfriedung -207 448;furniture;-207.31;1.03;447.91;1.15;1.63;24.29;OpenStreetMap, TrueDOP20;да;2
-Einfriedung -208 462;furniture;-207.59;0.75;461.22;0.13;1.29;2.38;OpenStreetMap, TrueDOP20;да;0
+Einfriedung -213 243;furniture;-213.35;1.19;243.33;0.35;1.38;27.67;OpenStreetMap, TrueDOP20;да;4
+Einfriedung -214 269;furniture;-213.67;1.09;268.48;0.35;1.4;27.67;OpenStreetMap, TrueDOP20;да;4
+Einfriedung -214 294;furniture;-213.8;0.98;295.07;0.35;1.34;25.58;OpenStreetMap, TrueDOP20;да;6
+Einfriedung -217 324;furniture;-221.4;1.51;320.81;18.47;2.59;25.95;OpenStreetMap, TrueDOP20;да;17
+Einfriedung -224 344;furniture;-223.79;2.0;345.37;9.04;1.42;27.97;OpenStreetMap, TrueDOP20;да;9
+Einfriedung -216 370;furniture;-216.68;1.99;370.6;6.68;1.39;27.14;OpenStreetMap, TrueDOP20;да;8
+Einfriedung -211 397;furniture;-211.3;1.84;396.55;4.16;1.61;24.82;OpenStreetMap, TrueDOP20;да;6
+Einfriedung -207 422;furniture;-207.79;1.43;422.36;2.92;1.66;26.87;OpenStreetMap, TrueDOP20;да;6
+Einfriedung -207 448;furniture;-207.31;1.03;447.91;1.15;1.63;24.29;OpenStreetMap, TrueDOP20;да;6
+Einfriedung -208 462;furniture;-207.59;0.75;461.22;0.13;1.29;2.38;OpenStreetMap, TrueDOP20;да;3
 Einfriedung -205 73;furniture;-207.65;1.68;68.48;7.97;1.36;40.12;OpenStreetMap, TrueDOP20;да;5
-Einfriedung -183 484;furniture;-181.91;0.95;483.85;13.53;1.6;2.87;OpenStreetMap, TrueDOP20;да;2
-Einfriedung -185 350;furniture;-184.64;1.2;349.73;0.84;1.34;17.39;OpenStreetMap, TrueDOP20;да;0
-Einfriedung -186 371;furniture;-185.61;1.14;370.85;1.22;1.48;24.91;OpenStreetMap, TrueDOP20;да;1
-Einfriedung -187 397;furniture;-186.83;1.0;396.94;1.27;1.3;27.33;OpenStreetMap, TrueDOP20;да;0
-Einfriedung -186 416;furniture;-183.17;1.09;413.14;9.33;1.52;10.04;OpenStreetMap, TrueDOP20;да;1
-Einfriedung -173 424;furniture;-175.02;1.5;426.9;7.04;1.73;17.55;OpenStreetMap, TrueDOP20;да;0
-Einfriedung -172 448;furniture;-171.89;1.58;448.13;0.36;1.46;24.98;OpenStreetMap, TrueDOP20;да;1
-Einfriedung -172 471;furniture;-172.11;1.39;471.5;0.71;1.4;21.81;OpenStreetMap, TrueDOP20;да;1
+Einfriedung -183 484;furniture;-181.91;0.95;483.85;13.53;1.6;2.87;OpenStreetMap, TrueDOP20;да;5
+Einfriedung -185 350;furniture;-184.64;1.2;349.73;0.84;1.34;17.39;OpenStreetMap, TrueDOP20;да;3
+Einfriedung -186 371;furniture;-185.61;1.14;370.85;1.22;1.48;24.91;OpenStreetMap, TrueDOP20;да;2
+Einfriedung -187 397;furniture;-186.83;1.0;396.94;1.27;1.3;27.33;OpenStreetMap, TrueDOP20;да;4
+Einfriedung -186 416;furniture;-183.17;1.09;413.14;9.33;1.52;10.04;OpenStreetMap, TrueDOP20;да;8
+Einfriedung -173 424;furniture;-175.02;1.5;426.9;7.04;1.73;17.55;OpenStreetMap, TrueDOP20;да;6
+Einfriedung -172 448;furniture;-171.89;1.58;448.13;0.36;1.46;24.98;OpenStreetMap, TrueDOP20;да;2
+Einfriedung -172 471;furniture;-172.11;1.39;471.5;0.71;1.4;21.81;OpenStreetMap, TrueDOP20;да;7
 Einfriedung -175 248;furniture;-176.59;1.72;248.71;6.96;1.3;2.57;OpenStreetMap, TrueDOP20;да;2
-Einfriedung -174 483;furniture;-175.16;1.22;482.07;6.75;1.42;6.37;OpenStreetMap, TrueDOP20;да;3
+Einfriedung -174 483;furniture;-175.16;1.22;482.07;6.75;1.42;6.37;OpenStreetMap, TrueDOP20;да;7
 Sportplatz 290 199;furniture;290.27;2.09;198.75;2.31;0.01;3.03;OpenStreetMap, TrueDOP20;да;0
 Sportplatz 290 196;furniture;290.21;2.08;196.12;0.81;0.01;2.3;OpenStreetMap, TrueDOP20;да;0
 Sportplatz 291 194;furniture;290.91;2.08;193.85;0.81;0.0;2.3;OpenStreetMap, TrueDOP20;да;0

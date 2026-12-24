@@ -178,8 +178,28 @@ public sealed class MapAudit : EditorWindow {
    probe[0]=a;probe[1]=b;probe[2]=c;probe[3]=(a+b)*.5f;probe[4]=(b+c)*.5f;probe[5]=(c+a)*.5f;probe[6]=(a+b+c)/3;
    for(int k=0;k<probes;k++){var h=parts[p].ground?loose:all;Touch(p,probe[k],h.SmallAt(probe[k]),links,gap);Touch(p,probe[k],h.LargeAt(probe[k]),links,gap);}
   }
+  Crossing(all,links,gap);
   var sum=new Dictionary<int,(int n,Vector3 at)>();foreach(var p in parts)if(!p.ground){sum.TryGetValue(p.owner,out var e);sum[p.owner]=(e.n+1,Middle(p.first));}
   foreach(var e in sum)Add("висит в воздухе",objects[e.Key],e.Value.at,$"{e.Value.n} частей без опоры, {e.Value.at.y-map.Terrain(e.Value.at.x,e.Value.at.z):F2} м над землёй",3);
+ }
+ /// <summary>Second look at what still hangs: edges in steps of 15 cm, both ways. Finds faces that pass through each other, such as a chimney in a roof.</summary>
+ static void Crossing(Grid all,HashSet<long> links,float gap){
+  var cells=new HashSet<Vector3Int>();var m=new Vector3(gap,gap,gap);
+  for(int t=0;t<owner.Length;t++)if(!parts[partOf[t]].ground)foreach(var k in Cells(low[t]-m,high[t]+m))cells.Add(k);
+  if(cells.Count==0)return;
+  var hanging=new HashSet<int>();for(int t=0;t<owner.Length;t++)if(!parts[partOf[t]].ground)hanging.Add(partOf[t]);
+  var left=new Grid(t=>hanging.Contains(partOf[t]),gap);
+  for(int t=0;t<owner.Length;t++){
+   int p=partOf[t];bool near=false;foreach(var k in Cells(low[t],high[t]))if(cells.Contains(k)){near=true;break;}if(!near)continue;
+   var h=hanging.Contains(p)?all:left;
+   for(int c=0;c<3;c++){
+    Vector3 a=tri[t*3+c],d=tri[t*3+(c+1)%3]-a;int n=Mathf.Clamp(Mathf.CeilToInt(d.magnitude/.15f),1,400);
+    for(int i=0;i<=n;i++){var v=a+d*((float)i/n);Touch(p,v,h.SmallAt(v),links,gap);Touch(p,v,h.LargeAt(v),links,gap);}
+   }
+  }
+ }
+ static IEnumerable<Vector3Int> Cells(Vector3 a,Vector3 b){
+  var lo=Grid.LargeCell(a);var hi=Grid.LargeCell(b);for(int x=lo.x;x<=hi.x;x++)for(int y=lo.y;y<=hi.y;y++)for(int z=lo.z;z<=hi.z;z++)yield return new Vector3Int(x,y,z);
  }
  static void Touch(int p,Vector3 v,List<int> near,HashSet<long> links,float gap){
   if(near==null)return;
