@@ -5,7 +5,7 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-/// <summary>Player builds. Every build starts from the current scene file; the city is built first when it is missing.</summary>
+/// <summary>Player builds. Every build starts from the current scene files (main scene and map parts); the city is built first when it is missing.</summary>
 public static class BuildBasdorf {
  [MenuItem("BASDORF/Собрать для Windows",priority=40)] public static void Win(){Build(BuildTarget.StandaloneWindows64,"Builds/Windows/Basdorf.exe",BuildOptions.None);}
  [MenuItem("BASDORF/Собрать для браузера (WebGL)",priority=41)] public static void Web(){Build(BuildTarget.WebGL,"Builds/Web",BuildOptions.None);}
@@ -29,11 +29,13 @@ public static class BuildBasdorf {
    if(!EditorUserBuildSettings.SwitchActiveBuildTarget(group,target))throw new InvalidOperationException("Cannot switch to "+target);
   }
   if(File.Exists(CityBuilder.ScenePath))CityBuilder.RefreshTextures();else CityBuilder.Build();
-  EditorSceneManager.OpenScene(CityBuilder.ScenePath);
+  CityBuilder.OpenAll();
   if(StaticOcclusionCulling.umbraDataSize==0)try{CityBuilder.Occlusion();}catch(Exception e){Debug.LogWarning("BASDORF: built without occlusion culling. "+e.Message);}
   // never mix with files of an older build
   string folder=target==BuildTarget.WebGL?file:Path.GetDirectoryName(file);if(Directory.Exists(folder))Directory.Delete(folder,true);Directory.CreateDirectory(folder);
-  var report=BuildPipeline.BuildPlayer(new[]{CityBuilder.ScenePath},file,target,options);
+  EditorSceneManager.OpenScene(CityBuilder.ScenePath);var scenes=CityBuilder.Scenes();
+  if(scenes.Length<2)throw new FileNotFoundException("No map parts in "+CityBuilder.PartFolder+": BASDORF -> build the map first");
+  var report=BuildPipeline.BuildPlayer(scenes,file,target,options);
   if(report.summary.result!=BuildResult.Succeeded)throw new Exception("Build failed: "+report.summary.result+", "+report.summary.totalErrors+" errors");
   Debug.Log($"BASDORF: {target} build in {folder}, {report.summary.totalSize/1048576} MB, {report.summary.totalTime.TotalMinutes:F1} min.");
  }

@@ -1,9 +1,9 @@
-# BASDORF 0.9.5: checks on every push; Windows and WebGL builds as soon as the three Unity secrets exist.
-name: BASDORF 0.9.5
+# BASDORF 0.10: checks on every push; Windows and WebGL builds as soon as the three Unity secrets exist.
+name: BASDORF 0.10
 on:
   workflow_dispatch:
   push:
-    branches: ['unity-0.9.5']
+    branches: ['alpha-0.10']
 permissions:
   contents: read
 concurrency:

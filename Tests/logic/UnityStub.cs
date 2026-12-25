@@ -6,7 +6,9 @@ namespace UnityEngine {
  public struct Vector2 {public float x,y;public Vector2(float a,float b){x=a;y=b;}public static Vector2 zero=>new Vector2();
   public static Vector2 operator+(Vector2 a,Vector2 b)=>new Vector2(a.x+b.x,a.y+b.y);public static Vector2 operator-(Vector2 a,Vector2 b)=>new Vector2(a.x-b.x,a.y-b.y);public static Vector2 operator*(Vector2 a,float k)=>new Vector2(a.x*k,a.y*k);public static Vector2 operator/(Vector2 a,float k)=>new Vector2(a.x/k,a.y/k);
   public float sqrMagnitude=>x*x+y*y;public float magnitude=>MathF.Sqrt(sqrMagnitude);public Vector2 normalized{get{float m=magnitude;return m>1e-5f?this/m:zero;}}public static float Distance(Vector2 a,Vector2 b)=>(a-b).magnitude;}
- public struct Vector2Int {public int x,y;public Vector2Int(int a,int b){x=a;y=b;}public static bool operator==(Vector2Int a,Vector2Int b)=>a.x==b.x&&a.y==b.y;public static bool operator!=(Vector2Int a,Vector2Int b)=>!(a==b);}
+ public struct Vector2Int:IEquatable<Vector2Int> {public int x,y;public Vector2Int(int a,int b){x=a;y=b;}public static bool operator==(Vector2Int a,Vector2Int b)=>a.x==b.x&&a.y==b.y;public static bool operator!=(Vector2Int a,Vector2Int b)=>!(a==b);
+  public static Vector2Int one=>new Vector2Int(1,1);public static Vector2Int operator+(Vector2Int a,Vector2Int b)=>new Vector2Int(a.x+b.x,a.y+b.y);public static Vector2Int operator-(Vector2Int a,Vector2Int b)=>new Vector2Int(a.x-b.x,a.y-b.y);public static Vector2Int operator*(Vector2Int a,int k)=>new Vector2Int(a.x*k,a.y*k);
+  public int sqrMagnitude=>x*x+y*y;public bool Equals(Vector2Int o)=>x==o.x&&y==o.y;public override bool Equals(object o)=>o is Vector2Int v&&Equals(v);public override int GetHashCode()=>x*73856093^y*19349663;public override string ToString()=>"("+x+", "+y+")";}
  public struct Vector3 {public float x,y,z;public Vector3(float a,float b,float c=0){x=a;y=b;z=c;}
   public static Vector3 zero=>new Vector3();public static Vector3 one=>new Vector3(1,1,1);public static Vector3 up=>new Vector3(0,1,0);public static Vector3 down=>new Vector3(0,-1,0);public static Vector3 right=>new Vector3(1,0,0);public static Vector3 forward=>new Vector3(0,0,1);public static Vector3 back=>new Vector3(0,0,-1);
   public static Vector3 operator+(Vector3 a,Vector3 b)=>new Vector3(a.x+b.x,a.y+b.y,a.z+b.z);public static Vector3 operator-(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.y-b.y,a.z-b.z);public static Vector3 operator-(Vector3 a)=>new Vector3(-a.x,-a.y,-a.z);
@@ -19,7 +21,7 @@ namespace UnityEngine {
  public struct Vector3Int:IEquatable<Vector3Int> {public int x,y,z;public Vector3Int(int a,int b,int c){x=a;y=b;z=c;}
   public static Vector3Int RoundToInt(Vector3 v)=>new Vector3Int((int)MathF.Round(v.x),(int)MathF.Round(v.y),(int)MathF.Round(v.z));public static Vector3Int FloorToInt(Vector3 v)=>new Vector3Int((int)MathF.Floor(v.x),(int)MathF.Floor(v.y),(int)MathF.Floor(v.z));
   public static bool operator==(Vector3Int a,Vector3Int b)=>a.Equals(b);public static bool operator!=(Vector3Int a,Vector3Int b)=>!a.Equals(b);public bool Equals(Vector3Int o)=>x==o.x&&y==o.y&&z==o.z;public override int GetHashCode()=>unchecked(x*73856093^y*19349663^z*83492791);}
- public struct Vector4 {public float x,y,z,w;public Vector4(float a,float b,float c,float d){x=a;y=b;z=c;w=d;}}
+ public struct Vector4 {public float x,y,z,w;public Vector4(float a,float b,float c,float d){x=a;y=b;z=c;w=d;}public static implicit operator Vector4(Vector3 v)=>new Vector4(v.x,v.y,v.z,0);}
  public struct Color {public float r,g,b,a;public Color(float x,float y,float z,float w=1){r=x;g=y;b=z;a=w;}public static Color white=>new Color(1,1,1);public static Color black=>new Color(0,0,0);}
  public struct Color32 {public byte r,g,b,a;public Color32(byte x,byte y,byte z,byte w){r=x;g=y;b=z;a=w;}}
  public struct Quaternion {public float x,y,z,w;public Quaternion(float a,float b,float c,float d){x=a;y=b;z=c;w=d;}public static Quaternion identity=>new Quaternion(0,0,0,1);
@@ -42,7 +44,7 @@ namespace UnityEngine {
   public GameObject():this("New"){}public GameObject(string n,params Type[] t){name=n;own=new Transform{gameObject=this};parts.Add(own);All.Add(this);}
   public T AddComponent<T>() where T:Component,new(){if(typeof(T).GetCustomAttribute<DisallowMultipleComponent>()!=null&&GetComponent<T>()!=null)throw new InvalidOperationException("second "+typeof(T).Name+" on "+name);var c=new T{gameObject=this};parts.Add(c);var m=typeof(T).GetMethod("OnEnable",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public);if(m!=null)m.Invoke(c,null);return c;}
   public T GetComponent<T>() where T:class{foreach(var c in parts)if(c is T t)return t;return null;}public T[] GetComponentsInChildren<T>(bool all=false) where T:class{var l=new List<T>();void Go(Transform t){foreach(var c in t.gameObject.parts)if(c is T q)l.Add(q);foreach(var k in t.children)Go(k);}Go(own);return l.ToArray();}
-  public void SetActive(bool b){}public void Kill(){dead=true;own.SetParent(null,false);foreach(var c in own.children.ToArray())c.gameObject.Kill();}
+  public bool activeSelf=true;public void SetActive(bool b){activeSelf=b;}public void Kill(){dead=true;own.SetParent(null,false);foreach(var c in own.children.ToArray())c.gameObject.Kill();}
   public GameObject Copy(Transform parent){var g=new GameObject(name){layer=layer,flags=flags};g.own.localPosition=own.localPosition;g.own.localRotation=own.localRotation;g.own.localScale=own.localScale;g.own.SetParent(parent,false);var map=new Dictionary<Component,Component>();
    foreach(var k in own.children)k.gameObject.Copy(g.own);
    foreach(var c in parts){if(c is Transform)continue;var n=(Component)Activator.CreateInstance(c.GetType());n.gameObject=g;foreach(var f in c.GetType().GetFields(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic))if(f.Name!="gameObject")f.SetValue(n,f.GetValue(c));for(var b=c.GetType().BaseType;b!=null&&b!=typeof(Component);b=b.BaseType)foreach(var f in b.GetFields(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.DeclaredOnly))if(f.Name!="gameObject")f.SetValue(n,f.GetValue(c));g.parts.Add(n);
@@ -71,18 +73,20 @@ namespace UnityEngine {
  public enum LightType{Spot,Directional,Point}public enum LightShadows{None,Hard,Soft}public class Light:Behaviour {public LightType type;public Color color;public float intensity,shadowStrength,shadowBias,shadowNormalBias;public LightShadows shadows;}
  public class Camera:Behaviour {public static Camera main;public float fieldOfView,farClipPlane,nearClipPlane;public bool allowHDR,allowMSAA;public RenderTexture targetTexture;public void Render(){}}
  public class Shader:Object {public bool isSupported=true;public static Shader Find(string n)=>Directory.GetFiles("Assets/Shaders","*.shader").Any(f=>File.ReadAllText(f).Contains("Shader \""+n+"\""))?new Shader{name=n}:null;public static int PropertyToID(string s)=>s.GetHashCode();public static void SetGlobalTexture(int i,Texture t){}public static void SetGlobalFloat(int i,float f){}public static void SetGlobalFloat(string i,float f){}}
- public class Material:Object {public Shader shader;public bool enableInstancing;public HashSet<string> set=new HashSet<string>();string text;public Material(Shader s){shader=s;text=Directory.GetFiles("Assets/Shaders","*.shader").Select(File.ReadAllText).First(t=>t.Contains("Shader \""+s.name+"\""));}public bool HasProperty(string p)=>text.Contains("]"+p+"(")||text.Contains(" "+p+"(\"");public void SetTexture(string p,Texture t){if(!t)throw new ArgumentException(name+p);set.Add(p);}}
- public class MaterialPropertyBlock {public void SetVector(int i,Vector4 v){}public void SetVectorArray(int i,Vector4[] v){}}
+ public class Material:Object {public Shader shader;public bool enableInstancing;public HashSet<string> set=new HashSet<string>();string text;public Material(Shader s){shader=s;text=Directory.GetFiles("Assets/Shaders","*.shader").Select(File.ReadAllText).First(t=>t.Contains("Shader \""+s.name+"\""));}public bool HasProperty(string p)=>text.Contains("]"+p+"(")||text.Contains(" "+p+"(\"");public void SetTexture(string p,Texture t){if(!t)throw new ArgumentException(name+p);set.Add(p);}public void SetVector(string p,Vector4 v){if(!HasProperty(p))throw new ArgumentException(name+p);}}
+ public class MaterialPropertyBlock {public void SetTexture(int i,Texture t){}public void SetVector(int i,Vector4 v){}public void SetVectorArray(int i,Vector4[] v){}}
  public enum TextureWrapMode{Repeat,Clamp}public enum FilterMode{Point,Bilinear,Trilinear}public enum TextureFormat{RGB24,RGBA32,BC7}
  public class Texture:Object {public int width=4,height=4,mipmapCount=1,anisoLevel;public TextureWrapMode wrapMode;public FilterMode filterMode;}
  public class Texture2D:Texture {public TextureFormat format;public Texture2D(){}public Texture2D(int w,int h,TextureFormat f,bool m){}public byte[] GetPixelData<T>(int m)=>new byte[64];public void ReadPixels(Rect r,int x,int y){}public void Apply(){}public byte[] EncodeToPNG()=>null;}
  public class Texture2DArray:Texture {public TextureFormat format;public Texture2DArray(int w,int h,int d,TextureFormat f,int m,bool l){width=w;height=h;format=f;}public void SetPixelData(byte[] a,int m,int i){}public void Apply(bool a,bool b){}}
- public struct Rect {public Rect(float a,float b,float c,float d){}}public enum RenderTextureFormat{ARGB32}public enum RenderTextureReadWrite{sRGB}public class RenderTexture:Texture {public int antiAliasing;public static RenderTexture active;public RenderTexture(int w,int h,int d,RenderTextureFormat f,RenderTextureReadWrite r){}public void Release(){}}
+ public struct Rect {public float x,y,width,height;public Rect(float a,float b,float c,float d){x=a;y=b;width=c;height=d;}public float xMin=>x;public float yMin=>y;public float xMax=>x+width;public float yMax=>y+height;}public enum RenderTextureFormat{ARGB32}public enum RenderTextureReadWrite{sRGB}public class RenderTexture:Texture {public int antiAliasing;public static RenderTexture active;public RenderTexture(int w,int h,int d,RenderTextureFormat f,RenderTextureReadWrite r){}public void Release(){}}
  public class TextAsset:Object {public byte[] bytes;}public struct RaycastHit {public Vector3 normal,point;}public enum QueryTriggerInteraction{Ignore}
  public static class Physics {public static bool Raycast(Vector3 a,Vector3 b,out RaycastHit h,float d,int m,QueryTriggerInteraction q){h=new RaycastHit();return false;}
   public static Collider[] OverlapCapsule(Vector3 a,Vector3 b,float r,int mask){var o=new List<Collider>();foreach(var g in GameObject.All)if(!g.dead&&(1<<g.layer&mask)!=0)foreach(var c in g.parts)if(c is CapsuleCollider||c is BoxCollider){var q=((Collider)c).bounds;if(q.min.x<a.x+r&&q.max.x>a.x-r&&q.min.z<a.z+r&&q.max.z>a.z-r&&q.min.y<b.y&&q.max.y>a.y)o.Add((Collider)c);}return o.ToArray();}}
  public static class RenderSettings {public static Light sun;public static Material skybox;public static bool fog;public static Rendering.AmbientMode ambientMode;public static Color ambientLight;}
- public static class QualitySettings {public static float lodBias=1,shadowDistance=100;}public static class Application {public static bool isBatchMode=true;public static string unityVersion="logic test";}
+ public static class QualitySettings {public static float lodBias=1,shadowDistance=100;}public enum ThreadPriority{Low,BelowNormal,Normal,High}public class AsyncOperation {public Func<bool> done;public bool isDone=>done==null||done();}public static class Resources {public static AsyncOperation UnloadUnusedAssets()=>new AsyncOperation();}
+ public static class Time {public static float unscaledTime,unscaledDeltaTime=.02f,deltaTime=.02f,time;}
+ public static class Application {public static bool isPlaying;public static ThreadPriority backgroundLoadingPriority;public static bool isBatchMode=true;public static string unityVersion="logic test";}
  public static class Debug {public static void Log(object o)=>Console.WriteLine(o);public static void LogWarning(object o)=>Console.WriteLine("WARNING "+o);}
  public struct Plane {}public static class GeometryUtility {public static void CalculateFrustumPlanes(Camera c,Plane[] p){}public static bool TestPlanesAABB(Plane[] p,Bounds b)=>true;}
  public struct RenderParams {public RenderParams(Material m){worldBounds=new Bounds();matProps=null;receiveShadows=false;layer=0;shadowCastingMode=0;}public Bounds worldBounds;public MaterialPropertyBlock matProps;public bool receiveShadows;public int layer;public Rendering.ShadowCastingMode shadowCastingMode;}public static class Graphics {public static void RenderMeshInstanced(RenderParams r,Mesh m,int s,Matrix4x4[] a,int n){}}
@@ -112,9 +116,20 @@ namespace UnityEditor {
  public static class EditorGUILayout {public class HorizontalScope:IDisposable {public void Dispose(){}}public static void HelpBox(string s,MessageType t){}public static string TextField(string a,string b)=>b;public static Vector2 BeginScrollView(Vector2 v)=>v;public static void EndScrollView(){}}
  public static class Selection {public static GameObject activeGameObject;}public class SceneView:Object {public static SceneView lastActiveSceneView;public void LookAt(Vector3 a,Quaternion b,float c){}}
 }
-namespace UnityEditor.SceneManagement {
- public struct Scene {}public enum NewSceneSetup{EmptyScene}public enum NewSceneMode{Single}public enum OpenSceneMode{Single}
- public static class EditorSceneManager {public static Scene NewScene(NewSceneSetup a,NewSceneMode b)=>new Scene();public static bool SaveCurrentModifiedScenesIfUserWantsTo()=>true;public static Scene OpenScene(string s,OpenSceneMode m=OpenSceneMode.Single)=>new Scene();public static bool MarkSceneDirty(Scene s)=>true;public static bool SaveScene(Scene s,string p="")=>true;}
+namespace UnityEngine.SceneManagement {
+ public struct Scene {public string path;public bool isLoaded=>path!=null&&SceneManager.Loaded.Contains(path);}public enum LoadSceneMode{Single,Additive}
+ /// <summary>Loads a scene after a few steps, counts what is loaded and refuses doubles.</summary>
+ public class SceneManager {
+  public static readonly HashSet<string> Loaded=new HashSet<string>();public static int Step,Most;
+  public static Scene GetSceneByName(string p)=>new Scene{path=p};public static bool SetActiveScene(Scene s)=>true;
+  public static AsyncOperation LoadSceneAsync(string p,LoadSceneMode m){int at=Step+3;if(!Loaded.Add(p))throw new InvalidOperationException("loaded twice "+p);Most=Math.Max(Most,Loaded.Count);return new AsyncOperation{done=()=>Step>=at};}
+  public static AsyncOperation UnloadSceneAsync(string p){int at=Step+2;if(!Loaded.Remove(p))throw new InvalidOperationException("not loaded "+p);return new AsyncOperation{done=()=>Step>=at};}
+ }
 }
-public static class BasdorfImport {public const string Folder="Assets/Data/Textures/";}
-public static class Basdorf {public static int Quality=>1;}
+namespace UnityEditor.SceneManagement {
+ using UnityEngine.SceneManagement;
+ public enum NewSceneSetup{EmptyScene}public enum NewSceneMode{Single,Additive}public enum OpenSceneMode{Single,Additive}
+ public class EditorSceneManager:SceneManager {public static readonly List<string> Saved=new List<string>();public static bool CloseScene(Scene s,bool remove)=>true;public static bool SaveOpenScenes()=>true;public static void MarkAllScenesDirty(){}public static Scene NewScene(NewSceneSetup a,NewSceneMode b)=>new Scene();public static bool SaveCurrentModifiedScenesIfUserWantsTo()=>true;public static Scene OpenScene(string s,OpenSceneMode m=OpenSceneMode.Single)=>new Scene();public static bool MarkSceneDirty(Scene s)=>true;public static bool SaveScene(Scene s,string p=""){Saved.Add(p);return true;}}
+}
+public static class BasdorfImport {public const string Folder="Assets/Data/Textures/",Zones="Assets/Data/Zones/";}
+public static class Basdorf {public static int Quality=1;}

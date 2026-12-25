@@ -2,11 +2,11 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Import rules for Assets/Data/Textures: mip maps, anisotropic filter, streaming and formats per platform.</summary>
+/// <summary>Import rules for Assets/Data/Textures and the pictures of the zones in Assets/Data/Zones: mip maps, anisotropic filter, streaming and formats per platform.</summary>
 public sealed class BasdorfImport : AssetPostprocessor {
- public const string Folder="Assets/Data/Textures/";
+ public const string Folder="Assets/Data/Textures/",Zones="Assets/Data/Zones/";
  void OnPreprocessTexture(){
-  if(!assetPath.StartsWith(Folder))return;
+  if(!assetPath.StartsWith(Folder)&&!assetPath.StartsWith(Zones))return;
   var t=(TextureImporter)assetImporter;string n=Path.GetFileNameWithoutExtension(assetPath);
   bool tile=n.StartsWith("tile_"),relief=n.StartsWith("relief_"),atlas=n.StartsWith("atlas_"),classes=n.StartsWith("classes_");
   bool numbers=relief||classes||n=="noise"||n=="leaf_normals"||n=="tree_normals";

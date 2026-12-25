@@ -5,19 +5,24 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 using Object=UnityEngine.Object;
 
 /// <summary>
-/// Builds the editable city scene from Assets/Data. Every house, sign, fence, lamp, tree and car becomes one GameObject with
+/// Builds the editable city from Assets/Data/Zones: a main scene with sky, player, car, plants and the light versions of all parts, and one scene
+/// for every part of 153.6 x 153.6 m that is loaded around the player. Every house, sign, fence, lamp, tree and car becomes one GameObject with
 /// its own LOD group and its own colliders: moving or deleting it moves or deletes its physics as well.
+/// A new zone needs only its folder Assets/Data/Zones/east_north: all zones share one grid of parts and one set of materials.
 /// </summary>
 public static class CityBuilder {
- public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="0.9.5";
+ public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="0.10.0",PartFolder="Assets/Scenes/Parts";
  const float Fov=61;
 
  sealed class Materials {public Material town,props,decals,cutouts,ground,foliage,cards,grass,sky;}
- static WorldData w;static Materials mat;static Transform root;
+ static WorldData w;static Materials mat;static Transform root;      // root: main scene or the part that is being filled
+ static Vector2Int zone;static string bagFolder;static Vector3 Origin=>new Vector3(zone.x*2*WorldData.E,0,zone.y*2*WorldData.E);
  static readonly Dictionary<string,Transform> groups=new Dictionary<string,Transform>();
+ static readonly Dictionary<string,Mesh> meshes=new Dictionary<string,Mesh>();static readonly Dictionary<string,GameObject> prefabs=new Dictionary<string,GameObject>();
 
  [InitializeOnLoadMethod]
  static void FirstStart(){
@@ -33,29 +38,60 @@ public static class CityBuilder {
   if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())Build();
  }
  [MenuItem("BASDORF/Открыть сцену",priority=20)]
- public static void Open(){if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())EditorSceneManager.OpenScene(ScenePath);}
+ public static void Open(){if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())OpenAll();}
+ /// <summary>Main scene first, then all parts.</summary>
+ public static string[] Scenes(){
+  var o=new List<string>{ScenePath};if(Directory.Exists(PartFolder))foreach(var f in Directory.GetFiles(PartFolder,"*.unity"))o.Add(f.Replace('\\','/'));o.Sort(1,o.Count-1,StringComparer.Ordinal);return o.ToArray();
+ }
+ /// <summary>Main scene and all parts side by side, for editing and checking.</summary>
+ public static Scene OpenAll(){
+  var main=EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);
+  foreach(var f in Scenes())if(f!=ScenePath)EditorSceneManager.OpenScene(f,OpenSceneMode.Additive);
+  return main;
+ }
 
  public static void Build(){
   var clock=System.Diagnostics.Stopwatch.StartNew();
   try{
    Progress("Читаем карту",.02f);
    var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-   w=WorldData.Load(File.ReadAllBytes(Data+"/world.bytes"));groups.Clear();
+   groups.Clear();meshes.Clear();prefabs.Clear();sharedStacks=null;
    if(AssetDatabase.IsValidFolder(Out))AssetDatabase.DeleteAsset(Out);
-   Directory.CreateDirectory(Out+"/Meshes");Directory.CreateDirectory(Out+"/Prefabs");Directory.CreateDirectory("Assets/Scenes");AssetDatabase.Refresh();
-   Progress("Готовим материалы",.06f);mat=MakeMaterials();
-   root=new GameObject("BASDORF map").transform;var map=root.gameObject.AddComponent<BasdorfMap>();map.version=Version;
-   MakeSky(map);
-   int objects=MakeCells(),plants=MakePlants();
-   Progress("Ставим деревья, фонари и машины",.75f);int models=MakeModels();
-   MakeActors(map);
-   map.picture=Picture("map.jpg");map.surface=AssetDatabase.LoadAssetAtPath<TextAsset>(Data+"/surface.bytes");
-   map.heights=Bytes("heights",w.HeightBytes());map.playerStart=w.playerStart;map.carStart=w.carStart;
+   Directory.CreateDirectory(Out+"/Meshes");Directory.CreateDirectory(Out+"/Prefabs");if(Directory.Exists(PartFolder))AssetDatabase.DeleteAsset(PartFolder);Directory.CreateDirectory(PartFolder);AssetDatabase.Refresh();
+   root=new GameObject("BASDORF map").transform;var main=root;var map=root.gameObject.AddComponent<BasdorfMap>();map.version=Version;map.streamer=root.gameObject.AddComponent<PartStreamer>();
+   var folders=ZoneFolders();int objects=0,plants=0,models=0;var zones=new List<BasdorfMap.Zone>();var limits=new List<Rect>();var names=new List<BasdorfMap.Name>();var scenes=new List<EditorBuildSettingsScene>{new EditorBuildSettingsScene(ScenePath,true)};
+   var field=MakeField();
+   for(int z=0;z<folders.Count;z++){
+    zone=folders[z];string folder=ZoneFolder(zone);Progress("Читаем карту "+zone,.03f);w=WorldData.Load(File.ReadAllBytes(folder+"/world.bytes"));
+    Progress("Готовим материалы",.06f);mat=MakeMaterials(folder,z==0?"":" "+zone.x+" "+zone.y);
+    if(z==0){MakeSky(map);MakeActors(map);map.playerStart=w.playerStart;map.carStart=w.carStart;if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Cannot save "+ScenePath);}
+    zones.Add(new BasdorfMap.Zone{index=zone,picture=AssetDatabase.LoadAssetAtPath<Texture2D>(folder+"/map.jpg"),ground=AssetDatabase.LoadAssetAtPath<Texture2D>(folder+"/ground_colour.jpg"),surface=AssetDatabase.LoadAssetAtPath<TextAsset>(folder+"/surface.bytes"),heights=Bytes("heights_"+zone.x+"_"+zone.y,w.HeightBytes())});
+    limits.Add(new Rect(Origin.x-505,Origin.z-505,1010,1010));foreach(var q in w.streets)names.Add(new BasdorfMap.Name{text=q.name,at=q.at+new Vector2(Origin.x,Origin.z),turn=q.turn});
+    plants+=MakePlants(field);MakeFar(map,main);Colliders();
+    for(int i=0;i<WorldData.Parts*WorldData.Parts;i++){
+     var p=new Vector2Int(i/WorldData.Parts,i%WorldData.Parts);Progress("Рельеф, дома и деревья, участок "+(i+1)+" из 64",.1f+.8f*i/64);
+     var index=zone*WorldData.Parts+p-Vector2Int.one*(WorldData.Parts/2);string path=PartFolder+"/part_"+index.x+"_"+index.y+".unity";
+     var part=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);SceneManager.SetActiveScene(part);
+     root=new GameObject("Участок "+index.x+" "+index.y).transform;root.position=Origin;groups.Clear();bagFolder=index.x+"_"+index.y;
+     objects+=MakeCells(p);models+=MakeModels(p);
+     if(!EditorSceneManager.SaveScene(part,path))throw new IOException("Cannot save "+path);
+     SceneManager.SetActiveScene(scene);EditorSceneManager.CloseScene(part,true);root=main;groups.Clear();
+     map.streamer.parts.Find(q=>q.index==index).scene=path;scenes.Add(new EditorBuildSettingsScene(path,true));
+    }
+   }
+   FinishField(field);map.zones=zones.ToArray();map.limits=limits.ToArray();map.streets=names.ToArray();
    Progress("Сохраняем сцену",.95f);AssetDatabase.SaveAssets();EditorSceneManager.MarkSceneDirty(scene);
    if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Cannot save "+ScenePath);
-   EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
+   EditorBuildSettings.scenes=scenes.ToArray();
    Debug.Log($"BASDORF: {objects} objects, {models} trees, lamps and cars, {plants} shrubs and hedge pieces built in {clock.Elapsed.TotalSeconds:F0} s.");
   }finally{EditorUtility.ClearProgressBar();w=null;}
+ }
+ static string ZoneFolder(Vector2Int z)=>Data+"/Zones/"+z.x+"_"+z.y;
+ /// <summary>Zones that have data, the start zone (0,0) first.</summary>
+ static List<Vector2Int> ZoneFolders(){
+  var o=new List<Vector2Int>();
+  foreach(var d in Directory.GetDirectories(Data+"/Zones")){var q=Path.GetFileName(d).Split('_');if(q.Length==2&&int.TryParse(q[0],out int x)&&int.TryParse(q[1],out int y)&&File.Exists(d+"/world.bytes"))o.Add(new Vector2Int(x,y));}
+  o.Sort((a,b)=>a.sqrMagnitude!=b.sqrMagnitude?a.sqrMagnitude-b.sqrMagnitude:a.x!=b.x?a.x-b.x:a.y-b.y);if(o.Count==0)throw new FileNotFoundException(Data+"/Zones/*/world.bytes");return o;
  }
  static void Progress(string text,float share){if(!Application.isBatchMode)EditorUtility.DisplayProgressBar("BASDORF",text,share);else Debug.Log("BASDORF: "+text);}
 
@@ -86,20 +122,26 @@ public static class CityBuilder {
   if(!AssetDatabase.IsValidFolder(Out))return;
   Stack("albedo","tile_",false,TextureWrapMode.Repeat,8);Stack("relief","relief_",true,TextureWrapMode.Repeat,8);Stack("atlas","atlas_",false,TextureWrapMode.Clamp,4);AssetDatabase.SaveAssets();
  }
- static Materials MakeMaterials(){
-  var albedo=Stack("albedo","tile_",false,TextureWrapMode.Repeat,8);var relief=Stack("relief","relief_",true,TextureWrapMode.Repeat,8);var atlas=Stack("atlas","atlas_",false,TextureWrapMode.Clamp,4);
+ /// <summary>Materials of one zone: the ground and roof photos and the surface maps belong to the zone, everything else is shared.</summary>
+ static Materials MakeMaterials(string folder,string tag){
+  Texture2D Own(string file)=>AssetDatabase.LoadAssetAtPath<Texture2D>(folder+"/"+file)??throw new FileNotFoundException(folder+"/"+file);
+  if(tag.Length>0&&sharedStacks==null)throw new InvalidDataException("the first zone makes the shared textures");
+  if(sharedStacks==null)sharedStacks=new[]{Stack("albedo","tile_",false,TextureWrapMode.Repeat,8),Stack("relief","relief_",true,TextureWrapMode.Repeat,8),Stack("atlas","atlas_",false,TextureWrapMode.Clamp,4)};
+  Texture2DArray albedo=sharedStacks[0],relief=sharedStacks[1],atlas=sharedStacks[2];
   Material Make(string name,string shader,bool instanced){
    var s=Shader.Find(shader);if(!s)throw new MissingReferenceException("Shader "+shader+" is missing");
-   var m=new Material(s){name=name,enableInstancing=instanced};
+   var m=new Material(s){name=name+tag,enableInstancing=instanced};
    void Tex(string p,Texture t){if(m.HasProperty(p))m.SetTexture(p,t);}
-   Tex("_Albedo",albedo);Tex("_Relief",relief);Tex("_Atlas",atlas);Tex("_RoofColour",Picture("roof_colour.jpg"));Tex("_GroundColour",Picture("ground_colour.jpg"));
-   Tex("_Classes1",Picture("classes_1.png"));Tex("_Classes2",Picture("classes_2.png"));Tex("_Noise",Picture("noise.png"));Tex("_SkyMap",Picture("sky.png"));
+   Tex("_Albedo",albedo);Tex("_Relief",relief);Tex("_Atlas",atlas);Tex("_RoofColour",Own("roof_colour.jpg"));Tex("_GroundColour",Own("ground_colour.jpg"));
+   if(m.HasProperty("_ZoneAt"))m.SetVector("_ZoneAt",Origin);
+   Tex("_Classes1",Own("classes_1.png"));Tex("_Classes2",Own("classes_2.png"));Tex("_Noise",Picture("noise.png"));Tex("_SkyMap",Picture("sky.png"));
    Tex("_Leaves",Picture("leaves.png"));Tex("_LeafNormals",Picture("leaf_normals.png"));Tex("_Trees",Picture("trees.png"));Tex("_TreeNormals",Picture("tree_normals.png"));
-   AssetDatabase.CreateAsset(m,Out+"/"+name+".mat");return m;
+   AssetDatabase.CreateAsset(m,Out+"/"+name+tag+".mat");return m;
   }
   return new Materials{town=Make("Town","Basdorf/Town",false),props=Make("Props","Basdorf/Town",true),decals=Make("Decals","Basdorf/Town Decals",false),cutouts=Make("Cutouts","Basdorf/Town Cutouts",false),
    ground=Make("Ground","Basdorf/Ground",false),foliage=Make("Foliage","Basdorf/Foliage",true),cards=Make("Tree Cards","Basdorf/Tree Cards",true),grass=Make("Grass","Basdorf/Grass",true),sky=Make("Sky","Basdorf/Sky",false)};
  }
+ static Texture2DArray[] sharedStacks;
  static void MakeSky(BasdorfMap map){
   var sun=new GameObject("Sun").AddComponent<Light>();sun.transform.SetParent(root,false);sun.transform.rotation=Quaternion.Euler(42,53,0);sun.type=LightType.Directional;
   sun.color=Color.white;sun.intensity=1;sun.shadows=LightShadows.Soft;sun.shadowStrength=1;sun.shadowBias=.03f;sun.shadowNormalBias=.30f;map.sun=sun;
@@ -124,13 +166,13 @@ public static class CityBuilder {
  static float Relative(float size,float distance)=>Mathf.Clamp(size/(2*distance*Mathf.Tan(Fov*.5f*Mathf.Deg2Rad)),.0005f,.95f);
  static float Largest(Bounds b)=>Mathf.Max(b.size.x,b.size.y,b.size.z);
 
- static int MakeCells(){
+ static int MakeCells(Vector2Int only){
   int made=0;var parts=new List<int>();var byCell=new List<WorldData.Item>[w.cells.Count];
   foreach(var o in w.items)if(o.cell>=0)(byCell[o.cell]??(byCell[o.cell]=new List<WorldData.Item>())).Add(o);
   var ground=Group("Рельеф и дороги");
   for(int c=0;c<w.cells.Count;c++){
-   if(c%24==0)Progress("Рельеф, дороги, здания",.1f+.6f*c/w.cells.Count);
-   var cell=w.cells[c];string bag=$"{Out}/Meshes/cell_{c/WorldData.Cells:00}_{c%WorldData.Cells:00}.asset";Object owner=null;
+   if(WorldData.PartOf(c)!=only)continue;
+   var cell=w.cells[c];string bag=$"{Out}/Meshes/part_{bagFolder}_{c%WorldData.Cells%3+c/WorldData.Cells%3*3}.asset";Object owner=null;
    void Keep(Mesh m){if(owner==null){AssetDatabase.CreateAsset(m,bag);owner=m;}else AssetDatabase.AddObjectToAsset(m,owner);}
    var land=w.GroundMesh(cell);
    if(land){
@@ -145,7 +187,7 @@ public static class CityBuilder {
  }
  static void MakeObject(WorldData.Item o,List<int> parts,Action<Mesh> keep){
   var pivot=new Vector3(o.center.x,w.Height(o.center.x,o.center.z),o.center.z);
-  var go=new GameObject(o.name){layer=BasdorfMap.Layer};go.transform.SetParent(Group(o.kind),false);go.transform.position=pivot;
+  var go=new GameObject(o.name){layer=BasdorfMap.Layer};go.transform.SetParent(Group(o.kind),false);go.transform.localPosition=pivot;
   var info=go.AddComponent<MapObject>();info.kind=o.kind;info.source=o.source;info.verified=o.verified;
   bool occluder=o.kind=="building"||o.kind=="structure",two=o.count[1]>0&&o.count[0]+o.count[2]+o.count[3]>0;
   Material[] Mats(){var m=new Material[parts.Count];for(int i=0;i<m.Length;i++)m[i]=parts[i]==0?mat.town:parts[i]==1?mat.decals:mat.cutouts;return m;}
@@ -175,34 +217,64 @@ public static class CityBuilder {
  // ---- shrubs, hedges, sleepers: drawn in batches by PlantField
  static bool Batched(WorldData.Model m)=>m.number>0&&!m.tree&&!m.name.StartsWith("lamp")&&!m.name.StartsWith("car_");
  static Mesh ModelMesh(WorldData.Model m,int lod){
-  var mesh=w.ModelMesh(m,lod);string path=Out+"/Meshes/"+m.name+(lod>0?"_"+lod:"")+".asset";AssetDatabase.CreateAsset(mesh,path);return mesh;
+  string name=m.name+(lod>0?"_"+lod:"");if(meshes.TryGetValue(name,out var mesh))return mesh;
+  mesh=w.ModelMesh(m,lod);AssetDatabase.CreateAsset(mesh,Out+"/Meshes/"+name+".asset");return meshes[name]=mesh;
  }
  static TextAsset Bytes(string name,byte[] data){
   string path=Out+"/"+name+".bytes";File.WriteAllBytes(path,data);AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);return AssetDatabase.LoadAssetAtPath<TextAsset>(path);
  }
- static int MakePlants(){
-  Progress("Кусты и живые изгороди",.72f);
-  var go=new GameObject("Кусты, изгороди, трава"){layer=BasdorfMap.Layer};go.transform.SetParent(root,false);var field=go.AddComponent<PlantField>();int n=0;var list=new List<WorldData.Model>();
+ static readonly List<byte[]> plantBytes=new List<byte[]>();
+ static PlantField MakeField(){
+  var go=new GameObject("Кусты, изгороди, трава"){layer=BasdorfMap.Layer};go.transform.SetParent(root,false);plantBytes.Clear();return go.AddComponent<PlantField>();
+ }
+ static int MakePlants(PlantField field){
+  Progress("Кусты и живые изгороди",.08f);int n=0,row=0;foreach(var b in plantBytes)n+=b.Length/44;int before=n,shown=0;
+  void Add(WorldData.Model m,PlantField.Kind k){k.first=n;k.count=m.number;field.kinds.Add(k);plantBytes.Add(w.InstanceBytes(m,Origin));n+=m.number;}
   foreach(var m in w.models){
+   int number=m.tree?row++:0;if(m.number==0)continue;
+   if(m.tree){Add(m,new PlantField.Kind{name=m.name+" card",card=true,distances=new[]{1600f},material=mat.cards,lods=new[]{Card(m,number)}});continue;}
    if(!Batched(m))continue;
-   var k=new PlantField.Kind{name=m.name,first=n,count=m.number,distances=m.dist,material=m.leaf?mat.foliage:mat.props,shadows=m.leaf,lods=new Mesh[m.start.Length]};
-   for(int l=0;l<k.lods.Length;l++)k.lods[l]=ModelMesh(m,l);
-   field.kinds.Add(k);list.Add(m);n+=m.number;
+   var k=new PlantField.Kind{name=m.name,distances=m.dist,material=m.leaf?mat.foliage:mat.props,shadows=m.leaf,lods=new Mesh[m.start.Length]};
+   for(int l=0;l<k.lods.Length;l++)k.lods[l]=ModelMesh(m,l);Add(m,k);shown+=m.number;
   }
-  field.instances=Bytes("plants",w.InstanceBytes(list));field.grassMaterial=mat.grass;field.grass=new Mesh[3];
-  foreach(var m in w.models){int i=Array.IndexOf(new[]{"grass1","grass2","weed1"},m.name);if(i>=0)field.grass[i]=ModelMesh(m,0);}
-  return n;
+  if(field.grass==null||field.grass.Length<3){
+   field.grassMaterial=mat.grass;field.grass=new Mesh[3];foreach(var m in w.models){int i=Array.IndexOf(new[]{"grass1","grass2","weed1"},m.name);if(i>=0)field.grass[i]=ModelMesh(m,0);}
+  }
+  return n>before?shown:0;
+ }
+ static void FinishField(PlantField field){
+  int n=0;foreach(var b in plantBytes)n+=b.Length;var all=new byte[n];n=0;foreach(var b in plantBytes){Buffer.BlockCopy(b,0,all,n,b.Length);n+=b.Length;}field.instances=Bytes("plants",all);plantBytes.Clear();
+ }
+
+ // ---- light version of every part in the main scene
+ static void MakeFar(BasdorfMap map,Transform parent){
+  var holder=new GameObject("Дальний вид "+zone.x+" "+zone.y).transform;holder.SetParent(parent,false);holder.position=Origin;var used=new List<int>();var lists=new List<WorldData.Item>[64];
+  foreach(var o in w.items)if(o.cell>=0){var p=WorldData.PartOf(o.cell);int i=p.x*WorldData.Parts+p.y;(lists[i]??(lists[i]=new List<WorldData.Item>())).Add(o);}
+  string bag=Out+"/Meshes/far_"+zone.x+"_"+zone.y+".asset";Object owner=null;void Keep(Mesh m){if(owner==null){AssetDatabase.CreateAsset(m,bag);owner=m;}else AssetDatabase.AddObjectToAsset(m,owner);}
+  for(int i=0;i<64;i++){
+   var p=new Vector2Int(i/WorldData.Parts,i%WorldData.Parts);var at=WorldData.PartCenter(p);var index=zone*WorldData.Parts+p-Vector2Int.one*(WorldData.Parts/2);
+   var go=new GameObject(index.x+" "+index.y){layer=BasdorfMap.Layer};go.transform.SetParent(holder,false);go.transform.localPosition=at;
+   var land=w.FarGround(p,at);land.name="Far ground "+index;Keep(land);var g=new GameObject("Рельеф"){layer=BasdorfMap.Layer};g.transform.SetParent(go.transform,false);Show(g,land,mat.ground).shadowCastingMode=ShadowCastingMode.Off;
+   if(lists[i]!=null){
+    var mesh=w.FarMesh(lists[i],at,used);
+    if(mesh){mesh.name="Far "+index;Keep(mesh);var h=new GameObject("Здания"){layer=BasdorfMap.Layer};h.transform.SetParent(go.transform,false);var m=new Material[used.Count];for(int k=0;k<m.Length;k++)m[k]=used[k]==0?mat.town:mat.decals;Show(h,mesh,m);}
+   }
+   go.SetActive(false);                                    // shown in Play mode while the scene of the part is not loaded
+   map.streamer.parts.Add(new PartStreamer.Part{index=index,far=go});
+  }
  }
 
  // ---- trees, lamps, cars as prefabs
  static readonly Dictionary<string,string> ModelGroups=new Dictionary<string,string>{{"lamp","Фонари"},{"car_","Припаркованные машины"}};
  static Mesh Card(WorldData.Model m,int row){
-  var mesh=new Mesh{name=m.name+" card"};float t=m.height+.4f;var size=new Vector2(m.width,t);var r=new Vector2(.4f,row);
+  if(meshes.TryGetValue(m.name+" card",out var mesh))return mesh;
+  mesh=meshes[m.name+" card"]=new Mesh{name=m.name+" card"};float t=m.height+.4f;var size=new Vector2(m.width,t);var r=new Vector2(.4f,row);
   mesh.SetVertices(new List<Vector3>{new Vector3(-1,0,0),new Vector3(-1,1,0),new Vector3(1,1,0),new Vector3(1,0,0)});
   mesh.SetUVs(0,new List<Vector2>{size,size,size,size});mesh.SetUVs(1,new List<Vector2>{r,r,r,r});mesh.SetTriangles(new[]{0,1,2,0,2,3},0);
   mesh.bounds=new Bounds(new Vector3(0,m.height*.5f,0),new Vector3(m.width*2,t*1.05f,m.width*2));AssetDatabase.CreateAsset(mesh,Out+"/Meshes/"+m.name+"_card.asset");return mesh;
  }
  static GameObject Prefab(WorldData.Model m,int row){
+  if(prefabs.TryGetValue(m.name,out var made))return made;
   var g=new GameObject(m.name){layer=BasdorfMap.Layer};float size=Mathf.Max(m.height,m.width*2);var lods=new List<LOD>();int meshes=m.start.Length,levels=meshes+(m.tree?1:0);
   for(int l=0;l<levels;l++){
    var c=new GameObject("LOD"+l){layer=BasdorfMap.Layer};c.transform.SetParent(g.transform,false);
@@ -212,38 +284,51 @@ public static class CityBuilder {
   var group=g.AddComponent<LODGroup>();group.fadeMode=LODFadeMode.CrossFade;group.animateCrossFading=true;group.SetLODs(lods.ToArray());group.RecalculateBounds();
   g.AddComponent<Paint>();var info=g.AddComponent<MapObject>();info.kind=m.tree?"tree":m.name.StartsWith("lamp")?"lamp":"car";info.verified=false;
   info.source=m.tree?"Position and height: surface model and aerial photo 2026 (LGB), species estimated":m.name.StartsWith("lamp")?"OpenStreetMap, aerial photo 2026 (LGB)":"Aerial photo 2026 (LGB), type generic";
-  var saved=PrefabUtility.SaveAsPrefabAsset(g,Out+"/Prefabs/"+m.name+".prefab");Object.DestroyImmediate(g);return saved;
+  var saved=PrefabUtility.SaveAsPrefabAsset(g,Out+"/Prefabs/"+m.name+".prefab");Object.DestroyImmediate(g);return prefabs[m.name]=saved;
  }
- static int MakeModels(){
-  // colliders of trees and cars are listed separately in the map file: look them up by position
-  long Key(float x,float z)=>(long)Mathf.FloorToInt(x)*100000+Mathf.FloorToInt(z);
-  var posts=new Dictionary<long,List<int>>();var boxes=new Dictionary<long,List<int>>();var used=new HashSet<int>();var usedBox=new HashSet<int>();
+ // colliders of trees and cars are listed separately in the map file: look them up by position
+ static readonly Dictionary<long,List<int>> posts=new Dictionary<long,List<int>>(),boxes=new Dictionary<long,List<int>>();static readonly HashSet<int> used=new HashSet<int>(),usedBox=new HashSet<int>();
+ static readonly Dictionary<int,int> solidOf=new Dictionary<int,int>();      // number of a tree, lamp or car -> its post or box
+ static long Key(float x,float z)=>(long)Mathf.FloorToInt(x)*100000+Mathf.FloorToInt(z);
+ static void Colliders(){
+  posts.Clear();boxes.Clear();used.Clear();usedBox.Clear();
   void Put(Dictionary<long,List<int>> d,float x,float z,int i){long k=Key(x,z);if(!d.TryGetValue(k,out var l))d[k]=l=new List<int>();l.Add(i);}
   foreach(var o in w.items)if(o.cell<0){
    for(int i=o.cyl;i<o.cyl+o.cylN;i++)Put(posts,w.cylinders[i*5],w.cylinders[i*5+1],i);
    for(int i=o.box;i<o.box+o.boxN;i++)Put(boxes,w.boxes[i*7],w.boxes[i*7+2],i);
   }
-  int Find(Dictionary<long,List<int>> d,Vector3 p,float reach,Func<int,Vector2> at){
-   int best=-1;float r=reach*reach,b=r;int n=Mathf.CeilToInt(reach);
-   for(int i=-n;i<=n;i++)for(int j=-n;j<=n;j++)if(d.TryGetValue(Key(p.x+i,p.z+j),out var l))foreach(int k in l){float q=(at(k)-new Vector2(p.x,p.z)).sqrMagnitude;if(q<b){b=q;best=k;}}
-   return best;
+  // for the whole zone at once: a tree and the list that holds its post can lie in different parts
+  solidOf.Clear();
+  foreach(var m in w.models){
+   if(m.number==0||Batched(m))continue;bool car=m.name.StartsWith("car_");
+   for(int i=m.first;i<m.first+m.number;i++){
+    var at=w.InstanceAt(i).position;int k=car?Find(boxes,at,1.2f,q=>new Vector2(w.boxes[q*7],w.boxes[q*7+2])):Find(posts,at,.35f,q=>new Vector2(w.cylinders[q*5],w.cylinders[q*5+1]));
+    if(k>=0&&(car?usedBox:used).Add(k))solidOf[i]=k;
+   }
   }
+ }
+ static int Find(Dictionary<long,List<int>> d,Vector3 p,float reach,Func<int,Vector2> at){
+  int best=-1;float r=reach*reach,b=r;int n=Mathf.CeilToInt(reach);
+  for(int i=-n;i<=n;i++)for(int j=-n;j<=n;j++)if(d.TryGetValue(Key(p.x+i,p.z+j),out var l))foreach(int k in l){float q=(at(k)-new Vector2(p.x,p.z)).sqrMagnitude;if(q<b){b=q;best=k;}}
+  return best;
+ }
+ static Vector2Int PartAt(Vector3 p)=>new Vector2Int(Mathf.Clamp(Mathf.FloorToInt((p.x+WorldData.E)/WorldData.PartSize),0,WorldData.Parts-1),Mathf.Clamp(Mathf.FloorToInt((p.z+WorldData.E)/WorldData.PartSize),0,WorldData.Parts-1));
+ static int MakeModels(Vector2Int only){
   int made=0,row=0;
   foreach(var m in w.models){
    int number=m.tree?row++:0;if(m.number==0||Batched(m))continue;
    var prefab=Prefab(m,number);string group=m.tree?"Деревья":ModelGroups[m.name.Substring(0,4)];
    for(int i=0;i<m.number;i++){
-    var d=w.InstanceAt(m.first+i);var g=(GameObject)PrefabUtility.InstantiatePrefab(prefab,Group(group));
-    g.transform.SetPositionAndRotation(d.position,Quaternion.Euler(0,d.yaw*Mathf.Rad2Deg,0));g.transform.localScale=d.scale;
+    var d=w.InstanceAt(m.first+i);if(PartAt(d.position)!=only)continue;var g=(GameObject)PrefabUtility.InstantiatePrefab(prefab,Group(group));
+    g.transform.localPosition=d.position;g.transform.localRotation=Quaternion.Euler(0,d.yaw*Mathf.Rad2Deg,0);g.transform.localScale=d.scale;
     var paint=g.GetComponent<Paint>();paint.tint=new Vector4(d.tint.r,d.tint.g,d.tint.b,0);paint.Apply();
     if(m.name.StartsWith("car_")){
-     int k=Find(boxes,d.position,1.2f,q=>new Vector2(w.boxes[q*7],w.boxes[q*7+2]));
-     if(k>=0&&usedBox.Add(k)){
+     if(solidOf.TryGetValue(m.first+i,out int k)){
       var b=w.boxes;k*=7;float turn=Mathf.Abs(Mathf.DeltaAngle(b[k+3]*Mathf.Rad2Deg,d.yaw*Mathf.Rad2Deg));bool across=turn>45&&turn<135;var c=g.AddComponent<BoxCollider>();
-      c.center=Quaternion.Inverse(g.transform.rotation)*(new Vector3(b[k],b[k+1],b[k+2])-d.position);c.size=across?new Vector3(b[k+6],b[k+5],b[k+4]):new Vector3(b[k+4],b[k+5],b[k+6]);
+      c.center=Quaternion.Inverse(g.transform.localRotation)*(new Vector3(b[k],b[k+1],b[k+2])-d.position);c.size=across?new Vector3(b[k+6],b[k+5],b[k+4]):new Vector3(b[k+4],b[k+5],b[k+6]);
      }
     }else{
-     int k=Find(posts,d.position,.35f,q=>new Vector2(w.cylinders[q*5],w.cylinders[q*5+1]));if(k>=0&&used.Add(k))Post(g,d.position,k*5,d.scale);
+     if(solidOf.TryGetValue(m.first+i,out int k))Post(g,d.position,k*5,d.scale);
     }
     made++;
    }
@@ -251,12 +336,12 @@ public static class CityBuilder {
   // what is left belongs to hedges and groups without a model of their own
   var holder=Group("Коллайдеры изгородей");Mesh first=null;
   foreach(var o in w.items){
-   if(o.cell>=0)continue;
+   if(o.cell>=0||PartAt(o.center)!=only)continue;
    var pivot=new Vector3(o.center.x,w.Height(o.center.x,o.center.z),o.center.z);var rest=new List<int>();for(int i=o.cyl;i<o.cyl+o.cylN;i++)if(!used.Contains(i))rest.Add(i);
    if(o.segN==0&&rest.Count==0)continue;
-   var g=new GameObject(o.name){layer=BasdorfMap.Layer};g.transform.SetParent(holder,false);g.transform.position=pivot;
+   var g=new GameObject(o.name){layer=BasdorfMap.Layer};g.transform.SetParent(holder,false);g.transform.localPosition=pivot;
    int boxesKept=o.boxN;o.boxN=0;var solid=o.segN>0?w.SolidMesh(o,pivot,false):null;o.boxN=boxesKept;
-   if(solid){if(first==null){AssetDatabase.CreateAsset(solid,Out+"/Meshes/hedge_colliders.asset");first=solid;}else AssetDatabase.AddObjectToAsset(solid,first);g.AddComponent<MeshCollider>().sharedMesh=solid;}
+   if(solid){if(first==null){AssetDatabase.CreateAsset(solid,Out+"/Meshes/part_"+bagFolder+"_hedges.asset");first=solid;}else AssetDatabase.AddObjectToAsset(solid,first);g.AddComponent<MeshCollider>().sharedMesh=solid;}
    foreach(int i in rest)Post(g,pivot,i*5,Vector3.one);
   }
   return made;
@@ -288,9 +373,9 @@ public static class CityBuilder {
  [MenuItem("BASDORF/2. Рассчитать Occlusion Culling",priority=2)]
  public static void Occlusion(){
   if(!File.Exists(ScenePath))Build();
-  var scene=EditorSceneManager.OpenScene(ScenePath,OpenSceneMode.Single);
+  OpenAll();
   StaticOcclusionCulling.smallestOccluder=6;StaticOcclusionCulling.smallestHole=.4f;StaticOcclusionCulling.backfaceThreshold=100;
   if(!StaticOcclusionCulling.Compute())Debug.LogWarning("BASDORF: occlusion data could not be computed, the game runs without it.");
-  EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
+  EditorSceneManager.MarkAllScenesDirty();EditorSceneManager.SaveOpenScenes();
  }
 }

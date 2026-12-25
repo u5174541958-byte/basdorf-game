@@ -1,6 +1,7 @@
 // Grass blades around the camera, placed by PlantField.cs; they take the colour of the ground below.
 Shader "Basdorf/Grass"{
  Properties{
+  _ZoneAt("Middle of the zone",Vector)=(0,0,0,0)
   [NoScaleOffset]_Leaves("Leaves and blades",2D)="white"{}
   [NoScaleOffset]_LeafNormals("Leaf relief",2D)="bump"{}
   [NoScaleOffset]_GroundColour("Ground colours",2D)="grey"{}

@@ -1,29 +1,47 @@
 using UnityEngine;
 
-/// <summary>Root of the built city. Holds what the game needs at run time.</summary>
+/// <summary>Root of the built city. Holds what the game needs at run time: the zones with their rasters and the parts of the map.</summary>
 public sealed class BasdorfMap : MonoBehaviour {
+ /// <summary>One zone of 1228.8 x 1228.8 m; index (0,0) has its middle in the origin.</summary>
+ [System.Serializable] public sealed class Zone {
+  public Vector2Int index;
+  public Texture2D picture,ground;             // map, north up; colours of the ground from the air
+  public TextAsset surface;                    // 2048 x 2048 bytes, row 0 north: low nibble kind (7 = built over), high nibble 0.1 m steps to the next paving
+  public TextAsset heights;                    // 1025 x 1025: ushort (metres + 30) * 1000, then sbyte street distance * 40, then byte kerb mm
+  [System.NonSerialized] public byte[] kinds,relief;
+ }
+ [System.Serializable] public struct Name {public string text;public Vector2 at;public float turn;}
+ public Zone[] zones=new Zone[0];public Name[] streets=new Name[0];public PartStreamer streamer;
+ public Rect[] limits=new Rect[0];             // where one can go
  public Transform player,car,carBody,hips,chest;
  public Transform[] legs=new Transform[2],shins=new Transform[2],arms=new Transform[2],forearms=new Transform[2];   // left, right
  public Transform[] axles=new Transform[4];    // front left, rear left, front right, rear right
  public Vector3 playerStart,carStart;          // y holds the heading in degrees
- public Texture2D picture;                     // 1228.8 m square, north up
  public Light sun;
- public TextAsset surface;                     // 2048 x 2048 bytes, row 0 north: low nibble kind (7 = built over), high nibble 0.1 m steps to the next paving
- public TextAsset heights;                     // 1025 x 1025: ushort (metres + 30) * 1000, then sbyte street distance * 40, then byte kerb mm
  public string version;
 
- byte[] kinds,relief;
  public const float E=WorldData.E;
+ Zone last;
+ /// <summary>Zone at a place; x and z become numbers from its middle.</summary>
+ Zone At(ref float x,ref float z){
+  int a=Mathf.FloorToInt((x+E)/(2*E)),b=Mathf.FloorToInt((z+E)/(2*E));
+  if(last==null||last.index.x!=a||last.index.y!=b){Zone best=null;foreach(var q in zones)if(q.index.x==a&&q.index.y==b)best=q;if(best==null)foreach(var q in zones)if(best==null||(q.index-new Vector2Int(a,b)).sqrMagnitude<(best.index-new Vector2Int(a,b)).sqrMagnitude)best=q;last=best;}
+  if(last!=null){x-=last.index.x*2*E;z-=last.index.y*2*E;}return last;
+ }
+ public Zone ZoneAt(float x,float z)=>At(ref x,ref z);
+ public Vector4 Middle(Zone q)=>new Vector4(q.index.x*2*E,0,q.index.y*2*E,0);
+ /// <summary>Inside the built map; margin makes it larger.</summary>
+ public bool Inside(float x,float z,float margin){foreach(var r in limits)if(x>=r.xMin-margin&&x<=r.xMax+margin&&z>=r.yMin-margin&&z<=r.yMax+margin)return true;return limits.Length==0;}
  /// <summary>0 grass, 1 asphalt, 2 setts, 3 pavers, 4 loose ground, 5 forest floor.</summary>
  public int Kind(float x,float z,out float edge){
-  edge=0;if(kinds==null)kinds=surface!=null?surface.bytes:new byte[0];
+  edge=0;var q=At(ref x,ref z);if(q==null)return 0;if(q.kinds==null)q.kinds=q.surface!=null?q.surface.bytes:new byte[0];var kinds=q.kinds;
   int j=(int)((x+E)/.6f),i=(int)((E-z)/.6f);if(kinds.Length<2048*2048||i<0||j<0||i>2047||j>2047)return 0;
   byte b=kinds[i*2048+j];edge=(b>>4)*.1f;return b&15;
  }
+ byte[] Relief(ref float x,ref float z){var q=At(ref x,ref z);if(q==null)return new byte[0];return q.relief??(q.relief=q.heights!=null?q.heights.bytes:new byte[0]);}
  /// <summary>Terrain height without a physics query, same triangles as the ground mesh.</summary>
  public float Terrain(float x,float z){
-  if(relief==null)relief=heights!=null?heights.bytes:new byte[0];
-  const int g=WorldData.Grid;if(relief.Length<g*g*4)return 0;
+  var relief=Relief(ref x,ref z);const int g=WorldData.Grid;if(relief.Length<g*g*4)return 0;
   float u=Mathf.Clamp((x+E)/WorldData.Step,0,g-1.001f),v=Mathf.Clamp((E-z)/WorldData.Step,0,g-1.001f);int i=(int)u,j=(int)v,o=j*g+i;float f=u-i,h=v-j;bool even=((i+j)&1)==0;
   float Mix(float a,float b,float c,float d){
    if(even)return f>h?a+(b-a)*f+(d-b)*h:a+(d-c)*f+(c-a)*h;
@@ -35,7 +53,7 @@ public sealed class BasdorfMap : MonoBehaviour {
  }
  /// <summary>Metres to the edge of the nearest carriageway, negative on it, limited to 3 m.</summary>
  public float StreetDistance(float x,float z){
-  if(relief==null)Terrain(0,0);const int g=WorldData.Grid;if(relief.Length<g*g*4)return 3;
+  var relief=Relief(ref x,ref z);const int g=WorldData.Grid;if(relief.Length<g*g*4)return 3;
   int i=Mathf.Clamp(Mathf.RoundToInt((x+E)/WorldData.Step),0,g-1),j=Mathf.Clamp(Mathf.RoundToInt((E-z)/WorldData.Step),0,g-1);return (sbyte)relief[g*g*2+j*g+i]/40f;
  }
  /// <summary>Highest solid ground under a point. The scenery layer holds terrain, buildings and furniture.</summary>

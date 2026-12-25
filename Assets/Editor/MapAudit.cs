@@ -42,7 +42,7 @@ public sealed class MapAudit : EditorWindow {
  /// <summary>For -executeMethod: opens the scene, checks it, writes Audit/audit.md and audit.csv; exit code 1 when something important was found.</summary>
  public static void Batch(){
   if(!File.Exists(CityBuilder.ScenePath))CityBuilder.Build();
-  EditorSceneManager.OpenScene(CityBuilder.ScenePath,OpenSceneMode.Single);Run();Save("Audit");int bad=0;foreach(var f in found)if(f.weight>1)bad++;
+  CityBuilder.OpenAll();Run();Save("Audit");int bad=0;foreach(var f in found)if(f.weight>1)bad++;
   Debug.Log(summary);if(Application.isBatchMode)EditorApplication.Exit(bad>0?1:0);
  }
 
@@ -50,7 +50,7 @@ public sealed class MapAudit : EditorWindow {
  sealed class Part {public int first,count,owner;public bool ground;public List<int> next=new List<int>();}
  static Vector3[] tri,normal,low,high;static int[] owner,partOf;static byte[] sheet;static uint[] look;static readonly List<GameObject> objects=new List<GameObject>();static readonly List<Part> parts=new List<Part>();static BasdorfMap map;
  static void Add(string kind,GameObject go,Vector3 at,string detail,int weight=2){
-  if(Mathf.Abs(at.x)>500||Mathf.Abs(at.z)>500)return;found.Add(new Finding{kind=kind,go=go,name=go?go.name:"",at=at,detail=detail,weight=weight});
+  if(!map.Inside(at.x,at.z,-5))return;found.Add(new Finding{kind=kind,go=go,name=go?go.name:"",at=at,detail=detail,weight=weight});
  }
 
  public static List<Finding> Run(){

@@ -1,6 +1,7 @@
 // Walls, roofs, trim, vehicles, lamps. Drawn front sided; the material number sits in the second texture coordinate.
 Shader "Basdorf/Town"{
  Properties{
+  _ZoneAt("Middle of the zone",Vector)=(0,0,0,0)
   [NoScaleOffset]_Albedo("Surfaces",2DArray)=""{}
   [NoScaleOffset]_Relief("Relief, roughness",2DArray)=""{}
   [NoScaleOffset]_Atlas("Windows, signs",2DArray)=""{}

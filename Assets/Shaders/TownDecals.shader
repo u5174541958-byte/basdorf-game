@@ -1,6 +1,7 @@
 // Windows, doors, posters and road paint: 12-18 mm in front of their wall, drawn after it without writing depth, so nothing flickers.
 Shader "Basdorf/Town Decals"{
  Properties{
+  _ZoneAt("Middle of the zone",Vector)=(0,0,0,0)
   [NoScaleOffset]_Albedo("Surfaces",2DArray)=""{}
   [NoScaleOffset]_Relief("Relief, roughness",2DArray)=""{}
   [NoScaleOffset]_Atlas("Windows, signs",2DArray)=""{}

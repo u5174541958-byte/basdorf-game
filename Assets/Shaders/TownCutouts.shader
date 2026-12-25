@@ -1,6 +1,7 @@
 // Fences, lettering and clear sheets cut out by alpha coverage, visible from both sides.
 Shader "Basdorf/Town Cutouts"{
  Properties{
+  _ZoneAt("Middle of the zone",Vector)=(0,0,0,0)
   [NoScaleOffset]_Albedo("Surfaces",2DArray)=""{}
   [NoScaleOffset]_Relief("Relief, roughness",2DArray)=""{}
   [NoScaleOffset]_Atlas("Windows, signs",2DArray)=""{}

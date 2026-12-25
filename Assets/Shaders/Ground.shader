@@ -1,6 +1,7 @@
 // Terrain, carriageways, pavements and kerbs in one mesh; borders come from signed distances in _Classes1/_Classes2.
 Shader "Basdorf/Ground"{
  Properties{
+  _ZoneAt("Middle of the zone",Vector)=(0,0,0,0)
   [NoScaleOffset]_Albedo("Surfaces",2DArray)=""{}
   [NoScaleOffset]_Relief("Relief, roughness",2DArray)=""{}
   [NoScaleOffset]_GroundColour("Ground colours",2D)="grey"{}

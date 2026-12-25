@@ -7,13 +7,14 @@ using System.Text;
 using UnityEngine;
 
 /// <summary>
-/// Reads Assets/Data/world.bytes, the same measured map that the browser version uses.
-/// Units are metres, x east, y up, z north; y = height above sea level minus 62 m.
+/// Reads the world.bytes of one zone (1228.8 x 1228.8 m), the same measured map that the browser version uses.
+/// Units are metres, x east, y up, z north, counted from the middle of the zone; y = height above sea level minus 62 m.
+/// A zone has 8 x 8 parts of 153.6 m, a part has 3 x 3 cells of 51.2 m.
 /// Four triangle classes per object: 0 body, 1 fine trim, 2 surface decals (windows, paint), 3 cut-outs (fences, lettering).
 /// </summary>
 public sealed class WorldData {
  public const float E=614.4f,CellSize=51.2f,Step=1.2f;
- public const int Cells=24,Grid=1025;
+ public const int Cells=24,Grid=1025,Parts=8;public const float PartSize=153.6f;
 
  public sealed class Model {
   public string name;public int[] start,count;public float[] dist;
@@ -22,12 +23,14 @@ public sealed class WorldData {
  public sealed class Item {
   public string name,kind,source;public bool verified;public int cell;
   public readonly int[] start=new int[4],count=new int[4];
-  public Vector3 center;public int seg,segN,cyl,cylN,box,boxN;public float far,near;
+  public Vector3 center;public int seg,segN,cyl,cylN,box,boxN,tri,triN;public float far,near;
  }
  public sealed class Cell {
   public int firstVertex;public float x,z;public readonly int[] start=new int[4],count=new int[4];
   public int groundStart,groundCount;
  }
+ public struct Street {public string name;public Vector2 at;public float turn;}
+ public readonly List<Street> streets=new List<Street>();
  public struct Instance {public Vector3 position;public float yaw;public Vector3 scale;public Color tint;}
 
  public readonly List<Model> models=new List<Model>();
@@ -36,7 +39,7 @@ public sealed class WorldData {
  public Vector3 playerStart,carStart;
 
  short[] sp,su,gp,mp,mu;sbyte[] sn,gn,mn,hf;byte[] sc,mc,hk;uint[] si,gi,mi;ushort[] hg;
- public float[] id,segments,cylinders,boxes;
+ public float[] id,segments,cylinders,boxes,floors;
 
  public static WorldData Load(byte[] file){
   if(file==null||file.Length<20)throw new InvalidDataException("world.bytes is missing");
@@ -61,7 +64,7 @@ public sealed class WorldData {
   gp=Take<short>("gp",2);gn=Take<sbyte>("gn",1);gi=Take<uint>("gi",4);
   mp=Take<short>("mp",2);mn=Take<sbyte>("mn",1);mu=Take<short>("mu",2);mc=Take<byte>("mc",1);mi=Take<uint>("mi",4);
   hg=Take<ushort>("hg",2);hf=Take<sbyte>("hf",1);hk=Take<byte>("hk",1);
-  id=Take<float>("id",4);segments=Take<float>("cs",4);cylinders=Take<float>("cc",4);boxes=Take<float>("cb",4);
+  id=Take<float>("id",4);segments=Take<float>("cs",4);cylinders=Take<float>("cc",4);boxes=Take<float>("cb",4);floors=Take<float>("ct",4);
 
   foreach(List<object> c in (List<object>)root["cells"]){
    var cell=new Cell{firstVertex=I(c[0]),x=F(c[1]),z=F(c[2])};var r=(List<object>)c[4];
@@ -78,7 +81,7 @@ public sealed class WorldData {
   foreach(List<object> o in (List<object>)root["objs"]){
    var item=new Item{name=(string)o[0],kind=(string)o[1],source=(string)o[2],verified=I(o[3])!=0,cell=I(o[4])};
    var center=(List<object>)o[6];item.center=new Vector3(F(center[0]),F(center[1]),F(center[2]));
-   item.seg=I(o[7]);item.segN=I(o[8]);item.cyl=I(o[9]);item.cylN=I(o[10]);item.box=I(o[11]);item.boxN=I(o[12]);item.far=F(o[13]);item.near=F(o[14]);
+   item.seg=I(o[7]);item.segN=I(o[8]);item.cyl=I(o[9]);item.cylN=I(o[10]);item.box=I(o[11]);item.boxN=I(o[12]);item.far=F(o[13]);item.near=F(o[14]);item.tri=I(o[15]);item.triN=I(o[16]);
    if(item.cell>=0)foreach(List<object> range in (List<object>)o[5]){
     int first=I(range[0]),count=I(range[1]);var c=cells[item.cell];
     for(int k=0;k<4;k++)if(count>0&&first>=c.start[k]&&first<c.start[k]+c.count[k]){item.start[k]=first;item.count[k]=count;break;}
@@ -87,6 +90,7 @@ public sealed class WorldData {
   }
   var s=(List<object>)root["start"];playerStart=new Vector3(F(s[0]),F(s[2]),F(s[1]));
   s=(List<object>)root["car"];carStart=new Vector3(F(s[0]),F(s[2]),F(s[1]));
+  if(root.TryGetValue("streets",out var names))foreach(List<object> q in (List<object>)names)streets.Add(new Street{name=(string)q[0],at=new Vector2(F(q[1]),F(q[2])),turn=F(q[3])});
  }
 
  static int I(object o)=>o is bool b?(b?1:0):(int)Math.Round((double)o);
@@ -136,6 +140,48 @@ public sealed class WorldData {
   return b.Finish(o.name);
  }
 
+ // ---- light version of a part, shown while its scene is not loaded
+ /// <summary>Part of a cell inside the zone, 0..7 from the south-west corner.</summary>
+ public static Vector2Int PartOf(int cell)=>new Vector2Int(cell/Cells/3,cell%Cells/3);
+ public static Vector3 PartCenter(Vector2Int p)=>new Vector3((p.x+.5f)*PartSize-E,0,(p.y+.5f)*PartSize-E);
+ float Area(int a,int b,int c){Vector3 P(int k)=>new Vector3(sp[k*3],sp[k*3+1],sp[k*3+2])/200f;return Vector3.Cross(P(b)-P(a),P(c)-P(a)).magnitude*.5f;}
+ /// <summary>Walls, roofs (0) and windows (1) of the houses of a part without small things, around the pivot.</summary>
+ public Mesh FarMesh(IEnumerable<Item> list,Vector3 pivot,List<int> used){
+  used.Clear();var b=new Builder();var solid=new List<int>();var glass=new List<int>();
+  foreach(var o in list){
+   if(o.cell<0||o.kind!="building"&&o.kind!="structure"&&o.kind!="train")continue;var c=cells[o.cell];
+   for(int k=0;k<3;k+=2)for(int i=o.start[k],end=o.start[k]+o.count[k];i+2<end;i+=3){
+    int x=(int)si[i]+c.firstVertex,y=(int)si[i+1]+c.firstVertex,z=(int)si[i+2]+c.firstVertex,kind=(byte)sn[x*4+3];
+    if(Area(x,y,z)<(k==0?.35f:.4f)||k==2&&kind!=32||k==0&&kind>32&&kind<40&&o.kind!="building")continue;
+    foreach(int key in new[]{x,y,z}){
+     if(!b.Seen(key,out int at)){
+      at=b.v.Count;b.Set(key,at);b.v.Add(new Vector3(sp[key*3]/200f+c.x,sp[key*3+1]/200f,sp[key*3+2]/200f+c.z)-pivot);b.n.Add(new Vector3(sn[key*4],sn[key*4+1],sn[key*4+2]).normalized);
+      b.uv.Add(new Vector2(su[key*2]/32767f,su[key*2+1]/32767f));b.kind.Add(new Vector2((byte)sn[key*4+3],0));b.c.Add(new Color32(sc[key*4],sc[key*4+1],sc[key*4+2],sc[key*4+3]));
+     }
+     (k==0?solid:glass).Add(at);
+    }
+   }
+  }
+  if(solid.Count>0){b.parts.Add(solid);used.Add(0);}if(glass.Count>0){b.parts.Add(glass);used.Add(1);}
+  return b.Finish("Far");
+ }
+ /// <summary>Ground of a part in steps of 9.6 m with an apron of 1.2 m that closes the joint to its neighbours.</summary>
+ public Mesh FarGround(Vector2Int part,Vector3 pivot){
+  var b=new Builder();var t=b.Part();const int n=17,step=8;const float d=9.6f;int x0=part.x*128,y0=(Parts-1-part.y)*128;
+  float H(int i,int j)=>hg[(y0+Mathf.Clamp(j,0,n-1)*step)*Grid+x0+Mathf.Clamp(i,0,n-1)*step]/1000f-30;
+  int Put(int i,int j,float down){
+   float a=(H(i-1,j)-H(i+1,j))/(i>0&&i<n-1?2*d:d),c=(H(i,j+1)-H(i,j-1))/(j>0&&j<n-1?2*d:d);
+   b.v.Add(new Vector3(x0*Step-E+i*d,H(i,j)-down,E-y0*Step-j*d)-pivot);b.n.Add(new Vector3(a,1,c).normalized);b.uv.Add(Vector2.zero);b.kind.Add(Vector2.zero);return b.v.Count-1;
+  }
+  void Tri(int p,int q,int r){t.Add(p);t.Add(q);t.Add(r);}
+  for(int j=0;j<n;j++)for(int i=0;i<n;i++)Put(i,j,0);
+  for(int j=0;j<n-1;j++)for(int i=0;i<n-1;i++){int a=j*n+i;Tri(a,a+1,a+n);Tri(a+1,a+n+1,a+n);}
+  var rim=new List<Vector2Int>();for(int i=0;i<n-1;i++)rim.Add(new Vector2Int(i,0));for(int j=0;j<n-1;j++)rim.Add(new Vector2Int(n-1,j));for(int i=n-1;i>0;i--)rim.Add(new Vector2Int(i,n-1));for(int j=n-1;j>0;j--)rim.Add(new Vector2Int(0,j));
+  int first=b.v.Count;foreach(var r in rim)Put(r.x,r.y,1.2f);
+  for(int k=0;k<rim.Count;k++){int m=(k+1)%rim.Count,a=rim[k].y*n+rim[k].x,c=rim[m].y*n+rim[m].x;Tri(a,first+k,c);Tri(c,first+k,first+m);}
+  return b.Finish("Far ground");
+ }
+
  public Mesh ModelMesh(Model m,int lod){
   var b=new Builder();var t=b.Part();
   for(int i=m.start[lod],end=m.start[lod]+m.count[lod];i<end;i++){
@@ -173,19 +219,19 @@ public sealed class WorldData {
   return new Instance{position=new Vector3(id[k],id[k+1],id[k+2]),yaw=id[k+3],scale=new Vector3(id[k+4],id[k+5],id[k+6]),tint=new Color(id[k+7],id[k+8],id[k+9],1)};
  }
 
- /// <summary>Solid of an object: every wall piece, post and box with its real lower and upper edge, around the pivot.</summary>
+ /// <summary>Solid of an object: every wall piece with its real, also sloped, upper edge, posts, boxes and the roofs one can stand on, around the pivot.</summary>
  public Mesh SolidMesh(Item o,Vector3 pivot,bool posts){
   var v=new List<Vector3>();var t=new List<int>();
-  void Prism(Vector2[] p,float y0,float y1){
+  void Prism(Vector2[] p,float y0,params float[] y1){
    int f=v.Count,n=p.Length;float area=0;for(int i=0;i<n;i++){var a=p[i];var b=p[(i+1)%n];area+=a.x*b.y-b.x*a.y;}
-   for(int i=0;i<n;i++){v.Add(new Vector3(p[i].x,y0,p[i].y)-pivot);v.Add(new Vector3(p[i].x,y1,p[i].y)-pivot);}
+   for(int i=0;i<n;i++){v.Add(new Vector3(p[i].x,y0,p[i].y)-pivot);v.Add(new Vector3(p[i].x,y1[i%y1.Length],p[i].y)-pivot);}
    void Tri(int a,int b,int c){t.Add(f+a);if(area>0){t.Add(f+b);t.Add(f+c);}else{t.Add(f+c);t.Add(f+b);}}
    for(int i=0;i<n;i++){int a=i*2,b=(i+1)%n*2;Tri(a,a+1,b);Tri(b,a+1,b+1);}
    for(int i=1;i<n-1;i++){Tri(1,(i+1)*2+1,i*2+1);Tri(0,i*2,(i+1)*2);}
   }
   for(int i=0;i<o.segN;i++){
-   int k=(o.seg+i)*6;var a=new Vector2(segments[k],segments[k+1]);var b=new Vector2(segments[k+2],segments[k+3]);var d=b-a;if(d.sqrMagnitude<1e-5f)continue;
-   var n=new Vector2(-d.y,d.x).normalized*.05f;Prism(new[]{a-n,b-n,b+n,a+n},segments[k+4],segments[k+5]);
+   int k=(o.seg+i)*7;var a=new Vector2(segments[k],segments[k+1]);var b=new Vector2(segments[k+2],segments[k+3]);var d=b-a;if(d.sqrMagnitude<1e-5f)continue;
+   var n=new Vector2(-d.y,d.x).normalized*.05f;Prism(new[]{a-n,b-n,b+n,a+n},segments[k+4],segments[k+5],segments[k+6],segments[k+6],segments[k+5]);
   }
   if(posts)for(int i=0;i<o.cylN;i++){
    int k=(o.cyl+i)*5;var c=new Vector2(cylinders[k],cylinders[k+1]);var p=new Vector2[8];
@@ -195,6 +241,7 @@ public sealed class WorldData {
    int k=(o.box+i)*7;float a=boxes[k+3];var x=new Vector2(Mathf.Cos(a),-Mathf.Sin(a))*boxes[k+4]/2;var z=new Vector2(Mathf.Sin(a),Mathf.Cos(a))*boxes[k+6]/2;var c=new Vector2(boxes[k],boxes[k+2]);
    Prism(new[]{c-x-z,c+x-z,c+x+z,c-x+z},boxes[k+1]-boxes[k+5]/2,boxes[k+1]+boxes[k+5]/2);
   }
+  for(int i=0;i<o.triN;i++)for(int j=0;j<3;j++){int k=(o.tri+i)*9+j*3;t.Add(v.Count);v.Add(new Vector3(floors[k],floors[k+1],floors[k+2])-pivot);}
   if(t.Count==0)return null;
   var m=new Mesh{name=o.name+" solid",indexFormat=v.Count>65000?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16};
   m.SetVertices(v);m.SetTriangles(t,0);m.RecalculateBounds();return m;
@@ -204,10 +251,10 @@ public sealed class WorldData {
  public byte[] HeightBytes(){
   const int n=Grid*Grid;var o=new byte[n*4];Buffer.BlockCopy(hg,0,o,0,n*2);Buffer.BlockCopy(hf,0,o,n*2,n);Buffer.BlockCopy(hk,0,o,n*3,n);return o;
  }
- /// <summary>Instances of some models as raw floats, 11 each, in the order of the list.</summary>
- public byte[] InstanceBytes(List<Model> list){
-  int n=0;foreach(var m in list)n+=m.number;var o=new byte[n*44];int at=0;
-  foreach(var m in list){Buffer.BlockCopy(id,m.first*44,o,at,m.number*44);at+=m.number*44;}return o;
+ /// <summary>Instances of a model as raw floats, 11 each, moved to the place of the zone.</summary>
+ public byte[] InstanceBytes(Model m,Vector3 origin){
+  var f=new float[m.number*11];Array.Copy(id,m.first*11,f,0,f.Length);for(int i=0;i<m.number;i++){f[i*11]+=origin.x;f[i*11+1]+=origin.y;f[i*11+2]+=origin.z;}
+  var o=new byte[f.Length*4];Buffer.BlockCopy(f,0,o,0,o.Length);return o;
  }
 
  /// <summary>Height of the drawn ground, same triangles as the terrain mesh; the carriageway lies lower by the kerb.</summary>
