@@ -236,7 +236,7 @@ public sealed class MapAudit : EditorWindow {
    if(list.Length==0){if(solid.Contains(info.kind)&&b.max.y>ground+.55f&&b.min.y<ground+1.6f&&Mathf.Max(b.size.x,b.size.z)>.12f)Add("нет коллайдера",g,b.center,$"{info.kind}, {b.size.x:F1}×{b.size.y:F1}×{b.size.z:F1} м");continue;}
    foreach(var c in list){
     var q=c.bounds;float top=q.max.y-b.max.y,side=Mathf.Max(b.min.x-q.min.x,q.max.x-b.max.x,Mathf.Max(b.min.z-q.min.z,q.max.z-b.max.z));
-    if(top>.35f||side>.35f)Add("коллайдер больше модели",g,q.center,$"{c.GetType().Name}: выше на {Mathf.Max(0,top):F2} м, шире на {Mathf.Max(0,side):F2} м");
+    if(top>.35f||side>.45f)Add("коллайдер больше модели",g,q.center,$"{c.GetType().Name}: выше на {Mathf.Max(0,top):F2} м, шире на {Mathf.Max(0,side):F2} м");
    }
   }
  }

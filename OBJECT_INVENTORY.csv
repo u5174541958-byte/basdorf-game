@@ -18,6 +18,13 @@ Zaun Seniorenheim -140 265;fence;-138.27;2.14;264.82;22.53;1.76;2.5;Nutzerfoto 0
 Zaun Seniorenheim -115 268;fence;-116.09;1.97;268.17;26.48;1.51;5.02;Nutzerfoto 07.2023;да;13
 Zaun Seniorenheim -90 273;fence;-89.44;1.9;273.32;26.89;1.63;5.36;Nutzerfoto 07.2023;да;11
 Zaun Seniorenheim -68 278;fence;-67.26;1.52;277.79;17.58;1.7;3.68;Nutzerfoto 07.2023;да;8
+Einkaufswagen-Unterstand 143 -79;furniture;142.54;2.34;-78.67;5.33;1.91;2.99;"Lage und Groesse: TrueDOP20; Form: Strassenbilder der Version 0.7";да;1
+Einkaufswagen-Unterstand 140 -67;furniture;140.39;2.35;-67.2;5.33;1.93;2.99;"Lage und Groesse: TrueDOP20; Form: Strassenbilder der Version 0.7";да;1
+Brunnen Marktplatz;furniture;190.0;2.77;119.9;2.8;0.92;2.8;"Lage und Durchmesser: OpenStreetMap, TrueDOP20; Figur vereinfacht angenommen";требует проверки;1
+Fahrkartenautomat Bahnhof;furniture;-190.39;2.15;281.0;0.54;1.95;0.78;"Lage: OpenStreetMap (2026); Aussehen vereinfacht";требует проверки;1
+Geldautomat;furniture;94.99;3.03;47.45;0.37;1.3;0.88;"Lage: OpenStreetMap; Aussehen vereinfacht";требует проверки;0
+Prellbock -238 20;furniture;-238.12;1.62;18.26;2.5;1.52;3.35;"Lage: OpenStreetMap, TrueDOP20; Bauart: uebliche Schienenbauart";да;3
+Prellbock -266 92;furniture;-266.14;1.45;90.92;3.0;1.52;3.67;"Lage: OpenStreetMap, TrueDOP20; Bauart: uebliche Schienenbauart";да;3
 Umriss 00000cmdm;collider;-173.47;1.28;285.86;0.0;0.0;0.0;LGB LoD2;да;17
 Umriss 00000clhl;collider;103.31;1.46;330.29;0.0;0.0;0.0;LGB LoD2;да;68
 Umriss 1000c0XOH;collider;202.76;0.97;-325.44;0.0;0.0;0.0;LGB LoD2;да;5
@@ -247,7 +254,7 @@ Verkehrszeichen 205;sign;147.99;2.76;-257.71;0.13;2.71;0.61;Regelstandort, angen
 Strassenschild Buchenstraße / Wacholderweg;sign;55.86;3.45;-71.17;1.24;3.05;1.4;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Rüsternstraße / Bahnstraße;sign;-138.14;3.12;-13.81;1.22;3.05;1.49;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Rüsternstraße / Prenzlauer Straße;sign;104.84;3.48;31.67;1.4;3.05;1.23;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Verkehrszeichen 205;sign;103.67;3.23;32.71;0.14;2.71;0.61;Regelstandort, angenommen;требует проверки;1
+Verkehrszeichen 206;sign;103.67;3.26;32.71;0.16;2.77;0.73;Regelstandort, angenommen;требует проверки;1
 Strassenschild Wacholderweg / Tannenstraße;sign;86.85;3.2;-256.08;1.24;3.05;1.19;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Wacholderweg / Rüsternstraße;sign;52.99;3.31;17.45;1.22;3.05;1.52;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Bahnstraße / Georges-Brassens-Platz;sign;-152.36;2.68;245.7;0.18;3.05;1.25;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
@@ -266,11 +273,11 @@ Strassenschild Rautensteig / Fliederstraße;sign;370.07;4.75;-68.62;1.22;3.05;1.
 Strassenschild Am Parkplatz / Fliederstraße;sign;186.35;3.02;-111.02;1.22;3.05;1.47;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Am Parkplatz / Hortensienstraße;sign;175.71;3.12;-21.48;1.89;3.05;1.34;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Fuchsienstraße / Prenzlauer Straße;sign;116.15;3.49;38.03;1.24;3.05;1.42;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Verkehrszeichen 205;sign;117.12;3.26;38.48;0.12;2.71;0.61;Regelstandort, angenommen;требует проверки;1
+Verkehrszeichen 206;sign;117.13;3.29;38.48;0.13;2.77;0.73;Regelstandort, angenommen;требует проверки;1
 Strassenschild Dahlienweg / Waldheimstraße;sign;235.12;3.36;346.19;2.03;3.05;0.91;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Dahlienweg / Primelstraße;sign;309.29;3.41;272.18;0.99;3.05;1.66;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Primelstraße / Prenzlauer Straße;sign;93.79;3.52;182.93;1.24;3.05;1.42;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Verkehrszeichen 205;sign;94.77;3.4;183.38;0.13;2.71;0.61;Regelstandort, angenommen;требует проверки;1
+Verkehrszeichen 206;sign;94.77;3.43;183.38;0.14;2.77;0.73;Regelstandort, angenommen;требует проверки;1
 Strassenschild Prenzlauer Straße / Nelkenstraße;sign;153.01;2.71;-278.63;1.23;3.05;1.46;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Primelstraße / Waldheimstraße;sign;314.75;4.42;367.57;1.48;3.05;1.22;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Akazienstraße / Prenzlauer Straße;sign;12.34;2.77;408.07;1.57;3.05;1.18;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
@@ -297,7 +304,7 @@ Strassenschild Am Markt / Primelstraße;sign;202.57;4.3;205.86;1.55;3.05;1.2;"Na
 Strassenschild Am Markt / Primelstraße;sign;141.23;4.66;186.97;2.29;3.05;0.56;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Fontanestraße / Waldheimstraße;sign;125.26;2.82;323.77;1.2;3.05;1.54;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Fontanestraße / Prenzlauer Straße;sign;6.17;2.87;468.73;1.19;3.05;1.56;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Verkehrszeichen 205;sign;7.22;2.7;469.12;0.21;2.71;0.59;Regelstandort, angenommen;требует проверки;1
+Verkehrszeichen 206;sign;7.22;2.73;469.12;0.25;2.77;0.7;Regelstandort, angenommen;требует проверки;1
 Strassenschild Heinrich-Heine-Ring / Erich-Weinert-Straße;sign;274.05;2.59;473.79;1.19;3.05;1.54;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Heinrich-Heine-Ring / Erich-Weinert-Straße;sign;298.36;3.55;413.03;1.19;3.05;1.54;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Goethestraße / Waldheimstraße;sign;167.01;2.97;335.51;1.2;3.05;1.51;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
@@ -872,7 +879,7 @@ Gleis 258832545-1;rail;-225.12;1.01;159.33;2.17;0.43;62.7;OpenStreetMap;да;0
 Gleis 258832545-2;rail;-225.42;1.2;104.47;1.54;0.29;47.01;OpenStreetMap;да;0
 Gleis 258832559-0;rail;-234.54;0.77;227.12;14.7;0.45;60.82;OpenStreetMap;да;0
 Gleis 258832559-1;rail;-249.34;0.99;167.1;17.79;0.3;60.09;OpenStreetMap;да;0
-Gleis 258832559-2;rail;-262.0;1.05;113.09;10.47;0.23;48.49;OpenStreetMap;да;0
+Gleis 258832559-2;rail;-262.0;1.06;113.09;10.47;0.25;48.49;OpenStreetMap;да;0
 Gleis 258832563-0;rail;-217.88;0.61;273.15;3.92;0.43;62.24;OpenStreetMap;да;0
 Gleis 258832563-1;rail;-219.38;0.83;210.97;3.83;0.32;62.23;OpenStreetMap;да;0
 Gleis 258832563-2;rail;-220.66;1.03;148.77;1.73;0.38;62.27;OpenStreetMap;да;0
@@ -1811,7 +1818,7 @@ Parkende Autos 12-21;cars;26.65;1.32;466.71;0.0;0.0;0.0;"Belegung: TrueDOP20 202
 Parkende Autos 13-5;cars;76.9;0.55;-336.6;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
 Parkende Autos 13-15;cars;100.33;2.52;172.44;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;4
 Parkende Autos 13-20;cars;69.94;0.86;450.96;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;6
-Parkende Autos 14-10;cars;137.57;1.51;-55.02;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;18
+Parkende Autos 14-10;cars;137.57;1.51;-55.02;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;17
 Parkende Autos 14-11;cars;132.19;1.45;-10.42;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;18
 Parkende Autos 14-12;cars;120.01;2.03;48.62;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;2
 Parkende Autos 14-13;cars;113.73;2.08;92.42;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;27
