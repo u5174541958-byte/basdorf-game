@@ -7,7 +7,7 @@ public sealed partial class Basdorf : MonoBehaviour {
  Transform player,car;CharacterController actor;Rigidbody rb;Camera view;Light sun;
  readonly WheelCollider[] wheels=new WheelCollider[4];     // front left, rear left, front right, rear right
  Vector2 move,stick;Vector3 focus;
- bool ready,checking,driving,paused,map,headlights,handbrake,run,jump,braking;
+ bool ready,checking=false,driving,paused,map,headlights,handbrake,run,jump,braking;
  float yaw,pitch,phase,vertical,delay,steer,fps,pace,air,distance=5;
  int cameraMode,quality=1;
  static readonly float[] CarView={7.25f,10,4.6f},FootView={4.2f,6.65f,2.6f};

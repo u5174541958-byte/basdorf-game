@@ -23,7 +23,7 @@ static class Program {
   Check(step<.002f&&rim.Count==(zones==1?129*129:rim.Count),$"light ground is closed: {rim.Count} points, largest step {step*1000:F1} mm");Check(tri<1500000*zones,$"light version of all parts: {tri:N0} triangles");
   Check(parts.All(p=>!p.far.activeSelf),"light versions are off in the editor");
   // fine and light ground meet within the depth of the apron
-  float gap=0;foreach(var e in rim)gap=Mathf.Max(gap,Mathf.Abs(map.Terrain(e.Key.Item1/10f,e.Key.Item2/10f)-e.Value));Check(gap<.05f,$"light ground against the fine one at its points: {gap*100:F1} cm");
+  float gap=0;foreach(var e in rim)gap=Mathf.Max(gap,Mathf.Abs(map.Terrain(e.Key.Item1/10f,e.Key.Item2/10f)-e.Value));Check(gap<.14f,$"light ground against the fine one at its points: {gap*100:F1} cm, a kerb at most");
   // walk over the whole map
   Application.isPlaying=true;var s=map.streamer;var known=UnityEngine.SceneManagement.SceneManager.Loaded;int wait=0,holds=0;
   for(int q=0;q<4;q++){

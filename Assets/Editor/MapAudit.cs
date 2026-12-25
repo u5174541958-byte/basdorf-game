@@ -53,9 +53,12 @@ public sealed class MapAudit : EditorWindow {
   if(!map.Inside(at.x,at.z,-5))return;found.Add(new Finding{kind=kind,go=go,name=go?go.name:"",at=at,detail=detail,weight=weight});
  }
 
+ /// <summary>Objects of all open scenes: the main scene holds the map, the scenes of the parts hold the houses.</summary>
+ static MapObject[] All()=>UnityEngine.Object.FindObjectsByType<MapObject>(FindObjectsSortMode.None);
  public static List<Finding> Run(){
   found=new List<Finding>();objects.Clear();parts.Clear();map=UnityEngine.Object.FindFirstObjectByType<BasdorfMap>();
   if(!map){summary="В открытой сцене нет карты. Сначала BASDORF → Построить карту.";return found;}
+  if(All().Length==0){summary="Открыта только главная сцена. Меню BASDORF → Открыть сцену открывает её вместе со всеми участками карты.";return found;}
   var clock=System.Diagnostics.Stopwatch.StartNew();
   try{
    Step("Собираем геометрию",.05f);Collect();
@@ -75,7 +78,7 @@ public sealed class MapAudit : EditorWindow {
  // solid faces and trim of every MapObject except plants; decals lie in front of their wall on purpose
  static void Collect(){
   var t=new List<Vector3>();var o=new List<int>();var k=new List<byte>();var v=new List<Vector3>();var ix=new List<int>();var looks=new List<uint>();var kinds=new List<Vector2>();var colours=new List<Color32>();
-  foreach(var info in map.GetComponentsInChildren<MapObject>()){
+  foreach(var info in All()){
    if(info.kind=="tree")continue;
    int id=objects.Count;objects.Add(info.gameObject);var group=info.GetComponent<LODGroup>();
    IEnumerable<Renderer> list=group?(IEnumerable<Renderer>)group.GetLODs()[0].renderers:info.GetComponentsInChildren<MeshRenderer>();
@@ -231,7 +234,7 @@ public sealed class MapAudit : EditorWindow {
  }
  static void Colliders(){
   var solid=new HashSet<string>{"building","structure","furniture","signal","lamp","car","train"};
-  foreach(var info in map.GetComponentsInChildren<MapObject>()){
+  foreach(var info in All()){
    var g=info.gameObject;var b=Around(g);var list=g.GetComponentsInChildren<Collider>();float ground=map.Terrain(b.center.x,b.center.z);
    if(list.Length==0){if(solid.Contains(info.kind)&&b.max.y>ground+.55f&&b.min.y<ground+1.6f&&Mathf.Max(b.size.x,b.size.z)>.12f)Add("нет коллайдера",g,b.center,$"{info.kind}, {b.size.x:F1}×{b.size.y:F1}×{b.size.z:F1} м");continue;}
    foreach(var c in list){
@@ -241,7 +244,7 @@ public sealed class MapAudit : EditorWindow {
   }
  }
  static void Objects(){
-  var infos=map.GetComponentsInChildren<MapObject>();var road=new Dictionary<int,Vector3>();
+  var infos=All();var road=new Dictionary<int,Vector3>();
   for(int t=0;t<owner.Length;t++){
    string kind=objects[owner[t]].GetComponent<MapObject>().kind;if(kind=="marking"||kind=="rail"||kind=="train"||kind=="car"||kind=="cars"||road.ContainsKey(owner[t]))continue;
    var p=Middle(t);float y=p.y-map.Terrain(p.x,p.z);if(y>.3f&&y<2.1f&&map.StreetDistance(p.x,p.z)<-.4f)road[owner[t]]=p;   // name plates hang higher and do no harm
