@@ -14,7 +14,7 @@ for k,nm in enumerate(('windows','signs1','signs2','signs3','signs4','signs5','f
     f=DATA+f'x{k}.png';a=np.array(Image.open(f)) if os.path.exists(f) else web(f'x{k}')
     if a.shape[2]==3:a=np.dstack([a,np.full(a.shape[:2],255,np.uint8)])
     png(f'atlas_{k}_{nm}',a if a.shape[0]==2048 else cv2.resize(a,(2048,2048),interpolation=cv2.INTER_CUBIC))
-png('leaves',web('leaf'));png('leaf_normals',web('leafn')[...,:3])
+png('leaves',cv2.cvtColor(cv2.imread(ROOT+'tex/leaf.png',-1),cv2.COLOR_BGRA2RGBA));png('leaf_normals',web('leafn')[...,:3])
 jpg('ground_colour',rgb(DATA+'base.png'),91);jpg('roof_colour',rgb(DATA+'roof.png'),90);jpg('map',rgb(DATA+'map.png'),88)
 T1,T2=np.load(DATA+'T1.npy'),np.load(DATA+'T2.npy');png('classes_1',T1[...,:3]);png('classes_2',T2[...,:3])
 s=1234567;d=np.empty(256*256*4,np.uint8)

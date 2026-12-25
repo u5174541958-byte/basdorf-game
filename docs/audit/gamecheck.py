@@ -6,7 +6,7 @@ from base import roads,smooth,rs
 from ground import lod2
 class Hd(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory='/home/claude/v10/web'));threading.Thread(target=srv.serve_forever,daemon=True).start();R=[]
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=__import__('os').environ.get('WEB','/home/claude/v10/web')));threading.Thread(target=srv.serve_forever,daemon=True).start();R=[]
 def ok(n,c,x=''):R.append(bool(c));print('PASS' if c else 'FAIL',n,x,flush=True)
 rnd=random.Random(11);H=[]
 for b in lod2():
@@ -38,8 +38,8 @@ with sync_playwright() as p:
     v=E("(H=>{let n=0,bad=[];const c=game.c;for(const[x,z,nx,nz,q]of H.slice(0,120)){const sx=x+nx*11,sz=z+nz*11;let f=true;for(let d=3;d<13;d+=1){const px=x+nx*d,pz=z+nz*d,y=G.ground(px,pz);if(!game.S.free(px,pz,1.05,y+.35,y+1.4)){f=false;break}}if(!f)continue;c.x=sx;c.z=sz;c.yaw=Math.atan2(-nx,-nz);c.vx=c.vz=c.r=0;c.v=0;c.y=G.ground(sx,sz);sim(.2);sim(4,['KeyW']);n++;if(inside(c.x,c.z,q))bad.push([x.toFixed(1),z.toFixed(1)])}return[n,bad]})("+json.dumps(H)+")");ok('house walls stop the car',v[0]>5 and not v[1],f'{v[0]-len(v[1])} of {v[0]} {v[1][:5]}')
     v=E("""(()=>{const c=game.c;c.x=150;c.z=-170;c.yaw=2.95;c.vx=c.vz=c.r=c.v=0;c.y=G.ground(150,-170);sim(.5);const o=[];for(let i=0;i<3;i++){sim(.6);const k=game.cam.p;o.push([Math.round(Math.hypot(k[0]-c.x,k[2]-c.z)*10)/10,+(k[1]-c.y).toFixed(1)]);game.act('view')}game.act('lights');const l=game.lights;game.act('lights');game.act('use');return{cams:o,l,mode:game.mode}})()""");ok('three cameras, lights, gets out',len({tuple(q) for q in v['cams']})==3 and v['l'] and v['mode']=='foot',v)
     for q in range(4):
-        v=E(f"(()=>{{quality({q});put(214,-338,.35);sim(.5);const o=[];for(let i=0;i<4;i++){{game.yaw+=1.57;sim(.2);frame(1/60);const px=new Uint8Array(4);G.gl.readPixels(0,0,1,1,G.gl.RGBA,G.gl.UNSIGNED_BYTE,px);o.push([G.gl.getError(),G.stats.t,G.stats.d])}}return o}})()");ok(f'quality level {q}: draws without errors',all(e[0]==0 and e[1]>20000 for e in v),f"triangles {max(e[1] for e in v)}, draw calls {max(e[2] for e in v)}")
-    v=E("""(()=>{quality(1);const m=performance.memory;return m?[Math.round(m.usedJSHeapSize/1048576),Math.round(m.totalJSHeapSize/1048576)]:null})()""");print('  JS memory MB',v)
+        v=E(f"(async()=>{{await quality({q});put(214,-338,.35);sim(.5);const o=[];for(let i=0;i<4;i++){{game.yaw+=1.57;sim(.2);frame(1/60);const px=new Uint8Array(4);G.gl.readPixels(0,0,1,1,G.gl.RGBA,G.gl.UNSIGNED_BYTE,px);o.push([G.gl.getError(),G.stats.t,G.stats.d])}}return o}})()");ok(f'quality level {q}: draws without errors',all(e[0]==0 and e[1]>20000 for e in v),f"triangles {max(e[1] for e in v)}, draw calls {max(e[2] for e in v)}")
+    v=E("""(async()=>{await quality(1);const m=performance.memory;return m?[Math.round(m.usedJSHeapSize/1048576),Math.round(m.totalJSHeapSize/1048576)]:null})()""");print('  JS memory MB',v)
     pg.click('#mini',force=True);pg.wait_for_timeout(300);E("window.__tick&&window.__tick(performance.now())");a=pg.locator('#bigmap').is_visible();pg.click('#bigmap',force=True);pg.wait_for_timeout(200);ok('map opens and closes',a and not pg.locator('#bigmap').is_visible())
     ok('no page errors',not er,er[:3]);b.close()
 print(sum(R),'of',len(R))

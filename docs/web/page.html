@@ -1,11 +1,11 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>BASDORF Alpha 0.9.5</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>BASDORF Alpha 0.9.6</title>
 <meta name="claude:search" content="Трёхмерная игра в браузере с открытым миром: квадрат 1 на 1 км посёлка Басдорф в Бранденбурге по официальным данным высот, зданий и аэрофото. Можно ходить, бегать, садиться в седан и ездить по улицам, управление с клавиатуры и сенсорное.">
 <style>
 :root{--ink:#eef6ef;--dim:#b9c9c6;--ac:#c4ef8e;--bg:#101d22;--gl:#0e1b20b8;--ln:#ffffff2b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;display:block}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible,#c:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#scene{position:fixed;inset:0;touch-action:none;outline:0}#c{width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .hud{position:fixed;opacity:0;pointer-events:none;transition:opacity .2s}.play .hud{opacity:1;pointer-events:auto}
 #mini{left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));width:clamp(112px,17vmin,176px);aspect-ratio:1;border-radius:14px;box-shadow:0 0 0 1.5px var(--ln),0 6px 22px #0006;cursor:pointer}
 #fps{left:calc(20px + env(safe-area-inset-left));top:calc(20px + env(safe-area-inset-top) + clamp(112px,17vmin,176px));font-size:12px;color:#fff;text-shadow:0 1px 3px #000c;font-variant-numeric:tabular-nums;pointer-events:none!important}
@@ -21,20 +21,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #menu>div{width:min(100%,430px)}h1{font-size:clamp(46px,9vmin,84px);letter-spacing:-.045em;line-height:.95;margin:6px 0 22px;font-weight:750}small{letter-spacing:.16em;color:#aedbcc;font-size:12px}
 .b{display:block;width:100%;min-height:50px;margin:0 0 10px;padding:10px 18px;border-radius:12px;background:#ffffff1c;text-align:left;font-weight:600}.b:hover{background:#ffffff2b}#go{background:var(--ac);color:#14240f;font-size:17px}
 fieldset{border:0;margin:16px 0 8px;padding:0}legend{padding:0;margin:0 0 7px;color:var(--dim);font-size:13px}#q{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;border-radius:12px;background:#ffffff16}#q button{min-height:44px;border-radius:9px;font-size:14px;padding:0 2px}#q button.on{background:#eef6ef;color:#12211f;font-weight:650}#qn{min-height:1.3em;margin:6px 0 10px;color:var(--dim);font-size:12.5px}
-#keys{color:var(--dim);font-size:13px;margin:14px 0 0}.touch #keys{display:none}#about{margin:4px 0 0;color:#d1ddd9;font-size:13px}#about p{margin:0 0 8px}a{color:var(--ac)}
+#note{margin:0 0 12px;color:var(--ac);font-size:14px}#keys{color:var(--dim);font-size:13px;margin:14px 0 0}.touch #keys{display:none}#about{margin:4px 0 0;color:#d1ddd9;font-size:13px}#about p{margin:0 0 8px}a{color:var(--ac)}
 #load{place-content:center;background:radial-gradient(ellipse at 70% 0%,#2c484d,transparent 70%),var(--bg);z-index:9}#load section{width:min(80vw,460px)}#track{height:6px;border-radius:3px;background:#ffffff20;overflow:hidden}#bar{height:100%;background:var(--ac);transform-origin:0 0;transform:scaleX(0)}#msg{min-height:3em;margin:14px 0;color:#d1ddd9;font-variant-numeric:tabular-nums}#again{padding:12px 22px;border-radius:12px;background:var(--ac);color:#14240f;font-weight:650}
 #bigmap{place-content:center;background:#0a1418d9;z-index:6;cursor:pointer}#big{border-radius:12px;display:block}
 @media(max-height:430px){#btn{transform:scale(.86);transform-origin:100% 100%}#pad{transform-origin:0 100%}h1{margin:0 0 10px;font-size:44px}.b{min-height:44px;margin-bottom:7px}#hint{bottom:calc(76px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.hud{transition:none}}
 </style></head><body>
-<canvas id="c" tabindex="0" aria-label="Игра BASDORF"></canvas>
+<div id="scene" tabindex="0" aria-label="Игра BASDORF"><canvas id="c"></canvas></div>
 <canvas id="mini" class="hud" role="button" aria-label="Открыть карту"></canvas><div id="fps" class="hud"></div><button id="pause" class="hud" aria-label="Пауза"></button><div id="speed" class="hud" hidden></div><div id="hint" class="hud"></div>
 <div id="pad" class="hud t"><div id="knob"></div></div><div id="btn" class="hud t"><button id="use">Сесть</button><button id="jump">Прыжок</button><button id="run">Бег</button><button id="lights">Фары</button><button id="view">Вид</button></div>
-<div id="menu" hidden><div><small>БАСДОРФ, БРАНДЕНБУРГ / ALPHA 0.9.5</small><h1>BASDORF</h1><button id="go" class="b">Начать</button><button id="home" class="b">К парковке REWE</button>
-<fieldset><legend>Графика</legend><div id="q"><button>Низкая</button><button>Средняя</button><button>Высокая</button><button>Ультра</button></div><p id="qn"></p></fieldset>
+<div id="menu" hidden><div><small>БАСДОРФ, БРАНДЕНБУРГ / ALPHA 0.9.6</small><h1>BASDORF</h1><p id="note" hidden></p><button id="go" class="b">Начать</button><button id="home" class="b">К парковке REWE</button>
+<fieldset><legend>Графика</legend><div id="q"><button>Низкая</button><button>Средняя</button><button>Высокая</button><button>Ультра</button></div></fieldset>
 <button id="info" class="b">Об игре</button><div id="about" hidden><p>Участок 1 × 1 км. Рельеф, здания и аэрофото: © GeoBasis-DE/LGB, <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>, данные изменены. Улицы и объекты: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL.</p><p>Материалы поверхностей и листвы: Poly Haven и ambientCG, CC0.</p><p>Фасады без фотографий построены по размерам реальных зданий, их окна, двери и цвета приблизительные. Парковку REWE, вокзал, площадь у Netto и Bahnstraße я сверял с твоими снимками.</p></div>
 <p id="keys">WASD движение, Shift бег, Space прыжок или ручник, F сесть или выйти, L фары, C вид, M карта, Esc пауза. Обзор: веди мышью с зажатой кнопкой.</p></div></div>
 <div id="bigmap" hidden><canvas id="big"></canvas></div>
-<main id="load"><section><small>БАСДОРФ, БРАНДЕНБУРГ / ALPHA 0.9.5</small><h1>BASDORF</h1><div id="track"><div id="bar"></div></div><p id="msg">Загружаем карту</p></section></main>
+<main id="load"><section><small>БАСДОРФ, БРАНДЕНБУРГ / ALPHA 0.9.6</small><h1>BASDORF</h1><div id="track"><div id="bar"></div></div><p id="msg">Загружаем карту</p></section></main>
 <!--SCRIPTS-->
 </body></html>

@@ -86,6 +86,11 @@ def tex_pack(dst,atlas,leaf):
     rd=lambda f:cv2.cvtColor(cv2.imread(f),cv2.COLOR_BGR2RGB);i=0
     while os.path.exists(ROOT+f'tex/a{i:02d}.png'):add(f'a{i}',rd(ROOT+f'tex/a{i:02d}.png'),80);add(f'n{i}',rd(ROOT+f'tex/n{i:02d}.png'),82);i+=1
     J['count']=i;J['atlas']=len(atlas)
-    for k,a in enumerate(atlas):add(f'x{k}',a,88,exact=True);Image.fromarray(a).save(DATA+f'x{k}.png')      # lossless copy for Unity
-    add('base',rd(DATA+'base.png'),84);add('roof',rd(DATA+'roof.png'),84);add('map',rd(DATA+'map.png'),80);T1=np.load(DATA+'T1.npy');T2=np.load(DATA+'T2.npy');add('t1',T1,lossless=True);add('t2',T2,lossless=True);add('leaf',leaf[0],88,exact=True);add('leafn',leaf[1],82)
-    j=json.dumps(J).encode();open(dst,'wb').write(struct.pack('<I',len(j))+j+b''.join(b));print('textures MB',round(n/1e6,1),{k:round(J[k][1]/1e6,2) for k in('base','roof','map','t1','t2','leaf','leafn')})
+    def two(k,a):      # colour and transparency as two pictures: a browser may drop the colour of transparent pixels
+        add(k,a[...,:3].copy(),88)
+        if a.shape[2]>3 and a[...,3].min()<255:add(k+'a',np.dstack([a[...,3]]*3),lossless=True)
+    for k,a in enumerate(atlas):two(f'x{k}',a);Image.fromarray(a).save(DATA+f'x{k}.png')      # lossless copy for Unity
+    B=rd(DATA+'base.png');h=B.shape[0]//2      # the aerial photo in four parts: a tablet never has to unpack all of it at once
+    for i in range(4):add(f'base{i}',B[i//2*h:i//2*h+h,i%2*h:i%2*h+h],84)
+    add('roof',rd(DATA+'roof.png'),84);add('map',rd(DATA+'map.png'),80);T1=np.load(DATA+'T1.npy');T2=np.load(DATA+'T2.npy');add('t1',T1,lossless=True);add('t2',T2,lossless=True);two('leaf',leaf[0]);add('leafn',leaf[1],82)
+    j=json.dumps(J).encode();open(dst,'wb').write(struct.pack('<I',len(j))+j+b''.join(b));print('textures MB',round(n/1e6,1),{k:round(J[k][1]/1e6,2) for k in('base0','roof','map','t1','t2','leaf','leafn')})
