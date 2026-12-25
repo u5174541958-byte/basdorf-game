@@ -8,7 +8,7 @@ class Hd(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--no-proxy-server'])
-    for name,d in(('fixed map','/home/claude/v10/web'),('control','/tmp/ctl')):
+    for name,d in(('fixed map','/home/claude/v11/web'),('control','/tmp/ctl')):
         srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=d));threading.Thread(target=srv.serve_forever,daemon=True).start();pg=b.new_page(viewport={'width':400,'height':240});pg.set_default_timeout(300000)
         pg.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.q',1)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}");pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html');pg.wait_for_function("document.querySelector('#load').hidden",polling=400);pg.evaluate(JS+';0');R=[]
         for x,y,z,nx,nz,a in P:

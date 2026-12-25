@@ -1,6 +1,6 @@
 """quick look at corrected LoD2 houses: raw | corrected"""
 import sys,copy,numpy as np,cv2
-sys.path.insert(0,'/home/claude/v10/gen')
+sys.path.insert(0,'/home/claude/v11/gen')
 import ground as GR,survey as SV
 raw=GR.lod2_raw();old={b['id'][-9:]:copy.deepcopy(b) for b in raw};L,log=SV.fix(raw);new={b['id'][-9:]:b for b in L}
 def draw(b,az,S=230):

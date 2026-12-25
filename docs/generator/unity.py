@@ -1,13 +1,13 @@
-"""Data for the Unity project from the finished build: world.bytes, pictures, surface raster, sky and tree views.   python3 unity.py <project>"""
+"""Data for the Unity project from the finished build: world.bytes, pictures, surface raster of the zone, shared surfaces, sky and tree views.   python3 unity.py <project> [zone, for example 0_0]"""
 import sys,os,io,json,struct,shutil,base64,threading,http.server,functools,numpy as np,cv2
 from PIL import Image
 from base import ROOT,DATA,poi
-P=sys.argv[1].rstrip('/')+'/Assets/Data/';T=P+'Textures/';os.makedirs(T,exist_ok=True);WEB=ROOT+'web/';E=614.4
-shutil.copy(WEB+'world.bin',P+'world.bytes')
-r=open(WEB+'tex.bin','rb').read();n=struct.unpack('<I',r[:4])[0];J=json.loads(r[4:4+n])
+P=sys.argv[1].rstrip('/')+'/Assets/Data/';T=P+'Textures/';Z=P+'Zones/'+(sys.argv[2] if len(sys.argv)>2 else '0_0')+'/';os.makedirs(T,exist_ok=True);os.makedirs(Z,exist_ok=True);WEB=ROOT+'web/';E=614.4
+shutil.copy(WEB+'world.bin',Z+'world.bytes')
+r=open(WEB+'map/tex.bin','rb').read();n=struct.unpack('<I',r[:4])[0];J=json.loads(r[4:4+n])
 def web(k):o,l,_=J[k];return np.array(Image.open(io.BytesIO(r[4+n+o:4+n+o+l])))
-def jpg(name,im,q=90):Image.fromarray(im[...,:3]).save(T+name+'.jpg',quality=q,subsampling=0)
-def png(name,im):Image.fromarray(im).save(T+name+'.png')
+def jpg(name,im,q=90,to=T):Image.fromarray(im[...,:3]).save(to+name+'.jpg',quality=q,subsampling=0)
+def png(name,im,to=T):Image.fromarray(im).save(to+name+'.png')
 rgb=lambda f:cv2.cvtColor(cv2.imread(f),cv2.COLOR_BGR2RGB)
 for i in range(J['count']):jpg(f'tile_{i:02d}',rgb(ROOT+f'tex/a{i:02d}.png')[::-1],88);jpg(f'relief_{i:02d}',rgb(ROOT+f'tex/n{i:02d}.png')[::-1],90)
 for k,nm in enumerate(('windows','signs1','signs2','signs3','signs4','signs5','fences')):
@@ -15,8 +15,8 @@ for k,nm in enumerate(('windows','signs1','signs2','signs3','signs4','signs5','f
     if a.shape[2]==3:a=np.dstack([a,np.full(a.shape[:2],255,np.uint8)])
     png(f'atlas_{k}_{nm}',a if a.shape[0]==2048 else cv2.resize(a,(2048,2048),interpolation=cv2.INTER_CUBIC))
 png('leaves',cv2.cvtColor(cv2.imread(ROOT+'tex/leaf.png',-1),cv2.COLOR_BGRA2RGBA));png('leaf_normals',web('leafn')[...,:3])
-jpg('ground_colour',rgb(DATA+'base.png'),91);jpg('roof_colour',rgb(DATA+'roof.png'),90);jpg('map',rgb(DATA+'map.png'),88)
-T1,T2=np.load(DATA+'T1.npy'),np.load(DATA+'T2.npy');png('classes_1',T1[...,:3]);png('classes_2',T2[...,:3])
+jpg('ground_colour',rgb(DATA+'base.png'),91,Z);jpg('roof_colour',rgb(DATA+'roof.png'),90,Z);jpg('map',rgb(DATA+'map.png'),88,Z)
+T1,T2=np.load(DATA+'T1.npy'),np.load(DATA+'T2.npy');png('classes_1',T1[...,:3],Z);png('classes_2',T2[...,:3],Z)
 s=1234567;d=np.empty(256*256*4,np.uint8)
 for i in range(len(d)):s=(s*1103515245+12345)&0x7fffffff;d[i]=(s>>16)&255
 png('noise',d.reshape(256,256,4))
@@ -29,7 +29,7 @@ for h in lod2():
     for g in h['G']:cv2.fillPoly(B,[px(g[:,[0,2]])],1,8,4)
 for e in poi['extra']:
     if not e.get('bad') and not e['train']:cv2.fillPoly(B,[px(np.array([(u,-v) for u,v in e['p']],float))],1,8,4)
-K[B>0]=7;(K|ed<<4).astype(np.uint8).tofile(P+'surface.bytes');print('built over',round(float(B.mean()),4),'raster',k)
+K[B>0]=7;(K|ed<<4).astype(np.uint8).tofile(Z+'surface.bytes');print('built over',round(float(B.mean()),4),'raster',k)
 # sky and tree views come from the shaders of the browser version
 from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):

@@ -21,7 +21,8 @@ def clean(C,debug=None):
         steep=[s for s in S if s['sl']>=8];flat=[s for s in S if s['sl']<8]
         for grp in(steep,flat):
             if not grp:continue
-            l=np.concatenate([s['l'] for s in grp]);c=np.concatenate([s['c'] for s in grp]);hi=np.percentile(l,88);k=l>=(.80 if grp is steep else .74)*hi;ref=np.median(c[k],0)*(.90 if grp is steep else .97);rl=float(ref@np.array((.114,.587,.299)))
+            b_=max(grp,key=lambda s:s['A']*float(np.percentile(s['l'],80))**.5);l,c=b_['l'],b_['c'];hi=np.percentile(l,88);      # the large sunny plane, not the brightest little annex
+            k=l>=(.80 if grp is steep else .74)*hi;ref=np.median(c[k],0)*(.90 if grp is steep else .97);rl=float(ref@np.array((.114,.587,.299)))
             for s in grp:
                 x0,y0,x1,y1=s['box'];m=s['m']>0;c_=C[y0:y1,x0:x1];l_=lum[y0:y1,x0:x1];r=ref
                 # a plane that is brighter or has clearly another hue in the sun keeps its own colour (sheet metal, felt, gravel next to tiles)

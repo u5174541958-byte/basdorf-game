@@ -1,6 +1,6 @@
 """Roofs of the official LoD2 model that are displaced as a whole against the surface model of 2026."""
 import sys,json,numpy as np,cv2
-sys.path.insert(0,'/home/claude/v10/gen')
+sys.path.insert(0,'/home/claude/v11/gen')
 from base import hgt,samp
 from ground import lod2_raw as lod2
 from pack import ground
@@ -24,7 +24,7 @@ for b in lod2():
     if len(D)<8:continue
     D=np.array(D);g=np.array([ground(x,z) for x,z in D[::max(1,len(D)//400),:2]]);D=D[::max(1,len(D)//400)];hs=samp(H,D[:,0],D[:,1],.2)+g;d=hs-D[:,2];m=float(np.median(d));mad=float(np.median(np.abs(d-m)))
     if abs(m)>.7:out.append((b['id'][-9:],round(float(b['c'][0])),round(float(b['c'][1])),len(b['R']),round(m,2),round(mad,2),round(float(np.median(D[:,2]-g)),2)))
-json.dump(out,open('/home/claude/v10/data/offsets.json','w'))
+json.dump(out,open('/home/claude/v11/data/offsets.json','w'))
 o=[r for r in out if r[5]<.55]
 print(len(out),len(o))
 for r in sorted(o,key=lambda r:r[4]):print(*r)

@@ -100,7 +100,7 @@ def senior(W):
             for k in(1,2):balc(W,F,F.L*.5,.18+k*2.95,4.2,1.45,(74,110,74))
 def court(W):
     """residence: flat hipped glass roof over the courtyard, dark solar glass between white bars (aerial photograph 2026)"""
-    A,B_,C,D=[np.array(q,float) for q in((-89.75,309.25),(-68.45,313.4),(-65.75,299.2),(-87.2,295.05))];ye,yr=11.76,12.36;r1,r2=np.array((-81.5,303.7)),np.array((-74.,304.9));P=lambda q,y:np.array((q[0],y,q[1]));c=(A+C)/2
+    A,B_,C,D=[np.array(q,float) for q in((-89.75,309.25),(-68.45,313.4),(-65.75,299.2),(-87.2,295.05))];ye,yr=12.65,13.65;r1,r2=np.array((-81.5,303.7)),np.array((-74.,304.9));P=lambda q,y:np.array((q[0],y,q[1]));c=(A+C)/2
     W.begin('Seniorenheim, Glasdach ueber dem Innenhof','structure','Lage und Aufbau: TrueDOP20, Hoehe: bDOM',True,2400,260);wh=(236,240,240)
     for a,b,t in((D,C,(r2,r1)),(C,B_,(r2,)),(B_,A,(r1,r2)),(A,D,(r1,))):
         o=nrm(np.array(((b-a)[1],0,-(b-a)[0])));o=-o if o@P((a+b)/2-c,0)<0 else o

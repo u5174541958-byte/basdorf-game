@@ -1,6 +1,6 @@
 """Foliage atlas composed from CC0 leaf photographs (ambientCG, Poly Haven): 4 x 4 cards of 512 px, colour + alpha + normal."""
 import cv2,zipfile,numpy as np,math
-S='/home/claude/v10/tex/src/';C=512
+S='/home/claude/v11/tex/src/';C=512
 def acg(n):
     z=zipfile.ZipFile(S+n+'.zip');g=lambda k:cv2.imdecode(np.frombuffer(z.read([q for q in z.namelist() if q.endswith(k+'.jpg')][0]),np.uint8),1);return g('Color'),g('Opacity')[...,0]
 def ph(n):return cv2.imread(S+f'ph_{n}_diff.png'),cv2.imread(S+f'ph_{n}_alpha.png',0)
@@ -101,5 +101,5 @@ if __name__=='__main__':
     B[2]=b
     for j,q in enumerate(B):A[1536:,1536+j*128:1664+j*128,:3]=q
     A[1536:,1536:,3]=255
-    cv2.imwrite('/home/claude/v10/tex/leaf.png',A);cv2.imwrite('/home/claude/v10/tex/leafn.png',N[...,::-1])
+    cv2.imwrite('/home/claude/v11/tex/leaf.png',A);cv2.imwrite('/home/claude/v11/tex/leafn.png',N[...,::-1])
     e=A[...,3:]/255.;v=(A[...,:3]*e+np.array((220,200,180))*(1-e)).astype(np.uint8);cv2.imwrite('/tmp/la.jpg',cv2.resize(v,(1100,1100),interpolation=3),[1,85])

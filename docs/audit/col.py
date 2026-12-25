@@ -1,6 +1,6 @@
 """colliders around a place: col.py x z r ..."""
 import sys,pickle,numpy as np
-W=pickle.load(open('/home/claude/v10/data/world.pkl','rb'));a=list(map(float,sys.argv[1:]))
+W=pickle.load(open('/home/claude/v11/data/world.pkl','rb'));a=list(map(float,sys.argv[1:]))
 for i in range(0,len(a),3):
     x,z,r=a[i:i+3];print('==',x,z)
     for n,k,s,ok,col,tri in W:

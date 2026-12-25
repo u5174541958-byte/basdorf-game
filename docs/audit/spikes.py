@@ -1,6 +1,6 @@
 """house parts that stick out into the air: far above the own roof or far outside the own outline"""
 import sys,pickle,numpy as np,cv2
-sys.path.insert(0,'/home/claude/v10/gen')
+sys.path.insert(0,'/home/claude/v11/gen')
 def find(W,B,skip=()):
     ID={b['id'][-9:]:b for b in B};out=[]
     for i,o in enumerate(W):
@@ -24,5 +24,5 @@ def find(W,B,skip=()):
     return out
 if __name__=='__main__':
     from ground import lod2
-    W=pickle.load(open('/home/claude/v10/data/world.pkl','rb'));r=find(W,lod2());print(len(r))
+    W=pickle.load(open('/home/claude/v11/data/world.pkl','rb'));r=find(W,lod2());print(len(r))
     for q in r[:70]:print(*q)

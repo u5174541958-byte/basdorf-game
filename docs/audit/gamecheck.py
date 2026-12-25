@@ -1,12 +1,12 @@
 """runs the real browser game (physics, camera, map, quality levels) and checks it all over the map"""
 import sys,time,threading,http.server,functools,json,math,random,numpy as np
 from playwright.sync_api import sync_playwright
-sys.path.insert(0,'/home/claude/v10/gen')
+sys.path.insert(0,'/home/claude/v11/gen')
 from base import roads,smooth,rs
 from ground import lod2
 class Hd(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=__import__('os').environ.get('WEB','/home/claude/v10/web')));threading.Thread(target=srv.serve_forever,daemon=True).start();R=[]
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=__import__('os').environ.get('WEB','/home/claude/v11/publish')));threading.Thread(target=srv.serve_forever,daemon=True).start();R=[]
 def ok(n,c,x=''):R.append(bool(c));print('PASS' if c else 'FAIL',n,x,flush=True)
 rnd=random.Random(11);H=[]
 for b in lod2():
@@ -19,12 +19,12 @@ for g,w,k,n,i in roads(('secondary','tertiary','residential','living_street','un
     q=rs(smooth(g,2),1.)[0];LINES+=[[float(x),float(z)] for x,z in q if abs(x)<498 and abs(z)<498 and not np.hypot(x-226.3,z-218.6)<7 and not(n=='Am Waldschlößchen' and -16<z<2)]
 JS=r"""
 window.sim=(sec,keys=[],stick=[0,0],hand)=>{game.keys.clear();keys.forEach(k=>game.keys.add(k));game.stick=stick;game.hand=!!hand;for(let i=0,n=Math.round(sec*60);i<n;i++){game.time=(game.time||0)+1/60;game.step(1/60);game.cam=game.camera(1/60)}game.keys.clear();game.stick=[0,0];game.hand=false};
-window.put=(x,z,yaw)=>{const p=game.p;game.mode='foot';p.x=x;p.z=z;p.y=game.S.floor(x,z,G.ground(x,z)+.4);p.vx=p.vy=p.vz=0;p.gr=true;game.yaw=yaw};
+window.put=(x,z,yaw)=>{const p=game.p;game.way=[];game.mode='foot';p.x=x;p.z=z;p.y=game.S.floor(x,z,G.ground(x,z)+.4);p.vx=p.vy=p.vz=0;p.gr=true;game.yaw=yaw};
 window.inside=(x,z,q)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const a=q[i],b=q[j];if(a[1]>z!=b[1]>z&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 0"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--no-proxy-server','--js-flags=--expose-gc']);pg=b.new_page(viewport={'width':480,'height':300});pg.set_default_timeout(600000);er=[]
-    pg.on('pageerror',lambda e:er.append(str(e)[:300]));pg.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.q',1)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}")
+    pg.on('pageerror',lambda e:er.append(str(e)[:300]));pg.add_init_script("window.__shot=1;window.__full=1;try{localStorage.setItem('basdorf.q',1)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}")
     t=time.time();pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html');pg.wait_for_function("document.querySelector('#load').hidden",polling=200);print('loaded in',round(time.time()-t,1),'s');pg.evaluate(JS);pg.evaluate("document.querySelector('#go').click()")
     E=pg.evaluate
     v=E("(()=>{put(140,-178,Math.PI*.93);sim(.5);const a=[game.p.x,game.p.z];sim(3,['KeyW']);const b=[game.p.x,game.p.z];sim(.8);const c=[game.p.x,game.p.z];sim(3,['KeyW','ShiftLeft']);const d=[game.p.x,game.p.z];return[Math.hypot(b[0]-a[0],b[1]-a[1])/3,Math.hypot(d[0]-c[0],d[1]-c[1])/3]})()");ok('walks and runs',1.1<v[0]<2.6 and v[1]>v[0]*1.8,f'{v[0]:.2f} and {v[1]:.2f} m/s')

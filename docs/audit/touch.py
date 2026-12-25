@@ -3,13 +3,13 @@ import sys,time,threading,http.server,functools,json
 from playwright.sync_api import sync_playwright
 class Hd(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=__import__('os').environ.get('WEB','/home/claude/v10/web')));threading.Thread(target=srv.serve_forever,daemon=True).start();R=[]
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=__import__('os').environ.get('WEB','/home/claude/v11/publish')));threading.Thread(target=srv.serve_forever,daemon=True).start();R=[]
 def ok(n,c,x=''):R.append(bool(c));print('PASS' if c else 'FAIL',n,x,flush=True)
 AT="(()=>{const g=game,c=g.c,p=g.p;return{mode:g.mode,x:p.x,z:p.z,y:p.y,cx:c.x,cz:c.z,v:c.v,run:g.runT,l:g.lights,view:g.view,gr:p.gr,yaw:g.yaw,paused:!run,big:bigOpen}})()"
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--no-proxy-server'])
     for dev,W,H in(('tablet',800,560),('phone',667,320)):
-        cx=b.new_context(viewport={'width':W,'height':H},has_touch=True,is_mobile=True,device_scale_factor=1,user_agent='Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');EMU=__import__('os').environ.get('EMU');EMU and cx.add_init_script(open('/home/claude/v10/audit/astc_emu.js').read());pg=cx.new_page();pg.set_default_timeout(200000);er=[];pg.on('pageerror',lambda e:er.append(str(e)[:300]));pg.on('console',lambda m:er.append(m.text[:200]) if m.type=='error' and '404' not in m.text and 'favicon' not in m.text else None)
+        cx=b.new_context(viewport={'width':W,'height':H},has_touch=True,is_mobile=True,device_scale_factor=1,user_agent='Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');EMU=__import__('os').environ.get('EMU');EMU and cx.add_init_script(open('/home/claude/v11/audit/astc_emu.js').read());pg=cx.new_page();pg.set_default_timeout(200000);er=[];pg.on('pageerror',lambda e:er.append(str(e)[:300]));pg.on('console',lambda m:er.append(m.text[:200]) if m.type=='error' and '404' not in m.text and 'favicon' not in m.text else None)
         pg.add_init_script("try{localStorage.setItem('basdorf.q',0)}catch(e){}");pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html');pg.wait_for_function("document.querySelector('#load').hidden",polling=300);cd=cx.new_cdp_session(pg);at=lambda:pg.evaluate(AT)
         def touch(t,pts):cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':x,'y':y,'id':i} for i,x,y in pts]})
         def box(s):q=pg.locator(s).bounding_box();return q['x']+q['width']/2,q['y']+q['height']/2

@@ -1,6 +1,6 @@
 """holes in roofs: cells inside the footprint that no upward face covers (5 cm raster, 15 cm inside the walls)"""
 import sys,pickle,json,numpy as np,cv2
-sys.path.insert(0,'/home/claude/v10/gen')
+sys.path.insert(0,'/home/claude/v11/gen')
 from ground import lod2
 def holes(objs):
     """objs: name -> faces P[n,3,3] of the detailed model"""
@@ -19,9 +19,9 @@ def holes(objs):
         if s:j=max(s,key=lambda j:st[j,4]);out.append((i,b['fn'],round(float(sum(st[j,4] for j in s)*.0025),2),len(s),round(float(ce[j][0]*.05+x0),1),round(float(ce[j][1]*.05+z0),1)))
     return sorted(out,key=lambda r:-r[2])
 if __name__=='__main__':
-    W=pickle.load(open('/home/claude/v10/data/world.pkl','rb'));O={}
+    W=pickle.load(open('/home/claude/v11/data/world.pkl','rb'));O={}
     for n,k,s,ok,col,tri in W:
         v=[t.reshape(-1) for t in tri[:2] if t is not None and len(t)]
         if k=='building' and v:O[n]=np.concatenate([a['p'][:len(a)//3*3].reshape(-1,3,3) for a in v])
-    R=holes(O);print(len(O),len(R));json.dump(R,open('/home/claude/v10/data/roofholes.json','w'))
+    R=holes(O);print(len(O),len(R));json.dump(R,open('/home/claude/v11/data/roofholes.json','w'))
     for r in R[:60]:print(*r)

@@ -61,6 +61,8 @@ class World:
             if cap:s.poly([q,q+e0*r1,q+e1*r1],[(0,0)]*3,col,mat,cls,d)
     # ---- colliders
     def wall(s,P,y0,y1):s.o.col.append(('ring',np.asarray(P,float).tolist(),float(y0),float(y1)))
+    def wseg(s,a,b,y0,ya,yb):s.o.col.append(('ws',[float(a[0]),float(a[1])],[float(b[0]),float(b[1])],float(y0),float(ya),float(yb)))      # wall with a sloped upper edge, exact
+    def foot(s,P,y0,y1):s.o.col.append(('foot',np.asarray(P,float).tolist(),float(y0),float(y1)))      # outline only, not solid by itself
     def cyl(s,x,z,r,y0,y1):s.o.col.append(('cyl',float(x),float(z),float(r),float(y0),float(y1)))
     def cbox(s,c,a,size):s.o.col.append(('box',[float(v) for v in c],float(a),[float(v) for v in size]))
     def put(s,model,x,y,z,rot=0.,sx=1.,sy=1.,tint=(255,255,255),sz=None):s.inst[model].append((x,y,z,rot,sx,sy,sx if sz is None else sz,*rgb(tint)))
@@ -96,7 +98,14 @@ class Out:
 def pk(v,cell=None):
     """vertices -> arrays; positions relative to the cell corner, 5 mm steps"""
     q=np.round(v['p']*200).astype(np.int32);return q
+def centred(v,tile):
+    """the map file holds +-32 repeats of a picture: on longer walls the picture starts in the middle, otherwise it was squeezed and slanted at the far end"""
+    u=v['uv'].astype(float)
+    if len(u)%3:return u
+    t=u.reshape(-1,3,2);lo,hi=t.min(1),t.max(1);k=tile[::3]&((hi>31.9)|(lo<-31.9)).any(1);t[k]-=np.round((lo[k]+hi[k])/2)[:,None];n=int((tile[::3]&(np.abs(t).reshape(len(t),-1).max(1)>32)).sum())
+    if n:print('  !! walls longer than 64 repeats of their picture:',n)
+    return t.reshape(-1,2)
 def index(v):
     """merge identical vertices; returns unique vertices and indices"""
-    k=np.zeros(len(v),[('a','<i4',3),('n','i1',3),('m','u1'),('uv','<i2',2),('c','u1',4)]);k['a']=np.round(v['p']*200);k['n']=np.round(np.clip(v['n'],-1,1)*127);k['m']=v['m'];tile=v['m']<32;u=np.where(tile[:,None],v['uv']/32,v['uv']);k['uv']=np.round(np.clip(u,-1,1)*32767);k['c']=v['c']
+    k=np.zeros(len(v),[('a','<i4',3),('n','i1',3),('m','u1'),('uv','<i2',2),('c','u1',4)]);k['a']=np.round(v['p']*200);k['n']=np.round(np.clip(v['n'],-1,1)*127);k['m']=v['m'];tile=v['m']<32;u=np.where(tile[:,None],centred(v,tile)/32,v['uv']);k['uv']=np.round(np.clip(u,-1,1)*32767);k['c']=v['c']
     b=k.view(np.dtype((np.void,k.dtype.itemsize)));_,i,j=np.unique(b,return_index=True,return_inverse=True);o=np.argsort(i);r=np.empty(len(i),np.int64);r[o]=np.arange(len(i));return k[i[o]],r[j.ravel()].astype(np.uint32)

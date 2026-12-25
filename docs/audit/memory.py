@@ -2,7 +2,7 @@
 usage: memory.py [web folder] [levels, e.g. 1 or 0123] [seconds of play]"""
 import sys,os,time,threading,http.server,functools,json,subprocess
 from playwright.sync_api import sync_playwright
-WEB=sys.argv[1] if len(sys.argv)>1 else '/home/claude/v10/web';LV=[int(c) for c in(sys.argv[2] if len(sys.argv)>2 else '1')];SEC=float(sys.argv[3]) if len(sys.argv)>3 else 20
+WEB=sys.argv[1] if len(sys.argv)>1 else '/home/claude/v11/publish';LV=[int(c) for c in(sys.argv[2] if len(sys.argv)>2 else '1')];SEC=float(sys.argv[3]) if len(sys.argv)>3 else 20
 class Hd(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=WEB));threading.Thread(target=srv.serve_forever,daemon=True).start()
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     for q in LV:
         b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--no-proxy-server'])
         cx=b.new_context(viewport={'width':1180,'height':820},device_scale_factor=2,has_touch=True,is_mobile=True,user_agent='Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');pg=cx.new_page();pg.set_default_timeout(600000);er=[];pg.on('pageerror',lambda e:er.append(str(e)[:200]))
-        pg.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.q',%d)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}"%q+';'+(open('/home/claude/v10/audit/astc_emu.js').read() if os.environ.get('EMU') else '')+HOOK);cd=cx.new_cdp_session(pg);t=time.time();pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html');pg.wait_for_function("document.querySelector('#load').hidden||document.querySelector('#again')",polling=200);print(f'== level {q}: loaded in {time.time()-t:.1f} s',pg.evaluate("document.querySelector('#again')?document.querySelector('#msg').textContent:''"))
+        pg.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.q',%d)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}"%q+';'+(open('/home/claude/v11/audit/astc_emu.js').read() if os.environ.get('EMU') else '')+HOOK);cd=cx.new_cdp_session(pg);t=time.time();pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html');pg.wait_for_function("document.querySelector('#load').hidden||document.querySelector('#again')",polling=200);print(f'== level {q}: loaded in {time.time()-t:.1f} s',pg.evaluate("document.querySelector('#again')?document.querySelector('#msg').textContent:''"))
         def show(w):
             h=cd.send('Runtime.getHeapUsage');m=pg.evaluate("(()=>{const M=__mem,g=[...M.tex.values()].sort((a,b)=>b.b-a.b);const s=m=>[...m.values()].reduce((a,v)=>a+v.b,0)/1048576;return{tex:s(M.tex),buf:s(M.buf),rb:s(M.rb),peak:M.peak/1048576,up:M.up/1048576,calls:M.calls,list:g.map(v=>[v.n,+(v.b/1048576).toFixed(1)]),cv:[document.querySelector('#c').width,document.querySelector('#c').height],at:G.gl.getContextAttributes()}})()")
             w_,h_=m['cv'];at=m['at'];fb=w_*h_*(12+(36 if at['antialias'] else 4 if at['depth'] else 0))/1048576      # three pictures for the display, plus smooth edges and depth if the browser keeps them

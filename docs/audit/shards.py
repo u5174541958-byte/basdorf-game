@@ -1,7 +1,7 @@
 """halves of rectangles: a right-angled triangle whose long side touches nothing"""
 import sys,pickle,ctypes,numpy as np
 from scipy.spatial import cKDTree
-W=pickle.load(open('/home/claude/v10/data/world.pkl','rb'));C=ctypes.CDLL('/home/claude/v10/audit/a.so');f4=np.ctypeslib.ndpointer(np.float32,flags='C');i4=np.ctypeslib.ndpointer(np.int32,flags='C');C.nearest.argtypes=[f4,ctypes.c_int,f4,ctypes.c_int,f4,i4];R=[]
+W=pickle.load(open('/home/claude/v11/data/world.pkl','rb'));C=ctypes.CDLL('/home/claude/v11/audit/a.so');f4=np.ctypeslib.ndpointer(np.float32,flags='C');i4=np.ctypeslib.ndpointer(np.int32,flags='C');C.nearest.argtypes=[f4,ctypes.c_int,f4,ctypes.c_int,f4,i4];R=[]
 for n,k,s,ok,col,tri in W:
     if k in('marking','rail','cars'):continue
     v=[t.reshape(-1) for t in tri if t is not None and len(t)]

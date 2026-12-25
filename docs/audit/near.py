@@ -1,7 +1,7 @@
 """near.py x z [r] : objects with geometry around a point (short list)"""
 import pickle,numpy as np,sys
-sys.path.insert(0,'/home/claude/v10/gen')
-W=pickle.load(open('/home/claude/v10/data/world.pkl','rb'))
+sys.path.insert(0,'/home/claude/v11/gen')
+W=pickle.load(open('/home/claude/v11/data/world.pkl','rb'))
 A=[float(a) for a in sys.argv[1:]]
 for i in range(0,len(A)-2,3):
     x,z,r=A[i:i+3];print('==',x,z,'r',r)

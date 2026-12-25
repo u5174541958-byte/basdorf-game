@@ -3,7 +3,7 @@ import sys,threading,http.server,functools,json,base64,numpy as np,cv2
 from playwright.sync_api import sync_playwright
 class Hd(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory='/home/claude/v10/web'));threading.Thread(target=srv.serve_forever,daemon=True).start()
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory='/home/claude/v11/web'));threading.Thread(target=srv.serve_forever,daemon=True).start()
 JS="""window.two=(x,z,yaw,W,H)=>{const g=game,G=g.G,gl=G.gl,y=G.ground(x,z)+1.65,a=yaw*Math.PI/180,b=.10,f=[Math.sin(a)*Math.cos(b),-Math.sin(b),Math.cos(a)*Math.cos(b)],r=[f[2],0,-f[0]];const o=[];
  for(const e of[0,1]){const A=new Uint8Array(W*H*4);G.tick=0;G.frame({p:[x+r[0]*.0006*e,y+.0004*e,z+r[2]*.0006*e],f,fov:1.05,focus:[x,y,z]},0);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,A);let s='';for(let i=0;i<A.length;i+=8192)s+=String.fromCharCode.apply(null,A.subarray(i,i+8192));o.push(btoa(s))}return o}"""
 V=[tuple(map(float,v.split(','))) for v in sys.argv[3].split(';')];out=[]

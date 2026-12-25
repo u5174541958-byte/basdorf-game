@@ -1,8 +1,8 @@
 """Full map audit, 1600 squares of 25 x 25 m. python3 audit.py [quick] -> data/audit.json + summary"""
 import sys,json,pickle,ctypes,collections,math,time,numpy as np,cv2
-sys.path.insert(0,'/home/claude/v10/gen')
+sys.path.insert(0,'/home/claude/v11/gen')
 from base import DATA,roads,smooth,rs
-C=ctypes.CDLL('/home/claude/v10/audit/a.so');f4=np.ctypeslib.ndpointer(np.float32,flags='C');i4=np.ctypeslib.ndpointer(np.int32,flags='C');u1=np.ctypeslib.ndpointer(np.uint8,flags='C');F=ctypes.c_float;I=ctypes.c_int
+C=ctypes.CDLL('/home/claude/v11/audit/a.so');f4=np.ctypeslib.ndpointer(np.float32,flags='C');i4=np.ctypeslib.ndpointer(np.int32,flags='C');u1=np.ctypeslib.ndpointer(np.uint8,flags='C');F=ctypes.c_float;I=ctypes.c_int
 C.coplanar.argtypes=[f4,I,F,F,i4,f4,I];C.tile.argtypes=[f4,i4,I]+[F]*6+[f4,I]+[F]*6+[f4,I,ctypes.POINTER(I)];C.bands.argtypes=[f4,I,f4,I,F,F,u1,I,F]
 E=614.4;T0=time.time();W=pickle.load(open(DATA+'world.pkl','rb'));INS=pickle.load(open(DATA+'inst.pkl','rb'));H=np.load(DATA+'Hm.npy');HN=H.shape[0];gm=np.load(DATA+'gmesh.npz');FG=gm['F']
 def ground(x,z):j=np.clip(((np.asarray(x)+E)/.3).astype(int),0,HN-1);i=np.clip(((E-np.asarray(z))/.3).astype(int),0,HN-1);return H[i,j]
@@ -77,7 +77,7 @@ def spot(x,z,n,k,r=.1):
     if not inn(x,z):return
     f=float(street(x,z))
     if f<-.12-r*.3:add('on-street',x,ground(x,z),z,n,f'стоит на проезжей части, {-f:.2f} м от края',1)
-    f2=lane_d((x,z))[0]
+    f2=lane_d((x,z),False)[0]
     if f2<-.12 and k in('tree','lamps','sign','signal'):add('on-street',x,ground(x,z),z,n,f'стоит на проезде, {-f2:.2f} м от края',1)
     if KR.query((x,z))[0]<1.0 and k!='rail' and not n.startswith('Prellbock'):add('on-track',x,ground(x,z),z,n,f'{KR.query((x,z))[0]:.2f} м от оси пути',1)
 for n,k,s,ok,col,tri in W:
@@ -88,7 +88,7 @@ TREE=('linden','maple','oak','birch','pine','spruce','fruit','horn');Bm=np.zeros
 for n,k,s,ok,col,tri in W:
     if k in('building','structure','collider','train'):
         for q in col:
-            if q[0]=='ring' and q[3]-q[2]>1.5:cv2.fillPoly(Bm,[np.round((np.array([(p[0]+E,E-p[1]) for p in q[1]])/.3-.5)*16).astype(np.int32)],1,8,4)
+            if q[0] in('ring','foot') and q[3]-q[2]>1.5:cv2.fillPoly(Bm,[np.round((np.array([(p[0]+E,E-p[1]) for p in q[1]])/.3-.5)*16).astype(np.int32)],1,8,4)
 dB=cv2.distanceTransform(1-Bm,cv2.DIST_L2,5)*.3
 for m,l in INS.items():
     if m in('sleeper','grass1','grass2','weed1','wheel'):continue
@@ -117,7 +117,13 @@ for x,z,r,h_ in CARL:
     f=np.array((math.sin(r),math.cos(r)));e=np.array((f[1],-f[0]));cv2.fillPoly(A,[px([(x,z)+f*u+e*v for u,v in((-h_+.1,-.85),(h_-.1,-.85),(h_-.1,.85),(-h_+.1,.85))])],3,8,4)
 t_=np.zeros((n,n),np.uint8)
 for i_,(nm,kd,src,ok,col,tri) in enumerate(W):
-    for q in col:
+    CO=[]
+    for q in col:            # a wall with a sloped upper edge counts with its real height, piece by piece
+        if q[0]=='ws':
+            a_,b_=np.array(q[1]),np.array(q[2]);k_=max(1,int(np.ceil(abs(q[5]-q[4])/.25)));CO+=[('seg',(a_+(b_-a_)*i/k_).tolist(),(a_+(b_-a_)*(i+1)/k_).tolist(),q[3],q[4]+(q[5]-q[4])*(i+.5)/k_) for i in range(k_)]
+        else:CO.append(q)
+    for q in CO:
+        if q[0] in('foot','tri'):continue
         if q[0]=='ring':
             g=float(ground(*q[1][0]));b=band(q[2],q[3],g);pts=[px(q[1])]
             if b:
@@ -142,7 +148,7 @@ L('collision rasters')
 # where a person can get to, once with the visible things and once with the colliders as obstacles
 def reach(m):
     f=(cv2.dilate((m&3>0).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))==0).astype(np.uint8);_,lb=cv2.connectedComponents(f,connectivity=4);k=lb[int((E+337.8)/s),int((216.7+E)/s)];return cv2.dilate((lb==k).astype(np.uint8),np.ones((9,9),np.uint8))>0
-RA,RB=reach(A),reach(B);L('reachable share seen/solid',round(float(RA.mean()),3),round(float(RB.mean()),3))
+RA,RB=reach(A),reach(B);np.save(DATA+'reach.npy',np.packbits(RB,axis=1));L('reachable share seen/solid',round(float(RA.mean()),3),round(float(RB.mean()),3))
 ker=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7));kr2=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9))
 for b,nm in((1,'0.25–1.0 м'),(2,'1.0–1.8 м')):
     a_=(A&b>0).astype(np.uint8);b_=(B&b>0).astype(np.uint8);inv=b_&~cv2.dilate(a_,ker)&RA.astype(np.uint8);m_,lb,st,ce=cv2.connectedComponentsWithStats(cv2.dilate(inv,np.ones((5,5),np.uint8)),connectivity=8)
@@ -165,8 +171,9 @@ for b,nm in((1,'0.25–1.0 м'),(2,'1.0–1.8 м')):
 L('collisions compared')
 # 7 texture density
 sz={0:2.4,1:1.05,2:1.15,3:2.2,4:4.,5:2.2,6:3.,7:1.6,8:1.7,9:1.6,10:2.,11:1.7,12:1.7,13:2.4,19:2.4,20:2.2,21:4.,22:2.2,23:1.6,24:2.4};u_,v_=UV[:,1]-UV[:,0],UV[:,2]-UV[:,0];ua=np.abs(u_[:,0]*v_[:,1]-u_[:,1]*v_[:,0])/2;bad=collections.defaultdict(list)
+Lg_=np.linalg.norm(np.stack([P[:,1]-P[:,0],P[:,2]-P[:,1],P[:,0]-P[:,2]],1),axis=2).max(1)
 for m,v in sz.items():
-    t=np.nonzero((M==m)&IN&(area>.05))[0];r=ua[t]*v*v/area[t]
+    t=np.nonzero((M==m)&IN&(area>.05)&(2*area>.06*Lg_))[0];r=ua[t]*v*v/area[t]      # strips thinner than 6 cm have no picture to stretch
     for i in t[(r<.25)|(r>4.)]:bad[(O[i],m)].append(i)
 for (o,m),l in bad.items():i=max(l,key=lambda i:area[i]);add('uv',*c0[i],name(o),f'{len(l)} треугольников, растяжение {ua[i]*sz[m]**2/area[i]:.2f}, материал {m}, {area[l].sum():.1f} м2')
 L('done');json.dump(R,open(DATA+'audit.json','w'),ensure_ascii=False)

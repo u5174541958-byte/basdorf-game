@@ -2,6 +2,7 @@
 from pack import *
 from legacy import SR,RW
 from classes import road_table
+import facts
 from scipy.spatial import cKDTree
 LINE=75
 SG=json.load(open('/home/claude/v08/gen/signs.json'));GM=np.load(DATA+'gmesh.npz');FS=GM['F']
@@ -10,9 +11,10 @@ def F(x,z):
     u=(np.asarray(x,np.float32)+E_)/1.2;v=(E_-np.asarray(z,np.float32))/1.2;sh=u.shape;r=cv2.remap(FS,np.atleast_1d(u).reshape(1,-1),np.atleast_1d(v).reshape(1,-1),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).ravel();return float(r[0]) if sh==() else r.reshape(sh)
 def Fgrad(x,z):g=np.array((F(x+.6,z)-F(x-.6,z),F(x,z+.6)-F(x,z-.6)));return g/(np.linalg.norm(g)+1e-9)
 _RT=[t for t in road_table() if len(t['g'])>1];_LP=[rs(t['g'],.5)[0] for t in _RT];_LW=np.concatenate([np.full(len(q),float(np.mean([np.mean(t['l']),np.mean(t['r'])]))) for q,t in zip(_LP,_RT)]);_LP=np.concatenate(_LP);_LK=cKDTree(_LP)
-def lane_d(p):
-    """distance to the edge of the nearest street, lane or driveway, by its axis and width"""
-    d,i=_LK.query(p,k=8);f=d-_LW[i];j=int(f.argmin());return float(f[j]),_LP[i[j]],int(i[j])
+_PT=np.concatenate([np.full(len(q),t['k']=='path') for q,t in zip([rs(t['g'],.5)[0] for t in _RT],_RT)])
+def lane_d(p,walks=True):
+    """distance to the edge of the nearest street, lane or driveway, by its axis and width; walks: pavements count too"""
+    d,i=_LK.query(p,k=8 if walks else 24);f=d-_LW[i]+(0 if walks else 99*_PT[i]);j=int(f.argmin());return float(f[j]),_LP[i[j]],int(i[j])
 def lane(p,m=.35):
     """moves a point beside every street, lane or driveway"""
     p=np.array(p,float)
@@ -142,16 +144,21 @@ def lamp_models(W):
     def globe(X,k=12):
         c=(96,100,102);X.tube((0,-.2,0),(0,.8,0),.06,.06,c,GALV,8);X.tube((0,.8,0),(0,3.35,0),.042,.042,c,GALV,8)
         for i in range(7):a,b=-1.3+i*2.75/7,-1.3+(i+1)*2.75/7;X.tube((0,3.62+math.sin(a)*.27,0),(0,3.62+math.sin(b)*.27,0),math.cos(a)*.27,math.cos(b)*.27,(238,238,232) if i!=3 else (70,74,76),SEMI,k)
-    for n,f0,f1 in(('lamp_blue',hat((34,58,172),0,8),hat((34,58,172),0,4)),('lamp_black',hat((40,44,46),0,8),hat((40,44,46),0,4)),('lamp_arm',arm((150,156,158),8),arm((150,156,158),4)),('lamp_globe',globe,lambda X:globe(X,6))):W.models[n]=dict(lod=[mk(f0),mk(f1)],dist=[36,420])
+    def disc(X,k=8):      # Birkenstrasse: plain concrete post, short glass under a flat disc
+        c=(150,146,136);X.tube((0,-.2,0),(0,4.05,0),.085,.06,c,CONC,k);X.tube((0,4.05,0),(0,4.28,0),.10,.12,(226,230,226),SEMI,k);X.tube((0,4.27,0),(0,4.33,0),.36,.34,(120,116,108),SEMI,k*2);X.tube((0,4.33,0),(0,4.37,0),.34,.02,(120,116,108),SEMI,k*2)
+        X.poly([(math.cos(-i*math.tau/12)*.36,4.27,math.sin(-i*math.tau/12)*.36) for i in range(12)],[(0,0)]*12,(96,94,88),SEMI,0,np.array((0,-1.,0)))
+    for n,f0,f1 in(('lamp_disc',disc,lambda X:disc(X,4)),('lamp_grey',hat((112,116,118),0,8),hat((112,116,118),0,4)),('lamp_blue',hat((34,58,172),0,8),hat((34,58,172),0,4)),('lamp_black',hat((40,44,46),0,8),hat((40,44,46),0,4)),('lamp_arm',arm((150,156,158),8),arm((150,156,158),4)),('lamp_globe',globe,lambda X:globe(X,6))):W.models[n]=dict(lod=[mk(f0),mk(f1)],dist=[36,420])
 def lamps(W,T):
-    P=[np.array((p['p'][0],-p['p'][1])) for p in poi['poi'] if p['t'].get('highway')=='street_lamp'];P+=[np.array((a,-b)) for a,b in city['L'] if min([math.hypot(a-q[0],-b-q[1]) for q in P] or [99])>6];W.begin('Laternen','lamps','OpenStreetMap',True);L=np.load(DATA+'l100.npy');A=rs(L,3.)[0];KL=cKDTree(A);R=[t for t in T if t['k'] in('secondary','residential','living_street')];RP=np.concatenate([rs(t['g'],2.)[0] for t in R]);KR=cKDTree(RP)
+    P=[np.array((p['p'][0],-p['p'][1])) for p in poi['poi'] if p['t'].get('highway')=='street_lamp'];P+=[np.array((a,-b)) for a,b in city['L'] if min([math.hypot(a-q[0],-b-q[1]) for q in P] or [99])>6];W.begin('Laternen','lamps','OpenStreetMap',True);L=np.load(DATA+'l100.npy');A=rs(L,3.)[0];KL=cKDTree(A);R=[t for t in T if t['k'] in('secondary','residential','living_street')];RQ=[rs(t['g'],2.)[0] for t in R];RN=[t['n'] for t,q in zip(R,RQ) for _ in q];RP=np.concatenate(RQ);KR=cKDTree(RP)
     for p in P:
         if np.abs(p).max()>598:continue
         q=lane(kerbside(p,.55),.35)
         if np.linalg.norm(q-p)>4.5:continue
         d,i=KR.query(q);r=RP[i]-q;sq=55<q[0]<80 and 365<q[1]<412
         if sq:continue
-        m='lamp_blue' if (q[0]<-100 and 170<q[1]<470) or (-165<q[0]<40 and 230<q[1]<310) else 'lamp_black' if KL.query(q)[0]<11 else 'lamp_arm';y=ground(*q);W.put(m,q[0],y,q[1],math.atan2(r[0],r[1]));W.cyl(q[0],q[1],.09,y-.5,y+4.5);W.st[m]+=1
+        nm=RN[i];ty=facts.LAMP.get(nm);m='lamp_blue' if ty=='blue' or (q[0]<-100 and 170<q[1]<470) or (-165<q[0]<40 and 230<q[1]<310) else ('lamp_disc' if nm=='Birkenstraße' else 'lamp_grey' if -280<q[1]<235 else 'lamp_black') if ty=='grey' or KL.query(q)[0]<11 else 'lamp_arm'
+        if any(math.hypot(q[0]-x_,q[1]-z_)<r_ and nm=='Bahnstraße' for x_,z_,r_,_ in facts.LAMP_AT):m='lamp_arm'
+        y=ground(*q);W.put(m,q[0],y,q[1],math.atan2(r[0],r[1]));W.cyl(q[0],q[1],.09,y-.5,y+4.5);W.st[m]+=1
 STOPS=[np.array((p['p'][0],-p['p'][1])) for p in poi['poi'] if p['t'].get('highway')=='stop']      # junctions with a mapped stop line
 def names(W,T,TOP):
     """street name plates at every junction of two named streets"""

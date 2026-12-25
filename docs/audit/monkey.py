@@ -5,8 +5,8 @@ from playwright.sync_api import sync_playwright
 SEC=float(sys.argv[1]) if len(sys.argv)>1 else 240;LV=int(sys.argv[2]) if len(sys.argv)>2 else 1
 class Hd(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=os.environ.get('WEB','/home/claude/v10/web')));threading.Thread(target=srv.serve_forever,daemon=True).start()
-HOOK=re.search(r'HOOK=r"""(.*?)"""',open('/home/claude/v10/audit/memory.py').read(),re.S).group(1);EMU=open('/home/claude/v10/audit/astc_emu.js').read();rnd=random.Random(int(sys.argv[3]) if len(sys.argv)>3 else 3);T0=time.time()
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=os.environ.get('WEB','/home/claude/v11/publish')));threading.Thread(target=srv.serve_forever,daemon=True).start()
+HOOK=re.search(r'HOOK=r"""(.*?)"""',open('/home/claude/v11/audit/memory.py').read(),re.S).group(1);EMU=open('/home/claude/v11/audit/astc_emu.js').read();rnd=random.Random(int(sys.argv[3]) if len(sys.argv)>3 else 3);T0=time.time()
 AT="({x:game.p.x,y:game.p.y,z:game.p.z,cx:game.c.x,cz:game.c.z,v:game.c.v,mode:game.mode,run,busy,big:bigOpen,level:G.level,menu:!document.querySelector('#menu').hidden,g:game.S&&game.mode=='foot'?game.p.y-G.ground(game.p.x,game.p.z):0,mem:__mem.sum()/1048576,js:performance.memory.usedJSHeapSize/1048576,tex:__mem.tex.size,buf:__mem.buf.size,rb:__mem.rb.size,fr,err:G.gl.getError()})"
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--no-proxy-server','--enable-precise-memory-info']);cx=b.new_context(viewport={'width':420,'height':300},has_touch=True,is_mobile=True,device_scale_factor=1,user_agent='Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');cx.add_init_script("try{if(!localStorage.getItem('basdorf.q'))localStorage.setItem('basdorf.q',%d)}catch(e){};"%LV+EMU+HOOK);pg=cx.new_page();pg.set_default_timeout(90000);er=[]

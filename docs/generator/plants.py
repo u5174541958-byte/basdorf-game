@@ -15,13 +15,19 @@ def masks():
 LANES=np.zeros((4096,4096),np.uint8)                                   # every lane and driveway with its width: no trunk there
 F_,dB,dR,T1=masks()
 fz=lambda a,x,z,r:float(a[int(np.clip((E_-z)/r,0,a.shape[0]-1)),int(np.clip((x+E_)/r,0,a.shape[1]-1))])
+def measured():
+    """trees and hedge cells of the zone, x east, z south"""
+    if not HOME:z=np.load(GEO+'real.npz');return[a[np.abs(a[:,:2]).max(1)<E_] for a in(z['T'],z['H'])]          # the apron belongs to the neighbours
+    T,H=RW.Z['T'],RW.Z['H']
+    if RASTER==RIM:z=np.load(RIM+'real.npz');far=lambda a:np.abs(a[:,:2]).max(1);T,H=[np.vstack([a[far(a)<=598],b[(far(b)>598)&(far(b)<E_)]]) for a,b in((T,z['T']),(H,z['H']))]
+    return T,H
 def place(W,extra_block=None):
+    TM,HM_=measured()
     fr=((cv2.resize(F_,(4096,4096),interpolation=1)>.7)&(dB>.95)&(dR>2.1)&(LANES==0)).astype(np.uint8)
     if extra_block is not None:fr&=(extra_block==0).astype(np.uint8)
     d,l=cv2.distanceTransformWithLabels(1-fr,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);d*=.3;iy,ix=np.nonzero(fr);lab=np.zeros(l.max()+1,np.int64);lab[l[iy,ix]]=np.arange(len(iy));O=[]
-    for x,z,H,R,kd,k in RW.Z['T']:
+    for x,z,H,R,kd,k in TM:
         x,z,H,R=map(float,(x,-z,H,R))
-        if max(abs(x),abs(z))>598:continue
         i,j=int((E_-z)/.3),int((x+E_)/.3)
         if d[i,j]>0:
             if d[i,j]>min(R+1.2,4.5):W.st['trees dropped']+=1;continue
@@ -45,7 +51,7 @@ def place(W,extra_block=None):
         W.put(mo,x,y-.05,z,r.uniform(0,6.28),sx,sy,v(tint));W.st['tree '+mo[:-1]]+=1
         if max(abs(x),abs(z))<512 and H>1.8:W.cyl(x,z,min(.34,.0135*H+.03),y-1,y+min(H*.4,5))
     # hedges
-    HV=RW.Z['H'];HV=HV[(np.abs(HV[:,:2])<598).all(1)&(HV[:,6]>.9)];l_=SR.L(np.c_[HV[:,0],-HV[:,1]]);HV=HV[~((l_[:,0]>-41.5)&(l_[:,0]<50)&(l_[:,1]>-34)&(l_[:,1]<98))];HR,SH=RW.rows(HV);HH=[]
+    HV=HM_[HM_[:,6]>.9];l_=SR.L(np.c_[HV[:,0],-HV[:,1]]) if HOME else np.full((len(HV),2),999.);HV=HV[~((l_[:,0]>-41.5)&(l_[:,0]<50)&(l_[:,1]>-34)&(l_[:,1]<98))];HR,SH=RW.rows(HV);HH=[]
     for ch in HR:
         ok=[fz(F_,(a[0]+b[0])/2,(a[1]+b[1])/2,.6)>.75 and fz(dB,(a[0]+b[0])/2,(a[1]+b[1])/2,.3)>.55 and fz(dR,(a[0]+b[0])/2,(a[1]+b[1])/2,.3)>2 and (extra_block is None or fz(extra_block,(a[0]+b[0])/2,(a[1]+b[1])/2,.3)==0) for a,b,dd,h in ch];L=sum(math.dist(a,b) for (a,b,dd,h),o in zip(ch,ok) if o)
         if L<4.:continue

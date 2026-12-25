@@ -1,6 +1,6 @@
 """Windows and doors that a roof or wall covers, and openings without a wall behind them."""
 import sys,pickle,numpy as np,collections
-sys.path.insert(0,'/home/claude/v10/gen')
+sys.path.insert(0,'/home/claude/v11/gen')
 def hit(o,d,L,T,chunk=4000):
     """first hit distance of rays o+t*d, t<L against triangles T (n,3,3); inf when free"""
     a=T[:,0];e1=T[:,1]-a;e2=T[:,2]-a;r=np.full(len(o),np.inf);w=np.full(len(o),-1)
@@ -29,7 +29,7 @@ def openings(P,O,K,M,kinds):
             T=P[s[k]];f,wh=hit(pts+N*.03,np.tile(N,(len(pts),1)),1.1,T);g,_=hit(pts+N*.06,np.tile(-N,(len(pts),1)),.30,T);nn=np.cross(T[wh,1]-T[wh,0],T[wh,2]-T[wh,0]);slope=np.abs(nn[:,1])/(np.linalg.norm(nn,axis=1)+1e-9);roof=int((np.isfinite(f)&(slope>.25)&(slope<.97)).sum());e,we=hit(pts+N*.0015,np.tile(N,(len(pts),1)),.10,T);pn=np.cross(T[we,1]-T[we,0],T[we,2]-T[we,0]);par=np.isfinite(e)&((pn@N)/(np.linalg.norm(pn,axis=1)+1e-9)>.93);veil=float(np.median(e[par])+.0015) if par.mean()>=.6 else 0.;out.append((pair,m,N,float(np.isfinite(f).mean()),float(np.isfinite(g).mean()),roof,veil))
     return out
 if __name__=='__main__':
-    W=pickle.load(open('/home/claude/v10/data/world.pkl','rb'));P=[];O=[];K=[];M=[]
+    W=pickle.load(open('/home/claude/v11/data/world.pkl','rb'));P=[];O=[];K=[];M=[]
     for i,o in enumerate(W):
         for k,v in enumerate(o[5]):
             if v is None or not len(v):continue

@@ -1,7 +1,7 @@
 """positive control for sweep.py: puts parts that stand 15-25 mm in front of a wall back into the plane of the wall and looks whether the test sees them"""
 import sys,gzip,json,struct,os,shutil,numpy as np
 from scipy.spatial import cKDTree
-S='/home/claude/v10/web/';T='/tmp/ctl/';r=open(S+'world.bin','rb').read();z=r[:2]==b'\x1f\x8b';r=bytearray(gzip.decompress(r) if z else r);n=struct.unpack('<I',r[4:8])[0];J=json.loads(bytes(r[8:8+n]));b=(8+n+3)&~3;K={'i2':'<i2','i1':'i1','u1':'u1','u2':'<u2','u4':'<u4','f4':'<f4'}
+S='/home/claude/v11/web/';T='/tmp/ctl/';r=open(S+'world.bin','rb').read();z=r[:2]==b'\x1f\x8b';r=bytearray(gzip.decompress(r) if z else r);n=struct.unpack('<I',r[4:8])[0];J=json.loads(bytes(r[8:8+n]));b=(8+n+3)&~3;K={'i2':'<i2','i1':'i1','u1':'u1','u2':'<u2','u4':'<u4','f4':'<f4'}
 def A(k):o,c,t=J['a'][k];return np.frombuffer(r,K[t],c,b+o)
 sp=A('sp').reshape(-1,3);si=A('si');print({k:v for k,v in J.items() if k in('grid','cell','E')},J['cells'][1]);sc=A('sc') if 'sc' in J['a'] else None;out=[];ends=[c[0] for c in J['cells'][1:]]+[len(sp)]
 rng=np.random.default_rng(3);order=rng.permutation(len(J['cells']))

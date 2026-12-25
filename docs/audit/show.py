@@ -1,5 +1,5 @@
 import json,collections,re,sys
-R=json.load(open('/home/claude/v10/data/audit.json'));T=collections.defaultdict(list)
+R=json.load(open('/home/claude/v11/data/audit.json'));T=collections.defaultdict(list)
 for r in R:T[r['type']].append(r)
 g=lambda n:re.sub(r'[-\d. ]+$|00000\w+|1000\w+','',n)
 if len(sys.argv)<2:

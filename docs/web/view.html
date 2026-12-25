@@ -1,5 +1,7 @@
-<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas><script src=src/shaders.js></script><script src=src/engine.js></script><script src=src/pack.js></script><script>
-window.__shot=1;let G;window.boot=async(l,ms)=>{const cv=document.getElementById('c');G=new Engine(cv,ms,!!window.__pack);G.setQuality(l);G.compile();const sz=async u=>+(await fetch(u,{method:'HEAD'})).headers.get('content-length');await G.load([{url:'world.bin',size:await sz('world.bin')},{url:'tex.bin',size:await sz('tex.bin')}],()=>{});return Object.keys(G.J)};
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas><script src=src/shaders.js></script><script src=src/engine.js></script><script src=src/parts.js></script><script src=src/pack.js></script><script>
+window.__shot=1;let G;
+// o: {full:0 loads parts like the game, at:[x,z]}; without it the whole map stands ready
+window.boot=async(l,ms,o={})=>{const cv=document.getElementById('c'),m=await(await fetch('map/map.json')).json();m.dir='map/';m.tex=['tex.bin',+(await fetch('map/tex.bin',{method:'HEAD'})).headers.get('content-length')];G=new Engine(cv,ms,!!window.__pack);G.full=o.full===undefined?1:o.full;G.setQuality(l);G.compile();await G.load(m,()=>{},o.at||[0,0]);return Object.keys(G.J)};
 window.gy=(x,z)=>G.ground(x,z);
 window.view=(x,z,yaw,pitch,h=1.7,fov=60,expo)=>{const a=rad(yaw),b=rad(pitch),f=[Math.sin(a)*Math.cos(b),-Math.sin(b),Math.cos(a)*Math.cos(b)],p=[x,gy(x,z)+h,z];if(expo)G.expo=expo;G.resize();G.tick=0;const t=performance.now();G.frame({p,f,fov:rad(fov),focus:p},0);const e=G.gl.getError();const px=new Uint8Array(4);G.gl.readPixels(0,0,1,1,G.gl.RGBA,G.gl.UNSIGNED_BYTE,px);return {ms:Math.round(performance.now()-t),e,...G.stats,cam:p.map(v=>+v.toFixed(2))}};
 </script>

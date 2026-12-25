@@ -1,8 +1,8 @@
 """walls that end above the ground with nothing below them"""
 import sys,pickle,ctypes,json,numpy as np,collections
-sys.path.insert(0,'/home/claude/v10/gen')
+sys.path.insert(0,'/home/claude/v11/gen')
 from pack import ground
-C=ctypes.CDLL('/home/claude/v10/audit/a.so');f4=np.ctypeslib.ndpointer(np.float32,flags='C');i4=np.ctypeslib.ndpointer(np.int32,flags='C');C.nearest.argtypes=[f4,ctypes.c_int,f4,ctypes.c_int,f4,i4]
+C=ctypes.CDLL('/home/claude/v11/audit/a.so');f4=np.ctypeslib.ndpointer(np.float32,flags='C');i4=np.ctypeslib.ndpointer(np.int32,flags='C');C.nearest.argtypes=[f4,ctypes.c_int,f4,ctypes.c_int,f4,i4]
 def hanging(objs,lim=560):
     """objs: (name,kind,P[n,3,3],M[n]) of the detailed faces; returns name,x,y,z,height above ground,length"""
     R=[];box=[(o,o[2].min((0,1)),o[2].max((0,1))) for o in objs if len(o[2])]
@@ -27,10 +27,10 @@ def hanging(objs,lim=560):
         if b.any() and L[b].sum()>.45:R.append((o[0],*[round(float(v),2) for v in Q[b].mean(0)],round(float((Q[b][:,1]-g[b]).mean()),2),round(float(L[b].sum()),1)))
     return R
 if __name__=='__main__':
-    W=pickle.load(open('/home/claude/v10/data/world.pkl','rb'));O=[]
+    W=pickle.load(open('/home/claude/v11/data/world.pkl','rb'));O=[]
     for n,k,s,ok,col,tri in W:
         v=[t.reshape(-1) for j,t in enumerate(tri) if t is not None and len(t) and j==0]
         if k in('marking','rail') or not v:continue
         v=np.concatenate(v);m=len(v)//3;O.append((n,k,v['p'][:m*3].reshape(-1,3,3).astype(np.float32),v['m'][:m*3].reshape(-1,3)[:,0]))
-    R=hanging(O);R.sort(key=lambda r:-r[5]);print(len(R));json.dump(R,open('/home/claude/v10/data/hanging.json','w'))
+    R=hanging(O);R.sort(key=lambda r:-r[5]);print(len(R));json.dump(R,open('/home/claude/v11/data/hanging.json','w'))
     for r in R[:70]:print(*r)

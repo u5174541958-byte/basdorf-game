@@ -1,7 +1,7 @@
 """DEFECTS.csv: every finding of the first inspection with cause, repair and the result of the last inspection"""
 import json,csv,sys,re,collections,math
-sys.path.insert(0,'/home/claude/v10/gen')
-D='/home/claude/v10/data/';A=json.load(open(D+'audit_first.json'));B=json.load(open(D+'audit.json'));F=json.load(open(D+'finish.json'));out=sys.argv[1]
+sys.path.insert(0,'/home/claude/v11/gen')
+D='/home/claude/v11/data/';A=json.load(open(D+'audit_first.json'));B=json.load(open(D+'audit.json'));F=json.load(open(D+'finish.json'));out=sys.argv[1]
 import survey as SV
 GONE=set(getattr(SV,'GONE_IDS',[]) or [r[0] for r in json.load(open(D+'heights.json')) if r[7]<.8])
 KIND=dict(

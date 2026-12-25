@@ -3,8 +3,8 @@ import http.server,threading,functools,re,sys
 from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='/home/claude/v10/web'));threading.Thread(target=srv.serve_forever,daemon=True).start()
-HOOK=re.search(r'HOOK=r"""(.*?)"""',open('/home/claude/v10/audit/memory.py').read(),re.S).group(1);EMU=open('/home/claude/v10/audit/astc_emu.js').read();R=[]
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='/home/claude/v11/publish'));threading.Thread(target=srv.serve_forever,daemon=True).start()
+HOOK=re.search(r'HOOK=r"""(.*?)"""',open('/home/claude/v11/audit/memory.py').read(),re.S).group(1);EMU=open('/home/claude/v11/audit/astc_emu.js').read();R=[]
 UA='Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 CASE={'no extension':'','wrong colours':EMU.replace("return o};let WW","return o.fill(7)};let WW"),'readback with noise':EMU+";(()=>{const o=WebGL2RenderingContext.prototype.readPixels;WebGL2RenderingContext.prototype.readPixels=function(...a){o.apply(this,a);const u=a[6];if(u instanceof Uint32Array)for(let i=0;i<u.length;i+=3)u[i]^=1<<(i%31)}})()",'upload refused':EMU.replace("wrap('compressedTexSubImage3D',(g,o,a)=>{","wrap('compressedTexSubImage3D',(g,o,a)=>{throw Error('refused');"),'works':EMU}
 with sync_playwright() as p:

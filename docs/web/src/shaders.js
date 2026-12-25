@@ -37,13 +37,14 @@ out vec3 vW,vN;out vec2 vU;out vec4 vC;out float vM;out vec4 vT;vec3 qr(vec3 v){
 void main(){float c=cos(iP.w),s=sin(iP.w);vec3 p=aP*iS.xyz,n=vec3(aN.xyz)/127./iS.xyz;p=vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);vN=qr(vec3(n.x*c+n.z*s,n.y,n.z*c-n.x*s));vW=qr(p)+iP.xyz;vU=aU;vC=aC;vM=float(aN.w&255);vT=iT;gl_Position=VP*vec4(vW,1.);}`;
 const FS_OBJ=HEAD+LIGHT+`
 in vec3 vW,vN;in vec2 vU;in vec4 vC;in float vM;in vec4 vT;out vec4 o;
-uniform sampler2DArray tA,tN,tX;uniform sampler2D tR;uniform int uCut;
+uniform sampler2DArray tA,tN,tX;uniform sampler2D tR;uniform int uCut,uFar;
 const vec4 LAY[20]=vec4[20](vec4(.55,.9,0.,.6),vec4(1.,.85,0.,1.),vec4(1.,.62,0.,1.),vec4(1.1,.8,0.,1.),vec4(.5,.95,0.,1.),vec4(1.,.42,.35,1.),vec4(.5,.85,0.,1.),vec4(1.,.8,0.,1.),vec4(1.,.75,0.,1.),vec4(1.,.6,.1,1.),
  vec4(1.,.85,0.,1.),vec4(1.,.85,0.,1.),vec4(1.,.8,0.,1.),vec4(.6,.8,0.,1.),vec4(.6,.8,0.,1.),vec4(.6,.8,0.,1.),vec4(.9,.8,0.,1.),vec4(.6,.8,0.,1.),vec4(1.2,.9,0.,1.),vec4(1.,.8,0.,1.));
 vec3 lin(vec3 c){return c*c*(c*.305+.68)+c*.0125;}
 void main(){
  int m=int(vM+.5);vec3 N=normalize(vN);if(uCut==1&&!gl_FrontFacing)N=-N;vec3 tint=lin(vC.rgb)*(m==67?vT.rgb:vec3(1.));float ao=vC.a,ro=.7,f0=.04,me=0.,al=1.;vec3 alb=tint,em=vec3(0.);vec3 n=N;float dist=distance(vW,cam.xyz);
- if(m<32){
+ if(m<32&&uFar==1){ro=LAY[m].y;me=LAY[m].z;}
+ else if(m<32){
   vec2 uv=vU*32.;bool ort=m>=20;if(ort){m=m==20?3:m==21?4:m==22?5:m==23?9:19;vec3 b=texture(tR,vec2(vW.x+614.4,614.4-vW.z)/1228.8).rgb;tint=lin(b)*vC.r*1.99;}vec4 L=LAY[m];vec3 t=texture(tA,vec3(uv,float(m))).rgb*4.;
   if(m==3||m==19){alb=tint*mix(vec3(dot(t,vec3(.333))),t,.45);}else alb=tint*t;
   ro=L.y;me=L.z;
@@ -79,10 +80,10 @@ void main(){
  vec3 c=light(alb,n,vW,ro,f0,ao,me,shadow(vW,N))+em;
  o=vec4(tone(c,vW),uCut==1?al:1.);}`;
 const VS_GND=HEAD+`
-layout(location=0) in vec3 aP;layout(location=1) in vec4 aN;out vec3 vW,vN;out float vK;
-void main(){vW=aP;vN=aN.xyz;vK=aN.w*127.;gl_Position=VP*vec4(aP,1.);}`;
+layout(location=0) in vec3 aP;layout(location=1) in vec4 aN;layout(location=5) in vec4 iP;layout(location=6) in vec4 iS;out vec3 vW,vN;out float vK;
+void main(){vW=aP*iS.xyz+iP.xyz;vN=aN.xyz;vK=aN.w*127.;gl_Position=VP*vec4(vW,1.);}`;
 const FS_GND=HEAD+LIGHT+`
-in vec3 vW,vN;in float vK;out vec4 o;uniform sampler2DArray tA,tN;uniform sampler2D tB,t1,t2;
+in vec3 vW,vN;in float vK;out vec4 o;uniform sampler2DArray tA,tN;uniform sampler2D tB,t1,t2,tG;uniform float uFar;
 vec3 N2;float RO;
 vec3 lay(int i,vec2 p,float sz,float k,float w,bool two,float far){ // colour ratio, adds normal and roughness
  vec2 uv=p/sz,dx=dFdx(uv),dy=dFdy(uv);vec3 c=textureGrad(tA,vec3(uv,float(i)),dx,dy).rgb,q=vec3(.5,.5,.8);if(far<1.&&opt.x>.5)q=textureGrad(tN,vec3(uv,float(i)),dx,dy).rgb;
@@ -90,6 +91,7 @@ vec3 lay(int i,vec2 p,float sz,float k,float w,bool two,float far){ // colour ra
  N2+=w*vec3((q.x*2.-1.)*k*(1.-far),0.,(q.y*2.-1.)*k*(1.-far));RO+=w*q.z;return c*4.;}
 void main(){
  vec2 p=vW.xz,uv=vec2(p.x+614.4,614.4-p.y)/1228.8;float dist=distance(vW,cam.xyz),far=smoothstep(28.,85.,dist);vec3 N=normalize(vN);N2=vec3(0.);RO=0.;
+ if(uFar>0.){vec3 b=texture(tG,vec2(p.x,-p.y)/uFar).rgb;b=b*b*(b*.305+.68)+b*.0125;o=vec4(tone(light(b,N,vW,.86,.035,1.,0.,shadow(vW,N)),vW),1.);return;}
  vec3 base=texture(tB,uv).rgb;base=base*base*(base*.305+.68)+base*.0125;vec4 q1=texture(t1,uv);vec3 d1=(q1.rgb-.5)*5.;vec2 d2=texture(t2,uv).rg;float ds=(q1.a-.5)*5.;
  vec4 n1=nz(p*3.1),n2=nz(p.yx*.62+31.),n3=nz(p*17.);float e=max(.05,fwidth(uv.x)*1228.8*.8),r=(n1.r-.5)*.34+(n3.g-.5)*.16;
  vec2 g=vec2(p.x*.9703+p.y*.2419,p.y*.9703-p.x*.2419); // paving follows the street grid
@@ -171,3 +173,6 @@ precision highp float;uniform sampler2D tP,tF;layout(location=0) out vec4 a;layo
 // colour and separate transparency into one picture
 const FS_JOIN=`#version 300 es
 precision highp float;uniform sampler2D tP,tF;uniform int uA;out vec4 o;void main(){ivec2 p=ivec2(gl_FragCoord.xy);o=vec4(texelFetch(tP,p,0).rgb,uA>0?texelFetch(tF,p,0).r:1.);}`;
+// one size of a photo into its place on the sheet; the tone is the same as in the compressed version
+const FS_TILE=`#version 300 es
+precision highp float;uniform sampler2D tP;uniform ivec4 uL;out vec4 o;void main(){vec3 c=texelFetch(tP,ivec2(gl_FragCoord.xy)-uL.yz,uL.x).rgb*255.;o=vec4(max(c-vec3(3.5,1.5,3.5),0.)*vec3(1.0282,1.0119,1.0282)/255.,1.);}`;

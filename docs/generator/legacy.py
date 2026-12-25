@@ -23,3 +23,25 @@ def wallp(a,b,y0,y1,mat,col,hy=None):
         s+=w
     return r,n,L
 ST.wallp=wallp
+# ---- roof pieces with four corners that do not lie in one plane (hips and valleys): split along the line through the corner that is out of plane, otherwise a hole stays open
+_roof=ST.roof
+def roof(poly,*a,**k):
+    P=np.asarray(poly,float)
+    if len(P)==4:
+        dv=[]
+        for i in range(4):
+            q=[P[j] for j in range(4) if j!=i];n=np.cross(q[1]-q[0],q[2]-q[0]);n/=np.linalg.norm(n)+1e-9;dv.append(abs((P[i]-q[0])@n))
+        i=int(np.argmax(dv))
+        if dv[i]>.05:_roof([P[i],P[(i+1)%4],P[(i+2)%4]],*a,**k);_roof([P[i],P[(i+2)%4],P[(i+3)%4]],*a,**k);return
+    _roof(poly,*a,**k)
+ST.roof=roof
+# ---- REWE: the metal roof edge went round the front only; behind, the roof sheet hung in the air 0.3 m above the walls
+_front=SR.shop_front
+def shop_front(*a,**k):
+    r=_front(*a,**k);X0,X1,N0=-38.85,33.25,-28.4;f,g=(lambda d:SR.TOP(d)-.34),(lambda d:SR.TOP(d)+.06);XL,XR,D=X0-.45,X1+.35,-34.8
+    for s,d0,d1,sg in((-23.9,D,N0-.3,-1),(39.3,D,-11.4,1)):SR.wedge(s,d0,d1,f,g,'pan',9,sg,.95);SR.wedge(s-.02*sg,d0,d1,f,g,'pan',9,-sg,.7)
+    for s0,s1,d,sg in((XL,-23.9,N0-.3,-1),(-23.9,39.3,D,-1),(XR,39.3,-11.4,1)):                        # sg: edge looks north (-1) or south (1)
+        for q,dd,kk in((sg,0,.95),(-sg,-.02*sg,.7)):SR.face(SR.W(s1 if q<0 else s0,d+dd,f(d)),-SR.U3 if q<0 else SR.U3,SR.Y,s1-s0,.40,'pan',9.,.4,kk)
+    for q in((XL,-23.5,N0-.3,N0+.02),(-23.9,39.3,D,-34.38),(-23.9,-23.5,D,N0),(38.88,39.3,D,-11.4),(XR,39.3,-11.82,-11.4)):SR.slab(*q,f,0,'pan',9.,.8,down=True)
+    return r
+SR.shop_front=shop_front

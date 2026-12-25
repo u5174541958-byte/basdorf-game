@@ -143,6 +143,6 @@ def fences():
     x,y,w,h=1620,1690,420,330;fill(x,y,w,h,(150,154,156));m=np.zeros((h*2,w*2),np.uint8);[cv2.line(m,(0,q),(w*2,q),255,14) for q in(8,h*2-40)];[cv2.line(m,(int(i*w*2/9),0),(int(i*w*2/9),h*2-40),255,8) for i in range(10)];A[y:y+h,x:x+w]=cv2.resize(m,(w,h),interpolation=3);reg('rail',x,y,w,h)
     return np.dstack([C[...,::-1],A])
 if __name__=='__main__':
-    a=windows();b=fences();cv2.imwrite('/home/claude/v10/tex/x0.png',cv2.cvtColor(a,cv2.COLOR_RGBA2BGRA));cv2.imwrite('/home/claude/v10/tex/x6.png',cv2.cvtColor(b,cv2.COLOR_RGBA2BGRA));import json;json.dump(FN,open('/home/claude/v10/data/fence_uv.json','w'))
+    a=windows();b=fences();cv2.imwrite('/home/claude/v11/tex/x0.png',cv2.cvtColor(a,cv2.COLOR_RGBA2BGRA));cv2.imwrite('/home/claude/v11/tex/x6.png',cv2.cvtColor(b,cv2.COLOR_RGBA2BGRA));import json;json.dump(FN,open('/home/claude/v11/data/fence_uv.json','w'))
     g=lambda q:(q[...,:3].astype(np.float32)*(q[...,3:]/255.)+np.array((150,190,220))*(1-q[...,3:]/255.)*.6+q[...,:3]*(1-q[...,3:]/255.)*.4).astype(np.uint8)
     cv2.imwrite('/tmp/wa.jpg',np.hstack([cv2.resize(g(a)[:1792],(1000,875),interpolation=3),cv2.resize(g(b),(875,875),interpolation=3)])[...,::-1],[1,88])

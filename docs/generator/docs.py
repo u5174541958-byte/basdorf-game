@@ -7,6 +7,7 @@ P=sys.argv[1].rstrip('/')+'/';W=pickle.load(open(DATA+'world.pkl','rb'));B,log=s
 note={}
 for i,x,z,h,n in log['shift']:note[i]=f'высота крыши исправлена по bDOM: {h} -> {n} м'
 for i,x,z,h,n in log['scale']:note[i]=f'в LoD2 высота взята с верхушек деревьев ({h} м), принята {n} м, требует проверки'
+for i,x,z,b0,b1 in log['roof']:note[i]=f'форма крыши измерена по bDOM 2026: в LoD2 на {b0:.0f} м² она отличалась больше чем на 1 м'
 for i,x,z,h,n in log['shape']:note[i]='новый дом: форма крыши измерена по bDOM'
 rows=[];other=[]
 for o in W:
@@ -24,5 +25,5 @@ def save(f,h,l):
 save('BUILDING_INVENTORY.csv',['объект','вид','X','Z','земля Y','ширина X','ширина Z','высота','источник','внешний вид подтверждён снимком','коллайдеры','примечание'],rows)
 save('OBJECT_INVENTORY.csv',['объект','вид','X','Y','Z','ширина X','высота','ширина Z','источник','подтверждён','коллайдеры'],other)
 save('REMOVED_BUILDINGS.csv',['LoD2','X','Z','высота в LoD2','причина'],[[i,x,z,h,'в модели поверхности и на ортофото 2026 года на этом месте здания нет'] for i,x,z,h in log['gone']])
-s=dict(buildings=sum(r[1]=='здание' for r in rows),sheds=sum(r[1]!='здание' for r in rows),photo=sum(r[9]=='да' for r in rows),other=len(other),removed=len(log['gone']),shifted=len(log['shift']),scaled=len(log['scale']),shaped=len(log['shape']),instances={k:len(l) for k,l in pickle.load(open(DATA+'inst.pkl','rb')).items()})
+s=dict(buildings=sum(r[1]=='здание' for r in rows),sheds=sum(r[1]!='здание' for r in rows),photo=sum(r[9]=='да' for r in rows),other=len(other),removed=len(log['gone']),shifted=len(log['shift']),scaled=len(log['scale']),shaped=len(log['shape']),roofs=len(log['roof']),instances={k:len(l) for k,l in pickle.load(open(DATA+'inst.pkl','rb')).items()})
 json.dump(s,open(DATA+'stats.json','w'),ensure_ascii=False,indent=1);print(s)

@@ -9,4 +9,6 @@ const dec=(d,w,h)=>{const o=new Uint8Array(w*h*4),bw=w+3>>2,bh=h+3>>2,v=new Data
   for(let i=0;i<16;i++){const X=x*4+(i&3),Y=y*4+(i>>2);let w;if(al)w=S[(e>>>31-2*i&1)|(e>>>30-2*i&1)<<1];else{let t=0;for(let j=0;j<3;j++){const k=3*i+j;t|=(k<32?e>>>31-k&1:c>>>63-k&1)<<j}w=L[t]}const q=(Y*WW+X)*4;if(X<WW&&Y<HH)for(let k=0;k<4;k++)o[q+k]=A[k]*(64-w)+B[k]*w+32>>6}}
  return o};let WW=0,HH=0;
 wrap('compressedTexSubImage3D',(g,o,a)=>{const[t,l,x,y,z,w,h,n,f,d]=a;WW=w;HH=h;g.texSubImage3D(t,l,x,y,z,w,h,n,g.RGBA,g.UNSIGNED_BYTE,dec(d,w,h))});
-wrap('compressedTexSubImage2D',(g,o,a)=>{const[t,l,x,y,w,h,f,d]=a;WW=w;HH=h;g.texSubImage2D(t,l,x,y,w,h,g.RGBA,g.UNSIGNED_BYTE,dec(d,w,h))})})();
+wrap('compressedTexSubImage2D',(g,o,a)=>{let[t,l,x,y,w,h,f,d,at]=a;WW=w;HH=h;const pb=g.getParameter(g.PIXEL_UNPACK_BUFFER_BINDING);
+ if(typeof d=='number'){const u=new Uint8Array(d);g.getBufferSubData(g.PIXEL_UNPACK_BUFFER,at||0,u);d=u;g.bindBuffer(g.PIXEL_UNPACK_BUFFER,null)}
+ g.texSubImage2D(t,l,x,y,w,h,g.RGBA,g.UNSIGNED_BYTE,dec(d,w,h));if(pb)g.bindBuffer(g.PIXEL_UNPACK_BUFFER,pb)})})();

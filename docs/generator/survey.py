@@ -4,7 +4,7 @@ shift  - the whole roof is displaced against the measured surface by more than 0
 scale  - LoD2 took the roof height from tree tops: height limited, needs a check on site
 shape  - placeholder box of a new house replaced by the measured roof"""
 import json,os,numpy as np
-D='/home/claude/v10/data/'
+D='/home/claude/v11/data/'
 KEEP={'00000clma','00000cmap','00000cmaN','00000cmL5','1000c426y'}                      # partly covered or rebuilt, see below
 GONE={'00000cmd6','00000cmLA','00000clma','00000cmLC'}
 SCALE={'00000cmas':3.8,'00000cmad':3.6,'00000cmcr':3.4,'00000cmbZ':3.3,'00000cloR':3.6}
@@ -15,12 +15,14 @@ H_=lambda id,x,z,l,w,a,e,r,hip=False:dict(id=id,fn='1010',c=(x,z),s=(l,w),a=a,ea
 # houses that LoD2 does not have yet; outline, eaves and ridge measured in the surface model of 2026 (outline of some from OpenStreetMap)
 NEW=[H_('BDOM20260',318.9,-114.1,13.3,11.0,102.5,5.45,7.55),                                                 # replaces 00000clma
      H_('BDOM00552',439.83,-419.24,11.6,10.1,103.1,6.2,8.5,True),H_('BDOM10003',506.99,220.85,11.4,9.8,116.6,3.3,8.3),H_('BDOM10044',72.87,-327.04,16.4,11.3,8.8,2.9,5.6),
-     H_('BDOM10060',368.74,-347.62,10.6,9.3,12.9,7.55,7.85,True),H_('BDOM10062',-10.66,201.53,14.4,11.0,13.,4.6,8.5),H_('BDOM10063',-47.45,193.27,14.4,11.0,13.,4.6,8.3),
+     H_('BDOM10060',368.74,-347.62,10.6,9.3,12.9,7.55,7.85,True),H_('BDOM10062',-11.41,201.0,13.8,11.4,12.,4.6,8.5),H_('BDOM10063',-48.2,192.82,14.1,11.6,11.1,4.6,8.3),
      H_('BDOM10064',-83.3,179.6,11.9,11.8,103.1,6.5,9.0,True),H_('BDOM10067',298.5,50.6,11.2,10.9,104.,6.4,9.3,True),H_('BDOM10076',-138.8,171.1,13.6,12.2,103.2,5.9,8.7,True),
      H_('BDOM10077',-242.08,-180.63,9.9,9.1,0.,6.2,8.4,True),H_('BDOM10078',-368.64,361.6,10.4,10.1,160.7,5.6,7.4),H_('BDOM00078',270.01,328.18,20.0,11.6,137.4,4.4,7.9),
-     H_('BDOM00396',323.3,-144.8,12.6,11.0,8.9,3.3,5.9),H_('BDOM00028',187.4,452.8,9.6,8.2,122.,3.6,8.5),
+     H_('BDOM00396',323.31,-144.62,10.6,10.3,14.1,3.3,5.9),H_('BDOM00028',187.4,452.8,9.6,8.2,122.,3.6,8.5),
      dict(id='BDOM10061',fn='1010',c=(418.1,-334.2),osm=10061,h=6.8)]
 OUTLINE10061=[[423.69, -325.28], [412.26, -327.98], [413.9, -334.9], [411.2, -335.53], [412.97, -342.95], [423.46, -340.47], [421.88, -333.82], [425.51, -332.96]]      # OpenStreetMap
+# modelled by hand from the user's pictures (sites10.py): they keep their shape and height
+PHOTO={'00000cmdx','00000cmdr','00000cmeh','00000cmeW','00000cmfc','00000cmfx','00000cmfm','00000cmdq','00000cmdu','00000cmdw','00000clhm','00000clij','1000aFVtE','00000clhH','00000clhM','00000cli4','00000cli3','00000cli0'}
 def rows(name):
     f=D+name
     return json.load(open(f)) if os.path.exists(f) else []
@@ -48,12 +50,13 @@ def rect(d,y0):
 def surface(q):
     """heights of the 2026 surface model above the terrain inside a plan polygon"""
     import cv2
-    from base import hgt
+    from base import hgt,HW
+    H_N=int(HW*10)
     global H_2026
     if 'H_2026' not in globals():H_2026=np.array(hgt(),np.float32)
-    a=np.asarray(q,float);x0,z1=a.min(0)[0]-.4,a.max(0)[1]+.4;j0,i0=int((x0+600)/.2),int((600-z1)/.2);w,h=int((np.ptp(a[:,0])+.8)/.2)+2,int((np.ptp(a[:,1])+.8)/.2)+2;m=np.zeros((h,w),np.uint8)
-    if min(i0,j0)<0 or i0+h>6000 or j0+w>6000:return np.zeros(0)
-    cv2.fillPoly(m,[np.round(np.stack([(a[:,0]+600)/.2-j0,(600-a[:,1])/.2-i0],1)).astype(np.int32)],1);e=cv2.erode(m,np.ones((3,3),np.uint8));e=e if e.sum()>6 else m;return H_2026[i0:i0+h,j0:j0+w][e>0]
+    a=np.asarray(q,float);x0,z1=a.min(0)[0]-.4,a.max(0)[1]+.4;j0,i0=int((x0+HW)/.2),int((HW-z1)/.2);w,h=int((np.ptp(a[:,0])+.8)/.2)+2,int((np.ptp(a[:,1])+.8)/.2)+2;m=np.zeros((h,w),np.uint8)
+    if min(i0,j0)<0 or i0+h>H_N or j0+w>H_N:return np.zeros(0)
+    cv2.fillPoly(m,[np.round(np.stack([(a[:,0]+HW)/.2-j0,(HW-a[:,1])/.2-i0],1)).astype(np.int32)],1);e=cv2.erode(m,np.ones((3,3),np.uint8));e=e if e.sum()>6 else m;return H_2026[i0:i0+h,j0:j0+w][e>0]
 def annex(b,ground):
     """LoD2 lets the main roof run down to the ground over every part of the outline that projects from the house.
     Such parts become what the surface model shows: an annex with upright walls and a flat roof of the measured height.
@@ -139,10 +142,16 @@ def annex(b,ground):
         n.append([round(float(b['c'][0]),1),round(float(b['c'][1]),1),round(float(-lift),1)])
     return n
 def fix(B):
-    g,s=decide();o=[];log=dict(gone=[],shift=[],scale=[],shape=[],annex=[])
+    g,s=decide();o=[];log=dict(gone=[],shift=[],scale=[],shape=[],annex=[],roof=[]);from base import DATA
+    RF=json.load(open(DATA+'roof2026.json')) if os.path.exists(DATA+'roof2026.json') else None
+    if RF:s=dict(RF['shift'],**{i:v for i,v in s.items() if i in PHOTO},**{'1000c426y':1.2})                      # absolute heights; offsets.json compared heights above the ground
+    new_=lambda i:dict(W=[np.array(p,float) for p in RF['roof'][i]['W']],R=[np.array(p,float) for p in RF['roof'][i]['R']])
     for b in B:
         i=b['id'][-9:];c=[round(float(v),1) for v in b['c']];y0=min(p[:,1].min() for p in b['G']);top=max(p[:,1].max() for p in b['R'])
         if i in g:log['gone'].append([i,*c,round(float(top-y0),1)]);continue
+        if RF and i in RF['roof']:
+            if i in SHAPE:b.update(rect(SHAPE[i],y0))
+            b.update(new_(i));log['roof'].append([i,*c,*RF['roof'][i]['bad']]);o.append(b);continue
         if i in SHAPE:b.update(rect(SHAPE[i],y0));log['shape'].append([i,*c,round(float(top-y0),1),SHAPE[i]['ridge']])
         elif i in SCALE or i in s:
             h=float(top-y0);n=SCALE.get(i,h+s.get(i,0));mv=(lambda y:y0+(y-y0)*n/h) if i in SCALE else (lambda y:y+s[i])
@@ -159,5 +168,20 @@ def fix(B):
             p=np.array(OUTLINE10061,float);y0=float(min(ground(*q) for q in p));h=d['h'];r=np.c_[p[:,0],np.full(len(p),y0+h),p[:,1]];g=np.c_[p[:,0],np.full(len(p),y0),p[:,1]];q=dict(R=[r],G=[g],W=[np.array([g[k],g[(k+1)%len(p)],r[(k+1)%len(p)],r[k]]) for k in range(len(p))])
         else:
             a=np.radians(d['a']);e=np.array((np.cos(a),np.sin(a)));f=np.array((-e[1],e[0]));l,w=d['s'];y0=float(min(ground(*(np.array(d['c'])+e*u*l/2+f*v*w/2)) for u in(-1,1) for v in(-1,1)));q=rect(d,y0)
+        if RF and d['id'] in RF['roof']:q.update(new_(d['id']))
         o.append(dict(id='DEBBAL6'+d['id'],fn=d['fn'],c=np.array(d['c']),**q));log['shape'].append([d['id'],*d['c'],0,d.get('ridge',d.get('h'))])
     return o,log
+def measured(B):
+    """zones without hand-checked lists: only what gen/roof2026.py measured"""
+    from base import DATA
+    f=DATA+'roof2026.json'
+    if not os.path.exists(f):return B
+    RF=json.load(open(f))
+    for b in B:
+        i=b['id'][-9:]
+        if i in RF['roof']:q=RF['roof'][i];b['W'],b['R']=[np.array(p,float) for p in q['W']],[np.array(p,float) for p in q['R']]
+        elif i in RF['shift'] and b['G']:
+            y0=min(p[:,1].min() for p in b['G'])
+            for k in('W','R'):
+                for p in b[k]:p[p[:,1]>y0+.3,1]+=RF['shift'][i]
+    return B

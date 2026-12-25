@@ -2,6 +2,10 @@
 from pack import *
 BK={'broad':0,'pine':1,'birch':2,'dark':3}
 def cell(i,m=.006):x,y=(i%4)/4,(i//4)/4;return x+m,y+m,x+.25-m,y+.25-m
+def around(m,k):
+    """bark runs to the other side of the trunk and back. With an odd number of sides the turn must sit on an edge: in the middle of a side the picture had no width there and showed level stripes"""
+    if k%2==0:return abs((m%k)/k*2-1)
+    h=(k-1)//2;return 1-m/h if m<=h else (m-h)/h if m<=2*h else 1-1/h
 class Mdl:
     def __init__(s,seed):s.v=[];s.r=np.random.default_rng(seed)
     def add(s,P,N,U,C):
@@ -13,7 +17,7 @@ class Mdl:
             d=nrm(pts[min(i+1,n-1)]-pts[max(i-1,0)]);a=nrm(np.cross(d,(0,0,1.) if abs(d[2])<.9 else(1.,0,0)));b=np.cross(d,a);t=np.arange(k+1)*math.tau/k;e=np.cos(t)[:,None]*a+np.sin(t)[:,None]*b;ring.append((pts[i]+e*R[i],e))
         for i in range(n-1):
             for j in range(k):
-                A,B=ring[i],ring[i+1];q=[(A,j,0),(A,j+1,0),(B,j+1,1),(B,j,1)];P=[g[0][m] for g,m,_ in q];Nn=[g[1][m] for g,m,_ in q];U=[(u0+w*abs((m%k)/k*2-1),.755+.24*((i+l)%2)) for g,m,l in q];c=lambda l:(int(ao[0]+(ao[1]-ao[0])*(i+l)/(n-1)),0,0,255);C=[c(l) for _,_,l in q];o=np.cross(P[1]-P[0],P[2]-P[0])@Nn[0];f=[0,1,2,0,2,3] if o>0 else [0,2,1,0,3,2];s.add([P[z] for z in f],[Nn[z] for z in f],[U[z] for z in f],[C[z] for z in f])
+                A,B=ring[i],ring[i+1];q=[(A,j,0),(A,j+1,0),(B,j+1,1),(B,j,1)];P=[g[0][m] for g,m,_ in q];Nn=[g[1][m] for g,m,_ in q];U=[(u0+w*around(m,k),.755+.24*((i+l)%2)) for g,m,l in q];c=lambda l:(int(ao[0]+(ao[1]-ao[0])*(i+l)/(n-1)),0,0,255);C=[c(l) for _,_,l in q];o=np.cross(P[1]-P[0],P[2]-P[0])@Nn[0];f=[0,1,2,0,2,3] if o>0 else [0,2,1,0,3,2];s.add([P[z] for z in f],[Nn[z] for z in f],[U[z] for z in f],[C[z] for z in f])
     def card(s,base,d,up,size,ci,cen,rad,fold=.22,wide=1.,ao=1.,flat=False,keep=1.):
         """spray growing from base along d; folded along the stem; normals lean outwards from the crown centre"""
         d=nrm(d);x=np.cross(d,up);x=nrm(x) if np.linalg.norm(x)>.05 else nrm(np.cross(d,(1.,0,0)));n=np.cross(x,d);base=np.asarray(base,float);L=size*keep;W=size*wide/2;u0,v0,u1,v1=cell(ci);vm=v1-(v1-v0)*keep;um=(u0+u1)/2;tip=base+d*L

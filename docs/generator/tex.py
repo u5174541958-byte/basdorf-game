@@ -1,6 +1,6 @@
 """CC0 material library -> two texture arrays: colour ratio (mean = 0.25 linear) and normal xy + roughness. 1024 px per layer."""
 import os,json,subprocess,zipfile,io,numpy as np,cv2,concurrent.futures as cf
-S='/home/claude/v10/tex/src/';O='/home/claude/v10/tex/'
+S='/home/claude/v11/tex/src/';O='/home/claude/v11/tex/'
 L=[('Plaster001','plaster'),('Bricks059','brick'),('Bricks092','clinker'),('roof_09','roof tile'),('bitumen','roofing felt'),('box_profile_metal_sheet','metal sheet'),('Concrete034','concrete'),('Planks023A','planks'),('Planks021','boards'),('corrugated_iron_02','corrugated'),
  ('concrete_pavers','interlocking pavers'),('concrete_pavers_02','rectangular pavers'),('cobblestone_square','setts'),('Asphalt031','asphalt'),('Grass004','grass'),('forest_leaves_02','forest floor'),('Gravel041','gravel'),('sandy_gravel','sand'),('pine_bark','bark'),('grey_roof_01','flat tile')]
 def curl(u,f):

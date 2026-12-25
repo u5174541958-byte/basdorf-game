@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ql,part,parts=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]);step=int(sys.argv[4]) if len(sys.argv)>4 else 1
 class Hd(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=__import__('os').environ.get('WEB','/home/claude/v10/web')));threading.Thread(target=srv.serve_forever,daemon=True).start()
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Hd,directory=__import__('os').environ.get('WEB','/home/claude/v11/publish')));threading.Thread(target=srv.serve_forever,daemon=True).start()
 JS="""window.sweep=(cx,cz,seed)=>{const g=game,G=g.G,gl=G.gl;let x=cx,z=cz,ok=false;
  for(let i=0;i<60&&!ok;i++){const r=i*.19,a=i*2.4;x=cx+Math.cos(a)*r;z=cz+Math.sin(a)*r;const y=G.ground(x,z);ok=g.S.free(x,z,.35,y+.3,y+1.8)}
  if(!ok)return null;const y=G.ground(x,z)+1.65,W=G.cv.width,H=G.cv.height,out=[];
@@ -17,8 +17,8 @@ JS="""window.sweep=(cx,cz,seed)=>{const g=game,G=g.G,gl=G.gl;let x=cx,z=cz,ok=fa
  return out}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--no-proxy-server']);pg=b.new_page(viewport={'width':400,'height':240});pg.set_default_timeout(300000)
-    pg.on('pageerror',lambda e:print('ERR',str(e)[:300],flush=True));pg.add_init_script(f"window.__shot=1;try{{localStorage.setItem('basdorf.q',{ql})}}catch(e){{}};window.requestAnimationFrame=f=>{{window.__tick=f;return 1}}")
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html');pg.wait_for_function("document.querySelector('#load').hidden",polling=400);pg.evaluate(JS+';0');t=time.time();out=open(f'/home/claude/v10/data/sweep_{ql}_{part}{"b" if len(sys.argv)>5 else ""}.jsonl','w');n=0
+    pg.on('pageerror',lambda e:print('ERR',str(e)[:300],flush=True));pg.add_init_script(f"window.__shot=1;window.__full=1;try{{localStorage.setItem('basdorf.q',{ql})}}catch(e){{}}")
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html');pg.wait_for_function("document.querySelector('#load').hidden",polling=400);pg.evaluate('window.requestAnimationFrame=f=>{window.__tick=f;return 1};0');pg.evaluate(JS+';0');t=time.time();out=open(f'/home/claude/v11/data/sweep_{ql}_{part}{"b" if len(sys.argv)>5 else ""}.jsonl','w');n=0
     import random;S=[(-487.5+25*i,-487.5+25*j) for j in range(40) for i in range(40)];random.Random(5).shuffle(S);S=S[part::parts][::step];SKIP=int(sys.argv[5]) if len(sys.argv)>5 else 0;S=S[SKIP:]          # random order: a stopped run still covers the whole map
     if __import__('os').environ.get('SQUARES'):S=[tuple(q) for q in json.load(open(__import__('os').environ['SQUARES']))]      # only these squares
     for k,(x,z) in enumerate(S):

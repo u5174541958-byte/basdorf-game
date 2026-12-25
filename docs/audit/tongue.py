@@ -1,13 +1,14 @@
 """roof faces of the official model that run down to the ground"""
 import sys,json,numpy as np,cv2
-sys.path.insert(0,'/home/claude/v10/gen')
+sys.path.insert(0,'/home/claude/v11/gen')
 from base import hgt
 from pack import ground
 from ground import lod2
+from base import HW;H_N=int(HW*10)
 H=np.array(hgt(),np.float32);R=[]
 def hs(q):     # heights of the 2026 surface model inside a plan polygon
-    a=np.asarray(q,float);x0,z1=a.min(0)[0]-.4,a.max(0)[1]+.4;j0,i0=int((x0+600)/.2),int((600-z1)/.2);w,h=int((np.ptp(a[:,0])+.8)/.2)+2,int((np.ptp(a[:,1])+.8)/.2)+2;m=np.zeros((h,w),np.uint8);cv2.fillPoly(m,[np.round(np.stack([(a[:,0]+600)/.2-j0,(600-a[:,1])/.2-i0],1)).astype(np.int32)],1)
-    if min(i0,j0)<0 or i0+h>6000 or j0+w>6000:return np.zeros(0)
+    a=np.asarray(q,float);x0,z1=a.min(0)[0]-.4,a.max(0)[1]+.4;j0,i0=int((x0+HW)/.2),int((HW-z1)/.2);w,h=int((np.ptp(a[:,0])+.8)/.2)+2,int((np.ptp(a[:,1])+.8)/.2)+2;m=np.zeros((h,w),np.uint8);cv2.fillPoly(m,[np.round(np.stack([(a[:,0]+HW)/.2-j0,(HW-a[:,1])/.2-i0],1)).astype(np.int32)],1)
+    if min(i0,j0)<0 or i0+h>H_N or j0+w>H_N:return np.zeros(0)
     e=cv2.erode(m,np.ones((3,3),np.uint8));e=e if e.sum()>6 else m;return H[i0:i0+h,j0:j0+w][e>0]
 def clip(P,y,above):
     o=[]
