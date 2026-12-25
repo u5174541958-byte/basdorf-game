@@ -1,0 +1,10 @@
+// gzip reader for browsers without DecompressionStream
+function gunzip(s){let p=10,fl=s[3];if(fl&4)p+=2+s[p]+s[p+1]*256;if(fl&8){while(s[p++]);}if(fl&16){while(s[p++]);}if(fl&2)p+=2;const n=s.length,size=new DataView(s.buffer,s.byteOffset+n-4,4).getUint32(0,true),o=new Uint8Array(size);let q=0,bb=0,bc=0;
+ const bits=k=>{while(bc<k){bb|=s[p++]<<bc;bc+=8}const v=bb&(1<<k)-1;bb>>>=k;bc-=k;return v};
+ const tree=l=>{const c=new Uint16Array(16),f=new Uint16Array(16),t=new Uint16Array(32768);for(const x of l)c[x]++;c[0]=0;let k=0;for(let i=1;i<16;i++){k=k+c[i-1]<<1;f[i]=k}for(let i=0;i<l.length;i++){const b=l[i];if(!b)continue;let v=f[b]++,r=0;for(let j=0;j<b;j++){r=r<<1|v&1;v>>=1}for(let j=r;j<32768;j+=1<<b)t[j]=i<<4|b}return t};
+ const sym=t=>{while(bc<15&&p<n){bb|=s[p++]<<bc;bc+=8}const e=t[bb&32767],b=e&15;bb>>>=b;bc-=b;return e>>4};
+ const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],OR=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+ const fx=new Uint8Array(288).fill(8,0,144).fill(9,144,256).fill(7,256,280).fill(8,280),FL=tree(fx),FD=tree(new Uint8Array(30).fill(5));
+ for(let last=0;!last;){last=bits(1);const ty=bits(2);if(ty==0){p-=bc>>3;bb=bc=0;const l=s[p]|s[p+1]<<8;p+=4;o.set(s.subarray(p,p+l),q);p+=l;q+=l;continue}let L=FL,D=FD;if(ty==2){const hl=bits(5)+257,hd=bits(5)+1,hc=bits(4)+4,cl=new Uint8Array(19);for(let i=0;i<hc;i++)cl[OR[i]]=bits(3);const T=tree(cl),l=new Uint8Array(hl+hd);for(let i=0;i<hl+hd;){const c=sym(T);if(c<16)l[i++]=c;else{let v=0,r;if(c==16){v=l[i-1];r=3+bits(2)}else r=c==17?3+bits(3):11+bits(7);while(r--)l[i++]=v}}L=tree(l.subarray(0,hl));D=tree(l.subarray(hl))}
+  for(;;){const c=sym(L);if(c<256)o[q++]=c;else if(c==256)break;else{const k=c-257;let l=LB[k]+bits(LX[k]);const d=sym(D);let b=DB[d];const x=DX[d];b+=x>8?bits(8)+(bits(x-8)<<8):bits(x);let f=q-b;while(l--)o[q++]=o[f++]}}}
+ return o.buffer}
