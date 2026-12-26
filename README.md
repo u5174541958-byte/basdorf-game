@@ -49,4 +49,6 @@
 | `docs/generator`, `docs/zone`, `docs/audit`, `docs/web` | скрипты, которыми сделана и проверена карта, порядок для новых зон и код версии для браузера |
 | `docs/images` | снимки до и после |
 
+Готовая игра для браузера: папка [browser](browser).
+
 Документы: [PHOTO_LIST.csv](PHOTO_LIST.csv) (какие фото нужны), [SOURCE_CONFLICTS.csv](SOURCE_CONFLICTS.csv) (где источники расходятся), [CHANGELOG.md](CHANGELOG.md), [QA_REPORT.md](QA_REPORT.md), [SOURCES.md](SOURCES.md), [DEFECTS.csv](DEFECTS.csv), [BUILDING_INVENTORY.csv](BUILDING_INVENTORY.csv), [OBJECT_INVENTORY.csv](OBJECT_INVENTORY.csv), [REMOVED_BUILDINGS.csv](REMOVED_BUILDINGS.csv).
