@@ -2,7 +2,11 @@
 import gzip,json,struct,sys,os,array,math
 P=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/Assets/Data/';T={'i2':'h','i1':'b','u1':'B','u2':'H','u4':'I','f4':'f'}
 def zone(Z):
-    r=open(Z+'world.bytes','rb').read();r=gzip.decompress(r) if r[:2]==b'\x1f\x8b' else r
+    if os.path.exists(Z+'world.bytes'):r=open(Z+'world.bytes','rb').read()
+    else:                                    # northern zone: stored in four parts, checked against its SHA-256 like CityBuilder does
+        import hashlib;R=os.path.dirname(os.path.dirname(P.rstrip('/')))+'/Northern/Binary/';r=b''.join(open(R+f'north{i}.bin','rb').read() for i in range(4))
+        assert hashlib.sha256(r).hexdigest()==open(R+'sha256.txt').read().strip(),'northern zone checksum'
+    r=gzip.decompress(r) if r[:2]==b'\x1f\x8b' else r
     assert r[:4]==b'BDW1','format';n=struct.unpack('<I',r[4:8])[0];J=json.loads(r[8:8+n]);b=(8+n+3)&~3
     def A(k):o,c,t=J['a'][k];a=array.array(T[t]);a.frombytes(r[b+o:b+o+c*a.itemsize]);return a
     sp,si,gp,gi,mp,mi,cs,cc,cb,ct,inst=[A(k) for k in('sp','si','gp','gi','mp','mi','cs','cc','cb','ct','id')];nv=len(sp)//3;ends=[c[0] for c in J['cells'][1:]]+[nv]
