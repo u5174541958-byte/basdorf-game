@@ -1,0 +1,7 @@
+# Data files must keep their exact bytes on every system (Windows line-ending conversion would break the SHA-256 check of the northern zone)
+*.bin binary
+*.bytes binary
+*.jpg binary
+*.png binary
+*.webp binary
+*.npz binary
