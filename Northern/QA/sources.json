@@ -1,0 +1,592 @@
+[
+  {
+    "file": "lod2_33393-5841.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/3d_gebaeude/lod2_gml/lod2_33393-5841.zip",
+    "available": true,
+    "sha256": "610984aac4473711065b374a11561603ee0289a3320cc6bcab0ec199d5f3b38d",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:12 GMT",
+      "date: Sat, 26 Dec 2026 14:09:12 GMT",
+      "last-modified: Thu, 20 Nov 2025 08:55:43 GMT",
+      "etag: \"38018-64402dcadbfc2\""
+    ],
+    "files": {
+      "lod2_33393-5841_geb.gml": [
+        2025,
+        11,
+        20
+      ],
+      "lod2_33393-5841_meta.html": [
+        2025,
+        11,
+        20
+      ]
+    }
+  },
+  {
+    "file": "lod2_33393-5842.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/3d_gebaeude/lod2_gml/lod2_33393-5842.zip",
+    "available": true,
+    "sha256": "78999fd8a014b465b31cdf0f25b18e737b8019d49f0726cd629d9fc37d071505",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:12 GMT",
+      "date: Sat, 26 Dec 2026 14:09:12 GMT",
+      "last-modified: Thu, 20 Nov 2025 08:55:48 GMT",
+      "etag: \"613db-64402dd02c1a4\""
+    ],
+    "files": {
+      "lod2_33393-5842_geb.gml": [
+        2025,
+        11,
+        20
+      ],
+      "lod2_33393-5842_meta.html": [
+        2025,
+        11,
+        20
+      ]
+    }
+  },
+  {
+    "file": "lod2_33393-5843.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/3d_gebaeude/lod2_gml/lod2_33393-5843.zip",
+    "available": true,
+    "sha256": "d3307d50269a9b574a8df20fc9994872c2515f06308c5342ae7282fca2ed1e81",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:12 GMT",
+      "date: Sat, 26 Dec 2026 14:09:12 GMT",
+      "last-modified: Thu, 20 Nov 2025 08:55:50 GMT",
+      "etag: \"29cc-64402dd1a4923\""
+    ],
+    "files": {
+      "lod2_33393-5843_geb.gml": [
+        2025,
+        11,
+        20
+      ],
+      "lod2_33393-5843_meta.html": [
+        2025,
+        11,
+        20
+      ]
+    }
+  },
+  {
+    "file": "lod2_33394-5841.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/3d_gebaeude/lod2_gml/lod2_33394-5841.zip",
+    "available": true,
+    "sha256": "f4473a1e61a38a4e193a3fd9771c0bb5873ea1d271562f68e7741815d6f5be87",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:12 GMT",
+      "date: Sat, 26 Dec 2026 14:09:12 GMT",
+      "last-modified: Thu, 20 Nov 2025 08:57:30 GMT",
+      "etag: \"296119-64402e30d5fd4\""
+    ],
+    "files": {
+      "lod2_33394-5841_geb.gml": [
+        2025,
+        11,
+        20
+      ],
+      "lod2_33394-5841_meta.html": [
+        2025,
+        11,
+        20
+      ]
+    }
+  },
+  {
+    "file": "lod2_33394-5842.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/3d_gebaeude/lod2_gml/lod2_33394-5842.zip",
+    "available": true,
+    "sha256": "158b4f24ac9fbc3b0a6a8d65fac30370a612a7898fc70ec920a4fe0c592ae731",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:12 GMT",
+      "date: Sat, 26 Dec 2026 14:09:12 GMT",
+      "last-modified: Thu, 20 Nov 2025 08:57:39 GMT",
+      "etag: \"9c302-64402e3a24937\""
+    ],
+    "files": {
+      "lod2_33394-5842_geb.gml": [
+        2025,
+        11,
+        20
+      ],
+      "lod2_33394-5842_meta.html": [
+        2025,
+        11,
+        20
+      ]
+    }
+  },
+  {
+    "file": "dgm_33393-5841.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/dgm/tif/dgm_33393-5841.zip",
+    "available": true,
+    "sha256": "41e037494434e88061a46037b36fb83783695b83b45b5e44115e5404dfb20545",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:17 GMT",
+      "date: Sat, 26 Dec 2026 14:09:17 GMT",
+      "last-modified: Tue, 02 Dec 2025 11:17:37 GMT",
+      "etag: \"14ea27-644f63e3bcaa1\""
+    ],
+    "files": {
+      "dgm_33393-5841.tif": [
+        2025,
+        12,
+        2
+      ],
+      "dgm_33393-5841_meta.html": [
+        2025,
+        12,
+        2
+      ],
+      "dgm_33393-5841.tfw": [
+        2025,
+        12,
+        2
+      ]
+    }
+  },
+  {
+    "file": "dgm_33393-5842.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/dgm/tif/dgm_33393-5842.zip",
+    "available": true,
+    "sha256": "cc2443b612a5c4dcaf5be2e83d3b2b1d3cfecfa8e7ea6e920414b2a038e56069",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:17 GMT",
+      "date: Sat, 26 Dec 2026 14:09:17 GMT",
+      "last-modified: Tue, 02 Dec 2025 10:59:55 GMT",
+      "etag: \"12024c-644f5fefc356f\""
+    ],
+    "files": {
+      "dgm_33393-5842.tif": [
+        2025,
+        12,
+        2
+      ],
+      "dgm_33393-5842_meta.html": [
+        2025,
+        12,
+        2
+      ],
+      "dgm_33393-5842.tfw": [
+        2025,
+        12,
+        2
+      ]
+    }
+  },
+  {
+    "file": "dgm_33393-5843.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/dgm/tif/dgm_33393-5843.zip",
+    "available": true,
+    "sha256": "413473e5f43448d6b11d6e45a292d9afcf78100cafc7e8f296a1aafaa7c13ca5",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:17 GMT",
+      "date: Sat, 26 Dec 2026 14:09:17 GMT",
+      "last-modified: Tue, 02 Dec 2025 11:01:54 GMT",
+      "etag: \"116082-644f60607ae4b\""
+    ],
+    "files": {
+      "dgm_33393-5843.tif": [
+        2025,
+        12,
+        2
+      ],
+      "dgm_33393-5843_meta.html": [
+        2025,
+        12,
+        2
+      ],
+      "dgm_33393-5843.tfw": [
+        2025,
+        12,
+        2
+      ]
+    }
+  },
+  {
+    "file": "dgm_33394-5841.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/dgm/tif/dgm_33394-5841.zip",
+    "available": true,
+    "sha256": "4ab779a9e7f3824c24057ce1355e60fd77e65a1243cfec78ed5dd5754c40dfae",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:17 GMT",
+      "date: Sat, 26 Dec 2026 14:09:17 GMT",
+      "last-modified: Wed, 25 Sep 2024 14:19:24 GMT",
+      "etag: \"1425d9-622f24f18590a\""
+    ],
+    "files": {
+      "dgm_33394-5841.tif": [
+        2024,
+        9,
+        25
+      ],
+      "dgm_33394-5841_meta.html": [
+        2024,
+        9,
+        25
+      ],
+      "dgm_33394-5841.tfw": [
+        2024,
+        9,
+        25
+      ]
+    }
+  },
+  {
+    "file": "dgm_33394-5842.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/dgm/tif/dgm_33394-5842.zip",
+    "available": true,
+    "sha256": "6a151c49a853e7fec82ac72b3c10457f46444b8fc56fe08b78a25775848e7562",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:17 GMT",
+      "date: Sat, 26 Dec 2026 14:09:17 GMT",
+      "last-modified: Mon, 12 Jun 2023 17:10:55 GMT",
+      "etag: \"137e22-5fdf1cd3c5815\""
+    ],
+    "files": {
+      "dgm_33394-5842.tif": [
+        2023,
+        6,
+        12
+      ],
+      "dgm_33394-5842_meta.xml": [
+        2023,
+        6,
+        12
+      ],
+      "dgm_33394-5842_meta.html": [
+        2023,
+        6,
+        12
+      ],
+      "dgm_33394-5842.tfw": [
+        2023,
+        6,
+        12
+      ]
+    }
+  },
+  {
+    "file": "dop_33393-5841.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/dop/rgbi_tif/dop_33393-5841.zip",
+    "available": true,
+    "sha256": "bde9f07545e7bd403207d7d7169271e445d8f679d382b155daba58d1495b85ba",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:23 GMT",
+      "date: Sat, 26 Dec 2026 14:09:23 GMT",
+      "last-modified: Fri, 09 Oct 2026 15:26:04 GMT",
+      "etag: \"4918386-65d69f76e5cab\""
+    ],
+    "files": {
+      "dop_33393-5841.tif": [
+        2026,
+        10,
+        9
+      ],
+      "dop_33393-5841.tfw": [
+        2026,
+        10,
+        9
+      ],
+      "dop_33393-5841.html": [
+        2026,
+        10,
+        9
+      ]
+    }
+  },
+  {
+    "file": "dop_33393-5842.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/dop/rgbi_tif/dop_33393-5842.zip",
+    "available": true,
+    "sha256": "bb1d0ccaf8bcb068bf0a4844ace731c8851a13a13f18b0b03ca8d9de742b7f36",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:23 GMT",
+      "date: Sat, 26 Dec 2026 14:09:23 GMT",
+      "last-modified: Fri, 09 Oct 2026 15:26:05 GMT",
+      "etag: \"41bd39b-65d69f77dc1e2\""
+    ],
+    "files": {
+      "dop_33393-5842.tif": [
+        2026,
+        10,
+        9
+      ],
+      "dop_33393-5842.tfw": [
+        2026,
+        10,
+        9
+      ],
+      "dop_33393-5842.html": [
+        2026,
+        10,
+        9
+      ]
+    }
+  },
+  {
+    "file": "dop_33393-5843.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/dop/rgbi_tif/dop_33393-5843.zip",
+    "available": true,
+    "sha256": "a9ce221c45a479b9c1cdcb12645dbe616f8a12215ecd5ad757d3d7578925dd4c",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:23 GMT",
+      "date: Sat, 26 Dec 2026 14:09:24 GMT",
+      "last-modified: Fri, 09 Oct 2026 15:26:07 GMT",
+      "etag: \"3e46c4f-65d69f79bf461\""
+    ],
+    "files": {
+      "dop_33393-5843.tif": [
+        2026,
+        10,
+        9
+      ],
+      "dop_33393-5843.tfw": [
+        2026,
+        10,
+        9
+      ],
+      "dop_33393-5843.html": [
+        2026,
+        10,
+        9
+      ]
+    }
+  },
+  {
+    "file": "dop_33394-5841.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/dop/rgbi_tif/dop_33394-5841.zip",
+    "available": true,
+    "sha256": "4dc62ed80588b316fe1e7be08f7abcdbca40f3bc16e8c77cd6ecc7f05db77a60",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:23 GMT",
+      "date: Sat, 26 Dec 2026 14:09:23 GMT",
+      "last-modified: Fri, 09 Oct 2026 15:26:58 GMT",
+      "etag: \"467c8a8-65d69faa3f0b4\""
+    ],
+    "files": {
+      "dop_33394-5841.tif": [
+        2026,
+        10,
+        9
+      ],
+      "dop_33394-5841.tfw": [
+        2026,
+        10,
+        9
+      ],
+      "dop_33394-5841.html": [
+        2026,
+        10,
+        9
+      ]
+    }
+  },
+  {
+    "file": "dop_33394-5842.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/dop/rgbi_tif/dop_33394-5842.zip",
+    "available": true,
+    "sha256": "7d11add6f4167d5d34f964ee7f282a6e1be2870ee7ba8c44e25344ecf0f178e2",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:23 GMT",
+      "date: Sat, 26 Dec 2026 14:09:23 GMT",
+      "last-modified: Fri, 09 Oct 2026 15:27:04 GMT",
+      "etag: \"441bee5-65d69fb082900\""
+    ],
+    "files": {
+      "dop_33394-5842.tif": [
+        2026,
+        10,
+        9
+      ],
+      "dop_33394-5842.tfw": [
+        2026,
+        10,
+        9
+      ],
+      "dop_33394-5842.html": [
+        2026,
+        10,
+        9
+      ]
+    }
+  },
+  {
+    "file": "bdom_33393-5841.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/bdom/tif/bdom_33393-5841.zip",
+    "available": true,
+    "sha256": "a00db6e88ce3fbb1684bdeb8911b7edddb5293daa1325dc79b3c46bf21e6a6b8",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:40 GMT",
+      "date: Sat, 26 Dec 2026 14:09:41 GMT",
+      "last-modified: Wed, 04 Nov 2026 10:46:44 GMT",
+      "etag: \"240d85d-65f711851e24f\""
+    ],
+    "files": {
+      "bdom_33393-5841.tif": [
+        2026,
+        11,
+        4
+      ],
+      "bdom_33393-5841_meta.html": [
+        2026,
+        11,
+        4
+      ],
+      "bdom_33393-5841.tfw": [
+        2026,
+        11,
+        4
+      ]
+    }
+  },
+  {
+    "file": "bdom_33393-5842.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/bdom/tif/bdom_33393-5842.zip",
+    "available": true,
+    "sha256": "d101b863d98e6241389423aa891bdfbad67961f92826f47689fa6b339c27f3a4",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:40 GMT",
+      "date: Sat, 26 Dec 2026 14:09:41 GMT",
+      "last-modified: Wed, 04 Nov 2026 10:32:05 GMT",
+      "etag: \"17cbd3d-65f70e3eaca37\""
+    ],
+    "files": {
+      "bdom_33393-5842.tif": [
+        2026,
+        11,
+        4
+      ],
+      "bdom_33393-5842_meta.html": [
+        2026,
+        11,
+        4
+      ],
+      "bdom_33393-5842.tfw": [
+        2026,
+        11,
+        4
+      ]
+    }
+  },
+  {
+    "file": "bdom_33393-5843.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/bdom/tif/bdom_33393-5843.zip",
+    "available": true,
+    "sha256": "518597ec53bdb9c354e6e8a17878bb61648bbcb84a76ac9418782df8cbad17dc",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:48 GMT",
+      "date: Sat, 26 Dec 2026 14:09:48 GMT",
+      "last-modified: Wed, 04 Nov 2026 10:46:28 GMT",
+      "etag: \"1369ece-65f711767fa5b\""
+    ],
+    "files": {
+      "bdom_33393-5843.tif": [
+        2026,
+        11,
+        4
+      ],
+      "bdom_33393-5843_meta.html": [
+        2026,
+        11,
+        4
+      ],
+      "bdom_33393-5843.tfw": [
+        2026,
+        11,
+        4
+      ]
+    }
+  },
+  {
+    "file": "bdom_33394-5841.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/bdom/tif/bdom_33394-5841.zip",
+    "available": true,
+    "sha256": "7bed363564f1eafd9ec91f296c33f5dd419113753d8fc3ae5a53001cd686a471",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:48 GMT",
+      "date: Sat, 26 Dec 2026 14:09:48 GMT",
+      "last-modified: Wed, 04 Nov 2026 10:34:57 GMT",
+      "etag: \"1e66996-65f70ee307cd1\""
+    ],
+    "files": {
+      "bdom_33394-5841.tif": [
+        2026,
+        11,
+        4
+      ],
+      "bdom_33394-5841_meta.html": [
+        2026,
+        11,
+        4
+      ],
+      "bdom_33394-5841.tfw": [
+        2026,
+        11,
+        4
+      ]
+    }
+  },
+  {
+    "file": "bdom_33394-5842.zip",
+    "url": "https://data.geobasis-bb.de/geobasis/daten/bdom/tif/bdom_33394-5842.zip",
+    "available": true,
+    "sha256": "80beff65f471150fbca01167f8317251f0553985afea24bf201c98596db2c8c6",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:54 GMT",
+      "date: Sat, 26 Dec 2026 14:09:54 GMT",
+      "last-modified: Wed, 04 Nov 2026 10:34:58 GMT",
+      "etag: \"1a8bc37-65f70ee3ec92c\""
+    ],
+    "files": {
+      "bdom_33394-5842.tif": [
+        2026,
+        11,
+        4
+      ],
+      "bdom_33394-5842_meta.html": [
+        2026,
+        11,
+        4
+      ],
+      "bdom_33394-5842.tfw": [
+        2026,
+        11,
+        4
+      ]
+    }
+  },
+  {
+    "file": "osm_0_1000.xml",
+    "url": "https://api.openstreetmap.org/api/0.6/map?bbox=13.4287490,52.7170929,13.4446508,52.7268795",
+    "available": true,
+    "sha256": "f22dfdb367aa0ca02e846f0916b28b72d68d73aa746c5f4927f99944445b88be",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:09:57 GMT",
+      "date: Sat, 26 Dec 2026 14:09:57 GMT"
+    ]
+  },
+  {
+    "file": "GebaeudeBauwerk_0_1000.xml",
+    "url": "https://isk.geobasis-bb.de/ows/alkis_vereinf_wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=ave:GebaeudeBauwerk&bbox=393906,5841980,394928,5843002,urn:ogc:def:crs:EPSG::25833",
+    "available": true,
+    "sha256": "33df6f240dc91be5706e8dbe43b10e18006502186f4957444b6374056f21ecb4",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:11:27 GMT",
+      "date: Sat, 26 Dec 2026 14:11:27 GMT"
+    ]
+  },
+  {
+    "file": "Nutzung_0_1000.xml",
+    "url": "https://isk.geobasis-bb.de/ows/alkis_vereinf_wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=ave:Nutzung&bbox=393906,5841980,394928,5843002,urn:ogc:def:crs:EPSG::25833",
+    "available": true,
+    "sha256": "78e4e94cd04f2cd0b3b7ba21ff876ef21ca7477a16ccf89bea1aacf1b42535f1",
+    "headers": [
+      "date: Sat, 26 Dec 2026 14:10:01 GMT",
+      "date: Sat, 26 Dec 2026 14:10:02 GMT"
+    ]
+  }
+]

@@ -1,0 +1,37 @@
+PASS  terrain mesh and height raster agree: 19234 points, 0 differ by more than 6 cm, largest 0.00 m
+PASS  map object in the scene
+PASS  pedestrian and car are complete
+PASS  map picture, surface and height rasters of 2 zone(s)
+PASS  street names 48
+PASS  objects: 15123
+PASS  buildings with colliders
+FAIL  every lamp has its own collider: 233
+PASS  parked cars with their own collider: 272 of 272
+PASS  trees with their own collider: 6816
+PASS  parts: 128
+PASS  a scene for every part and all of them in the build settings
+PASS  objects stand in the scene of their part, middle at most 0.0 m over the border
+PASS  light ground is closed: 33153 points, largest step 0.0 mm
+PASS  light version of all parts: 248,954 triangles
+PASS  light versions are off in the editor
+PASS  light ground against the fine one at its points: 10.0 cm, a kerb at most
+  level 0: at most 19 of 128 parts loaded
+PASS  level 0 gives far parts back
+  level 1: at most 26 of 128 parts loaded
+PASS  level 1 gives far parts back
+  level 2: at most 38 of 128 parts loaded
+PASS  level 2 gives far parts back
+  level 3: at most 38 of 128 parts loaded
+PASS  level 3 gives far parts back
+PASS  the ground is there before the player: 22 of 36000 steps had to wait
+PASS  light and full versions never show together: 0
+PASS  no missing scene
+PASS  collider follows a moved house
+audit took 18 s
+FAIL  nothing on the carriageway
+PASS  LOD groups, materials, scales
+PASS  nothing hangs in the air
+PASS  finds a sign lifted by 9 m
+PASS  finds a house without collider
+PASS  finds a lamp put on Prenzlauer Strasse at 144.62/-188.38
+RESULT: 2 FAILED

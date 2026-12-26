@@ -1,0 +1,31 @@
+loaded in 13.3 s
+[[-505, -505, 505, 505], [-500, 500, 500, 1500]]
+77687375 path False 1 -337.6 617.464 True
+77687375 path False -1 -337.6 611.336 True
+25219008 residential False 1 -147.49 619.548 True
+25219008 residential False -1 -147.49 609.252 True
+25219008 residential True 1 -147.49 620.389 True
+25219008 residential True -1 -147.49 608.838 True
+746110669 service False 1 -140.85 615.914 True
+746110669 service False -1 -140.85 612.886 True
+237274328 secondary False 1 -50.37 619.522 True
+237274328 secondary False -1 -50.37 609.278 True
+237274328 secondary True 1 -50.37 620.548 True
+237274328 secondary True -1 -50.37 609.078 True
+25271487 path False 1 61.71 617.624 True
+25271487 path False -1 61.71 611.176 True
+1195274207 path False 1 133.96 619.396 True
+1195274207 path False -1 133.96 609.404 True
+1450203975 path False 1 208.16 619.558 True
+1450203975 path False -1 208.16 609.242 True
+746320792 service False 1 252.55 619.474 True
+746320792 service False -1 252.55 609.326 True
+25270030 residential False 1 254.59 616.598 True
+25270030 residential False -1 254.59 612.202 True
+25270030 residential True 1 254.59 616.986 True
+25270030 residential True -1 254.59 611.904 True
+25269878 residential False 1 326.02 619.552 True
+25269878 residential False -1 326.02 609.248 True
+25269878 residential True 1 326.02 620.435 True
+25269878 residential True -1 326.02 608.743 True
+errors []
