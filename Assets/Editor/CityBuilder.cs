@@ -62,7 +62,7 @@ public static class CityBuilder {
    var folders=ZoneFolders();int objects=0,plants=0,models=0;var zones=new List<BasdorfMap.Zone>();var limits=new List<Rect>();var names=new List<BasdorfMap.Name>();var scenes=new List<EditorBuildSettingsScene>{new EditorBuildSettingsScene(ScenePath,true)};
    var field=MakeField();
    for(int z=0;z<folders.Count;z++){
-    zone=folders[z];string folder=ZoneFolder(zone);Progress("Читаем карту "+zone,.03f);w=WorldData.Load(File.ReadAllBytes(folder+"/world.bytes"));
+    zone=folders[z];string folder=ZoneFolder(zone);Progress("Читаем карту "+zone,.03f);w=WorldData.Load(ZoneBytes(folder));
     Progress("Готовим материалы",.06f);mat=MakeMaterials(folder,z==0?"":" "+zone.x+" "+zone.y);
     if(z==0){MakeSky(map);MakeActors(map);map.playerStart=w.playerStart;map.carStart=w.carStart;if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Cannot save "+ScenePath);}
     zones.Add(new BasdorfMap.Zone{index=zone,picture=AssetDatabase.LoadAssetAtPath<Texture2D>(folder+"/map.jpg"),ground=AssetDatabase.LoadAssetAtPath<Texture2D>(folder+"/ground_colour.jpg"),surface=AssetDatabase.LoadAssetAtPath<TextAsset>(folder+"/surface.bytes"),heights=Bytes("heights_"+zone.x+"_"+zone.y,w.HeightBytes())});
@@ -80,6 +80,8 @@ public static class CityBuilder {
     }
    }
    FinishField(field);map.zones=zones.ToArray();map.limits=limits.ToArray();map.streets=names.ToArray();
+   // Connect the northern playable square through the existing 114.4 m buffer.
+   if(folders.Count==2 && folders[0]==new Vector2Int(0,0) && folders[1]==new Vector2Int(0,1))map.limits[1]=new Rect(-500,500,1000,1000);
    Progress("Сохраняем сцену",.95f);AssetDatabase.SaveAssets();EditorSceneManager.MarkSceneDirty(scene);
    if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Cannot save "+ScenePath);
    EditorBuildSettings.scenes=scenes.ToArray();
@@ -88,9 +90,22 @@ public static class CityBuilder {
  }
  static string ZoneFolder(Vector2Int z)=>Data+"/Zones/"+z.x+"_"+z.y;
  /// <summary>Zones that have data, the start zone (0,0) first.</summary>
+ static byte[] ZoneBytes(string folder){
+  string path=folder+"/world.bytes";
+  if(File.Exists(path))return File.ReadAllBytes(path);
+  if(Path.GetFileName(folder)!="0_1")throw new FileNotFoundException(path);
+  using(var ms=new MemoryStream()){
+   for(int i=0;i<4;i++)using(var part=File.OpenRead("Northern/Binary/north"+i+".bin"))part.CopyTo(ms);
+   byte[] data=ms.ToArray();
+   using(var hash=System.Security.Cryptography.SHA256.Create()){
+    if(BitConverter.ToString(hash.ComputeHash(data)).Replace("-","").ToLowerInvariant()!=File.ReadAllText("Northern/Binary/sha256.txt").Trim())throw new InvalidDataException("Northern zone checksum mismatch");
+   }
+   return data;
+  }
+ }
  static List<Vector2Int> ZoneFolders(){
   var o=new List<Vector2Int>();
-  foreach(var d in Directory.GetDirectories(Data+"/Zones")){var q=Path.GetFileName(d).Split('_');if(q.Length==2&&int.TryParse(q[0],out int x)&&int.TryParse(q[1],out int y)&&File.Exists(d+"/world.bytes"))o.Add(new Vector2Int(x,y));}
+  foreach(var d in Directory.GetDirectories(Data+"/Zones")){var q=Path.GetFileName(d).Split('_');if(q.Length==2&&int.TryParse(q[0],out int x)&&int.TryParse(q[1],out int y)&&(File.Exists(d+"/world.bytes")||(x==0&&y==1&&File.Exists("Northern/Binary/north0.bin"))))o.Add(new Vector2Int(x,y));}
   o.Sort((a,b)=>a.sqrMagnitude!=b.sqrMagnitude?a.sqrMagnitude-b.sqrMagnitude:a.x!=b.x?a.x-b.x:a.y-b.y);if(o.Count==0)throw new FileNotFoundException(Data+"/Zones/*/world.bytes");return o;
  }
  static void Progress(string text,float share){if(!Application.isBatchMode)EditorUtility.DisplayProgressBar("BASDORF",text,share);else Debug.Log("BASDORF: "+text);}
