@@ -555,7 +555,7 @@ function hud(){const g=game,car=g.mode=='car',d=g.dist(),use=$('#use');use.textC
 function tick(now){requestAnimationFrame(tick);if(!run||busy)return;let dt=(now-last)/1000;last=now;if(dt<=0)return;fps+=(1/Math.max(dt,.004)-fps)*.05;adapt(dt);
  try{frame(Math.min(dt,.066));errs=0}catch(e){if(errs++<2)console.error(e);if(errs>90&&!G.gl.isContextLost()){setPause(true);fail(e)}return}
  if(now-saved>3000){keep();played+=3;if(played==180)store.set('fell','')}}
-function frame(dt){const g=game,q=g.mode=='car'?g.c:g.p;G.stream(q.x,q.z,3.5);g.hold=G.parts.ready(q.x,q.z,g.mode=='car'?26:12)?0:g.hold+dt;g.rim=Math.max(0,g.rim-dt);g.out=Math.max(0,(g.out||0)-dt);game.time=(game.time||0)+dt;const n=Math.max(1,Math.ceil(dt*60-.2));if(!g.hold)for(let i=0;i<n;i++)game.step(dt/n);game.pose();G.resize(game.res);G.frame(game.camera(dt),dt);if(fr++%6==0){hud();maps.drawMini()}}
+function frame(dt){if(DEV.on)return devFrame(dt);const g=game,q=g.mode=='car'?g.c:g.p;G.stream(q.x,q.z,3.5);g.hold=G.parts.ready(q.x,q.z,g.mode=='car'?26:12)?0:g.hold+dt;g.rim=Math.max(0,g.rim-dt);g.out=Math.max(0,(g.out||0)-dt);game.time=(game.time||0)+dt;const n=Math.max(1,Math.ceil(dt*60-.2));if(!g.hold)for(let i=0;i<n;i++)game.step(dt/n);game.pose();G.resize(game.res);G.frame(game.camera(dt),dt);if(fr++%6==0){hud();maps.drawMini()}}
 function adapt(dt){const g=game,a=g.acc;a.push(dt);if(a.length<45)return;const m=a.slice().sort((x,y)=>x-y)[22];a.length=0;if(g.wait>0){g.wait--;return}
  if(m>.0225){if(!g.m0||m<g.m0*.94){g.m0=m;g.r0=g.res;g.low=0}else if(g.low>3){g.res=g.r0;g.m0=0;g.wait=80<<Math.min(3,g.hn=(g.hn|0)+1);return}g.res=Math.max(.5,g.res*(m>.034?.85:.93));g.low++;g.calm=0}
  else{g.m0=0;if(m<.0175&&g.res<1&&++g.calm>3){g.res=Math.min(1,g.res*1.05);g.calm=0}}}
@@ -643,5 +643,20 @@ if(!window.__noboot)start({"v":2,"E":614.4,"size":153.6,"zone":[[0,0],[0,1]],"bu
  function set(k){i=k;const m=M[i];b.textContent=(i==0?'☀ ':i==1?'🌇 ':'🌙 ')+m[0];tint.style.background=m[3]||'transparent';if(typeof G!='undefined'&&G){G.sunC=m[1];G.dim=m[2];if(typeof still=='function'&&!run)still()}try{localStorage.setItem('basdorf-tod',i)}catch(e){}}
  b.onclick=e=>{e.stopPropagation();set((i+1)%3)};addEventListener('keydown',e=>{if(e.code=='KeyN'&&!e.repeat)set((i+1)%3)});
  const w=setInterval(()=>{if(typeof G!='undefined'&&G){set(i);clearInterval(w)}},500);set(i)})();
+</script>
+<script>
+/* developer mode: F2 = free flight through walls. WASD, E/Space up, Q/Ctrl down, Shift fast, Alt slow, wheel = speed, mouse drag = look. */
+const DEV={on:false,p:[0,0,0],v:12,k:new Set()};
+addEventListener('keydown',e=>{DEV.k.add(e.code);if(e.code=='F2'&&!e.repeat){e.preventDefault();devToggle()}});addEventListener('keyup',e=>DEV.k.delete(e.code));
+addEventListener('wheel',e=>{if(DEV.on&&!bigOpen)DEV.v=Math.min(300,Math.max(1,DEV.v*Math.pow(1.2,-Math.sign(e.deltaY))))},{passive:true});
+const devBox=document.createElement('div');devBox.style.cssText='position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));padding:8px 14px;border-radius:10px;background:#000c;color:#ffd86b;font:600 13px/1.4 ui-monospace,monospace;white-space:pre;pointer-events:none';devBox.hidden=true;document.body.appendChild(devBox);
+function devToggle(){if(!game||!G)return;DEV.on=!DEV.on;devBox.hidden=!DEV.on;
+ if(DEV.on){const c=game.camera(.001);DEV.p=c.p.slice()}
+ else if(game.mode!='car'){const[x,y,z]=DEV.p;game.p.x=x;game.p.z=z;game.p.y=G.ground(x,z)+.05;if('vy'in game.p)game.p.vy=0;game.cp=null}}
+function devFrame(dt){const g=game,K=DEV.k,cp=Math.cos(g.pit),d=[Math.sin(g.yaw)*cp,-Math.sin(g.pit),Math.cos(g.yaw)*cp],r=[Math.cos(g.yaw),0,-Math.sin(g.yaw)];
+ const f=(K.has('KeyW')?1:0)-(K.has('KeyS')?1:0),s=(K.has('KeyD')?1:0)-(K.has('KeyA')?1:0),u=(K.has('KeyE')||K.has('Space')?1:0)-(K.has('KeyQ')||K.has('ControlLeft')?1:0),v=DEV.v*(K.has('ShiftLeft')||K.has('ShiftRight')?4:1)*(K.has('AltLeft')?.25:1)*dt;
+ for(let i=0;i<3;i++)DEV.p[i]+=(d[i]*f+r[i]*s+(i==1?u:0))*v;
+ G.stream(DEV.p[0],DEV.p[2],3.5);game.time=(game.time||0)+dt;game.pose();G.resize(game.res);G.frame({p:DEV.p.slice(),f:d,fov:rad(60),focus:DEV.p.slice()},dt);
+ if(fr++%6==0){hud();maps.drawMini();devBox.textContent=`РЕЖИМ РАЗРАБОТЧИКА  F2 выход   ${DEV.v.toFixed(0)} м/с\nX ${DEV.p[0].toFixed(1)}  Y ${DEV.p[1].toFixed(1)}  Z ${DEV.p[2].toFixed(1)}   WASD  E/Q  колесо`}}
 </script>
 </body></html>
