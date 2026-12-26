@@ -153,7 +153,9 @@ float3 GroundColour(float3 wp,float3 N0,float kerb,float shade){
  }
  if(c>.004){float3 q=PavingLayer(12,g/1.7,ga/1.7,gb/1.7,p,1.1,c,false,far_,N2,RO);alb+=c*lerp(base,Grey(y),.6)*q*.78;}   // setts
  if(v>.004){                                                                      // concrete pavers, red ones with another shape
-  float3 q;if(smoothstep(1.12,1.32,red)>.5)q=PavingLayer(11,g.yx/1.55,ga.yx/1.55,gb.yx/1.55,p,.9,v,false,far_,N2,RO);else q=PavingLayer(10,g/1.95,ga/1.95,gb/1.95,p,.9,v,false,far_,N2,RO);
+  float3 q;float ty=d2.g;bool slab=ty<.2?smoothstep(1.12,1.32,red)>.5:ty>.55;      // on pavers the forest channel holds their shape
+  if(slab)q=PavingLayer(11,g.yx/1.55,ga.yx/1.55,gb.yx/1.55,p,.9,v,false,far_,N2,RO);else q=PavingLayer(10,g/1.95,ga/1.95,gb/1.95,p,.9,v,false,far_,N2,RO);
+  if(ty>.85)q*=lerp(Grey(1.),PavingLayer(16,p/.62,pa/.62,pb/.62,p,.8,v*.5,true,far_,N2,RO),.8*(1.-far_*.7));
   q*=lerp(1.,.70+.4*n3.r,smoothstep(.30,.02,d1.g)*.55);alb+=v*bp*q*(.74+.18*n2.g);
  }
  if(l>.004){                                                                      // gravel and sand
@@ -161,7 +163,7 @@ float3 GroundColour(float3 wp,float3 N0,float kerb,float shade){
   alb+=l*base*q*(.76+.22*n1.b);
  }
  if(w>.004){                                                                      // grass and forest floor
-  float f=smoothstep(.35,.72,d2.g+(n1.b-.5)*.5);float3 q=Grey(1.);float3 s=Grey(1.);
+  float f=smoothstep(.35,.72,d2.g*smoothstep(.15,.8,-d1.g)+(n1.b-.5)*.5);float3 q=Grey(1.);float3 s=Grey(1.);
   if(f<.99)q=PavingLayer(14,p/2.7,pa/2.7,pb/2.7,p,.7,w*(1.-f),true,far_,N2,RO);
   if(f>.01)s=PavingLayer(15,p/2.6,pa/2.6,pb/2.6,p,.8,w*f,true,far_,N2,RO);
   float dry=smoothstep(.45,.78,n2.b*.6+n1.g*.4);float3 gr=base*lerp(Grey(1.),q,.85)*(.66+.34*n2.r);gr=lerp(gr,gr*float3(1.30,1.10,.86),dry*.5);

@@ -144,10 +144,13 @@ def lamp_models(W):
     def globe(X,k=12):
         c=(96,100,102);X.tube((0,-.2,0),(0,.8,0),.06,.06,c,GALV,8);X.tube((0,.8,0),(0,3.35,0),.042,.042,c,GALV,8)
         for i in range(7):a,b=-1.3+i*2.75/7,-1.3+(i+1)*2.75/7;X.tube((0,3.62+math.sin(a)*.27,0),(0,3.62+math.sin(b)*.27,0),math.cos(a)*.27,math.cos(b)*.27,(238,238,232) if i!=3 else (70,74,76),SEMI,k)
+    def duo(X,k=8):      # market square: blue post with two arms and wide hats (walk video 12.2026)
+        c=(34,58,172);X.tube((0,-.2,0),(0,.9,0),.08,.075,c,SEMI,k);X.tube((0,.9,0),(0,3.72,0),.048,.044,c,SEMI,k);X.box((0,3.70,0),0,(1.36,.055,.055),c,SEMI)
+        for s in(-.62,.62):X.tube((s,3.60,0),(s,3.86,0),.075,.11,c,SEMI,k);X.tube((s,3.86,0),(s,4.12,0),.11,.14,(226,232,232),SEMI,k);X.tube((s,4.10,0),(s,4.24,0),.42,.15,c,SEMI,k*2);X.tube((s,4.24,0),(s,4.34,0),.15,.05,c,SEMI,k,0,True);X.tube((s,4.11,0),(s,4.099,0),.42,.02,tuple(v*.7+40 for v in c),SEMI,k*2)
     def disc(X,k=8):      # Birkenstrasse: plain concrete post, short glass under a flat disc
         c=(150,146,136);X.tube((0,-.2,0),(0,4.05,0),.085,.06,c,CONC,k);X.tube((0,4.05,0),(0,4.28,0),.10,.12,(226,230,226),SEMI,k);X.tube((0,4.27,0),(0,4.33,0),.36,.34,(120,116,108),SEMI,k*2);X.tube((0,4.33,0),(0,4.37,0),.34,.02,(120,116,108),SEMI,k*2)
         X.poly([(math.cos(-i*math.tau/12)*.36,4.27,math.sin(-i*math.tau/12)*.36) for i in range(12)],[(0,0)]*12,(96,94,88),SEMI,0,np.array((0,-1.,0)))
-    for n,f0,f1 in(('lamp_disc',disc,lambda X:disc(X,4)),('lamp_grey',hat((112,116,118),0,8),hat((112,116,118),0,4)),('lamp_blue',hat((34,58,172),0,8),hat((34,58,172),0,4)),('lamp_black',hat((40,44,46),0,8),hat((40,44,46),0,4)),('lamp_arm',arm((150,156,158),8),arm((150,156,158),4)),('lamp_globe',globe,lambda X:globe(X,6))):W.models[n]=dict(lod=[mk(f0),mk(f1)],dist=[36,420])
+    for n,f0,f1 in(('lamp_disc',disc,lambda X:disc(X,4)),('lamp_duo',duo,lambda X:duo(X,4)),('lamp_grey',hat((112,116,118),0,8),hat((112,116,118),0,4)),('lamp_blue',hat((34,58,172),0,8),hat((34,58,172),0,4)),('lamp_black',hat((40,44,46),0,8),hat((40,44,46),0,4)),('lamp_arm',arm((150,156,158),8),arm((150,156,158),4)),('lamp_globe',globe,lambda X:globe(X,6))):W.models[n]=dict(lod=[mk(f0),mk(f1)],dist=[36,420])
 def lamps(W,T):
     P=[np.array((p['p'][0],-p['p'][1])) for p in poi['poi'] if p['t'].get('highway')=='street_lamp'];P+=[np.array((a,-b)) for a,b in city['L'] if min([math.hypot(a-q[0],-b-q[1]) for q in P] or [99])>6];W.begin('Laternen','lamps','OpenStreetMap',True);L=np.load(DATA+'l100.npy');A=rs(L,3.)[0];KL=cKDTree(A);R=[t for t in T if t['k'] in('secondary','residential','living_street')];RQ=[rs(t['g'],2.)[0] for t in R];RN=[t['n'] for t,q in zip(R,RQ) for _ in q];RP=np.concatenate(RQ);KR=cKDTree(RP)
     for p in P:
@@ -157,7 +160,9 @@ def lamps(W,T):
         d,i=KR.query(q);r=RP[i]-q;sq=55<q[0]<80 and 365<q[1]<412
         if sq:continue
         nm=RN[i];ty=facts.LAMP.get(nm);m='lamp_blue' if ty=='blue' or (q[0]<-100 and 170<q[1]<470) or (-165<q[0]<40 and 230<q[1]<310) else ('lamp_disc' if nm=='Birkenstraße' else 'lamp_grey' if -280<q[1]<235 else 'lamp_black') if ty=='grey' or KL.query(q)[0]<11 else 'lamp_arm'
-        if any(math.hypot(q[0]-x_,q[1]-z_)<r_ and nm=='Bahnstraße' for x_,z_,r_,_ in facts.LAMP_AT):m='lamp_arm'
+        for x_,z_,r_,m_,*n_ in facts.LAMP_AT:
+            if math.hypot(q[0]-x_,q[1]-z_)<r_ and (not n_ or nm==n_[0]):m='lamp_'+m_
+        if m=='lamp_none':continue
         y=ground(*q);W.put(m,q[0],y,q[1],math.atan2(r[0],r[1]));W.cyl(q[0],q[1],.09,y-.5,y+4.5);W.st[m]+=1
 STOPS=[np.array((p['p'][0],-p['p'][1])) for p in poi['poi'] if p['t'].get('highway')=='stop']      # junctions with a mapped stop line
 def names(W,T,TOP):
@@ -170,6 +175,7 @@ def names(W,T,TOP):
             for u in N:
                 if u['n']==t['n']:continue
                 D=np.linalg.norm(u['g']-e,axis=1);q,_,_=rs(u['g'],1.);k=int(np.argmin(np.hypot(*(q-e).T)))
+                if np.hypot(e[0]+157,e[1]-252)<12 or {t['n'],u['n']}=={'Dimitroffstraße','Prenzlauer Straße'}:continue      # real plates stand there (station11.py, dimi11.py)
                 if np.hypot(*(q[k]-e))>1.5 or any(np.linalg.norm(e-a)<10 and {t['n'],u['n']}==b for a,b in done):continue
                 d1=nrm(o-e);d2=nrm(q[min(k+3,len(q)-1)]-q[max(k-3,0)]);best=None
                 for s1 in(1,-1):

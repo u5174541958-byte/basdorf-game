@@ -501,6 +501,8 @@ def building(W,bi,b,spec=None,skip=()):
     if foot:
         for f in foot:W.foot(f,min(ground(*p) for p in f)-.5,max(eave,pad+2.))
     if 'windows' in skip:return faces,R,pad
+    if sp.get('walls'):sp['walls'](W,faces,b,R,pad)                       # openings seen on a picture; walls marked 'known' get no assumed ones
+    auto=[f for f in faces if not f.get('known')]
     F_=[f for f in faces if f['base'] and f['L']>2.2 and (f['blk']<f['g']+.6).mean()>.7];street=min(F_,key=lambda f:f['rd']+(0 if f['L']>4 else 6)) if F_ else None
     # one floor level for the whole house: on a slope the lower walls get their windows in the same rows, whole storeys below the front door
     if street and kd in('house','block','cabin'):
@@ -518,7 +520,8 @@ def building(W,bi,b,spec=None,skip=()):
         if sl:sill(W,o,f['n'],w,h)
         return True
     def prof_ok(f,t,w):return min(np.interp(q,f['ts'],f['tops']) for q in(t-w/2,t,t+w/2))
-    for f in faces:                                                       # a track that enters a shed needs a gate
+    F_=[f for f in F_ if not f.get('known')]
+    for f in auto:                                                        # a track that enters a shed needs a gate
         if not f['base'] or f['L']<4.5:continue
         a_=f['pt'](f['u0'])[[0,2]];d_=f['T'][[0,2]]*f['L'];n_=f['n'][[0,2]]
         for q in TRACKS:
@@ -529,8 +532,8 @@ def building(W,bi,b,spec=None,skip=()):
                 if h<3.2 or (np.abs(f['ts']-t)<2.3).any() and f['blk'][np.abs(f['ts']-t)<2.3].max()>900:continue
                 opening(W,f['pt'](t)+Y*(f['g']+.02+h/2),f['n'],3.9,h,48);f['blk'][np.abs(f['ts']-t)<2.35]=999.;W.st['track gates']+=1
     if kd in('house','block','cabin'):
-        door=r.choice([40,41,42,43,52,53,54]) if kd!='block' else 49;placed=False
-        for f in faces:
+        door=r.choice([40,41,42,43,52,53,54]) if kd!='block' else 49;placed=any(f.get('door') for f in faces);door=sp.get('door',door)
+        for f in auto:
             H=f['wt']-f['g']
             if f['L']<1.6 or H<2.05:continue
             if not f['base']:base=f['lo']+.1
@@ -556,7 +559,7 @@ def building(W,bi,b,spec=None,skip=()):
             if f['hi']-f['wt']>2.1 and kd!='block':
                 t=f['ts'][int(np.argmax(f['tops']))];rise=f['hi']-f['wt'];wd=f['L']*(1-1.55/rise)*.8
                 for s in((-.75,.75) if wd>3. else (0,)):put(f,t+s,f['wt']+.62+.1,1.0 if wd>1.6 else .7,1.05,win[1])
-        if not placed and kd!='block' and F_:
+        if not placed and kd!='block' and F_ and not street.get('known'):
             f=street;t=f['um'];opening(W,f['pt'](t)+Y*(f['g']+1.15),f['n'],1.0,2.05,door)
     elif kd=='garage' and F_:
         f=min(F_,key=lambda f:f['rd']+(0 if f['wt']-f['g']>2.05 else 60));H=f['wt']-f['g'];m=max(1,int(f['L']/2.9)) if H>1.75 else 0

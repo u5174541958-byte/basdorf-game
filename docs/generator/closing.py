@@ -2,7 +2,7 @@
 python3 closing.py   repeats them from /tmp/world_mid.pkl (left there by the finishing pass), about a minute"""
 import json,pickle,sys
 from pack import *
-BUILD='0.10.0';START=[216.66,-337.83,-17.82];CAR=[218.4,-335.1,-103.247]
+BUILD='0.11.0';START=[216.66,-337.83,-17.82];CAR=[218.4,-335.1,-103.247]
 def shade(W,AO):
     """sky visibility in front of the surface, fading out with height"""
     for o in W.objs:

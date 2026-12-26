@@ -9,24 +9,23 @@ Rundbank 68 389;furniture;68.2;1.81;388.8;2.25;0.87;2.14;Nutzerfotos, Lage TrueD
 Bogenbank Netto;furniture;71.31;1.64;388.35;1.06;0.52;3.34;Nutzerfoto, Lage TrueDOP20;да;2
 Poller und Papierkorb Netto;furniture;69.49;2.17;395.17;4.2;1.62;8.92;Nutzerfotos;да;5
 Kopfbaum Blumenmarkt;trees;-154.07;3.95;315.74;3.78;5.24;3.7;Nutzerfoto 04.2022;да;1
-Fahnenmast;furniture;-159.33;4.03;337.0;0.09;6.3;0.09;Nutzerfoto 04.2022;да;1
-Fahnenmast;furniture;-159.61;4.01;338.37;0.09;6.3;0.09;Nutzerfoto 04.2022;да;1
-Fahnenmast;furniture;-159.89;4.01;339.74;0.09;6.3;0.09;Nutzerfoto 04.2022;да;1
 Zaun Bahnstrasse 11;fence;-150.55;1.88;297.65;8.17;1.34;17.57;Nutzerfoto 04.2022;да;7
-Zaun Bahnstrasse 12;fence;-142.37;1.88;237.42;22.8;1.43;26.9;Nutzerfoto 07.2023;да;23
-Zaun Seniorenheim -140 265;fence;-138.27;2.14;264.82;22.53;1.76;2.5;Nutzerfoto 07.2023;да;11
-Zaun Seniorenheim -115 268;fence;-116.09;1.97;268.17;26.48;1.51;5.02;Nutzerfoto 07.2023;да;13
-Zaun Seniorenheim -90 273;fence;-89.44;1.9;273.32;26.89;1.63;5.36;Nutzerfoto 07.2023;да;11
-Zaun Seniorenheim -68 278;fence;-67.26;1.52;277.79;17.59;1.7;3.69;Nutzerfoto 07.2023;да;8
+Zaun Bahnstrasse 12;fence;-142.37;1.9;237.42;22.8;1.47;26.9;Nutzerfoto 07.2023;да;23
+Zaun Seniorenheim;fence;-145.5;2.13;264.8;8.07;1.72;2.47;Nutzerfoto 07.2023;да;3
 Einkaufswagen-Unterstand 143 -79;furniture;142.54;2.34;-78.67;5.33;1.91;2.99;"Lage und Groesse: TrueDOP20; Form: Strassenbilder der Version 0.7";да;1
 Einkaufswagen-Unterstand 140 -67;furniture;140.39;2.35;-67.2;5.33;1.93;2.99;"Lage und Groesse: TrueDOP20; Form: Strassenbilder der Version 0.7";да;1
-Brunnen Marktplatz;furniture;190.0;2.77;119.9;2.8;0.92;2.8;"Lage und Durchmesser: OpenStreetMap, TrueDOP20; Figur vereinfacht angenommen";требует проверки;1
 Fahrkartenautomat Bahnhof;furniture;-190.39;2.15;281.0;0.54;1.95;0.78;"Lage: OpenStreetMap (2026); Aussehen vereinfacht";требует проверки;1
 Geldautomat;furniture;94.99;3.03;47.45;0.37;1.3;0.88;"Lage: OpenStreetMap; Aussehen vereinfacht";требует проверки;1
 Prellbock -238 20;furniture;-238.12;1.62;18.26;2.5;1.52;3.35;"Lage: OpenStreetMap, TrueDOP20; Bauart: uebliche Schienenbauart";да;3
 Prellbock -266 92;furniture;-266.14;1.45;90.92;3.0;1.52;3.67;"Lage: OpenStreetMap, TrueDOP20; Bauart: uebliche Schienenbauart";да;3
+Cafetisch 138 107;furniture;137.61;2.84;106.68;1.97;0.88;1.97;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 137 104;furniture;137.45;2.84;104.23;1.81;0.88;1.81;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 139 105;furniture;139.3;2.85;104.69;1.94;0.88;1.94;Lage und Aussehen: Videos 12.2026;да;4
+Cafetisch 138 102;furniture;137.86;2.84;101.97;1.96;0.88;1.96;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 140 102;furniture;139.76;2.86;102.13;1.86;0.88;1.86;Lage und Aussehen: Videos 12.2026;да;4
+Findlinge Am Markt;furniture;190.8;2.91;119.5;3.6;1.11;3.6;"Lage: OpenStreetMap, TrueDOP20; Aussehen: Видео прогулки 12.2026";да;6
 Umriss 00000cmdm;collider;-173.47;1.28;285.86;0.0;0.0;0.0;LGB LoD2;да;17
-Umriss 00000clhl;collider;103.31;1.46;330.29;0.0;0.0;0.0;LGB LoD2;да;68
+Umriss 00000clhl;collider;103.32;1.46;330.3;0.0;0.0;0.0;LGB LoD2;да;94
 Umriss 1000c0XOH;collider;202.76;0.97;-325.44;0.0;0.0;0.0;LGB LoD2;да;5
 Umriss 1000a8Ax0;collider;204.97;0.97;-324.94;0.0;0.0;0.0;LGB LoD2;да;38
 Umriss 00000clhk;collider;53.27;1.33;440.39;0.0;0.0;0.0;LGB LoD2;да;85
@@ -34,47 +33,47 @@ Umriss 1000cF96f;collider;261.24;-0.62;-390.42;0.0;0.0;0.0;LGB LoD2;да;11
 Markierung Prenzlauer Strasse -26 535;marking;-26.42;1.51;535.5;1.64;0.03;4.76;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse -30 553;marking;-30.76;1.32;550.93;10.66;0.35;26.18;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse -35 572;marking;-35.34;0.99;571.8;12.31;0.37;18.46;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse -4 281;marking;-4.25;0.09;280.98;2.96;0.03;0.76;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse -4 281;marking;-4.25;0.14;280.98;2.96;0.03;0.76;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse -0 459;marking;-0.51;1.49;459.19;1.19;0.01;3.59;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse -4 476;marking;-4.93;1.53;473.8;9.8;0.05;25.72;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse -11 500;marking;-10.86;1.53;499.66;15.43;0.06;26.34;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse -19 525;marking;-18.71;1.5;524.94;13.88;0.11;27.15;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse -23 545;marking;-23.05;1.38;544.87;5.41;0.16;15.63;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 12 285;marking;13.26;0.39;285.14;20.43;0.39;5.07;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 25 383;marking;25.38;1.46;383.32;0.5;0.0;1.46;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 22 399;marking;21.05;1.42;397.1;9.32;0.07;26.18;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 12 285;marking;13.26;0.45;285.14;20.43;0.39;5.07;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 25 383;marking;25.38;1.48;383.32;0.5;0.0;1.46;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 22 399;marking;21.05;1.44;397.1;9.32;0.09;26.18;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 15 423;marking;15.3;1.38;422.22;15.64;0.12;26.99;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 7 447;marking;7.21;1.46;447.31;14.49;0.06;26.11;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 3 468;marking;2.76;1.46;469.1;5.8;0.13;16.59;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 45 294;marking;40.25;1.07;297.5;21.99;0.66;16.86;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 49 322;marking;48.2;1.34;321.18;6.84;0.11;23.94;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 43 344;marking;42.58;1.45;345.42;10.49;0.14;26.5;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 33 371;marking;32.29;1.5;371.32;13.58;0.08;26.75;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 29 392;marking;28.82;1.46;392.42;6.44;0.07;18.54;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 45 294;marking;40.25;1.1;297.5;21.99;0.62;16.86;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 49 322;marking;48.2;1.35;321.18;6.84;0.09;23.94;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 43 344;marking;42.58;1.48;345.42;10.49;0.2;26.5;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 33 371;marking;32.29;1.54;371.32;13.58;0.12;26.75;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 29 392;marking;28.82;1.47;392.42;6.44;0.1;18.54;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 76 225;marking;75.57;2.07;224.6;2.67;0.04;12.32;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 72 244;marking;72.12;1.92;243.57;6.65;0.25;27.13;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 67 268;marking;67.15;1.7;267.54;10.16;0.24;25.25;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 65 294;marking;64.33;1.48;294.53;25.83;0.29;25.36;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 54 313;marking;55.11;1.36;314.91;8.63;0.12;15.5;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 65 294;marking;64.33;1.52;294.53;25.83;0.22;25.36;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 54 313;marking;55.11;1.37;314.91;8.63;0.14;15.5;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 102 72;marking;101.61;2.16;71.61;1.58;0.03;11.14;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 99 91;marking;99.68;2.18;89.4;5.6;0.04;25.97;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 98 115;marking;97.84;2.18;115.08;9.57;0.06;25.43;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 94 141;marking;94.28;2.14;140.69;10.4;0.04;26.22;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 90 166;marking;90.23;2.12;166.64;10.61;0.04;25.82;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 98 115;marking;97.84;2.18;115.21;9.57;0.06;25.67;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 95 140;marking;94.26;2.14;140.69;10.37;0.04;26.22;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 90 166;marking;90.27;2.12;166.4;10.68;0.04;26.32;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 86 192;marking;85.51;2.12;192.02;11.59;0.06;26.46;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 82 216;marking;81.51;2.1;217.57;9.6;0.06;26.5;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 79 238;marking;78.92;2.0;237.4;3.89;0.18;14.55;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 79 238;marking;78.92;1.99;237.4;3.89;0.2;14.55;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 83 304;marking;86.91;1.37;303.84;20.98;0.21;7.15;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 100 308;marking;99.51;1.26;308.18;7.14;0.02;2.27;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 126 -88;marking;126.22;2.2;-87.9;3.66;0.02;23.74;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 124 -61;marking;124.27;2.2;-64.18;7.52;0.04;26.7;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 122 -38;marking;121.7;2.23;-38.38;10.38;0.08;26.42;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 118 -13;marking;117.75;2.26;-12.8;10.27;0.06;26.24;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 114 12;marking;113.8;2.19;12.54;10.39;0.1;25.96;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 110 38;marking;109.88;2.14;38.59;10.45;0.08;26.74;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 107 62;marking;106.73;2.17;63.81;8.67;0.05;26.69;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 105 90;marking;104.82;2.19;89.97;4.84;0.02;26.71;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 103 106;marking;102.79;2.19;106.46;1.01;0.02;9.27;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 124 -61;marking;124.29;2.2;-64.18;7.56;0.04;26.7;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 122 -39;marking;121.71;2.23;-38.5;10.42;0.08;26.17;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 118 -13;marking;117.77;2.26;-12.56;10.31;0.06;26.17;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 114 12;marking;113.82;2.19;12.38;10.42;0.1;26.7;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 110 38;marking;109.84;2.14;38.73;10.38;0.08;26.46;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 107 62;marking;106.71;2.17;64.04;8.63;0.05;27.16;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 105 90;marking;104.8;2.19;89.48;4.8;0.01;26.71;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 103 106;marking;102.8;2.19;106.58;0.93;0.02;9.02;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 105 310;marking;104.01;1.26;309.74;4.78;0.02;1.56;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 153 -262;marking;152.66;1.51;-262.04;1.81;0.08;11.12;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 150 -243;marking;150.75;1.65;-243.12;5.79;0.29;25.76;LGB TrueDOP20 2026-05-01;да;0
@@ -82,9 +81,9 @@ Markierung Prenzlauer Strasse 149 -216;marking;148.79;1.91;-217.28;9.72;0.22;25.
 Markierung Prenzlauer Strasse 145 -192;marking;145.13;2.08;-192.07;10.37;0.15;25.98;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 141 -167;marking;141.25;2.19;-166.05;10.38;0.09;26.72;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 137 -141;marking;137.41;2.19;-141.05;10.27;0.08;26.27;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 134 -115;marking;133.52;2.19;-115.21;10.27;0.07;26.47;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 132 -90;marking;131.35;2.2;-89.52;6.85;0.04;26.42;LGB TrueDOP20 2026-05-01;да;0
-Markierung Prenzlauer Strasse 129 -68;marking;129.34;2.18;-67.43;2.86;0.01;19.29;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 134 -116;marking;133.52;2.19;-115.21;10.27;0.07;26.47;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 132 -91;marking;131.37;2.2;-89.65;6.89;0.05;26.17;LGB TrueDOP20 2026-05-01;да;0
+Markierung Prenzlauer Strasse 129 -67;marking;129.38;2.18;-67.67;2.86;0.01;17.81;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 178 -421;marking;177.36;0.22;-422.0;3.84;0.05;25.7;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 175 -395;marking;175.45;0.27;-396.65;7.69;0.09;25.97;LGB TrueDOP20 2026-05-01;да;0
 Markierung Prenzlauer Strasse 173 -371;marking;172.85;0.37;-371.47;10.41;0.21;26.02;LGB TrueDOP20 2026-05-01;да;0
@@ -147,10 +146,10 @@ Laternen 6-17;lamps;-261.74;1.84;269.72;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 7-0;lamps;-255.05;0.96;-590.02;0.0;0.0;0.0;OpenStreetMap;да;2
 Laternen 7-17;lamps;-253.32;1.77;296.85;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 7-18;lamps;-235.51;1.49;353.1;0.0;0.0;0.0;OpenStreetMap;да;2
-Laternen 8-15;lamps;-158.38;1.88;196.01;0.0;0.0;0.0;OpenStreetMap;да;1
+Laternen 8-15;lamps;-158.38;1.87;196.01;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 8-16;lamps;-189.39;1.35;242.03;0.0;0.0;0.0;OpenStreetMap;да;3
 Laternen 8-17;lamps;-190.39;1.24;294.12;0.0;0.0;0.0;OpenStreetMap;да;2
-Laternen 8-18;lamps;-190.33;0.49;310.64;0.0;0.0;0.0;OpenStreetMap;да;3
+Laternen 8-18;lamps;-169.83;1.01;340.93;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 8-19;lamps;-172.03;0.98;367.8;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 9-2;lamps;-117.02;0.82;-465.75;0.0;0.0;0.0;OpenStreetMap;да;2
 Laternen 9-3;lamps;-116.58;0.88;-436.11;0.0;0.0;0.0;OpenStreetMap;да;1
@@ -160,7 +159,7 @@ Laternen 9-6;lamps;-121.05;1.8;-275.19;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 9-7;lamps;-123.86;0.98;-223.04;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 9-8;lamps;-123.56;0.44;-168.83;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 9-11;lamps;-105.08;-0.49;-14.25;0.0;0.0;0.0;OpenStreetMap;да;2
-Laternen 9-16;lamps;-150.68;1.19;249.4;0.0;0.0;0.0;OpenStreetMap;да;1
+Laternen 9-16;lamps;-150.69;1.19;249.41;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 9-17;lamps;-111.62;1.04;256.52;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 9-19;lamps;-150.17;1.43;367.34;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 10-11;lamps;-78.17;-0.8;-8.35;0.0;0.0;0.0;OpenStreetMap;да;1
@@ -187,7 +186,7 @@ Laternen 14-4;lamps;109.72;-1.61;-396.95;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 14-9;lamps;147.15;1.95;-130.31;0.0;0.0;0.0;OpenStreetMap;да;2
 Laternen 14-10;lamps;138.79;1.68;-81.61;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 14-14;lamps;108.24;2.25;116.47;0.0;0.0;0.0;OpenStreetMap;да;3
-Laternen 14-15;lamps;152.82;3.22;193.5;0.0;0.0;0.0;OpenStreetMap;да;2
+Laternen 14-15;lamps;152.55;3.23;193.81;0.0;0.0;0.0;OpenStreetMap;да;2
 Laternen 14-18;lamps;125.4;1.43;314.17;0.0;0.0;0.0;OpenStreetMap;да;3
 Laternen 15-2;lamps;203.58;0.27;-504.12;0.0;0.0;0.0;OpenStreetMap;да;2
 Laternen 15-5;lamps;173.57;0.9;-308.65;0.0;0.0;0.0;OpenStreetMap;да;1
@@ -196,17 +195,16 @@ Laternen 15-8;lamps;154.37;2.04;-179.19;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 15-9;lamps;193.58;1.73;-120.81;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 15-10;lamps;190.35;1.64;-67.11;0.0;0.0;0.0;OpenStreetMap;да;2
 Laternen 15-11;lamps;178.65;1.51;-15.95;0.0;0.0;0.0;OpenStreetMap;да;2
-Laternen 15-14;lamps;201.08;2.37;112.06;0.0;0.0;0.0;OpenStreetMap;да;18
-Laternen 15-15;lamps;183.3;3.17;201.11;0.0;0.0;0.0;OpenStreetMap;да;2
+Laternen 15-14;lamps;201.08;2.37;112.06;0.0;0.0;0.0;OpenStreetMap;да;4
+Laternen 15-15;lamps;183.3;3.17;201.11;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 15-18;lamps;197.29;1.7;335.61;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 16-0;lamps;213.12;0.86;-568.24;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 16-1;lamps;208.49;0.65;-535.26;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 16-6;lamps;226.83;1.63;-258.5;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 16-9;lamps;214.12;1.68;-106.93;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 16-11;lamps;224.39;1.24;-3.36;0.0;0.0;0.0;OpenStreetMap;да;1
-Laternen 16-15;lamps;211.92;2.71;159.23;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 16-16;lamps;212.48;2.8;210.78;0.0;0.0;0.0;OpenStreetMap;да;1
-Laternen 16-18;lamps;238.88;1.99;348.35;0.0;0.0;0.0;OpenStreetMap;да;3
+Laternen 16-18;lamps;237.85;2.21;342.77;0.0;0.0;0.0;OpenStreetMap;да;2
 Laternen 16-22;lamps;229.46;1.25;528.85;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 17-7;lamps;258.6;1.41;-251.99;0.0;0.0;0.0;OpenStreetMap;да;2
 Laternen 17-10;lamps;262.17;1.98;-95.65;0.0;0.0;0.0;OpenStreetMap;да;1
@@ -241,20 +239,16 @@ Laternen 23-16;lamps;591.47;3.16;216.18;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 23-17;lamps;586.75;3.45;282.39;0.0;0.0;0.0;OpenStreetMap;да;1
 Laternen 23-18;lamps;565.75;3.42;321.81;0.0;0.0;0.0;OpenStreetMap;да;1
 Strassenschild Fliederstraße / Prenzlauer Straße;sign;144.74;3.26;-119.2;1.24;3.05;1.39;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Dimitroffstraße / Bahnstraße;sign;-149.77;2.5;261.14;1.24;3.05;1.45;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Dimitroffstraße / Georges-Brassens-Platz;sign;-148.99;2.56;261.24;1.24;3.05;1.41;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Dimitroffstraße / Waldheimstraße;sign;51.22;2.91;286.13;1.22;3.05;0.36;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Dimitroffstraße / Prenzlauer Straße;sign;50.71;2.86;287.19;1.56;3.05;1.2;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Birkenstraße / Tannenstraße;sign;92.15;3.06;-269.85;1.51;3.05;1.4;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Birkenstraße / Wacholderweg;sign;91.89;3.07;-268.7;0.74;3.05;2.35;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Tannenstraße / Bahnstraße;sign;-119.56;3.12;-286.06;1.25;3.05;1.31;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Tannenstraße / Prenzlauer Straße;sign;145.71;2.87;-263.08;1.41;3.05;1.23;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Buchenstraße / Wacholderweg;sign;55.86;3.45;-71.17;1.24;3.05;1.4;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Rüsternstraße / Bahnstraße;sign;-138.14;3.12;-13.81;1.22;3.05;1.49;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
+Strassenschild Rüsternstraße / Bahnstraße;sign;-139.31;3.15;-14.07;1.22;3.05;1.49;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Rüsternstraße / Prenzlauer Straße;sign;104.84;3.48;31.67;1.4;3.05;1.23;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Wacholderweg / Tannenstraße;sign;86.85;3.2;-256.08;1.24;3.05;1.19;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Wacholderweg / Rüsternstraße;sign;52.99;3.31;17.45;1.22;3.05;1.52;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Bahnstraße / Georges-Brassens-Platz;sign;-150.91;2.73;244.36;0.18;3.05;1.25;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Puschkinweg / Waldheimstraße;sign;236.2;3.26;357.43;1.2;3.05;1.56;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Schillerstraße / Goethestraße;sign;138.01;1.88;442.78;0.89;3.05;1.94;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Schillerstraße / Puschkinweg;sign;182.15;2.21;472.22;1.58;3.05;1.03;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
@@ -271,9 +265,9 @@ Strassenschild Am Parkplatz / Fliederstraße;sign;186.35;3.02;-111.02;1.22;3.05;
 Strassenschild Am Parkplatz / Hortensienstraße;sign;175.71;3.12;-21.48;1.89;3.05;1.34;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Fuchsienstraße / Prenzlauer Straße;sign;116.15;3.49;38.03;1.24;3.05;1.42;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Dahlienweg / Waldheimstraße;sign;223.4;3.24;340.6;2.03;3.05;0.91;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Dahlienweg / Primelstraße;sign;309.29;3.41;272.18;0.99;3.05;1.66;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Primelstraße / Prenzlauer Straße;sign;93.79;3.52;182.93;1.24;3.05;1.42;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Prenzlauer Straße / Nelkenstraße;sign;153.01;2.71;-278.63;1.23;3.05;1.46;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
+Strassenschild Dahlienweg / Primelstraße;sign;309.58;3.41;271.95;0.99;3.05;1.66;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
+Strassenschild Primelstraße / Prenzlauer Straße;sign;93.85;3.5;182.56;1.24;3.05;1.42;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
+Strassenschild Prenzlauer Straße / Nelkenstraße;sign;153.02;2.71;-278.63;1.23;3.05;1.46;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Primelstraße / Waldheimstraße;sign;314.75;4.42;367.57;1.48;3.05;1.22;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Akazienstraße / Prenzlauer Straße;sign;10.47;2.83;404.26;1.57;3.05;1.18;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Akazienstraße / Bahnstraße;sign;-158.08;2.49;364.87;1.25;3.05;1.35;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
@@ -282,7 +276,7 @@ Strassenschild An der Wildbahn / Am hohen Graben;sign;-343.57;3.58;-19.24;2.33;3
 Strassenschild An der Wildbahn / Mühlenbecker Damm;sign;-343.83;3.58;-20.04;1.25;3.05;1.22;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Am Hagen / An der Wildbahn;sign;-257.72;3.53;-487.26;1.21;3.05;1.25;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Zedernweg / Erlenstraße;sign;-55.45;1.88;107.89;1.49;3.05;1.22;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Erlenstraße / Bahnstraße;sign;-145.64;3.57;86.05;1.24;3.05;1.41;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
+Strassenschild Erlenstraße / Bahnstraße;sign;-146.82;3.54;85.88;1.24;3.05;1.41;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Erlenstraße / Prenzlauer Straße;sign;85.96;3.35;126.22;1.41;3.05;1.23;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Im Porst / An der Wildbahn;sign;-261.22;2.91;-292.69;1.26;3.05;1.34;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Im Porst / Mühlenbecker Damm;sign;-388.46;2.98;-271.54;1.25;3.05;1.32;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
@@ -293,14 +287,14 @@ Strassenschild Am Amselsang / Mühlenbecker Damm;sign;-252.67;3.19;301.67;1.6;3.
 Strassenschild Am Amselsang / Im Grund;sign;-402.9;-3.31;361.6;1.32;3.05;1.23;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Am Waldschlößchen / Fliederstraße;sign;432.49;5.11;-56.23;1.23;3.05;1.47;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Am Markt / Fuchsienstraße;sign;223.06;3.74;75.77;1.21;3.05;1.51;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Am Markt / Primelstraße;sign;202.57;4.3;205.86;1.55;3.05;1.2;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Am Markt / Primelstraße;sign;141.23;4.66;186.97;2.29;3.05;0.56;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
+Strassenschild Am Markt / Primelstraße;sign;202.46;4.31;206.22;1.55;3.05;1.2;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
+Strassenschild Am Markt / Primelstraße;sign;140.89;4.67;187.13;2.29;3.05;0.56;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Fontanestraße / Waldheimstraße;sign;123.88;2.84;324.49;1.2;3.05;1.54;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Fontanestraße / Prenzlauer Straße;sign;6.17;2.87;468.73;1.19;3.05;1.56;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Heinrich-Heine-Ring / Erich-Weinert-Straße;sign;274.05;2.59;473.79;1.19;3.05;1.54;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Heinrich-Heine-Ring / Erich-Weinert-Straße;sign;298.36;3.55;413.03;1.19;3.05;1.54;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Goethestraße / Waldheimstraße;sign;165.59;3.03;336.13;1.2;3.05;1.51;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
-Strassenschild Waldheimstraße / Prenzlauer Straße;sign;66.2;2.89;305.22;1.21;3.05;1.5;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
+Strassenschild Waldheimstraße / Prenzlauer Straße;sign;66.17;2.89;305.21;1.21;3.05;1.5;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Strassenschild Georges-Brassens-Platz / Bahnstraße;sign;-156.01;2.49;279.44;0.18;3.05;1.24;"Namen: OpenStreetMap; Standort angenommen";требует проверки;1
 Schachtdeckel -476 -603;marking;-475.34;0.67;-603.48;5.82;0.16;8.63;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -458 -548;marking;-457.74;1.1;-549.2;6.06;0.07;8.61;typischer Abstand, angenommen;требует проверки;0
@@ -389,36 +383,36 @@ Schachtdeckel -213 457;marking;-213.33;0.19;456.9;0.62;0.01;0.62;typischer Absta
 Schachtdeckel -211 465;marking;-211.38;0.04;464.74;4.92;0.02;0.84;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -187 489;marking;-187.2;0.05;489.26;4.64;0.13;4.57;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -155 132;marking;-155.09;2.43;131.96;0.36;0.01;0.51;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -157 175;marking;-156.73;2.16;174.98;0.36;0.02;0.51;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -154 183;marking;-153.84;2.08;183.11;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -156 222;marking;-156.24;1.46;223.1;4.72;0.18;8.69;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -158 261;marking;-157.91;1.04;261.84;5.82;0.07;8.83;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -156 175;marking;-155.16;2.17;175.04;3.5;0.02;0.63;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -154 183;marking;-154.26;2.09;183.09;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -157 222;marking;-156.84;1.46;223.09;3.52;0.11;8.68;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -158 261;marking;-157.91;1.07;261.84;5.82;0.09;8.83;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -160 289;marking;-160.15;0.97;289.48;0.62;0.0;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -163 319;marking;-162.77;0.97;320.41;5.82;0.07;8.69;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -164 372;marking;-164.48;0.96;373.37;5.81;0.03;8.68;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -166 403;marking;-165.59;0.87;403.33;5.81;0.06;0.69;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -165 411;marking;-164.8;0.88;411.35;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -166 444;marking;-166.68;0.81;445.28;5.81;0.09;8.64;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -167 479;marking;-167.21;0.67;479.23;5.8;0.11;0.56;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -167 499;marking;-167.23;0.58;496.2;4.81;0.14;18.55;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -166 513;marking;-166.27;0.54;513.17;0.62;0.03;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -165 552;marking;-166.15;0.28;552.76;4.75;0.12;8.74;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -158 582;marking;-157.79;-0.21;581.91;4.73;0.09;1.93;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -155 589;marking;-154.53;-0.3;589.29;0.62;0.02;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -129 -249;marking;-128.56;1.78;-249.1;0.35;0.03;0.51;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -163 319;marking;-162.77;0.96;320.41;5.82;0.08;8.69;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -164 372;marking;-164.48;0.95;373.37;5.81;0.06;8.68;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -166 403;marking;-165.59;0.85;403.33;5.81;0.03;0.69;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -165 411;marking;-164.8;0.82;411.35;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -166 444;marking;-166.68;0.79;445.28;5.81;0.14;8.64;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -167 479;marking;-167.21;0.65;479.23;5.8;0.06;0.56;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -167 499;marking;-167.23;0.56;496.2;4.81;0.09;18.55;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -166 513;marking;-166.27;0.49;513.17;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -165 552;marking;-166.15;0.26;552.76;4.75;0.09;8.74;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -158 582;marking;-157.79;-0.22;581.91;4.73;0.06;1.93;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -155 589;marking;-154.53;-0.35;589.29;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -129 -249;marking;-128.56;1.78;-249.1;0.35;0.02;0.51;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -129 -211;marking;-129.13;0.69;-211.07;0.35;0.04;0.5;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -130 -168;marking;-129.55;0.39;-168.03;0.34;0.02;0.5;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -130 -126;marking;-129.78;0.57;-126.0;0.34;0.02;0.5;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -130 -83;marking;-129.93;0.6;-83.31;0.37;0.04;0.52;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -128 -75;marking;-128.05;0.6;-74.86;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -137 -38;marking;-137.01;1.22;-37.22;4.61;0.28;9.05;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -136 -15;marking;-136.04;1.42;-14.59;14.31;0.85;2.6;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -148 15;marking;-147.7;1.92;15.97;4.73;0.05;8.8;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -150 55;marking;-149.82;2.25;56.01;4.72;0.02;8.7;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -144 87;marking;-143.94;2.09;88.73;19.21;0.1;13.28;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -151 136;marking;-151.53;2.42;136.13;1.95;0.05;8.53;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -152 175;marking;-152.38;2.17;175.15;0.36;0.02;0.51;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -133 257;marking;-132.75;1.08;257.28;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -136 -15;marking;-136.24;1.44;-14.62;14.72;0.88;2.53;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -149 16;marking;-148.73;1.92;15.96;2.67;0.05;8.77;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -150 55;marking;-150.42;2.25;56.0;3.52;0.03;8.68;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -145 87;marking;-143.94;2.09;88.72;19.21;0.1;13.27;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -152 136;marking;-152.34;2.43;136.1;1.18;0.04;8.56;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -154 175;marking;-153.57;2.17;175.1;0.34;0.01;0.51;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -133 257;marking;-132.75;1.14;257.28;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -138 366;marking;-137.18;1.64;365.64;9.29;0.21;5.03;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -122 -522;marking;-122.58;-0.62;-524.08;9.39;0.06;12.54;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -123 -510;marking;-123.0;-0.43;-510.21;0.62;0.03;0.62;typischer Abstand, angenommen;требует проверки;0
@@ -438,14 +432,14 @@ Schachtdeckel -126 -83;marking;-125.7;0.53;-82.56;0.37;0.01;0.52;typischer Absta
 Schachtdeckel -128 -75;marking;-128.05;0.6;-74.86;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -121 -15;marking;-121.22;0.52;-14.56;1.61;0.26;5.08;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -110 90;marking;-109.79;1.58;90.49;0.62;0.02;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -124 255;marking;-124.19;1.05;255.02;0.55;0.02;0.42;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -125 260;marking;-125.18;1.04;260.39;0.55;0.01;0.42;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -124 255;marking;-124.19;1.1;255.02;0.55;0.01;0.42;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -125 260;marking;-125.18;1.09;260.39;0.55;0.01;0.42;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -105 378;marking;-104.95;2.03;377.94;2.17;0.05;4.98;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -86 -530;marking;-84.27;0.06;-529.22;8.54;0.15;5.3;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -101 -288;marking;-101.48;1.7;-288.44;0.88;0.01;5.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -82 -6;marking;-82.99;-0.75;-5.24;9.07;0.13;5.08;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -102 91;marking;-101.82;1.37;91.47;1.39;0.06;4.21;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -84 266;marking;-85.18;0.77;265.91;9.16;0.09;5.79;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -84 266;marking;-85.18;0.82;265.91;9.16;0.09;5.79;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -97 379;marking;-97.0;1.97;379.49;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -67 -286;marking;-68.59;1.82;-285.87;8.78;0.08;5.63;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -66 100;marking;-67.61;0.55;100.15;8.99;0.05;4.2;typischer Abstand, angenommen;требует проверки;0
@@ -464,10 +458,10 @@ Schachtdeckel -33 -96;marking;-32.68;2.53;-96.08;0.62;0.01;0.62;typischer Abstan
 Schachtdeckel -40 3;marking;-40.94;0.54;3.79;9.07;0.68;5.08;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -30 108;marking;-31.57;0.89;108.42;8.99;0.14;4.21;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -39 181;marking;-40.53;0.32;181.19;9.0;0.25;4.25;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -42 274;marking;-42.87;0.32;273.88;9.17;0.18;5.79;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -42 274;marking;-42.87;0.35;273.88;9.17;0.13;5.79;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -33 400;marking;-33.25;1.62;400.26;1.96;0.08;5.02;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -47 519;marking;-46.56;1.86;518.51;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -30 555;marking;-29.98;1.26;555.41;7.32;0.03;2.95;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -30 555;marking;-29.98;1.26;555.4;7.33;0.03;2.96;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -31 563;marking;-31.27;1.16;563.43;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -47 607;marking;-46.91;0.22;608.0;7.15;0.18;9.74;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -16 -596;marking;-16.46;1.33;-596.0;5.31;0.03;0.56;typischer Abstand, angenommen;требует проверки;0
@@ -490,12 +484,12 @@ Schachtdeckel -11 -79;marking;-11.05;2.41;-78.82;0.54;0.01;0.41;typischer Abstan
 Schachtdeckel -7 -76;marking;-7.43;2.39;-75.81;8.89;0.02;2.04;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -4 12;marking;-4.1;1.81;11.7;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -2 189;marking;-1.72;1.55;189.37;0.62;0.02;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -3 282;marking;-3.01;0.1;282.33;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -3 282;marking;-3.01;0.16;282.33;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -25 401;marking;-25.23;1.42;401.4;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel -1 412;marking;-1.31;1.21;412.22;0.58;0.03;0.47;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -10 485;marking;-9.84;1.55;485.13;0.48;0.0;0.58;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -5 491;marking;-5.35;1.52;490.89;5.2;0.04;7.48;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel -19 524;marking;-18.26;1.52;524.79;7.32;0.06;9.8;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -10 485;marking;-9.85;1.55;485.13;0.48;0.0;0.58;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -5 491;marking;-5.34;1.52;490.89;5.2;0.04;7.48;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel -19 524;marking;-18.27;1.52;524.79;7.34;0.06;9.8;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 6 -590;marking;6.5;0.99;-589.93;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 6 -577;marking;6.86;0.89;-574.63;5.34;0.15;15.46;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 5 -559;marking;5.02;0.75;-559.21;5.32;0.03;0.91;typischer Abstand, angenommen;требует проверки;0
@@ -505,20 +499,20 @@ Schachtdeckel 15 -275;marking;13.62;1.93;-274.97;9.03;0.03;5.61;typischer Abstan
 Schachtdeckel 4 13;marking;3.88;1.8;12.65;1.57;0.03;5.08;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 12 118;marking;11.29;1.3;118.22;8.99;0.16;4.21;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 6 190;marking;6.26;1.83;190.28;1.37;0.03;4.26;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 6 280;marking;5.65;0.23;280.46;0.56;0.03;0.44;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 4 286;marking;4.41;0.24;285.78;0.56;0.04;0.44;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 6 280;marking;5.65;0.28;280.46;0.56;0.01;0.44;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 4 286;marking;4.41;0.29;285.78;0.56;0.02;0.44;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 0 408;marking;0.07;1.17;407.66;0.58;0.04;0.47;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 16 413;marking;14.87;1.31;414.88;15.54;0.18;9.8;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 5 453;marking;5.81;1.45;453.74;7.33;0.05;9.79;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 16 413;marking;14.87;1.31;414.88;15.54;0.18;9.81;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 5 453;marking;5.81;1.45;453.74;7.34;0.05;9.79;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 50 -269;marking;49.84;1.81;-268.82;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 29 -71;marking;30.18;2.15;-71.44;8.89;0.1;4.23;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 51 -11;marking;50.9;1.81;-10.81;0.41;0.01;0.54;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 43 20;marking;42.92;1.84;20.01;10.65;0.13;2.46;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 50 127;marking;49.97;1.61;126.97;0.62;0.0;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 45 199;marking;44.97;2.83;198.68;4.05;0.06;4.27;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 36 291;marking;35.35;0.93;291.65;9.3;0.3;5.74;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 46 328;marking;46.28;1.35;327.63;4.58;0.06;10.48;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 34 374;marking;34.45;1.49;374.49;5.28;0.02;7.43;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 36 291;marking;35.35;0.98;291.65;9.3;0.28;5.74;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 46 328;marking;46.29;1.35;327.63;4.54;0.06;10.47;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 34 374;marking;34.46;1.53;374.49;5.28;0.01;7.43;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 31 473;marking;31.72;1.16;472.18;9.19;0.17;4.92;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 58 -269;marking;57.89;1.78;-268.57;1.37;0.02;5.61;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 75 -169;marking;75.4;2.23;-169.05;0.41;0.01;0.54;typischer Abstand, angenommen;требует проверки;0
@@ -531,10 +525,10 @@ Schachtdeckel 54 -14;marking;53.9;1.79;-14.44;2.14;0.12;8.89;typischer Abstand, 
 Schachtdeckel 75 30;marking;74.73;1.63;30.16;0.62;0.0;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 58 126;marking;58.37;1.65;126.09;0.56;0.01;0.44;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 58 130;marking;57.52;1.64;129.85;0.56;0.0;0.44;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 74 238;marking;74.38;1.97;238.22;3.3;0.09;9.57;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 65 270;marking;64.92;1.72;269.61;4.92;0.16;10.13;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 68 300;marking;66.5;1.47;300.71;14.7;0.05;5.68;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 54 326;marking;53.61;1.34;325.87;0.48;0.04;0.58;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 74 238;marking;74.39;1.95;238.22;3.28;0.1;9.56;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 67 269;marking;67.35;1.71;269.62;9.61;0.14;10.1;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 68 300;marking;66.49;1.47;300.71;14.71;0.05;5.68;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 54 326;marking;53.58;1.34;325.86;0.48;0.03;0.58;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 65 471;marking;64.29;0.84;470.13;6.62;0.11;8.7;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 98 -359;marking;98.06;-0.84;-358.91;0.4;0.03;0.54;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 100 -350;marking;100.46;-0.61;-350.43;0.62;0.02;0.62;typischer Abstand, angenommen;требует проверки;0
@@ -545,12 +539,12 @@ Schachtdeckel 83 -210;marking;82.72;2.05;-210.45;0.62;0.01;0.62;typischer Abstan
 Schachtdeckel 82 -202;marking;82.33;2.12;-202.41;4.28;0.02;1.12;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 78 -173;marking;78.44;2.24;-172.65;2.06;0.0;8.9;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 83 31;marking;82.66;1.61;31.45;1.78;0.04;5.05;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 101 70;marking;101.45;2.13;69.76;0.41;0.02;0.55;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 98 116;marking;98.36;2.18;117.57;7.43;0.03;9.22;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 91 145;marking;91.14;2.06;142.91;10.77;0.13;16.41;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 101 70;marking;101.47;2.13;69.77;0.41;0.02;0.55;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 98 116;marking;98.37;2.18;117.57;7.41;0.03;9.22;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 91 145;marking;91.14;2.06;142.91;10.77;0.12;16.41;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 93 158;marking;92.98;2.13;158.42;0.62;0.0;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 85 198;marking;84.89;2.12;199.28;7.38;0.06;9.41;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 80 236;marking;79.83;2.03;235.5;0.45;0.01;0.57;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 85 198;marking;84.9;2.12;199.29;7.36;0.06;9.41;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 80 236;marking;79.82;2.01;235.5;0.45;0.02;0.57;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 81 302;marking;80.61;1.39;302.12;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 100 405;marking;100.2;0.49;405.57;4.61;0.05;2.39;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 87 432;marking;87.33;0.29;431.52;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
@@ -564,11 +558,11 @@ Schachtdeckel 111 -440;marking;110.94;-1.92;-439.7;5.59;0.03;1.58;typischer Abst
 Schachtdeckel 110 -432;marking;110.39;-1.89;-431.66;0.62;0.0;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 106 -400;marking;106.41;-1.72;-399.18;5.62;0.06;8.95;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 103 -358;marking;103.26;-0.83;-358.08;0.4;0.03;0.54;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 125 -83;marking;125.02;2.19;-83.31;0.41;0.01;0.55;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 122 -40;marking;122.28;2.23;-38.48;7.43;0.05;9.23;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 116 -3;marking;116.19;2.23;-2.78;7.43;0.02;1.63;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 125 -83;marking;125.04;2.19;-83.31;0.41;0.01;0.55;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 122 -40;marking;122.29;2.24;-38.48;7.41;0.05;9.23;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 116 -3;marking;116.2;2.23;-2.78;7.41;0.02;1.63;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 116 5;marking;116.33;2.23;5.33;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 111 34;marking;110.85;2.14;35.58;7.43;0.03;9.22;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 111 34;marking;110.86;2.14;35.58;7.41;0.03;9.22;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 108 71;marking;108.47;2.16;70.83;0.41;0.02;0.55;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 105 78;marking;105.13;2.19;78.41;0.62;0.0;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 108 312;marking;109.28;1.3;311.52;9.36;0.07;5.67;typischer Abstand, angenommen;требует проверки;0
@@ -578,12 +572,12 @@ Schachtdeckel 103 401;marking;102.62;0.45;402.16;0.62;0.13;9.22;typischer Abstan
 Schachtdeckel 106 473;marking;106.17;0.63;472.57;4.02;0.01;3.9;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 134 -611;marking;133.71;1.24;-609.91;5.62;0.08;8.97;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 130 -554;marking;129.61;0.56;-553.95;0.39;0.03;0.53;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 148 -260;marking;148.1;1.47;-259.61;8.78;0.1;5.51;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 139 -253;marking;139.33;1.44;-253.34;8.22;0.03;3.37;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 149 -222;marking;148.76;1.87;-222.18;4.16;0.08;9.24;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 145 -189;marking;145.05;2.1;-187.62;7.43;0.06;9.23;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 139 -143;marking;138.93;2.15;-140.12;7.43;0.12;23.21;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 134 -115;marking;133.83;2.18;-113.53;7.43;0.05;9.23;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 148 -260;marking;148.11;1.47;-259.61;8.8;0.1;5.51;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 139 -253;marking;139.33;1.43;-253.34;8.22;0.05;3.37;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 149 -222;marking;148.77;1.87;-222.18;4.14;0.08;9.24;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 145 -189;marking;145.06;2.1;-187.62;7.41;0.06;9.22;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 139 -143;marking;138.94;2.15;-140.12;7.41;0.12;23.21;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 134 -115;marking;133.84;2.18;-113.53;7.41;0.05;9.22;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 132 -82;marking;132.03;2.17;-82.23;0.41;0.01;0.55;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 129 -75;marking;128.67;2.2;-74.66;0.62;0.0;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 141 325;marking;137.77;1.44;324.26;19.92;0.25;5.72;typischer Abstand, angenommen;требует проверки;0
@@ -598,7 +592,7 @@ Schachtdeckel 164 -314;marking;164.05;0.99;-313.9;7.39;0.02;1.62;typischer Absta
 Schachtdeckel 163 -295;marking;162.86;1.19;-294.84;3.26;0.2;22.5;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 159 -261;marking;159.3;1.52;-261.0;0.42;0.0;0.55;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 156 -253;marking;155.91;1.59;-253.44;0.62;0.0;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 154 -225;marking;153.91;1.81;-225.44;0.41;0.01;0.55;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 154 -225;marking;153.9;1.81;-225.44;0.41;0.01;0.55;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 175 -120;marking;174.75;1.71;-120.38;1.82;0.02;5.96;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 155 325;marking;154.67;1.51;325.41;0.62;0.02;0.62;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 172 338;marking;172.3;1.47;338.13;0.62;0.02;0.62;typischer Abstand, angenommen;требует проверки;0
@@ -638,7 +632,7 @@ Schachtdeckel 251 -496;marking;250.57;-0.4;-496.49;0.62;0.02;0.62;typischer Abst
 Schachtdeckel 235 -266;marking;234.6;1.5;-265.9;7.99;0.02;4.1;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 250 -106;marking;250.39;1.88;-106.01;0.56;0.01;0.44;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 249 -100;marking;249.12;1.89;-100.49;0.56;0.0;0.44;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 237 -4;marking;236.1;1.04;-3.4;9.17;0.07;5.28;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 237 -4;marking;236.1;1.02;-3.4;9.17;0.09;5.28;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 236 333;marking;235.64;1.98;332.78;0.6;0.01;0.58;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 234 342;marking;235.41;1.91;343.0;7.81;0.17;12.66;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 239 365;marking;239.35;1.61;366.29;5.05;0.26;9.18;typischer Abstand, angenommen;требует проверки;0
@@ -687,7 +681,7 @@ Schachtdeckel 352 -239;marking;351.72;1.89;-239.0;1.54;0.04;5.34;typischer Absta
 Schachtdeckel 357 -76;marking;357.19;3.04;-75.69;0.56;0.01;0.44;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 358 -3;marking;358.14;1.95;-3.37;0.45;0.01;0.57;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 351 28;marking;351.48;1.27;27.86;0.62;0.01;0.62;typischer Abstand, angenommen;требует проверки;0
-Schachtdeckel 340 381;marking;341.13;2.98;381.07;9.37;0.08;5.71;typischer Abstand, angenommen;требует проверки;0
+Schachtdeckel 340 381;marking;341.13;2.99;381.07;9.37;0.09;5.71;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 347 426;marking;346.28;2.14;426.64;9.01;0.04;4.15;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 353 498;marking;352.4;1.57;498.17;9.18;0.07;4.54;typischer Abstand, angenommen;требует проверки;0
 Schachtdeckel 351 533;marking;348.82;1.59;530.96;14.31;0.22;13.33;typischer Abstand, angenommen;требует проверки;0
@@ -916,7 +910,7 @@ Gleis 258832483x-1;rail;-229.02;-0.32;582.37;3.49;0.15;5.36;OpenStreetMap;да;0
 Gleis 301032321x-0;rail;-188.87;-1.07;597.23;6.17;0.49;34.62;OpenStreetMap;да;0
 Zug -213 533;train;-213.49;1.88;533.25;9.37;4.22;30.46;LGB bDOM, Aufbau allgemein;требует проверки;1
 Zug -185 268;train;-184.55;2.8;268.11;3.43;4.13;36.57;LGB bDOM, Aufbau allgemein;требует проверки;1
-Zug -197 268;train;-196.69;2.83;268.01;3.92;4.24;35.44;LGB bDOM, Aufbau allgemein;требует проверки;2
+Zug -197 268;train;-196.69;2.83;268.01;3.92;4.24;35.44;LGB bDOM, Aufbau allgemein;требует проверки;1
 Zug -209 207;train;-209.41;2.88;207.0;3.51;4.17;43.96;LGB bDOM, Aufbau allgemein;требует проверки;1
 Zug -240 203;train;-239.68;2.98;202.51;13.94;4.19;40.5;LGB bDOM, Aufbau allgemein;требует проверки;1
 Zug -235 184;train;-234.92;3.07;184.2;6.98;4.27;44.3;LGB bDOM, Aufbau allgemein;требует проверки;1
@@ -991,41 +985,31 @@ Strassenmoebel -370 -53;furniture;-370.4;2.74;-52.28;6.63;1.63;6.71;OpenStreetMa
 Strassenmoebel -365 -42;furniture;-365.11;2.9;-42.14;4.5;1.59;2.17;OpenStreetMap;да;18
 Strassenmoebel -357 -34;furniture;-356.54;3.4;-33.57;1.65;2.5;0.78;OpenStreetMap;да;1
 Strassenmoebel -242 267;furniture;-242.17;1.99;267.35;3.79;2.8;3.79;OpenStreetMap;да;14
-Strassenmoebel -192 258;furniture;-192.14;1.91;257.99;0.51;0.99;0.51;OpenStreetMap;да;1
-Strassenmoebel -191 291;furniture;-190.81;1.74;290.88;0.44;0.98;0.44;OpenStreetMap;да;1
 Strassenmoebel -177 250;furniture;-176.58;1.56;249.8;2.12;0.89;3.21;OpenStreetMap;да;7
 Strassenmoebel -168 339;furniture;-168.12;2.29;338.89;3.57;2.5;0.94;OpenStreetMap;да;4
-Strassenmoebel -170 267;furniture;-169.57;2.28;267.13;0.49;2.04;1.72;OpenStreetMap;да;3
-Strassenmoebel -168 281;furniture;-167.58;1.97;280.85;0.37;1.53;0.47;OpenStreetMap;да;1
-Strassenmoebel -167 284;furniture;-166.57;3.08;283.54;0.26;3.88;0.77;OpenStreetMap;да;1
+Strassenmoebel -168 285;furniture;-167.95;2.04;285.4;0.37;1.53;0.47;OpenStreetMap;да;1
 Strassenmoebel -5 277;furniture;-5.06;1.39;277.1;1.77;2.5;0.39;OpenStreetMap;да;1
 Strassenmoebel 25 366;furniture;25.41;2.71;365.87;0.63;2.5;1.71;OpenStreetMap;да;1
 Strassenmoebel 33 386;furniture;33.49;2.92;385.54;0.46;2.84;0.27;OpenStreetMap;да;1
 Strassenmoebel 37 342;furniture;37.34;2.98;342.14;0.46;2.84;0.27;OpenStreetMap;да;1
-Strassenmoebel 45 306;furniture;45.43;2.67;305.92;0.61;2.5;1.71;OpenStreetMap;да;1
 Strassenmoebel 76 309;furniture;75.56;3.47;308.83;0.76;3.88;0.37;OpenStreetMap;да;1
 Strassenmoebel 77 267;furniture;76.79;3.34;267.15;0.53;2.5;1.74;OpenStreetMap;да;1
-Strassenmoebel 88 360;furniture;88.29;1.78;359.58;1.08;0.85;1.77;OpenStreetMap;да;3
-Strassenmoebel 92 351;furniture;91.69;1.76;350.94;1.22;0.84;1.75;OpenStreetMap;да;3
 Strassenmoebel 93 313;furniture;92.65;2.23;313.26;0.45;1.53;0.52;OpenStreetMap;да;1
 Strassenmoebel 100 67;furniture;99.48;2.63;67.22;0.39;1.53;0.48;OpenStreetMap;да;1
-Strassenmoebel 103 347;furniture;102.9;1.72;346.83;1.77;0.85;0.92;OpenStreetMap;да;3
 Strassenmoebel 104 109;furniture;104.21;2.62;108.61;0.14;1.0;0.14;OpenStreetMap;да;1
 Strassenmoebel 118 321;furniture;117.73;2.69;321.51;1.72;2.5;0.6;OpenStreetMap;да;1
 Strassenmoebel 124 146;furniture;123.97;2.89;146.15;0.51;0.99;0.51;OpenStreetMap;да;1
 Strassenmoebel 177 124;furniture;177.04;2.64;123.59;1.74;0.87;4.4;OpenStreetMap;да;6
-Strassenmoebel 179 112;furniture;179.03;2.71;112.73;3.2;0.99;5.07;OpenStreetMap;да;7
-Strassenmoebel 183 131;furniture;182.7;2.81;130.5;5.26;1.03;2.88;OpenStreetMap;да;7
+Strassenmoebel 179 112;furniture;179.03;2.64;112.01;3.2;0.86;3.65;OpenStreetMap;да;6
+Strassenmoebel 182 131;furniture;182.25;2.74;130.5;4.35;0.88;2.88;OpenStreetMap;да;6
 Strassenmoebel 182 -342;furniture;182.5;2.82;-342.27;0.4;4.67;0.4;OpenStreetMap;да;1
 Strassenmoebel 184 107;furniture;184.46;2.64;107.2;1.77;0.84;1.13;OpenStreetMap;да;3
 Strassenmoebel 187 106;furniture;187.36;2.65;106.16;1.76;0.85;0.81;OpenStreetMap;да;3
 Strassenmoebel 194 132;furniture;193.77;2.81;132.28;4.36;0.87;1.98;OpenStreetMap;да;6
-Strassenmoebel 197 108;furniture;196.65;2.81;108.66;4.97;0.98;2.84;OpenStreetMap;да;7
+Strassenmoebel 197 109;furniture;197.3;2.76;108.66;3.66;0.87;2.84;OpenStreetMap;да;6
 Strassenmoebel 201 127;furniture;200.85;2.88;127.33;2.99;0.87;4.26;OpenStreetMap;да;6
 Strassenmoebel 203 116;furniture;202.62;2.88;116.18;1.86;0.9;4.58;OpenStreetMap;да;6
-Strassenmoebel 202 124;furniture;202.13;2.96;123.52;0.45;0.99;0.45;OpenStreetMap;да;1
 Strassenmoebel 209 -360;furniture;208.88;1.59;-359.58;0.4;1.7;0.55;OpenStreetMap;да;1
-Strassenmoebel 226 219;furniture;226.33;3.16;218.77;3.0;1.0;2.7;OpenStreetMap;да;8
 Strassenmoebel 232 219;furniture;232.09;3.13;218.84;0.48;0.98;0.48;OpenStreetMap;да;1
 Strassenmoebel 261 -271;furniture;261.25;3.5;-270.66;0.4;4.67;0.4;OpenStreetMap;да;1
 Strassenmoebel 308 354;furniture;308.45;3.75;353.91;2.27;1.6;4.51;OpenStreetMap;да;17
@@ -1037,29 +1021,23 @@ Firmenschilder -299 -10;sign;-298.81;4.94;-10.4;3.05;0.39;0.51;"Namen: OpenStree
 Firmenschilder -249 -21;sign;-248.67;4.24;-21.41;0.18;0.39;3.06;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -235 -144;sign;-234.9;5.05;-144.15;0.2;0.39;3.06;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -149 322;sign;-149.49;4.46;322.38;0.74;0.39;3.02;"Namen: OpenStreetMap; Gestaltung neutral";да;0
+Firmenschilder -147 303;sign;-147.06;3.96;302.73;0.72;0.39;3.02;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -147 415;sign;-147.06;5.17;415.25;0.15;0.34;2.61;"Namen: OpenStreetMap; Gestaltung neutral";да;0
-Firmenschilder -145 292;sign;-144.96;4.62;291.96;0.7;0.39;3.02;"Namen: OpenStreetMap; Gestaltung neutral";да;0
-Firmenschilder -114 395;sign;-114.14;5.16;394.69;2.96;0.39;0.99;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -114 248;sign;-113.53;4.35;248.41;3.02;0.39;0.72;"Namen: OpenStreetMap; Gestaltung neutral";да;0
+Firmenschilder -112 399;sign;-112.34;5.16;399.31;1.0;0.39;2.96;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -110 -401;sign;-109.53;3.57;-400.5;0.15;0.39;3.06;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -107 422;sign;-107.39;4.15;421.76;0.92;0.39;2.98;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -103 -269;sign;-102.91;4.04;-269.48;0.13;0.23;1.62;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -75 298;sign;-75.18;4.55;297.79;3.03;0.39;0.68;"Namen: OpenStreetMap; Gestaltung neutral";да;0
-Firmenschilder -71 250;sign;-70.73;4.57;249.82;3.02;0.39;0.7;"Namen: OpenStreetMap; Gestaltung neutral";да;0
+Firmenschilder -58 255;sign;-58.46;3.85;254.6;3.03;0.39;0.68;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -41 -348;sign;-41.16;4.4;-347.55;3.06;0.39;0.37;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -22 -143;sign;-21.5;5.0;-143.27;0.5;0.39;3.05;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -7 439;sign;-6.81;4.58;439.18;0.95;0.39;2.97;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder -4 423;sign;-4.31;4.54;422.54;2.97;0.39;0.95;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder 91 72;sign;91.27;4.67;71.98;0.59;0.39;3.04;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder 93 60;sign;93.09;4.68;59.85;0.59;0.39;3.04;"Namen: OpenStreetMap; Gestaltung neutral";да;0
-Firmenschilder 136 127;sign;136.09;5.38;126.82;3.04;0.39;0.53;"Namen: OpenStreetMap; Gestaltung neutral";да;0
-Firmenschilder 138 93;sign;137.85;5.36;92.54;0.53;0.39;3.04;"Namen: OpenStreetMap; Gestaltung neutral";да;0
-Firmenschilder 138 122;sign;138.08;5.38;122.06;0.52;0.39;3.05;"Namen: OpenStreetMap; Gestaltung neutral";да;0
-Firmenschilder 140 78;sign;139.86;5.35;77.73;0.98;0.43;5.73;"Namen: OpenStreetMap; Gestaltung neutral";да;0
-Firmenschilder 141 104;sign;140.58;5.37;103.96;1.01;0.44;5.92;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder 143 -292;sign;143.15;4.26;-291.51;0.41;0.39;3.06;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder 146 10;sign;146.49;4.12;9.65;0.58;0.39;3.04;"Namen: OpenStreetMap; Gestaltung neutral";да;0
-Firmenschilder 148 148;sign;147.66;5.36;147.54;2.01;0.27;0.39;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder 160 -183;sign;159.61;5.04;-182.64;0.63;0.39;3.03;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder 161 -188;sign;160.52;5.06;-187.97;0.63;0.39;3.03;"Namen: OpenStreetMap; Gestaltung neutral";да;0
 Firmenschilder 178 159;sign;177.59;5.74;159.39;0.53;0.39;3.04;"Namen: OpenStreetMap; Gestaltung neutral";да;0
@@ -1132,12 +1110,12 @@ Hausnummern -374 193;sign;-374.28;3.87;192.64;0.12;0.22;0.04;OpenStreetMap;да;
 Hausnummern -372 390;sign;-371.82;-2.97;390.25;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -371 -292;sign;-371.48;3.48;-291.84;0.26;0.22;0.03;OpenStreetMap;да;0
 Hausnummern -369 367;sign;-368.75;-2.85;367.06;0.25;0.22;0.09;OpenStreetMap;да;0
-Hausnummern -366 -226;sign;-366.25;3.81;-225.55;0.06;0.22;0.39;OpenStreetMap;да;0
 Hausnummern -366 335;sign;-366.31;-1.01;335.03;0.12;0.22;0.04;OpenStreetMap;да;0
 Hausnummern -365 -438;sign;-364.97;2.23;-437.56;0.07;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -365 -310;sign;-364.84;3.61;-309.92;0.26;0.22;0.02;OpenStreetMap;да;0
 Hausnummern -364 -188;sign;-364.34;3.93;-187.68;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -364 -483;sign;-363.99;3.52;-482.86;0.13;0.22;0.04;OpenStreetMap;да;0
+Hausnummern -360 -223;sign;-360.21;3.81;-223.11;0.39;0.22;0.06;OpenStreetMap;да;0
 Hausnummern -360 -168;sign;-360.34;3.95;-168.38;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -358 -12;sign;-358.22;4.08;-11.71;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -356 -262;sign;-356.33;3.74;-262.11;0.26;0.22;0.02;OpenStreetMap;да;0
@@ -1146,20 +1124,20 @@ Hausnummern -356 16;sign;-355.89;4.18;15.79;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -355 75;sign;-355.42;4.07;75.38;0.25;0.22;0.08;OpenStreetMap;да;0
 Hausnummern -353 258;sign;-353.49;3.84;258.25;0.25;0.22;0.08;OpenStreetMap;да;0
 Hausnummern -353 -296;sign;-352.81;3.56;-295.52;0.13;0.22;0.01;OpenStreetMap;да;0
-Hausnummern -350 -148;sign;-350.46;3.93;-147.74;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -349 33;sign;-349.03;3.52;33.43;0.09;0.24;0.25;OpenStreetMap;да;0
 Hausnummern -349 -130;sign;-348.55;3.94;-130.24;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -348 35;sign;-348.38;3.81;35.25;0.09;0.27;0.25;OpenStreetMap;да;0
-Hausnummern -345 -110;sign;-345.17;3.95;-109.57;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -344 -474;sign;-344.06;3.37;-473.92;0.13;0.22;0.03;OpenStreetMap;да;0
+Hausnummern -342 -143;sign;-342.28;4.01;-143.21;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -341 370;sign;-341.22;0.04;370.2;0.04;0.22;0.12;OpenStreetMap;да;0
 Hausnummern -341 -251;sign;-340.91;3.63;-250.77;0.13;0.22;0.02;OpenStreetMap;да;0
-Hausnummern -341 -64;sign;-340.61;3.96;-63.92;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -340 324;sign;-339.99;2.0;324.14;0.25;0.22;0.08;OpenStreetMap;да;0
+Hausnummern -339 -114;sign;-339.02;3.95;-113.53;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern -335 -39;sign;-335.11;4.12;-38.83;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern -334 282;sign;-334.15;3.48;282.43;0.25;0.22;0.08;OpenStreetMap;да;0
 Hausnummern -333 -303;sign;-333.09;3.77;-303.2;0.13;0.22;0.01;OpenStreetMap;да;0
 Hausnummern -331 195;sign;-331.13;3.75;195.02;0.12;0.22;0.37;OpenStreetMap;да;0
+Hausnummern -329 -64;sign;-329.01;3.94;-63.76;0.04;0.23;0.26;OpenStreetMap;да;0
 Hausnummern -329 156;sign;-328.8;3.27;156.44;0.25;0.22;0.08;OpenStreetMap;да;0
 Hausnummern -327 315;sign;-326.69;2.57;315.0;0.04;0.22;0.12;OpenStreetMap;да;0
 Hausnummern -325 -485;sign;-325.29;3.54;-484.63;0.13;0.22;0.03;OpenStreetMap;да;0
@@ -1175,14 +1153,14 @@ Hausnummern -312 265;sign;-311.65;4.14;264.64;0.25;0.22;0.08;OpenStreetMap;да;
 Hausnummern -306 -60;sign;-305.71;4.19;-59.93;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern -305 251;sign;-305.21;4.27;250.58;0.04;0.22;0.12;OpenStreetMap;да;0
 Hausnummern -303 -253;sign;-303.07;3.57;-253.44;0.01;0.22;0.13;OpenStreetMap;да;0
+Hausnummern -302 222;sign;-302.05;3.77;222.47;0.12;0.22;0.04;OpenStreetMap;да;0
 Hausnummern -300 398;sign;-299.91;2.9;397.7;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -300 -325;sign;-299.53;3.5;-325.01;0.02;0.22;0.13;OpenStreetMap;да;0
 Hausnummern -300 347;sign;-299.55;3.31;347.07;0.08;0.22;0.25;OpenStreetMap;да;0
+Hausnummern -299 221;sign;-299.05;3.73;221.49;0.12;0.22;0.04;OpenStreetMap;да;0
 Hausnummern -298 -10;sign;-297.82;3.94;-10.27;0.26;0.22;0.03;OpenStreetMap;да;0
 Hausnummern -296 -34;sign;-295.97;4.17;-33.74;0.39;0.22;0.04;OpenStreetMap;да;0
 Hausnummern -296 182;sign;-295.92;3.6;182.31;0.08;0.22;0.25;OpenStreetMap;да;0
-Hausnummern -295 223;sign;-294.77;3.73;222.69;0.04;0.22;0.12;OpenStreetMap;да;0
-Hausnummern -294 224;sign;-294.21;3.72;224.39;0.04;0.22;0.12;OpenStreetMap;да;0
 Hausnummern -287 -112;sign;-286.95;4.08;-112.13;0.0;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -286 -387;sign;-286.32;2.53;-387.4;0.0;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -286 -478;sign;-285.57;3.73;-478.09;0.25;0.22;0.07;OpenStreetMap;да;0
@@ -1238,20 +1216,19 @@ Hausnummern -219 -59;sign;-219.33;4.22;-59.49;0.0;0.22;0.13;OpenStreetMap;да;0
 Hausnummern -217 -86;sign;-216.84;4.22;-86.27;0.13;0.22;0.0;OpenStreetMap;да;0
 Hausnummern -216 -286;sign;-215.97;3.5;-285.87;0.26;0.22;0.01;OpenStreetMap;да;0
 Hausnummern -212 -398;sign;-211.68;2.03;-397.72;0.26;0.22;0.01;OpenStreetMap;да;0
-Hausnummern -170 269;sign;-170.43;3.22;269.44;0.0;0.22;0.13;OpenStreetMap;да;0
 Hausnummern -155 458;sign;-154.84;4.26;457.77;0.0;0.22;0.13;OpenStreetMap;да;0
 Hausnummern -154 468;sign;-154.31;4.23;468.31;0.0;0.22;0.13;OpenStreetMap;да;0
 Hausnummern -154 -114;sign;-153.83;3.36;-114.37;0.0;0.22;0.39;OpenStreetMap;да;0
 Hausnummern -149 321;sign;-149.29;4.15;321.4;0.08;0.22;0.38;OpenStreetMap;да;0
-Hausnummern -149 231;sign;-148.55;3.36;231.02;0.02;0.22;0.13;OpenStreetMap;да;0
+Hausnummern -147 302;sign;-146.86;3.71;301.75;0.05;0.23;0.26;OpenStreetMap;да;0
 Hausnummern -147 414;sign;-147.05;4.16;414.35;0.0;0.22;0.13;OpenStreetMap;да;0
 Hausnummern -145 188;sign;-144.77;4.51;188.26;0.02;0.23;0.26;OpenStreetMap;да;0
-Hausnummern -145 291;sign;-144.77;3.62;290.98;0.05;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -144 167;sign;-144.27;4.16;167.42;0.06;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -142 -168;sign;-141.56;3.4;-168.4;0.0;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -141 -205;sign;-140.63;3.37;-204.83;0.0;0.22;0.39;OpenStreetMap;да;0
 Hausnummern -140 -224;sign;-140.39;3.32;-223.93;0.0;0.22;0.39;OpenStreetMap;да;0
 Hausnummern -141 -188;sign;-140.52;3.32;-187.8;0.0;0.22;0.39;OpenStreetMap;да;0
+Hausnummern -140 243;sign;-140.25;3.35;242.75;0.13;0.22;0.02;OpenStreetMap;да;0
 Hausnummern -139 148;sign;-139.48;3.85;147.53;0.06;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -140 472;sign;-139.59;4.3;472.14;0.0;0.22;0.13;OpenStreetMap;да;0
 Hausnummern -139 -147;sign;-138.67;3.44;-147.0;0.0;0.22;0.39;OpenStreetMap;да;0
@@ -1284,8 +1261,8 @@ Hausnummern -115 248;sign;-114.51;3.34;248.21;0.26;0.22;0.05;OpenStreetMap;да;
 Hausnummern -114 -170;sign;-114.03;2.48;-169.91;0.0;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -114 -212;sign;-113.67;3.66;-211.95;0.0;0.22;0.26;OpenStreetMap;да;0
 Hausnummern -113 -76;sign;-113.31;0.66;-75.94;0.06;0.24;0.25;OpenStreetMap;да;0
-Hausnummern -113 395;sign;-113.18;4.16;394.98;0.12;0.22;0.04;OpenStreetMap;да;0
 Hausnummern -113 362;sign;-112.76;4.05;362.01;0.25;0.22;0.07;OpenStreetMap;да;0
+Hausnummern -113 400;sign;-112.62;4.16;400.27;0.04;0.22;0.12;OpenStreetMap;да;0
 Hausnummern -112 -21;sign;-112.21;1.46;-21.39;0.25;0.22;0.06;OpenStreetMap;да;0
 Hausnummern -111 469;sign;-110.59;4.39;468.91;0.04;0.22;0.12;OpenStreetMap;да;0
 Hausnummern -110 -402;sign;-109.52;2.89;-401.5;0.0;0.22;0.26;OpenStreetMap;да;0
@@ -1320,9 +1297,9 @@ Hausnummern -76 87;sign;-75.7;2.94;87.38;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern -74 58;sign;-74.08;2.67;58.21;0.06;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -74 165;sign;-73.99;1.55;164.52;0.06;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -73 -265;sign;-73.17;3.81;-265.02;0.0;0.22;0.13;OpenStreetMap;да;0
-Hausnummern -72 250;sign;-71.71;3.64;249.64;0.13;0.22;0.02;OpenStreetMap;да;0
 Hausnummern -69 145;sign;-68.85;1.88;145.45;0.06;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -68 -301;sign;-68.1;3.89;-301.26;0.26;0.22;0.0;OpenStreetMap;да;0
+Hausnummern -68 241;sign;-67.92;3.57;240.62;0.13;0.22;0.02;OpenStreetMap;да;0
 Hausnummern -65 -257;sign;-64.5;3.85;-257.18;0.0;0.22;0.13;OpenStreetMap;да;0
 Hausnummern -62 117;sign;-62.21;2.39;116.69;0.06;0.22;0.25;OpenStreetMap;да;0
 Hausnummern -62 31;sign;-61.79;2.37;30.63;0.25;0.22;0.06;OpenStreetMap;да;0
@@ -1394,17 +1371,17 @@ Hausnummern 12 -481;sign;12.09;1.12;-480.84;0.02;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 14 7;sign;13.81;3.89;6.64;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 17 -289;sign;17.43;3.79;-289.49;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 18 183;sign;17.62;4.32;182.86;0.13;0.22;0.03;OpenStreetMap;да;0
-Hausnummern 20 -256;sign;20.38;4.19;-256.28;0.13;0.22;0.01;OpenStreetMap;да;0
 Hausnummern 20 111;sign;20.32;3.52;111.42;0.13;0.22;0.03;OpenStreetMap;да;0
+Hausnummern 21 -251;sign;20.69;4.21;-250.98;0.01;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 22 56;sign;21.65;3.66;55.8;0.06;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 24 32;sign;24.3;3.65;31.58;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 29 133;sign;29.05;3.8;132.71;0.25;0.22;0.07;OpenStreetMap;да;0
 Hausnummern 29 319;sign;29.01;2.94;319.5;0.09;0.22;0.25;OpenStreetMap;да;0
+Hausnummern 32 -11;sign;31.97;3.75;-11.27;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 35 -125;sign;34.97;4.2;-124.64;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 36 457;sign;36.29;3.27;457.1;0.06;0.22;0.12;OpenStreetMap;да;0
 Hausnummern 37 -286;sign;36.67;3.85;-286.14;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 37 -139;sign;37.09;4.45;-138.87;0.04;0.22;0.26;OpenStreetMap;да;0
-Hausnummern 37 -12;sign;37.01;3.75;-12.47;0.03;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 38 56;sign;38.11;3.68;55.8;0.25;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 40 116;sign;39.63;3.55;116.12;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 40 187;sign;39.98;4.73;187.16;0.13;0.22;0.03;OpenStreetMap;да;0
@@ -1414,12 +1391,11 @@ Hausnummern 46 36;sign;46.18;3.67;36.04;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 46 253;sign;45.92;2.01;252.99;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 48 -50;sign;48.26;4.12;-50.4;0.02;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 50 421;sign;50.0;3.33;420.68;0.04;0.22;0.12;OpenStreetMap;да;0
+Hausnummern 53 -296;sign;52.59;3.66;-295.6;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 54 139;sign;53.86;3.92;139.04;0.25;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 54 -222;sign;53.95;4.32;-222.35;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 55 -84;sign;54.62;4.14;-83.67;0.02;0.22;0.13;OpenStreetMap;да;0
-Hausnummern 56 398;sign;55.75;3.31;398.46;0.12;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 56 -251;sign;56.19;4.26;-250.89;0.13;0.22;0.02;OpenStreetMap;да;0
-Hausnummern 57 -288;sign;56.62;3.67;-287.78;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 58 -115;sign;58.2;4.29;-114.64;0.02;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 59 -119;sign;58.81;4.3;-118.72;0.02;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 59 61;sign;59.25;3.69;61.15;0.25;0.22;0.06;OpenStreetMap;да;0
@@ -1456,51 +1432,51 @@ Hausnummern 100 -71;sign;99.67;3.53;-71.33;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 100 7;sign;100.23;3.54;6.82;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 101 -85;sign;101.14;3.6;-84.73;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 103 459;sign;102.63;2.58;459.26;0.2;0.22;0.17;OpenStreetMap;да;0
+Hausnummern 103 -477;sign;102.83;0.24;-477.28;0.0;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 103 -476;sign;102.82;0.24;-475.76;0.0;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 103 196;sign;102.82;5.29;195.92;0.03;0.22;0.13;OpenStreetMap;да;0
-Hausnummern 103 -486;sign;102.89;0.2;-486.2;0.0;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 105 -280;sign;104.78;3.56;-279.86;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 105 -449;sign;105.24;-0.16;-449.33;0.01;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 108 -299;sign;107.97;3.49;-299.29;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 111 -319;sign;110.89;2.48;-318.76;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 112 479;sign;111.75;2.62;478.68;0.09;0.22;0.1;OpenStreetMap;да;0
-Hausnummern 112 -120;sign;112.12;3.77;-120.22;0.25;0.22;0.05;OpenStreetMap;да;0
 Hausnummern 114 236;sign;113.63;5.17;236.37;0.25;0.22;0.07;OpenStreetMap;да;0
 Hausnummern 114 -338;sign;113.8;2.18;-338.2;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 114 476;sign;114.08;2.61;476.12;0.18;0.22;0.19;OpenStreetMap;да;0
 Hausnummern 115 -358;sign;114.57;1.43;-358.02;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 115 453;sign;114.71;2.21;453.1;0.08;0.22;0.1;OpenStreetMap;да;0
+Hausnummern 116 -124;sign;115.53;3.78;-124.31;0.05;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 118 -377;sign;117.95;1.13;-377.4;0.05;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 119 -421;sign;118.87;0.41;-420.94;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 119 -428;sign;119.16;0.42;-428.3;0.06;0.22;0.39;OpenStreetMap;да;0
 Hausnummern 120 -146;sign;120.27;4.09;-145.59;0.06;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 121 -395;sign;120.8;0.6;-394.83;0.04;0.22;0.26;OpenStreetMap;да;0
-Hausnummern 122 -175;sign;121.81;3.78;-174.68;0.04;0.22;0.26;OpenStreetMap;да;0
+Hausnummern 121 -169;sign;120.92;3.98;-169.07;0.04;0.25;0.26;OpenStreetMap;да;0
 Hausnummern 122 -464;sign;122.11;0.22;-463.7;0.03;0.22;0.26;OpenStreetMap;да;0
-Hausnummern 123 -181;sign;122.73;3.91;-180.52;0.04;0.22;0.26;OpenStreetMap;да;0
+Hausnummern 123 -184;sign;122.6;3.91;-183.91;0.26;0.23;0.04;OpenStreetMap;да;0
 Hausnummern 123 442;sign;122.97;2.23;441.99;0.08;0.22;0.1;OpenStreetMap;да;0
 Hausnummern 127 -203;sign;126.56;3.91;-202.62;0.05;0.22;0.26;OpenStreetMap;да;0
-Hausnummern 128 298;sign;127.78;4.6;298.11;0.25;0.22;0.07;OpenStreetMap;да;0
 Hausnummern 129 429;sign;129.15;2.28;429.0;0.05;0.22;0.12;OpenStreetMap;да;0
 Hausnummern 130 -219;sign;130.22;3.93;-218.85;0.05;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 131 -473;sign;131.03;0.19;-472.67;0.03;0.22;0.26;OpenStreetMap;да;0
+Hausnummern 131 294;sign;131.14;4.69;293.65;0.25;0.22;0.07;OpenStreetMap;да;0
 Hausnummern 133 453;sign;132.8;2.45;453.43;0.15;0.22;0.21;OpenStreetMap;да;0
 Hausnummern 134 -242;sign;133.64;3.95;-241.99;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 134 417;sign;133.81;2.33;417.33;0.05;0.22;0.12;OpenStreetMap;да;0
 Hausnummern 134 -492;sign;134.19;1.0;-492.1;0.03;0.23;0.26;OpenStreetMap;да;0
 Hausnummern 138 203;sign;137.79;5.4;203.22;0.13;0.22;0.04;OpenStreetMap;да;0
+Hausnummern 141 104;sign;140.47;4.37;104.4;0.02;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 141 399;sign;140.53;2.46;399.4;0.04;0.22;0.12;OpenStreetMap;да;0
 Hausnummern 141 452;sign;140.9;2.45;451.7;0.21;0.22;0.15;OpenStreetMap;да;0
-Hausnummern 141 102;sign;140.91;4.38;101.53;0.02;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 143 -291;sign;143.06;3.55;-290.52;0.04;0.22;0.39;OpenStreetMap;да;0
 Hausnummern 143 392;sign;143.33;2.47;391.56;0.04;0.22;0.12;OpenStreetMap;да;0
 Hausnummern 147 9;sign;146.64;3.63;8.66;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 147 334;sign;146.61;3.54;334.12;0.12;0.22;0.04;OpenStreetMap;да;0
-Hausnummern 147 303;sign;146.93;4.25;303.33;0.25;0.22;0.08;OpenStreetMap;да;0
 Hausnummern 148 427;sign;147.71;2.37;426.66;0.12;0.22;0.23;OpenStreetMap;да;0
 Hausnummern 149 28;sign;148.51;3.44;28.39;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 149 376;sign;148.78;2.53;375.92;0.04;0.22;0.12;OpenStreetMap;да;0
 Hausnummern 151 -327;sign;150.91;2.75;-326.89;0.07;0.22;0.38;OpenStreetMap;да;0
+Hausnummern 152 295;sign;151.63;5.13;295.3;0.25;0.23;0.08;OpenStreetMap;да;0
 Hausnummern 152 140;sign;152.19;4.4;139.76;0.02;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 153 417;sign;152.63;2.34;416.81;0.12;0.22;0.23;OpenStreetMap;да;0
 Hausnummern 153 365;sign;152.67;2.72;364.71;0.04;0.22;0.12;OpenStreetMap;да;0
@@ -1513,7 +1489,6 @@ Hausnummern 161 -189;sign;160.69;4.05;-188.96;0.04;0.22;0.26;OpenStreetMap;да;
 Hausnummern 162 156;sign;161.81;4.37;155.61;0.13;0.22;0.02;OpenStreetMap;да;0
 Hausnummern 162 68;sign;162.25;4.38;67.7;0.02;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 162 87;sign;162.31;4.4;86.65;0.13;0.22;0.02;OpenStreetMap;да;0
-Hausnummern 167 -209;sign;167.11;4.0;-208.64;0.09;0.22;0.38;OpenStreetMap;да;0
 Hausnummern 167 377;sign;167.02;2.69;376.71;0.09;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 167 490;sign;167.45;2.98;489.8;0.08;0.22;0.11;OpenStreetMap;да;0
 Hausnummern 168 375;sign;167.72;2.7;374.73;0.09;0.22;0.25;OpenStreetMap;да;0
@@ -1521,6 +1496,7 @@ Hausnummern 168 394;sign;167.79;2.5;393.63;0.25;0.22;0.09;OpenStreetMap;да;0
 Hausnummern 171 482;sign;170.64;2.88;481.87;0.11;0.22;0.08;OpenStreetMap;да;0
 Hausnummern 172 -254;sign;172.5;3.82;-254.32;0.09;0.22;0.38;OpenStreetMap;да;0
 Hausnummern 174 275;sign;174.35;5.24;275.26;0.25;0.22;0.07;OpenStreetMap;да;0
+Hausnummern 175 -210;sign;174.98;4.03;-209.52;0.38;0.22;0.09;OpenStreetMap;да;0
 Hausnummern 177 84;sign;177.01;4.52;83.99;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 186 -222;sign;185.58;4.17;-222.24;0.06;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 186 463;sign;185.6;2.8;463.01;0.07;0.22;0.11;OpenStreetMap;да;0
@@ -1566,18 +1542,18 @@ Hausnummern 227 62;sign;226.51;4.28;61.7;0.03;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 228 232;sign;227.79;5.0;231.66;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 228 147;sign;228.17;4.75;146.69;0.04;0.22;0.12;OpenStreetMap;да;0
 Hausnummern 232 402;sign;232.04;3.07;401.6;0.09;0.22;0.24;OpenStreetMap;да;0
+Hausnummern 234 -124;sign;233.89;3.79;-124.02;0.25;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 234 3;sign;234.08;3.63;2.81;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 235 -29;sign;234.77;2.75;-29.21;0.25;0.22;0.07;OpenStreetMap;да;0
 Hausnummern 235 64;sign;234.85;4.33;64.36;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 236 391;sign;236.03;3.09;391.38;0.09;0.22;0.24;OpenStreetMap;да;0
-Hausnummern 237 -123;sign;236.62;3.79;-123.39;0.25;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 240 5;sign;239.61;3.67;5.39;0.25;0.22;0.07;OpenStreetMap;да;0
 Hausnummern 241 66;sign;240.72;4.34;65.98;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 243 199;sign;242.61;4.54;199.01;0.25;0.22;0.08;OpenStreetMap;да;0
+Hausnummern 243 -63;sign;242.74;3.2;-63.4;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 244 236;sign;243.71;4.53;235.93;0.12;0.22;0.05;OpenStreetMap;да;0
 Hausnummern 245 7;sign;244.83;3.63;6.82;0.25;0.23;0.07;OpenStreetMap;да;0
 Hausnummern 246 69;sign;246.34;4.36;68.56;0.13;0.22;0.03;OpenStreetMap;да;0
-Hausnummern 247 -74;sign;247.36;3.23;-74.23;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 249 187;sign;248.88;4.55;187.07;0.25;0.22;0.08;OpenStreetMap;да;0
 Hausnummern 253 481;sign;252.8;3.42;481.26;0.06;0.22;0.11;OpenStreetMap;да;0
 Hausnummern 255 69;sign;255.44;4.3;69.24;0.07;0.22;0.25;OpenStreetMap;да;0
@@ -1603,11 +1579,11 @@ Hausnummern 277 -109;sign;277.24;3.68;-109.39;0.26;0.22;0.04;OpenStreetMap;да;
 Hausnummern 278 74;sign;278.48;4.28;74.48;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 279 -225;sign;278.74;2.75;-224.63;0.06;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 279 -227;sign;279.26;2.77;-226.82;0.03;0.22;0.13;OpenStreetMap;да;0
+Hausnummern 279 38;sign;279.3;2.9;38.1;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 279 133;sign;279.25;4.62;132.58;0.25;0.22;0.08;OpenStreetMap;да;0
 Hausnummern 279 110;sign;279.5;4.62;109.58;0.25;0.22;0.08;OpenStreetMap;да;0
 Hausnummern 281 68;sign;280.6;4.23;67.9;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 282 103;sign;281.95;4.46;103.05;0.25;0.22;0.08;OpenStreetMap;да;0
-Hausnummern 283 29;sign;282.96;2.91;29.37;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 284 124;sign;283.65;4.7;123.72;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 283 310;sign;283.48;4.02;310.13;0.1;0.22;0.08;OpenStreetMap;да;0
 Hausnummern 285 -65;sign;284.92;3.33;-65.2;0.03;0.22;0.13;OpenStreetMap;да;0
@@ -1621,8 +1597,8 @@ Hausnummern 290 70;sign;290.17;4.24;69.92;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 293 103;sign;292.6;4.48;103.12;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 295 469;sign;294.84;3.55;469.31;0.12;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 295 91;sign;295.01;4.42;91.49;0.25;0.22;0.08;OpenStreetMap;да;0
+Hausnummern 296 56;sign;295.85;2.63;55.78;0.25;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 300 -113;sign;300.17;3.31;-112.91;0.25;0.22;0.05;OpenStreetMap;да;0
-Hausnummern 301 45;sign;300.53;2.69;45.26;0.25;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 301 83;sign;300.79;4.3;82.58;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 303 76;sign;302.98;4.29;75.74;0.08;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 308 2;sign;307.94;3.1;2.46;0.25;0.22;0.06;OpenStreetMap;да;0
@@ -1641,15 +1617,15 @@ Hausnummern 333 414;sign;333.07;4.31;413.86;0.12;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 336 -351;sign;335.55;0.88;-351.33;0.25;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 344 -153;sign;344.46;3.45;-152.64;0.06;0.22;0.39;OpenStreetMap;да;0
 Hausnummern 346 487;sign;345.72;3.54;486.72;0.12;0.22;0.04;OpenStreetMap;да;0
+Hausnummern 347 63;sign;346.81;3.56;63.38;0.03;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 347 -11;sign;347.09;3.88;-11.47;0.03;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 349 -281;sign;349.43;2.58;-280.76;0.25;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 350 420;sign;350.0;4.3;419.72;0.12;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 353 -24;sign;353.05;4.43;-23.66;0.03;0.22;0.13;OpenStreetMap;да;0
+Hausnummern 358 -107;sign;358.0;4.58;-106.83;0.04;0.22;0.26;OpenStreetMap;да;0
 Hausnummern 358 -320;sign;358.37;0.65;-319.74;0.25;0.22;0.06;OpenStreetMap;да;0
-Hausnummern 359 -98;sign;358.93;4.59;-97.94;0.26;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 362 -301;sign;361.55;1.07;-301.28;0.06;0.23;0.25;OpenStreetMap;да;0
 Hausnummern 362 -44;sign;361.95;4.96;-44.18;0.03;0.22;0.13;OpenStreetMap;да;0
-Hausnummern 362 54;sign;362.17;3.62;54.36;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 365 -144;sign;364.75;3.65;-143.59;0.39;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 366 -343;sign;365.68;0.71;-343.48;0.25;0.22;0.06;OpenStreetMap;да;0
 Hausnummern 366 -253;sign;366.47;4.18;-252.55;0.38;0.22;0.09;OpenStreetMap;да;0
@@ -1658,12 +1634,13 @@ Hausnummern 367 426;sign;366.94;4.31;425.58;0.12;0.22;0.04;OpenStreetMap;да;0
 Hausnummern 371 -221;sign;371.3;4.52;-221.3;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 373 -249;sign;373.38;4.5;-249.08;0.38;0.22;0.09;OpenStreetMap;да;0
 Hausnummern 374 -83;sign;374.45;5.37;-82.72;0.39;0.22;0.06;OpenStreetMap;да;0
-Hausnummern 375 57;sign;375.44;4.26;56.77;0.25;0.22;0.07;OpenStreetMap;да;0
+Hausnummern 375 57;sign;375.44;4.26;56.77;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 377 -17;sign;376.5;4.95;-16.58;0.03;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 378 -23;sign;377.96;4.94;-22.8;0.03;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 381 -303;sign;381.2;2.15;-302.77;0.13;0.22;0.03;OpenStreetMap;да;0
 Hausnummern 381 -37;sign;381.44;5.22;-37.43;0.03;0.22;0.13;OpenStreetMap;да;0
 Hausnummern 383 -42;sign;382.6;5.23;-42.42;0.03;0.22;0.13;OpenStreetMap;да;0
+Hausnummern 383 59;sign;382.62;4.31;58.75;0.25;0.22;0.07;OpenStreetMap;да;0
 Hausnummern 384 -141;sign;384.28;4.38;-141.35;0.09;0.22;0.38;OpenStreetMap;да;0
 Hausnummern 386 64;sign;385.51;4.3;64.19;0.07;0.22;0.25;OpenStreetMap;да;0
 Hausnummern 387 -335;sign;386.65;1.13;-334.62;0.06;0.22;0.25;OpenStreetMap;да;0
@@ -1807,11 +1784,13 @@ Sportplatz 468 140;furniture;467.55;2.45;141.18;13.97;0.14;27.33;OpenStreetMap, 
 Sportplatz 463 158;furniture;462.52;2.41;158.02;5.22;0.04;10.71;OpenStreetMap, TrueDOP20;да;0
 Parkende Autos 3-16;cars;-439.87;-4.53;248.49;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;2
 Parkende Autos 5-10;cars;-316.66;2.03;-53.5;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
-Parkende Autos 8-16;cars;-163.22;1.14;240.56;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;13
-Parkende Autos 8-17;cars;-155.6;1.08;274.2;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;7
+Parkende Autos 8-16;cars;-162.94;1.27;232.16;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;10
+Parkende Autos 8-17;cars;-155.6;1.08;274.2;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;3
 Parkende Autos 8-18;cars;-184.6;0.66;357.8;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;6
 Parkende Autos 8-19;cars;-185.8;0.57;373.4;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;10
+Parkende Autos 9-13;cars;-118.1;1.76;95.6;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;2
 Parkende Autos 9-15;cars;-145.1;2.29;160.4;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
+Parkende Autos 9-16;cars;-120.6;1.33;243.7;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
 Parkende Autos 10-17;cars;-53.9;1.52;306.8;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;2
 Parkende Autos 10-18;cars;-56.6;1.43;317.5;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;3
 Parkende Autos 12-19;cars;47.07;1.33;376.48;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
@@ -1820,10 +1799,10 @@ Parkende Autos 12-21;cars;26.65;1.32;466.71;0.0;0.0;0.0;"Belegung: TrueDOP20 202
 Parkende Autos 13-5;cars;76.9;0.55;-336.6;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
 Parkende Autos 13-15;cars;100.33;2.52;172.44;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;4
 Parkende Autos 13-20;cars;69.94;0.86;450.96;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;6
+Parkende Autos 13-21;cars;76.8;1.33;465.8;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;2
 Parkende Autos 14-10;cars;137.57;1.51;-55.02;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;17
 Parkende Autos 14-11;cars;132.19;1.45;-10.42;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;18
-Parkende Autos 14-12;cars;120.01;2.03;48.62;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;2
-Parkende Autos 14-13;cars;113.73;2.08;92.42;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;27
+Parkende Autos 14-13;cars;113.73;2.08;92.42;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;16
 Parkende Autos 14-14;cars;102.82;2.33;153.55;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;17
 Parkende Autos 14-15;cars;103.56;2.39;157.13;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;8
 Parkende Autos 15-5;cars;203.98;0.75;-346.38;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
@@ -1831,17 +1810,453 @@ Parkende Autos 15-9;cars;158.49;1.59;-105.42;0.0;0.0;0.0;"Belegung: TrueDOP20 20
 Parkende Autos 15-10;cars;154.08;1.65;-77.72;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;8
 Parkende Autos 15-11;cars;154.28;1.44;-8.58;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;3
 Parkende Autos 15-13;cars;165.69;2.39;98.86;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;8
-Parkende Autos 15-14;cars;159.5;2.37;141.45;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;10
+Parkende Autos 15-14;cars;159.5;2.37;141.45;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;15
+Parkende Autos 15-15;cars;204.3;2.76;180.2;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;4
 Parkende Autos 16-3;cars;218.97;-0.25;-414.54;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;2
 Parkende Autos 16-4;cars;207.42;0.71;-361.01;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;29
 Parkende Autos 16-5;cars;209.38;0.82;-344.97;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;21
 Parkende Autos 16-13;cars;205.67;2.28;72.45;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;3
+Parkende Autos 16-15;cars;205.2;2.74;176.0;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;9
 Parkende Autos 17-4;cars;262.03;0.79;-361.16;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;3
 Parkende Autos 17-5;cars;261.27;0.74;-333.27;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;17
 Parkende Autos 17-10;cars;300.5;1.37;-59.6;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
 Parkende Autos 17-13;cars;302.72;2.35;82.21;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
 Parkende Autos 18-5;cars;333.3;-1.93;-309.8;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
 Parkende Autos 22-15;cars;539.4;3.74;159.3;0.0;0.0;0.0;"Belegung: TrueDOP20 2026-05-01; Typen allgemein";да;1
+Zaun ER 19.3;fence;-125.96;3.13;81.95;9.99;2.29;2.4;Видео прогулки 12.2026;да;5
+Zaun ER 29.5;fence;-120.21;2.6;83.27;1.57;1.35;0.44;Видео прогулки 12.2026;да;1
+Zaun ER 31.1;fence;-117.48;2.48;83.92;3.92;1.31;1.06;Видео прогулки 12.2026;да;2
+Zaun ER 35.3;fence;-114.6;2.44;84.55;1.48;1.26;0.43;Видео прогулки 12.2026;да;1
+Zaun ER 37.1;fence;-112.65;2.34;84.98;1.88;1.32;0.57;Видео прогулки 12.2026;да;1
+Zaun ER 39.3;fence;-109.63;2.42;85.69;3.62;1.79;0.91;Видео прогулки 12.2026;да;1
+Zaun ER 44.2;fence;-104.75;2.13;86.8;3.78;1.68;0.97;Видео прогулки 12.2026;да;2
+Zaun ER 54.2;fence;-96.42;1.79;88.7;0.99;1.34;0.31;Видео прогулки 12.2026;да;1
+Zaun ER 62;fence;-84.69;1.27;91.38;9.19;1.46;2.17;Видео прогулки 12.2026;да;4
+Zaun ER 71.5;fence;-76.49;1.13;93.26;7.04;1.24;1.7;Видео прогулки 12.2026;да;4
+Zaun ER 78.9;fence;-71.37;1.12;94.43;2.8;1.31;0.7;Видео прогулки 12.2026;да;1
+Zaun ER 82.3;fence;-67.47;1.39;95.32;4.07;2.1;1.01;Видео прогулки 12.2026;да;2
+Zaun ER 86.9;fence;-63.91;1.01;96.14;2.21;1.41;0.59;Видео прогулки 12.2026;да;1
+Zaun ER 89.7;fence;-60.96;1.15;96.82;2.66;1.62;0.68;Видео прогулки 12.2026;да;1
+Zaun ER 92.9;fence;-57.92;1.02;97.52;2.42;1.44;0.66;Видео прогулки 12.2026;да;1
+Zaun ER 96.2;fence;-54.61;1.09;98.29;2.62;1.47;0.7;Видео прогулки 12.2026;да;1
+Zaun ER 99.6;fence;-43.8;1.53;100.78;17.63;2.09;4.14;Видео прогулки 12.2026;да;7
+Zaun ER 120.5;fence;-30.16;1.57;103.92;4.18;1.43;1.06;Видео прогулки 12.2026;да;2
+Zaun ER 125.3;fence;-25.39;1.64;105.01;4.37;1.52;1.2;Видео прогулки 12.2026;да;2
+Zaun ER 130.3;fence;-22.22;1.69;105.74;0.96;1.47;0.29;Видео прогулки 12.2026;да;1
+Zaun ER 131.8;fence;-19.23;1.62;106.43;4.02;1.41;1.12;Видео прогулки 12.2026;да;2
+Zaun ER 136.2;fence;-16.01;1.62;107.16;1.99;1.42;0.56;Видео прогулки 12.2026;да;1
+Zaun ER 143.2;fence;-6.19;1.62;109.41;7.93;1.42;1.96;Видео прогулки 12.2026;да;3
+Zaun ER 151.3;fence;-1.65;1.68;110.44;1.18;1.31;0.35;Видео прогулки 12.2026;да;1
+Zaun ER 152.5;fence;5.59;1.88;112.13;13.27;1.7;3.15;Видео прогулки 12.2026;да;5
+Zaun ER 166;fence;15.14;1.97;114.24;6.18;1.59;1.54;Видео прогулки 12.2026;да;3
+Zaun ER 172.4;fence;19.75;2.0;115.3;2.81;1.38;0.7;Видео прогулки 12.2026;да;1
+Zaun ER 175.4;fence;22.39;1.99;115.9;2.23;1.4;0.61;Видео прогулки 12.2026;да;1
+Zaun ER 178.2;fence;25.55;2.07;116.62;3.11;1.48;0.77;Видео прогулки 12.2026;да;2
+Zaun ER 181.8;fence;33.6;2.09;118.46;12.3;1.53;3.0;Видео прогулки 12.2026;да;5
+Zaun ER 195.2;fence;41.3;2.12;120.2;1.56;1.46;0.5;Видео прогулки 12.2026;да;1
+Zaun ER 197.2;fence;43.45;2.13;120.69;1.95;1.46;0.59;Видео прогулки 12.2026;да;1
+Zaun ER 200.2;fence;63.68;2.37;125.29;36.43;1.94;8.33;Видео прогулки 12.2026;да;14
+Zaun EL 10;fence;-133.57;2.73;89.41;16.6;1.78;3.81;Видео прогулки 12.2026;да;6
+Zaun EL 31.4;fence;-118.85;2.3;93.16;4.56;1.44;1.09;Видео прогулки 12.2026;да;2
+Zaun ER 83;fence;-67.05;0.96;91.31;1.66;1.17;0.46;Видео прогулки 12.2026;да;1
+Zaun ER 85.2;fence;-65.1;0.94;91.76;1.27;1.12;0.37;Видео прогулки 12.2026;да;1
+Zaun EL 38.5;fence;-112.39;2.18;94.01;3.42;1.52;0.86;Видео прогулки 12.2026;да;1
+Zaun EL 42.6;fence;-109.56;2.04;94.65;1.08;1.4;0.33;Видео прогулки 12.2026;да;1
+Zaun EL 43.9;fence;-108.09;1.97;94.48;1.24;1.42;0.34;Видео прогулки 12.2026;да;1
+Zaun EL 45.6;fence;-105.63;1.85;94.93;2.84;1.33;0.73;Видео прогулки 12.2026;да;1
+Zaun EL 49;fence;-94.48;1.43;97.46;18.49;2.07;4.28;Видео прогулки 12.2026;да;8
+Zaun EL 68.7;fence;-84.13;1.04;99.61;0.74;1.32;0.21;Видео прогулки 12.2026;да;1
+Zaun EL 69.9;fence;-82.47;1.0;99.98;1.77;1.27;0.48;Видео прогулки 12.2026;да;1
+Zaun EL 72.2;fence;-78.56;0.96;100.68;4.97;1.41;1.22;Видео прогулки 12.2026;да;2
+Zaun EL 77.4;fence;-74.57;0.98;101.57;2.8;1.36;0.69;Видео прогулки 12.2026;да;1
+Zaun EL 91.7;fence;-60.58;0.92;104.75;2.9;1.36;0.71;Видео прогулки 12.2026;да;1
+Zaun EL 105.2;fence;-47.44;1.2;107.77;2.82;1.46;0.77;Видео прогулки 12.2026;да;1
+Zaun EL 108;fence;-40.44;1.2;109.31;11.42;1.46;2.69;Видео прогулки 12.2026;да;5
+Zaun EL 119.8;fence;-33.01;1.35;111.01;3.2;1.43;0.79;Видео прогулки 12.2026;да;2
+Zaun EL 123.2;fence;-28.23;1.36;112.12;6.14;1.4;1.5;Видео прогулки 12.2026;да;2
+Zaun EL 130;fence;-24.09;1.41;113.03;1.16;1.38;0.33;Видео прогулки 12.2026;да;1
+Zaun EL 131.8;fence;-18.19;1.32;114.37;9.44;1.28;2.21;Видео прогулки 12.2026;да;4
+Zaun EL 142.2;fence;-12.19;1.45;115.74;1.18;1.37;0.35;Видео прогулки 12.2026;да;1
+Zaun EL 143.9;fence;-9.41;1.44;116.37;3.44;1.41;0.94;Видео прогулки 12.2026;да;1
+Zaun EL 147.5;fence;-6.1;1.56;117.12;3.03;1.53;0.77;Видео прогулки 12.2026;да;1
+Zaun EL 151.8;fence;-2.78;1.6;117.87;1.28;1.4;0.37;Видео прогулки 12.2026;да;1
+Zaun EL 153.6;fence;6.14;1.68;119.9;15.63;1.54;3.71;Видео прогулки 12.2026;да;7
+Zaun EL 169.7;fence;22.23;1.94;123.55;16.37;1.77;3.82;Видео прогулки 12.2026;да;7
+Zaun EL 189.4;fence;33.88;2.14;126.2;1.25;1.47;0.35;Видео прогулки 12.2026;да;1
+Zaun EL 191.8;fence;37.2;2.11;126.95;3.2;1.52;0.83;Видео прогулки 12.2026;да;1
+Zaun EL 195.2;fence;43.26;1.95;128.34;8.67;1.09;2.03;Видео прогулки 12.2026;да;4
+Zaun EL 204;fence;52.22;2.01;130.33;9.42;1.2;2.24;Видео прогулки 12.2026;да;4
+Zaun EL 213.8;fence;58.95;2.2;131.89;3.78;1.49;0.91;Видео прогулки 12.2026;да;2
+Zaun EL 217.9;fence;67.97;2.23;133.94;13.85;1.5;3.22;Видео прогулки 12.2026;да;6
+Zaun EL 232.2;fence;78.35;2.6;136.29;6.75;1.86;1.63;Видео прогулки 12.2026;да;3
+Zaun BL 31.2;fence;-153.48;2.27;219.59;0.21;1.72;2.97;Видео прогулки 12.2026;да;1
+Zaun BL 34.9;fence;-153.26;2.44;214.9;0.32;1.84;4.99;Видео прогулки 12.2026;да;2
+Zaun BL 39.9;fence;-153.06;2.63;210.5;0.28;2.07;3.8;Видео прогулки 12.2026;да;1
+Zaun BL 43.7;fence;-152.88;2.56;206.85;0.25;1.81;3.49;Видео прогулки 12.2026;да;1
+Zaun BL 47.3;fence;-152.77;2.64;204.18;0.11;1.8;1.6;Видео прогулки 12.2026;да;1
+Zaun BL 49.6;fence;-152.57;2.7;200.08;0.54;2.1;5.24;Видео прогулки 12.2026;да;3
+Zaun BL 54.9;fence;-152.41;2.83;196.54;0.12;2.0;1.7;Видео прогулки 12.2026;да;1
+Zaun BL 56.7;fence;-152.08;3.01;189.35;0.62;2.29;12.49;Видео прогулки 12.2026;да;5
+Zaun BL 69.3;fence;-151.66;3.16;180.56;0.27;2.0;4.9;Видео прогулки 12.2026;да;2
+Zaun BL 74.3;fence;-151.42;3.21;175.37;0.28;2.03;5.3;Видео прогулки 12.2026;да;2
+Zaun BL 83.2;fence;-147.84;3.24;167.67;0.25;2.02;3.2;Видео прогулки 12.2026;да;1
+Zaun BL 86.5;fence;-150.8;3.3;162.35;0.41;2.19;6.98;Видео прогулки 12.2026;да;3
+Zaun BL 117.5;fence;-148.28;3.2;125.22;1.48;2.32;19.35;Видео прогулки 12.2026;да;7
+Zaun BL 137;fence;-147.32;2.74;111.9;0.55;1.41;7.04;Видео прогулки 12.2026;да;3
+Zaun BL 144.4;fence;-147.0;2.82;107.36;0.15;1.42;1.36;Видео прогулки 12.2026;да;1
+Zaun BL 146.2;fence;-146.0;2.71;97.14;1.93;1.47;18.23;Видео прогулки 12.2026;да;8
+Zaun PR 4.5;fence;87.6;2.36;122.84;2.25;1.48;14.0;Видео прогулки 12.2026;да;6
+Zaun PR 19.4;fence;88.94;2.33;113.84;0.44;1.38;2.54;Видео прогулки 12.2026;да;1
+Zaun PR 22.6;fence;89.53;2.36;109.93;0.75;1.52;4.01;Видео прогулки 12.2026;да;2
+Zaun PR 26.9;fence;91.07;2.51;99.55;2.6;1.73;16.35;Видео прогулки 12.2026;да;7
+Zaun PR 43.6;fence;92.39;2.53;90.64;0.26;1.67;1.1;Видео прогулки 12.2026;да;1
+Zaun PR 45.2;fence;93.05;2.52;86.19;1.19;1.71;6.85;Видео прогулки 12.2026;да;3
+Zaun QR 6;fence;209.78;3.39;210.26;9.67;1.66;4.35;Видео прогулки 12.2026;да;6
+Zaun QR 22.8;fence;221.4;3.27;214.64;1.62;1.57;0.6;Видео прогулки 12.2026;да;1
+Zaun QR 24.6;fence;229.08;3.13;216.91;13.58;1.53;4.09;Видео прогулки 12.2026;да;6
+Zaun QR 38.8;fence;252.28;3.21;225.14;32.62;2.12;12.52;Видео прогулки 12.2026;да;13
+Zaun QL 8;fence;210.68;3.61;217.48;12.25;1.78;3.64;Видео прогулки 12.2026;да;6
+Zaun QL 21.6;fence;219.91;3.42;219.98;4.43;1.64;1.46;Видео прогулки 12.2026;да;2
+Zaun QL 26.2;fence;222.86;3.46;220.8;1.44;1.67;0.46;Видео прогулки 12.2026;да;1
+Zaun QL 27.8;fence;228.3;3.33;222.49;9.23;1.62;3.16;Видео прогулки 12.2026;да;5
+Zaun QL 38.2;fence;234.5;3.42;226.33;2.95;1.72;1.04;Видео прогулки 12.2026;да;1
+Zaun QL 41.4;fence;237.93;3.21;225.99;2.85;1.63;1.16;Видео прогулки 12.2026;да;1
+Zaun QL 45;fence;242.97;3.06;227.64;6.1;1.36;2.08;Видео прогулки 12.2026;да;3
+Zaun QL 58.3;fence;253.05;2.95;231.26;1.71;1.34;0.77;Видео прогулки 12.2026;да;1
+Zaun QL 66.2;fence;261.77;2.96;234.68;4.48;1.78;2.12;Видео прогулки 12.2026;да;2
+Zaun QL 71.2;fence;265.56;3.14;236.4;2.93;2.0;1.37;Видео прогулки 12.2026;да;1
+Zaun QL 98;fence;287.15;3.0;250.18;2.52;1.9;1.73;Видео прогулки 12.2026;да;1
+Zaun QL 112;fence;296.65;2.78;260.92;2.36;1.57;2.91;Видео прогулки 12.2026;да;1
+Zaun WL 189.3;fence;212.1;2.39;335.14;16.36;1.44;5.02;Видео прогулки 12.2026;да;7
+Zaun WL 206.6;fence;201.44;2.49;331.9;4.62;1.65;1.5;Видео прогулки 12.2026;да;2
+Zaun WL 211.7;fence;188.72;2.5;328.03;20.3;1.59;6.24;Видео прогулки 12.2026;да;8
+Zaun WL 232.9;fence;177.95;2.51;324.76;1.21;1.62;0.41;Видео прогулки 12.2026;да;1
+Zaun WL 234.2;fence;174.22;2.49;323.65;6.24;1.58;1.94;Видео прогулки 12.2026;да;3
+Zaun WL 240.7;fence;170.34;2.42;322.49;1.6;1.48;0.59;Видео прогулки 12.2026;да;1
+Zaun WL 242.6;fence;160.72;2.38;319.56;17.27;1.5;5.13;Видео прогулки 12.2026;да;7
+Zaun WL 262.4;fence;146.31;2.29;315.95;7.33;1.49;2.21;Видео прогулки 12.2026;да;3
+Zaun WR 191.2;fence;211.31;2.41;351.02;5.31;1.66;1.63;Видео прогулки 12.2026;да;2
+Zaun WR 196.9;fence;197.26;2.13;346.84;22.5;1.33;6.6;Видео прогулки 12.2026;да;9
+Zaun WL 108.4;fence;297.02;3.99;355.12;4.24;2.2;1.46;Видео прогулки 12.2026;да;2
+Zaun ER 14.8;fence;-133.12;3.18;80.33;4.44;2.26;1.16;Видео прогулки 12.2026;да;2
+Pfeiler ER 35.1;fence;-111.58;2.41;85.24;8.34;1.91;2.32;Видео прогулки 12.2026;да;4
+Pfeiler ER 82;fence;-63.04;1.29;96.34;14.06;2.01;3.79;Видео прогулки 12.2026;да;3
+Pfeiler ER 89.35;fence;-62.55;1.24;96.46;0.83;1.9;0.83;Видео прогулки 12.2026;да;1
+Pfeiler ER 92.6;fence;-56.17;1.22;97.93;6.97;1.89;2.02;Видео прогулки 12.2026;да;2
+Pfeiler ER 125;fence;-21.32;1.64;105.95;13.55;1.54;3.53;Видео прогулки 12.2026;да;5
+Pfeiler ER 194.7;fence;42.52;2.14;120.48;5.6;1.62;1.91;Видео прогулки 12.2026;да;3
+Pfeiler ER 239.5;fence;83.81;2.57;129.86;0.71;1.71;0.71;Видео прогулки 12.2026;да;1
+Pfeiler EL 42.25;fence;-110.39;2.07;94.47;0.54;1.45;0.54;Видео прогулки 12.2026;да;1
+Pfeiler EL 45.35;fence;-94.29;1.5;97.4;26.38;2.41;6.41;Видео прогулки 12.2026;да;5
+Pfeiler EL 129.7;fence;-18.14;1.41;114.39;14.09;1.5;3.62;Видео прогулки 12.2026;да;4
+Pfeiler EL 151.1;fence;-4.05;1.57;117.58;1.16;1.51;0.68;Видео прогулки 12.2026;да;1
+Pfeiler EL 153.3;fence;-1.91;1.64;118.07;0.54;1.51;0.54;Видео прогулки 12.2026;да;1
+Pfeiler EL 188.7;fence;33.83;2.1;126.19;3.02;1.51;1.14;Видео прогулки 12.2026;да;2
+Pfeiler BL 30.9;fence;-153.48;2.2;219.57;0.64;1.72;4.02;Видео прогулки 12.2026;да;2
+Pfeiler BL 144.15;fence;-147.0;2.55;107.36;0.66;1.01;2.33;Видео прогулки 12.2026;да;2
+Pfeiler BL 164.6;fence;-144.85;2.75;87.87;0.69;1.5;0.69;Видео прогулки 12.2026;да;1
+Pfeiler PR 19;fence;88.94;2.39;113.84;1.14;1.62;3.91;Видео прогулки 12.2026;да;2
+Pfeiler WL 187.7;fence;221.77;2.3;338.07;2.96;1.34;1.16;Видео прогулки 12.2026;да;1
+Pfeiler WL 261.3;fence;151.04;2.25;317.01;1.91;1.39;0.82;Видео прогулки 12.2026;да;1
+Hecke ER 48.3;trees;-102.43;1.53;86.48;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke ER 55.3;trees;-95.6;1.36;88.04;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke ER 62;trees;-86.44;0.89;89.78;0.0;0.0;0.0;Видео прогулки 12.2026;да;3
+Hecke EL 18;trees;-134.25;2.18;90.05;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke EL 80.6;trees;-72.84;0.47;102.08;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke EL 134;trees;-21.23;0.95;116.01;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke EL 205;trees;48.37;1.62;130.13;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke BL 93.8;trees;-150.52;2.39;158.49;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke PR 29;trees;88.83;1.89;105.38;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke PR 46.4;trees;91.38;1.87;88.16;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke PR 52.6;trees;92.96;1.89;82.13;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke QR 39;trees;236.49;2.57;218.03;0.0;0.0;0.0;Видео прогулки 12.2026;да;2
+Hecke QL 51.6;trees;246.34;2.55;228.46;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke QL 60.3;trees;254.14;2.46;231.41;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke QL 75;trees;267.71;2.23;237.06;0.0;0.0;0.0;Видео прогулки 12.2026;да;2
+Hecke QL 101.4;trees;288.96;2.16;251.01;0.0;0.0;0.0;Видео прогулки 12.2026;да;2
+Hecke QL 107.8;trees;293.12;2.17;256.16;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke QL 116.2;trees;297.99;2.18;262.42;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke WR 167.6;trees;236.49;1.8;358.71;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke WR 220.6;trees;185.61;1.63;343.78;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke WR 259.4;trees;148.82;1.66;331.92;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke WL 9;trees;392.63;3.14;389.42;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke -161 195;trees;-160.61;1.75;195.75;0.0;0.0;0.0;Видео прогулки 12.2026;да;6
+Zaun -163 169;fence;-161.05;2.96;167.9;3.61;2.63;3.11;Видео прогулки 12.2026;да;2
+Zaun -163 170;fence;-162.6;2.55;172.15;0.51;1.79;5.21;Видео прогулки 12.2026;да;1
+Zaun -24 270;fence;-26.6;0.78;269.58;4.47;1.48;0.92;Видео прогулки 12.2026;да;2
+Zaun -33 268;fence;-39.62;1.08;267.24;13.31;1.78;2.29;Видео прогулки 12.2026;да;5
+Zaun -47 266;fence;-54.78;1.29;264.38;16.37;1.93;3.37;Видео прогулки 12.2026;да;7
+Zaun -63 263;fence;-64.65;1.33;262.5;2.68;1.53;0.48;Видео прогулки 12.2026;да;1
+Zaun -6 289;fence;-22.9;0.97;285.25;33.87;1.78;6.67;Видео прогулки 12.2026;да;14
+Zaun -40 282;fence;-40.3;1.27;283.78;1.07;1.76;3.72;Видео прогулки 12.2026;да;2
+Zaun -43 282;fence;-42.97;1.12;282.4;0.52;1.51;1.87;Видео прогулки 12.2026;да;1
+Zaun -6 293;fence;-6.47;1.01;297.7;1.56;1.84;9.51;Видео прогулки 12.2026;да;4
+Zaun -54 279 -135 264;fence;-135.03;2.07;263.86;13.01;1.84;1.39;Видео прогулки 12.2026;да;6
+Zaun -54 279 -116 267;fence;-115.03;1.81;267.13;27.07;1.54;5.21;Видео прогулки 12.2026;да;12
+Zaun -54 279 -90 272;fence;-90.36;1.65;271.89;27.17;1.72;5.29;Видео прогулки 12.2026;да;12
+Zaun -54 279 -65 277;fence;-65.49;1.33;276.63;22.65;1.84;4.31;Видео прогулки 12.2026;да;10
+Hecke 68 348;trees;67.36;1.38;347.56;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke 104 321;trees;103.68;1.46;320.79;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Hecke 374 403;trees;374.13;2.99;402.51;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Zaun -182 253 -182 254;fence;-181.9;1.68;254.23;0.26;2.3;2.54;Видео прогулки 12.2026;да;2
+Zaun -182 253 -182 269;fence;-181.9;1.88;269.0;0.26;2.2;27.09;Видео прогулки 12.2026;да;11
+Zaun -182 253 -182 295;fence;-181.9;1.7;293.63;0.26;2.56;27.12;Видео прогулки 12.2026;да;12
+Zaun -182 253 -182 319;fence;-182.1;1.5;318.0;0.66;2.14;21.69;Видео прогулки 12.2026;да;9
+Zaun 78 459;fence;79.85;1.56;453.4;4.43;2.24;11.33;Видео прогулки 12.2026;да;5
+Zaun 118 31;fence;120.75;2.53;31.23;4.85;1.93;1.4;Видео прогулки 12.2026;да;2
+Zaun 123 32;fence;137.91;2.39;35.89;29.52;2.2;8.08;Видео прогулки 12.2026;да;13
+Papierkorb Am Markt 202;furniture;202.12;2.91;123.52;0.39;1.14;0.57;"Lage: OpenStreetMap; Aussehen: Видео прогулки 12.2026";да;1
+Papierkorb Am Markt 194;furniture;194.39;2.75;107.5;0.57;1.14;0.4;"Lage: OpenStreetMap; Aussehen: Видео прогулки 12.2026";да;1
+Papierkorb Am Markt 185;furniture;185.13;2.78;131.56;0.57;1.14;0.41;"Lage: OpenStreetMap; Aussehen: Видео прогулки 12.2026";да;1
+Papierkorb Am Markt 178;furniture;177.66;2.66;115.07;0.41;1.14;0.57;"Lage: OpenStreetMap; Aussehen: Видео прогулки 12.2026";да;1
+Laternen E;lamps;-117.64;2.01;84.39;0.0;0.0;0.0;Видео прогулки 12.2026;да;20
+Poller -159 235;furniture;-162.23;1.93;215.55;6.29;1.57;38.24;Видео прогулки 12.2026;да;43
+Schaltschrank -146 93;furniture;-145.9;3.0;93.2;1.21;1.99;2.19;Видео прогулки 12.2026;да;1
+Pfosten -161 231;furniture;-161.1;1.8;231.3;0.32;1.35;0.32;Видео прогулки 12.2026;да;1
+Briefkastenstele 93 91;furniture;92.55;2.46;90.9;0.45;1.57;0.53;Видео прогулки 12.2026;да;1
+Pflanzschale 229 221;furniture;229.46;2.89;220.88;1.12;0.47;1.1;Видео прогулки 12.2026;да;1
+Pflanzschale 230 218;furniture;230.48;2.84;218.42;1.12;0.47;1.1;Видео прогулки 12.2026;да;1
+Holzpfosten 271 231;furniture;271.13;2.69;231.03;0.14;1.15;0.14;Видео прогулки 12.2026;да;1
+Holzpfosten 272 232;furniture;271.89;2.68;231.55;0.14;1.15;0.14;Видео прогулки 12.2026;да;1
+Zebrastreifen 288 368;markings;288.71;2.59;366.88;4.91;0.07;6.26;Lage: TrueDOP20 05/2026, Видео прогулки 12.2026;да;0
+Holzbarriere W 9;fence;367.21;3.19;386.0;49.21;0.79;13.99;Видео прогулки 12.2026;да;20
+Holzbarriere W 188.8;fence;212.8;1.84;341.61;12.6;0.75;4.06;Видео прогулки 12.2026;да;5
+Holzbarriere W 212.6;fence;182.09;1.73;332.17;28.6;0.8;9.0;Видео прогулки 12.2026;да;12
+Holzbarriere W 244.6;fence;152.72;1.64;323.4;26.19;0.76;7.69;Видео прогулки 12.2026;да;11
+Bauzaun 405;fence;406.3;3.68;412.9;3.51;2.27;3.11;Видео прогулки 12.2026;да;1
+Bauzaun 408;fence;409.5;3.6;409.7;3.11;2.32;3.51;Видео прогулки 12.2026;да;1
+Bauzaun 411;fence;433.25;3.55;414.5;44.6;2.68;13.1;Видео прогулки 12.2026;да;14
+Bauzaun 456;fence;470.77;3.53;425.47;30.55;2.66;8.95;Видео прогулки 12.2026;да;9
+Fahrradstaender -170 282;furniture;-169.55;1.68;281.9;0.04;0.79;2.75;Видео прогулки 12.2026;да;1
+Kaugummiautomat;furniture;-38.7;1.38;281.63;1.35;1.7;0.55;Видео прогулки 12.2026;да;1
+Verkehrszeichen 16 290;sign;16.04;1.75;289.66;0.14;2.75;0.61;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Verkehrszeichen 9 288;sign;9.04;1.77;288.11;0.17;3.07;0.83;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Verkehrszeichen 16 294;sign;15.58;1.92;293.99;0.23;2.61;0.51;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Tonne 2.5 290.9;furniture;2.5;1.02;290.86;0.66;1.03;0.76;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Tonne 1.6 292.2;furniture;1.55;1.02;292.21;0.77;1.11;0.86;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Tonne 2.4 292.6;furniture;2.4;1.13;292.56;0.73;1.11;0.83;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Tonne -23.8 268.8;furniture;-23.8;0.76;268.74;0.73;1.13;0.84;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Tonne -23.1 268.9;furniture;-23.1;0.74;268.89;0.75;1.11;0.85;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Tor 0 289;fence;-1.88;0.95;289.08;4.15;1.66;0.99;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Hecke -6 293;trees;-6.34;0.28;292.63;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Hecke -43 281;trees;-42.46;0.51;281.01;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Schilder Seniorenheim;sign;-54.38;1.63;281.15;1.38;2.24;4.51;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;2
+Briefkaesten Seniorenheim;furniture;-55.25;1.5;284.19;0.72;1.52;1.31;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Tor Seniorenheim -55 285;fence;-55.71;1.46;285.77;0.57;1.63;1.66;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Laterne Dimitroffstrasse Ost;lamps;8.9;0.37;279.6;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Hecke -29 269;trees;-28.97;0.24;269.37;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Verkehrszeichen -98 268;sign;-97.47;2.28;268.41;0.12;2.97;0.49;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Verkehrszeichen -108 266;sign;-107.56;2.36;266.51;0.13;2.9;0.59;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Wegweiser -142 264;sign;-142.3;3.09;264.96;0.35;3.1;1.08;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Bank -118 270;furniture;-117.59;1.78;269.46;1.88;0.92;0.92;Lage und Aussehen: Videos 12.2026;да;1
+Bank -115 270;furniture;-114.99;1.78;269.96;1.88;0.92;0.92;Lage und Aussehen: Videos 12.2026;да;1
+Leuchtsaeule Sparkasse;sign;66.2;3.1;310.1;1.07;3.54;0.89;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Grosstafel Kreuzung;sign;66.05;3.01;302.79;3.34;3.22;1.85;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;3
+Hinweisschild Netto;sign;88.4;2.96;315.9;0.1;3.01;0.96;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Wegweiser 45 306;sign;44.99;2.96;306.06;1.99;3.5;1.21;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Schaltschrank Kreuzung;furniture;42.45;2.0;303.46;1.12;1.44;0.98;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Laterne Kreuzung;lamps;40.25;1.32;300.45;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Strassenschild 40 301;sign;39.39;2.69;301.36;1.18;3.15;1.44;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Verkehrszeichen 183 340;sign;182.79;2.92;339.76;0.16;2.8;0.6;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;1
+Laterne Waldheimstrasse;lamps;169.41;1.61;327.03;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2, eingemessene Kameras; Aussehen: Video 12.2026 (IMG_1265)";да;2
+Verkehrszeichen 231 354;sign;230.89;3.07;353.92;0.53;2.8;0.32;Lage und Aussehen: Videos 12.2026;да;1
+Briefkaesten 103 347;furniture;102.6;1.96;346.65;2.11;1.52;0.99;Видео прогулки 12.2026;да;1
+Briefkaesten 92 350;furniture;92.3;2.0;350.15;1.42;1.52;1.83;Видео прогулки 12.2026;да;1
+Briefkaesten 89 359;furniture;89.0;2.01;359.4;1.08;1.52;2.12;Видео прогулки 12.2026;да;1
+Briefkaesten 68 420;furniture;67.65;1.96;419.9;1.66;1.52;1.58;Видео прогулки 12.2026;да;1
+Briefkaesten 62 443;furniture;61.8;1.64;442.9;1.07;1.52;1.92;Видео прогулки 12.2026;да;1
+Pfosten rot-weiss 108 349;furniture;108.3;1.56;349.0;0.11;0.97;0.11;Видео прогулки 12.2026;да;1
+Pfosten rot-weiss 98 346;furniture;98.2;1.6;346.2;0.11;0.97;0.11;Видео прогулки 12.2026;да;1
+Pfosten rot-weiss 90 356;furniture;90.2;1.62;356.1;0.11;0.97;0.11;Видео прогулки 12.2026;да;1
+Pfosten rot-weiss 63 431;furniture;62.9;1.51;431.1;0.11;0.97;0.11;Видео прогулки 12.2026;да;1
+Pfosten rot-weiss 61 436;furniture;61.4;1.4;436.5;0.11;0.97;0.11;Видео прогулки 12.2026;да;1
+Laterne Hof Fontanestrasse;lamps;62.3;0.96;447.4;0.0;0.0;0.0;Видео прогулки 12.2026;да;1
+Zaun Muellplatz Garagen;fence;405.6;4.07;391.75;7.29;2.31;5.79;Видео прогулки 12.2026;да;5
+Container 405 392;furniture;404.6;3.87;391.9;1.63;1.42;1.47;Видео прогулки 12.2026;да;1
+Container 406 391;furniture;406.3;3.92;391.0;1.63;1.42;1.47;Видео прогулки 12.2026;да;1
+Wellblechzaun Garagenweg;fence;398.65;4.22;378.42;7.54;2.45;23.97;Видео прогулки 12.2026;да;31
+Holzbarriere X 9;fence;442.28;3.0;407.31;66.43;0.91;19.49;Видео прогулки 12.2026;да;28
+Holzbarriere X 17;fence;444.25;2.86;414.79;58.75;0.95;17.26;Видео прогулки 12.2026;да;24
+Ladenschild hoer11;sign;75.95;4.76;340.19;1.54;0.8;4.2;Видео прогулки 12.2026, Name: OpenStreetMap;да;0
+Gelaender Bahnsteig Nord;fence;-190.5;1.22;319.88;7.45;2.1;37.6;Видео прогулки 12.2026, TrueDOP20 05/2026;да;34
+Bahnhofsuhr;furniture;-190.85;4.41;286.32;0.92;1.37;0.22;Видео прогулки 12.2026, TrueDOP20 05/2026;да;0
+Zuganzeige -193;furniture;-192.55;4.18;285.35;1.02;1.08;0.25;Видео прогулки 12.2026, TrueDOP20 05/2026;да;0
+Zuganzeige -189;furniture;-189.1;4.18;285.35;1.02;1.08;0.25;Видео прогулки 12.2026, TrueDOP20 05/2026;да;0
+Fahrkartenautomat Bahnsteig;furniture;-190.0;2.33;284.1;0.9;2.07;0.74;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Entwerter Bahnsteig;furniture;-192.3;1.92;283.2;0.2;1.22;0.2;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Papierkorb Bahnsteig 279;furniture;-192.85;1.79;279.0;0.44;0.82;0.44;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Papierkorb Bahnsteig 262;furniture;-192.85;1.82;262.0;0.44;0.82;0.44;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Papierkorb Bahnsteig 270;furniture;-189.0;1.81;270.4;0.44;0.82;0.44;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Papierkorb Bahnsteig 294;furniture;-190.62;1.76;294.3;0.44;0.82;0.44;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Papierkorb Bahnsteig 238;furniture;-190.2;1.87;238.0;0.44;0.82;0.44;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Papierkorb Bahnsteig 214;furniture;-190.2;1.92;214.0;0.44;0.82;0.44;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Aushang Bahnsteig 281;furniture;-191.0;2.39;280.6;1.39;2.1;0.19;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Aushang Bahnsteig 253;furniture;-190.6;2.44;253.4;1.39;2.1;0.19;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Stationsschild 280;sign;-190.85;4.45;279.7;2.5;0.42;0.07;Видео прогулки 12.2026, TrueDOP20 05/2026;да;0
+Stationsschild 257;sign;-190.85;4.45;256.7;2.5;0.42;0.07;Видео прогулки 12.2026, TrueDOP20 05/2026;да;0
+Streugutkiste Bahnsteig;furniture;-188.2;1.64;300.2;1.16;0.71;0.72;Видео прогулки 12.2026, TrueDOP20 05/2026;да;2
+Schild Zugverkehr -185 335;sign;-184.57;1.76;335.2;0.15;2.97;0.74;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Schild Zugverkehr -185 340;sign;-184.87;1.72;339.5;0.15;2.97;0.74;Видео прогулки 12.2026, TrueDOP20 05/2026;да;1
+Schutzplanke 71 473;fence;46.31;1.3;478.57;48.68;1.84;11.01;Видео прогулки 12.2026;да;26
+Geschwindigkeitsanzeige;sign;183.5;3.48;331.39;0.87;4.06;0.64;Видео прогулки 12.2026;да;1
+Anlehnbuegel -171 319;furniture;-171.05;1.47;318.9;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -171 320;furniture;-171.05;1.45;319.92;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -171 321;furniture;-171.05;1.43;320.94;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -171 322;furniture;-171.05;1.43;321.96;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -171 323;furniture;-171.05;1.43;322.98;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -171 324;furniture;-171.05;1.43;324.0;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 318;furniture;-177.6;1.44;318.3;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 319;furniture;-177.6;1.4;319.22;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 320;furniture;-177.6;1.37;320.15;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 321;furniture;-177.6;1.34;321.07;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 322;furniture;-177.6;1.32;321.99;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 323;furniture;-177.6;1.32;322.92;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 324;furniture;-177.6;1.32;323.84;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 325;furniture;-177.6;1.32;324.76;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 326;furniture;-177.6;1.31;325.69;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 327;furniture;-177.6;1.31;326.61;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 328;furniture;-177.6;1.29;327.54;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 328;furniture;-177.6;1.28;328.46;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 329;furniture;-177.6;1.26;329.38;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 330;furniture;-177.6;1.25;330.31;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 331;furniture;-177.6;1.24;331.23;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 332;furniture;-177.6;1.21;332.15;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 333;furniture;-177.6;1.19;333.08;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Anlehnbuegel -178 334;furniture;-177.6;1.17;334.0;0.88;0.78;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Kabelschrank Bahnhof;furniture;-171.45;1.42;332.1;0.59;0.83;0.77;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Beet am Bahnhof;trees;-171.98;1.04;335.59;0.55;0.41;1.58;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;2
+Bank Bahnhof;furniture;-170.77;1.54;330.31;1.15;0.95;2.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Schild Taxistand 330;sign;-167.4;2.34;330.0;0.46;2.95;0.12;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Mastleuchte -189 329;lamps;-189.15;3.3;328.6;0.78;6.26;0.26;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Mastleuchte -179 340;lamps;-178.7;3.67;340.7;0.26;6.26;0.77;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Laterne Fahrradunterstand;lamps;-169.95;1.08;325.95;0.0;0.0;0.0;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Weichenantrieb;furniture;-187.99;0.51;320.45;1.19;0.4;5.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Feldsteinmauer -158 346;fence;-157.72;1.43;342.43;0.97;0.95;7.97;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Feldsteinmauer -157 338;fence;-157.53;1.53;336.63;0.54;1.0;3.75;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Feldsteinmauer -158 335;fence;-157.33;1.56;332.86;0.87;1.07;3.92;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Feldsteinmauer -157 331;fence;-156.78;1.63;328.72;1.02;1.02;4.6;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Feldsteinmauer -156 326;fence;-155.91;1.75;325.06;1.49;1.09;2.98;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Feldsteinmauer -155 324;fence;-154.57;1.88;322.83;1.86;1.02;1.93;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Feldsteinmauer -154 319;fence;-154.27;1.65;316.3;0.82;0.79;5.83;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Feldsteinmauer -154 313;fence;-154.07;1.65;311.38;1.17;0.81;4.09;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Zaun Blumenmarkt;fence;-155.63;2.31;332.98;4.0;2.7;26.9;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;11
+Mast Blumenmarkt 339;furniture;-157.0;4.55;338.9;0.11;6.8;0.11;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Mast Blumenmarkt 326;furniture;-156.35;3.52;326.4;0.11;4.4;0.11;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Mast Blumenmarkt 319;furniture;-154.05;3.5;319.35;0.11;4.2;0.11;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Palette Blumenerde 319;furniture;-152.6;2.41;318.6;1.31;1.52;1.14;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Palette Blumenerde 317;furniture;-152.75;2.42;317.3;1.31;1.52;1.14;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Palette Blumenerde 316;furniture;-152.9;2.09;316.0;1.31;0.89;1.14;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Palette Blumenerde 315;furniture;-153.0;2.19;314.7;1.31;1.14;1.14;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Palette Blumenerde 314;furniture;-153.1;1.92;313.5;1.31;0.64;1.14;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Torpfosten -155 309;fence;-155.0;2.19;308.7;0.14;2.1;0.14;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Torpfosten -154 305;fence;-154.3;2.21;305.3;0.14;2.1;0.14;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Torpfosten -154 303;fence;-153.6;2.21;303.4;0.14;2.1;0.14;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Papierkorb Bahnhof;furniture;-169.38;1.7;302.3;0.54;0.98;0.53;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Bank Bibliothek;furniture;-170.14;1.65;258.8;0.61;0.89;2.0;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Abfallbehaelter Bibliothek;furniture;-170.05;1.76;261.05;0.46;1.02;0.5;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Rueckgabekasten Bibliothek;furniture;-169.78;1.98;272.57;1.02;1.46;1.02;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Hinweistafel Bibliothek;furniture;-169.98;2.01;270.75;0.81;1.59;0.08;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;4
+Schild Taxistand 260;sign;-165.55;2.38;260.1;0.46;2.95;0.12;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Container Bibliothek;furniture;-174.07;1.89;253.03;3.3;1.23;1.83;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;3
+Fahrradbuegel rot 253;furniture;-171.45;1.6;253.2;0.77;1.03;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Fahrradbuegel rot 254;furniture;-171.45;1.67;254.1;0.77;1.03;0.05;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Fahrradstaender -173 248;furniture;-173.4;1.52;247.9;0.75;0.79;2.67;Видео прогулки 12.2026;да;1
+Schaukasten Bahnhof;furniture;-171.75;1.89;342.95;1.07;2.1;1.44;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;4
+Pflanztrog Bahnhof;furniture;-168.9;1.25;343.3;1.88;0.56;1.19;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Abfalltonne verzinkt;furniture;-176.9;1.24;340.75;0.52;0.88;0.51;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Verkehrsinsel Bahnhof;trees;-163.33;1.11;240.5;6.0;0.57;9.95;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;19
+Markierung Georges-Brassens-Platz;markings;-165.02;1.08;254.15;8.28;0.12;24.91;Lage: TrueDOP20 05/2026, IMG_1256;да;0
+Verkehrszeichen -164 244;sign;-163.49;2.25;244.23;0.52;2.7;0.12;Lage und Aussehen: Videos 12.2026;да;1
+Strassenschild -170 255;sign;-170.0;2.57;255.62;0.06;2.84;2.5;Name und Farbe: Video IMG_1256;да;1
+Strassenschild -152 243;sign;-151.87;2.64;243.5;1.12;2.84;0.25;Name und Farbe: Video IMG_1256;да;1
+Verkehrszeichen -147 246;sign;-146.99;2.46;245.94;0.53;2.65;0.21;Lage und Aussehen: Videos 12.2026;да;1
+Verkehrszeichen -146 244;sign;-146.19;2.49;244.54;0.5;2.65;0.2;Lage und Aussehen: Videos 12.2026;да;1
+Verteilerschrank Bahnstrasse 12;furniture;-149.4;2.04;244.1;1.35;1.42;0.71;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Aushang Bahnstrasse 12;furniture;-153.5;1.85;243.7;1.01;1.15;0.46;"Lage: TrueDOP20; Aussehen: Videos 12.2026";да;1
+Bank 41 427;furniture;40.51;1.77;427.09;1.11;0.92;1.89;Lage und Aussehen: Videos 12.2026;да;1
+Bank 47 410;furniture;46.56;1.84;410.29;1.11;0.92;1.89;Lage und Aussehen: Videos 12.2026;да;1
+Bank 51 396;furniture;51.31;1.79;395.48;1.22;0.92;1.89;Lage und Aussehen: Videos 12.2026;да;1
+Bank 52 393;furniture;52.26;1.81;392.58;1.22;0.92;1.89;Lage und Aussehen: Videos 12.2026;да;1
+Bank 54 387;furniture;54.36;1.79;386.59;1.17;0.92;1.89;Lage und Aussehen: Videos 12.2026;да;1
+Bank 59 375;furniture;59.31;1.83;374.99;1.01;0.92;1.89;Lage und Aussehen: Videos 12.2026;да;1
+Bank 59 372;furniture;59.36;1.81;371.59;1.11;0.92;1.89;Lage und Aussehen: Videos 12.2026;да;1
+Bank 65 360;furniture;65.06;1.82;359.99;1.17;0.92;1.89;Lage und Aussehen: Videos 12.2026;да;1
+Abfallkorb 40 429;furniture;39.75;1.84;428.75;0.56;1.09;0.56;Lage und Aussehen: Videos 12.2026;да;1
+Abfallkorb 59 373;furniture;59.1;1.9;373.3;0.56;1.09;0.56;Lage und Aussehen: Videos 12.2026;да;1
+Abfallkorb 64 362;furniture;64.45;1.88;361.75;0.56;1.09;0.56;Lage und Aussehen: Videos 12.2026;да;1
+Abfallkorb 66 358;furniture;65.65;1.83;358.3;0.59;0.91;0.59;Lage und Aussehen: Videos 12.2026;да;1
+Kuebel Fontanestrasse;furniture;41.85;1.56;436.0;0.66;0.5;0.64;Lage und Aussehen: Videos 12.2026;да;1
+Fahrradstaender 62 368;furniture;62.0;1.99;368.1;1.44;1.2;1.09;Lage und Aussehen: Videos 12.2026;да;1
+Fahrradstaender 63 364;furniture;63.45;1.97;363.8;1.44;1.2;1.09;Lage und Aussehen: Videos 12.2026;да;1
+Fahrradstaender 51 398;furniture;50.75;1.91;397.9;1.45;1.2;1.16;Lage und Aussehen: Videos 12.2026;да;2
+Anlehnbuegel 67 354;furniture;67.35;1.83;353.7;1.48;1.04;0.24;Lage und Aussehen: Videos 12.2026;да;1
+Fahrradstaender niedrig 38 436;furniture;37.6;1.5;435.8;2.12;0.39;2.28;Lage und Aussehen: Videos 12.2026;да;1
+Fahrradstaender niedrig 74 323;furniture;74.3;1.66;322.9;2.04;0.39;4.05;Lage und Aussehen: Videos 12.2026;да;1
+Cafetisch 78 330;furniture;78.3;1.87;329.9;1.97;0.88;1.97;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 80 327;furniture;79.5;1.87;326.6;1.76;0.88;1.76;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 45 424;furniture;45.45;1.8;423.75;1.96;0.88;1.96;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 46 421;furniture;45.95;1.81;421.35;1.74;0.88;1.74;Lage und Aussehen: Videos 12.2026;да;4
+Cafetisch 43 419;furniture;42.65;1.81;418.95;1.98;0.88;1.98;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 43 417;furniture;43.05;1.81;416.6;1.98;0.88;1.98;Lage und Aussehen: Videos 12.2026;да;6
+Sonnenschirm geschlossen 45 422;furniture;45.35;2.73;422.5;0.75;2.76;0.75;Lage und Aussehen: Videos 12.2026;да;1
+Sonnenschirm geschlossen 43 418;furniture;42.55;2.75;417.7;0.75;2.76;0.75;Lage und Aussehen: Videos 12.2026;да;1
+Hecke an den Laeden;trees;50.08;1.33;393.48;0.0;0.0;0.0;Lage und Aussehen: Videos 12.2026;да;1
+Hecken an der Ladenzeile;trees;132.23;2.39;77.54;0.7;0.53;1.82;Lage und Aussehen: Videos 12.2026;да;12
+Terrakottatopf 137 79;furniture;136.76;2.71;79.3;0.78;0.69;0.76;Lage und Aussehen: Videos 12.2026;да;1
+Terrakottatopf 137 74;furniture;137.32;2.74;74.23;0.78;0.69;0.76;Lage und Aussehen: Videos 12.2026;да;1
+Laternen Ladenzeile;lamps;135.3;2.13;49.1;0.0;0.0;0.0;Lage und Aussehen: Videos 12.2026;да;2
+Cafetisch 132 120;furniture;131.87;2.82;119.71;1.95;0.88;1.95;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 134 120;furniture;134.23;2.86;119.84;1.97;0.88;1.97;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 136 120;furniture;136.24;2.87;120.22;1.97;0.88;1.97;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 133 122;furniture;132.84;2.84;122.17;1.95;0.88;1.95;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 135 123;furniture;135.08;2.86;122.78;1.97;0.88;1.97;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 131 125;furniture;131.1;2.82;124.55;1.97;0.88;1.97;Lage und Aussehen: Videos 12.2026;да;5
+Cafetisch 135 125;furniture;135.44;2.87;125.25;1.95;0.88;1.95;Lage und Aussehen: Videos 12.2026;да;5
+Sonnenschirm geschlossen 133 125;furniture;133.35;3.78;124.66;0.75;2.76;0.75;Lage und Aussehen: Videos 12.2026;да;1
+Sonnenschirm geschlossen 132 125;furniture;132.3;3.76;125.02;0.75;2.76;0.75;Lage und Aussehen: Videos 12.2026;да;1
+Sonnenschirm geschlossen 133 104;furniture;133.19;3.7;104.35;0.75;2.76;0.75;Lage und Aussehen: Videos 12.2026;да;1
+Fahrradstaender 128 120;furniture;128.24;2.78;119.71;0.57;0.79;3.82;Видео прогулки 12.2026;да;1
+Parkstaende Am Markt 121 48;markings;121.41;2.05;47.98;3.9;0.08;4.87;Lage: TrueDOP20 05/2026, Lage und Aussehen: Videos 12.2026;да;0
+Parkstaende Am Markt 120 62;markings;122.18;2.13;63.85;11.42;0.17;23.67;Lage: TrueDOP20 05/2026, Lage und Aussehen: Videos 12.2026;да;0
+Parkstaende Am Markt 133 49;markings;133.26;2.1;48.87;3.98;0.06;2.77;Lage: TrueDOP20 05/2026, Lage und Aussehen: Videos 12.2026;да;0
+Parkstaende Am Markt 131 66;markings;131.31;2.2;63.99;6.67;0.16;24.36;Lage: TrueDOP20 05/2026, Lage und Aussehen: Videos 12.2026;да;0
+Parkstaende Am Markt 204 176;markings;203.45;2.75;174.9;2.23;0.03;8.35;Lage: TrueDOP20 05/2026, Lage und Aussehen: Videos 12.2026;да;0
+Parkstaende Am Markt 203 181;markings;202.99;2.77;180.87;2.66;0.03;1.85;Lage: TrueDOP20 05/2026, Lage und Aussehen: Videos 12.2026;да;0
+Parkstaende Am Markt 211 171;markings;212.72;2.67;170.31;15.79;0.16;17.61;Lage: TrueDOP20 05/2026, Lage und Aussehen: Videos 12.2026;да;0
+Parkstaende Am Markt 212 191;markings;211.21;2.67;191.99;13.01;0.22;25.65;Lage: TrueDOP20 05/2026, Lage und Aussehen: Videos 12.2026;да;0
+Parkstaende Am Markt 210 205;markings;210.04;2.75;204.92;0.89;0.01;0.29;Lage: TrueDOP20 05/2026, Lage und Aussehen: Videos 12.2026;да;0
+Einkaufswagen Netto;furniture;60.73;1.84;414.07;7.23;1.04;12.33;Lage und Aussehen: Videos 12.2026;да;4
+Verkehrszeichen 123 336;sign;122.85;2.49;335.58;0.6;2.75;0.11;Lage und Aussehen: Videos 12.2026;да;1
+Verkehrszeichen 129 336;sign;129.09;2.76;335.77;0.59;3.2;0.13;Lage und Aussehen: Videos 12.2026;да;1
+Absperrschranke Baustelle;furniture;404.2;3.23;410.85;3.02;0.95;1.44;Lage und Aussehen: Videos 12.2026;да;1
+Hecke 211 143;trees;211.83;2.71;142.69;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;11
+Hecke 221 177;trees;220.03;2.6;177.3;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;3
+Hecke 211 205;trees;210.81;2.73;205.23;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;2
+Hecke 228 155;trees;227.2;2.63;155.01;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Hecke 203 164;trees;202.45;2.77;163.39;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Hecke 202 171;trees;201.76;2.75;170.52;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Hecke 204 160;trees;203.25;2.76;159.96;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Hecke 204 158;trees;203.3;2.75;158.14;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Tor Kita 224 165;fence;224.7;3.1;163.62;1.23;1.7;3.48;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Tor Kita Nord 215 194;fence;215.9;3.43;192.15;1.23;1.91;2.93;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Zaun Kita;fence;226.68;3.1;157.42;2.91;1.7;9.11;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;5
+Schaukel Kita;furniture;230.65;3.58;160.45;2.83;2.49;5.5;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;7
+Rutschturm Kita;furniture;244.39;4.2;158.27;4.76;3.45;2.4;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;5
+Muelltonne 231 151;furniture;230.55;3.18;151.2;0.88;1.04;0.92;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Muelltonne 231 150;furniture;231.0;3.18;150.45;0.81;1.04;0.88;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Pergola Hotel Nord;furniture;220.35;3.87;148.48;4.0;2.27;1.72;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;2
+Laternen Parkplatz Kita;lamps;210.8;2.71;158.9;0.0;0.0;0.0;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;2
+Poller blau 192 134;furniture;191.7;2.69;134.5;0.15;1.08;0.15;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Poller blau 195 106;furniture;195.2;2.65;105.6;0.15;1.08;0.15;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Poller 206 182;furniture;206.1;3.07;181.9;0.16;1.1;0.16;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Poller 206 184;furniture;205.9;3.07;184.0;0.16;1.1;0.16;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Poller 204 185;furniture;203.5;3.11;184.8;0.16;1.1;0.16;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Verkehrszeichen 205 151;sign;205.19;3.77;150.71;0.45;2.55;0.15;Lage und Aussehen: Videos 12.2026;да;1
+Verkehrszeichen 217 184;sign;217.31;3.57;183.94;0.14;2.36;0.41;Lage und Aussehen: Videos 12.2026;да;1
+Terrassenmauer Hotel;fence;212.35;3.82;132.33;3.79;2.5;18.1;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;5
+Rankgitter Hotel;fence;210.96;3.87;141.86;0.29;2.55;1.17;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;1
+Schaukasten Hotel;furniture;211.79;3.7;142.98;0.68;1.98;0.45;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;0
+Entwaesserungsrinne Am Markt;markings;209.43;2.73;182.21;21.02;0.42;47.65;"Lage: TrueDOP20 05/2026, LGB LoD2; Aussehen: Video 12.2026 (IMG_1259)";да;0
 Baumstaemme 0-10;trees;-600.5;-2.9;-52.87;0.0;0.0;0.0;LGB bDOM 0.2 m;да;4
 Baumstaemme 1-5;trees;-519.5;1.42;-318.96;0.0;0.0;0.0;LGB bDOM 0.2 m;да;3
 Baumstaemme 1-10;trees;-525.31;-2.33;-51.82;0.0;0.0;0.0;LGB bDOM 0.2 m;да;8
@@ -1986,7 +2401,6 @@ Baumstaemme 8-12;trees;-159.9;2.43;49.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;6
 Baumstaemme 8-13;trees;-160.9;1.78;100.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;13
 Baumstaemme 8-14;trees;-164.1;1.45;151.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;12
 Baumstaemme 8-15;trees;-164.3;1.98;176.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;3
-Baumstaemme 8-16;trees;-153.6;1.21;246.4;0.0;0.0;0.0;LGB bDOM 0.2 m;да;2
 Baumstaemme 8-18;trees;-158.9;1.14;353.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;1
 Baumstaemme 8-19;trees;-159.9;1.2;404.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;7
 Baumstaemme 8-20;trees;-159.7;1.47;459.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;4
@@ -2005,10 +2419,10 @@ Baumstaemme 9-10;trees;-119.1;0.03;-76.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;10
 Baumstaemme 9-11;trees;-138.1;1.68;-5.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;9
 Baumstaemme 9-12;trees;-104.3;1.94;42.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;31
 Baumstaemme 9-13;trees;-103.1;1.2;102.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;28
-Baumstaemme 9-14;trees;-111.5;0.23;134.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;33
-Baumstaemme 9-15;trees;-150.5;2.26;192.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
-Baumstaemme 9-16;trees;-110.9;1.35;251.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;13
-Baumstaemme 9-17;trees;-105.1;1.43;299.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;8
+Baumstaemme 9-14;trees;-111.5;0.23;134.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;32
+Baumstaemme 9-15;trees;-150.5;2.27;192.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;15
+Baumstaemme 9-16;trees;-110.9;1.35;251.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;14
+Baumstaemme 9-17;trees;-105.1;1.43;299.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;15
 Baumstaemme 9-18;trees;-134.3;2.13;353.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;25
 Baumstaemme 9-19;trees;-125.3;2.24;403.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
 Baumstaemme 9-20;trees;-121.3;2.3;453.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;31
@@ -2027,7 +2441,7 @@ Baumstaemme 10-9;trees;-73.3;0.52;-105.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;47
 Baumstaemme 10-10;trees;-61.9;-2.92;-51.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;28
 Baumstaemme 10-11;trees;-94.3;1.06;-1.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;22
 Baumstaemme 10-12;trees;-52.3;0.4;49.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;38
-Baumstaemme 10-13;trees;-87.7;0.61;100.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;19
+Baumstaemme 10-13;trees;-87.7;0.61;100.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;15
 Baumstaemme 10-14;trees;-53.3;0.58;130.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;37
 Baumstaemme 10-15;trees;-93.5;-2.6;202.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;21
 Baumstaemme 10-16;trees;-94.3;1.26;255.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;32
@@ -2054,7 +2468,7 @@ Baumstaemme 11-13;trees;-33.7;1.27;98.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;47
 Baumstaemme 11-14;trees;-2.7;1.57;152.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;23
 Baumstaemme 11-15;trees;-32.5;-3.69;203.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;19
 Baumstaemme 11-16;trees;-11.9;-4.2;243.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;26
-Baumstaemme 11-17;trees;-28.3;-0.7;264.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;11
+Baumstaemme 11-17;trees;-28.3;-0.7;264.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;8
 Baumstaemme 11-18;trees;-18.3;0.92;355.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;15
 Baumstaemme 11-19;trees;-41.9;2.1;406.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;12
 Baumstaemme 11-20;trees;-0.15;1.42;451.35;0.0;0.0;0.0;LGB bDOM 0.2 m;да;22
@@ -2072,13 +2486,13 @@ Baumstaemme 12-10;trees;1.7;2.23;-53.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;25
 Baumstaemme 12-11;trees;46.5;1.79;-12.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;16
 Baumstaemme 12-12;trees;41.9;1.76;50.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
 Baumstaemme 12-13;trees;27.5;1.75;95.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;27
-Baumstaemme 12-14;trees;46.9;2.46;152.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;38
+Baumstaemme 12-14;trees;46.9;2.46;152.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;31
 Baumstaemme 12-15;trees;31.65;2.64;192.45;0.0;0.0;0.0;LGB bDOM 0.2 m;да;23
 Baumstaemme 12-16;trees;31.7;-0.62;244.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
-Baumstaemme 12-17;trees;24.15;0.97;295.65;0.0;0.0;0.0;LGB bDOM 0.2 m;да;14
+Baumstaemme 12-17;trees;24.75;0.96;295.95;0.0;0.0;0.0;LGB bDOM 0.2 m;да;15
 Baumstaemme 12-18;trees;14.9;0.69;330.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;6
 Baumstaemme 12-19;trees;26.25;1.29;406.95;0.0;0.0;0.0;LGB bDOM 0.2 m;да;15
-Baumstaemme 12-20;trees;4.95;1.39;436.35;0.0;0.0;0.0;LGB bDOM 0.2 m;да;5
+Baumstaemme 12-20;trees;4.95;1.39;436.35;0.0;0.0;0.0;LGB bDOM 0.2 m;да;4
 Baumstaemme 12-21;trees;38.9;-1.85;510.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
 Baumstaemme 13-2;trees;92.3;-2.18;-462.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;12
 Baumstaemme 13-3;trees;60.5;-1.97;-412.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;43
@@ -2091,13 +2505,13 @@ Baumstaemme 13-9;trees;99.3;1.75;-102.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;40
 Baumstaemme 13-10;trees;97.7;1.61;-58.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;19
 Baumstaemme 13-11;trees;86.1;1.8;-5.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;15
 Baumstaemme 13-12;trees;97.3;1.75;47.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;34
-Baumstaemme 13-13;trees;87.3;1.85;99.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;28
+Baumstaemme 13-13;trees;87.3;1.85;99.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;24
 Baumstaemme 13-14;trees;71.7;2.4;152.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;21
 Baumstaemme 13-15;trees;100.3;3.27;202.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;13
 Baumstaemme 13-16;trees;82.05;2.61;250.95;0.0;0.0;0.0;LGB bDOM 0.2 m;да;25
 Baumstaemme 13-17;trees;98.9;3.31;267.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;4
 Baumstaemme 13-18;trees;53.3;1.23;347.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;7
-Baumstaemme 13-19;trees;52.3;1.31;389.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;5
+Baumstaemme 13-19;trees;52.95;1.32;389.55;0.0;0.0;0.0;LGB bDOM 0.2 m;да;5
 Baumstaemme 13-20;trees;60.5;1.02;445.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
 Baumstaemme 13-21;trees;84.3;-2.36;506.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;12
 Baumstaemme 14-0;trees;105.7;1.41;-598.93;0.0;0.0;0.0;LGB bDOM 0.2 m;да;5
@@ -2112,13 +2526,13 @@ Baumstaemme 14-8;trees;134.9;2.15;-156.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;28
 Baumstaemme 14-9;trees;109.5;1.77;-104.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;31
 Baumstaemme 14-10;trees;103.9;1.56;-62.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;16
 Baumstaemme 14-11;trees;131.9;1.78;-3.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
-Baumstaemme 14-12;trees;103.65;2.02;44.85;0.0;0.0;0.0;LGB bDOM 0.2 m;да;19
+Baumstaemme 14-12;trees;103.65;2.02;44.85;0.0;0.0;0.0;LGB bDOM 0.2 m;да;18
 Baumstaemme 14-13;trees;129.5;2.22;100.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;8
-Baumstaemme 14-14;trees;125.9;2.31;121.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;3
+Baumstaemme 14-14;trees;124.35;2.29;120.15;0.0;0.0;0.0;LGB bDOM 0.2 m;да;1
 Baumstaemme 14-15;trees;128.5;3.46;196.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;14
 Baumstaemme 14-16;trees;112.7;3.23;252.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;39
 Baumstaemme 14-17;trees;151.5;2.24;306.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
-Baumstaemme 14-18;trees;140.9;1.04;350.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;19
+Baumstaemme 14-18;trees;140.9;1.04;350.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;18
 Baumstaemme 14-19;trees;124.7;0.08;406.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;10
 Baumstaemme 14-20;trees;148.5;0.54;453.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;14
 Baumstaemme 14-21;trees;109.1;1.0;508.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;15
@@ -2136,11 +2550,11 @@ Baumstaemme 15-10;trees;204.5;1.57;-66.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;2
 Baumstaemme 15-11;trees;169.5;1.81;-8.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;9
 Baumstaemme 15-12;trees;168.7;1.89;43.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;25
 Baumstaemme 15-13;trees;193.5;2.45;71.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;1
-Baumstaemme 15-14;trees;181.3;2.3;131.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;5
+Baumstaemme 15-14;trees;181.3;2.3;131.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;8
 Baumstaemme 15-15;trees;191.7;2.84;177.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
 Baumstaemme 15-16;trees;156.3;3.37;253.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;29
 Baumstaemme 15-17;trees;197.1;2.3;302.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;31
-Baumstaemme 15-18;trees;180.7;1.53;343.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;21
+Baumstaemme 15-18;trees;180.7;1.53;343.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
 Baumstaemme 15-19;trees;178.3;0.41;405.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;24
 Baumstaemme 15-20;trees;176.7;0.68;451.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;11
 Baumstaemme 15-21;trees;187.5;1.37;509.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;18
@@ -2155,10 +2569,10 @@ Baumstaemme 16-11;trees;217.7;1.32;-4.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;24
 Baumstaemme 16-12;trees;245.3;2.26;49.3;0.0;0.0;0.0;LGB bDOM 0.2 m;да;22
 Baumstaemme 16-13;trees;221.3;2.45;79.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;5
 Baumstaemme 16-14;trees;243.7;2.55;141.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;7
-Baumstaemme 16-15;trees;216.1;2.64;204.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;7
+Baumstaemme 16-15;trees;216.1;2.64;204.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;4
 Baumstaemme 16-16;trees;204.9;3.06;254.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;22
 Baumstaemme 16-17;trees;206.1;2.12;306.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;35
-Baumstaemme 16-18;trees;245.1;2.32;339.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;12
+Baumstaemme 16-18;trees;245.1;2.32;339.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;10
 Baumstaemme 16-19;trees;208.5;1.06;406.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;10
 Baumstaemme 16-20;trees;222.5;0.91;455.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;13
 Baumstaemme 16-21;trees;222.3;1.39;507.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;11
@@ -2193,7 +2607,7 @@ Baumstaemme 18-12;trees;344.9;1.31;49.9;0.0;0.0;0.0;LGB bDOM 0.2 m;да;31
 Baumstaemme 18-13;trees;311.1;2.56;95.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;23
 Baumstaemme 18-17;trees;348.3;2.61;304.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;7
 Baumstaemme 18-18;trees;351.1;3.32;354.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;13
-Baumstaemme 18-19;trees;349.1;2.54;402.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;25
+Baumstaemme 18-19;trees;349.1;2.54;402.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;22
 Baumstaemme 18-20;trees;350.7;1.71;456.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;4
 Baumstaemme 18-21;trees;335.5;1.56;510.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;3
 Baumstaemme 18-22;trees;345.28;1.54;521.84;0.0;0.0;0.0;LGB bDOM 0.2 m;да;3
@@ -2213,7 +2627,7 @@ Baumstaemme 19-14;trees;388.1;2.03;150.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;5
 Baumstaemme 19-15;trees;370.7;2.13;202.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;2
 Baumstaemme 19-16;trees;384.9;2.36;243.7;0.0;0.0;0.0;LGB bDOM 0.2 m;да;3
 Baumstaemme 19-18;trees;401.1;3.28;357.5;0.0;0.0;0.0;LGB bDOM 0.2 m;да;21
-Baumstaemme 19-19;trees;373.5;2.69;409.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;21
+Baumstaemme 19-19;trees;373.5;2.69;409.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;17
 Baumstaemme 19-20;trees;383.3;2.56;422.1;0.0;0.0;0.0;LGB bDOM 0.2 m;да;2
 Baumstaemme 19-21;trees;366.45;1.76;484.05;0.0;0.0;0.0;LGB bDOM 0.2 m;да;3
 Baumstaemme 20-2;trees;409.24;-1.79;-503.68;0.0;0.0;0.0;LGB bDOM 0.2 m;да;3
@@ -2309,11 +2723,8 @@ Zaun 173 3;fence;170.87;2.27;12.39;5.31;1.53;19.63;"Lage: ALKIS; Bauart angenomm
 Zaun 431 -70;fence;422.92;4.43;-72.23;17.0;1.33;4.07;"Lage: ALKIS; Bauart angenommen";требует проверки;7
 Zaun 184 -27;fence;185.33;1.96;-32.91;1.81;1.24;10.95;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun 201 -20;fence;193.74;1.82;-22.04;14.22;1.35;4.02;"Lage: ALKIS; Bauart angenommen";требует проверки;6
-Zaun 152 317;fence;147.17;2.41;315.51;10.16;1.41;3.17;"Lage: ALKIS; Bauart angenommen";требует проверки;4
-Zaun 77 460;fence;79.64;1.55;455.03;6.25;1.76;10.48;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun 95 479;fence;87.32;1.54;474.27;14.45;1.74;9.57;"Lage: ALKIS; Bauart angenommen";требует проверки;7
 Zaun 247 321;fence;236.0;2.58;330.04;22.71;1.52;18.3;"Lage: ALKIS; Bauart angenommen";требует проверки;12
-Zaun 225 339;fence;216.43;2.49;336.52;17.08;1.37;5.23;"Lage: ALKIS; Bauart angenommen";требует проверки;7
 Zaun 406 37;fence;398.91;3.12;34.53;15.18;1.74;4.24;"Lage: ALKIS; Bauart angenommen";требует проверки;7
 Zaun 307 -99;fence;302.37;2.38;-100.12;9.8;1.3;2.41;"Lage: ALKIS; Bauart angenommen";требует проверки;4
 Zaun 165 -244;fence;166.38;2.33;-252.46;2.72;1.36;15.98;"Lage: ALKIS; Bauart angenommen";требует проверки;7
@@ -2330,10 +2741,7 @@ Zaun 460 -222;fence;444.49;3.71;-225.83;31.45;1.54;7.27;"Lage: ALKIS; Bauart ang
 Zaun 121 464;fence;124.57;1.12;458.56;8.04;1.44;10.69;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun 139 443;fence;142.91;1.1;446.7;7.88;1.41;8.06;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun 465 -339;fence;472.32;-0.64;-337.14;14.14;1.36;3.4;"Lage: ALKIS; Bauart angenommen";требует проверки;6
-Zaun 222 354;fence;229.21;2.48;356.0;13.6;1.4;4.15;"Lage: ALKIS; Bauart angenommen";требует проверки;6
-Zaun 191 344;fence;195.05;2.21;345.71;8.72;1.2;2.67;"Lage: ALKIS; Bauart angenommen";требует проверки;4
 Zaun 172 351;fence;173.5;1.91;346.02;3.95;1.4;10.87;"Lage: ALKIS; Bauart angenommen";требует проверки;5
-Zaun 175 340;fence;183.1;2.16;342.12;15.37;1.28;4.69;"Lage: ALKIS; Bauart angenommen";требует проверки;7
 Zaun 213 419;fence;210.53;1.56;424.55;5.0;1.4;10.35;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun 208 430;fence;205.04;1.48;435.51;6.17;1.46;11.83;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun 152 333;fence;159.58;2.24;335.03;14.58;1.47;4.44;"Lage: ALKIS; Bauart angenommen";требует проверки;6
@@ -2351,8 +2759,6 @@ Zaun 342 51;fence;343.72;1.84;45.64;3.27;1.4;11.73;"Lage: ALKIS; Bauart angenomm
 Zaun 347 31;fence;359.45;2.07;34.59;24.22;1.69;6.73;"Lage: ALKIS; Bauart angenommen";требует проверки;10
 Zaun 197 451;fence;193.71;1.36;456.1;5.77;1.27;9.84;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun 191 461;fence;187.59;1.37;466.04;6.63;1.27;10.22;"Lage: ALKIS; Bauart angenommen";требует проверки;5
-Zaun 160 321;fence;156.12;2.36;319.76;8.72;1.39;2.58;"Lage: ALKIS; Bauart angenommen";требует проверки;4
-Zaun 297 260;fence;299.66;2.78;263.83;5.93;1.38;7.34;"Lage: ALKIS; Bauart angenommen";требует проверки;4
 Zaun 299 279;fence;293.56;2.62;283.7;11.29;1.44;9.11;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun 93 210;fence;94.97;3.56;197.47;4.33;1.78;24.81;"Lage: ALKIS; Bauart angenommen";требует проверки;10
 Zaun 97 185;fence;104.04;3.62;187.34;14.63;1.74;4.1;"Lage: ALKIS; Bauart angenommen";требует проверки;6
@@ -2369,11 +2775,7 @@ Zaun 425 -56;fence;429.57;4.29;-54.73;8.83;1.44;2.13;"Lage: ALKIS; Bauart angeno
 Zaun 496 -347;fence;485.74;-0.54;-349.94;21.35;1.36;5.11;"Lage: ALKIS; Bauart angenommen";требует проверки;9
 Zaun -473 22;fence;-470.54;-1.23;31.44;5.81;1.6;18.21;"Lage: ALKIS; Bauart angenommen";требует проверки;8
 Zaun -427 120;fence;-428.93;-2.13;115.09;3.36;1.46;10.57;"Lage: ALKIS; Bauart angenommen";требует проверки;5
-Zaun 88 117;fence;87.37;2.41;122.49;1.84;1.2;11.96;"Lage: ALKIS; Bauart angenommen";требует проверки;5
-Zaun 86 130;fence;70.89;2.34;126.63;29.38;1.43;6.73;"Lage: ALKIS; Bauart angenommen";требует проверки;13
-Zaun 25 116;fence;20.22;2.01;115.12;9.3;1.22;2.16;"Lage: ALKIS; Bauart angenommen";требует проверки;4
 Zaun -52 127;fence;-50.18;1.33;121.06;2.98;1.29;11.85;"Lage: ALKIS; Bauart angenommen";требует проверки;5
-Zaun -47 108;fence;-39.87;1.34;109.74;14.88;1.38;3.44;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun -363 352;fence;-350.32;-1.99;347.77;25.4;3.81;8.28;"Lage: ALKIS; Bauart angenommen";требует проверки;11
 Zaun -155 380;fence;-151.56;3.1;376.67;7.88;1.52;5.84;"Lage: ALKIS; Bauart angenommen";требует проверки;4
 Zaun -148 374;fence;-134.1;3.02;377.88;27.68;1.55;8.17;"Lage: ALKIS; Bauart angenommen";требует проверки;12
@@ -2517,14 +2919,12 @@ Zaun 162 -225;fence;162.49;2.48;-229.03;1.54;1.35;9.06;"Lage: ALKIS; Bauart ange
 Zaun 494 -153;fence;495.23;3.71;-163.28;3.5;1.36;21.13;"Lage: ALKIS; Bauart angenommen";требует проверки;9
 Zaun 182 -133;fence;183.62;2.73;-139.93;2.44;1.42;13.88;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun 127 347;fence;130.8;1.98;337.39;6.99;1.62;18.43;"Lage: ALKIS; Bauart angenommen";требует проверки;8
-Zaun 134 327;fence;143.31;2.2;330.15;18.13;1.3;5.52;"Lage: ALKIS; Bauart angenommen";требует проверки;8
 Zaun 157 461;fence;159.98;1.25;464.07;6.53;1.39;6.49;"Lage: ALKIS; Bauart angenommen";требует проверки;4
 Zaun 488 416;fence;482.53;3.53;414.52;11.69;1.36;3.44;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun 459 408;fence;453.95;3.58;406.22;10.72;1.36;3.16;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun 80 261;fence;81.97;3.04;253.93;4.39;1.98;15.21;"Lage: ALKIS; Bauart angenommen";требует проверки;7
 Zaun 410 49;fence;414.58;3.45;49.8;9.1;1.22;2.55;"Lage: ALKIS; Bauart angenommen";требует проверки;4
 Zaun 420 51;fence;424.62;3.51;52.55;9.1;1.15;2.55;"Lage: ALKIS; Bauart angenommen";требует проверки;4
-Zaun 276 242;fence;282.44;2.79;246.48;12.79;1.38;8.72;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun 188 -52;fence;189.21;2.14;-57.16;1.65;1.25;9.96;"Lage: ALKIS; Bauart angenommen";требует проверки;4
 Zaun 178 1;fence;179.47;2.24;-5.98;3.7;1.56;13.66;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun -437 88;fence;-440.47;-1.55;78.34;6.06;1.85;19.16;"Lage: ALKIS; Bauart angenommen";требует проверки;8
@@ -2540,7 +2940,6 @@ Zaun -497 -53;fence;-495.16;-0.83;-46.82;3.98;1.4;12.5;"Lage: ALKIS; Bauart ange
 Zaun -485 -14;fence;-481.95;-0.95;-4.84;5.77;1.45;18.22;"Lage: ALKIS; Bauart angenommen";требует проверки;8
 Zaun -439 131;fence;-437.19;-3.65;137.42;4.08;1.44;12.8;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun -490 -32;fence;-487.63;-1.08;-22.91;5.78;1.26;18.16;"Lage: ALKIS; Bauart angenommen";требует проверки;8
-Zaun -90 90;fence;-97.17;1.92;88.24;14.01;1.8;3.26;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun -64 143;fence;-65.34;0.44;149.07;3.08;1.46;12.29;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun -385 319;fence;-387.35;-1.82;311.21;4.97;2.11;15.34;"Lage: ALKIS; Bauart angenommen";требует проверки;7
 Zaun -345 331;fence;-350.03;-0.71;332.43;9.69;3.17;3.24;"Lage: ALKIS; Bauart angenommen";требует проверки;4
@@ -2568,25 +2967,15 @@ Zaun -42 405;fence;-33.95;2.56;407.11;15.5;1.56;4.72;"Lage: ALKIS; Bauart angeno
 Zaun -60 399;fence;-51.03;2.72;402.07;18.86;1.47;5.7;"Lage: ALKIS; Bauart angenommen";требует проверки;8
 Zaun -77 394;fence;-71.63;2.76;395.92;10.78;1.27;3.26;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun -8 184;fence;-12.91;1.85;182.85;9.38;1.64;2.22;"Lage: ALKIS; Bauart angenommen";требует проверки;4
-Zaun 92 91;fence;90.99;2.4;98.21;2.26;1.14;14.91;"Lage: ALKIS; Bauart angenommen";требует проверки;6
-Zaun 42 120;fence;34.75;2.18;118.42;13.74;1.37;3.17;"Lage: ALKIS; Bauart angenommen";требует проверки;6
-Zaun -27 113;fence;-19.79;1.51;114.3;13.89;1.28;3.2;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun -25 180;fence;-30.7;1.2;178.75;11.15;1.55;2.62;"Lage: ALKIS; Bauart angenommen";требует проверки;5
-Zaun 8 112;fence;4.03;1.89;111.44;8.85;1.45;2.06;"Lage: ALKIS; Bauart angenommen";требует проверки;4
 Zaun -61 166;fence;-57.84;0.59;152.24;6.65;1.75;27.1;"Lage: ALKIS; Bauart angenommen";требует проверки;12
 Zaun -46 175;fence;-53.03;0.49;173.6;13.74;1.54;3.22;"Lage: ALKIS; Bauart angenommen";требует проверки;6
-Zaun -72 103;fence;-65.54;1.06;103.91;12.02;1.36;2.78;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun -57 113;fence;-59.44;0.8;125.05;5.84;1.72;23.65;"Lage: ALKIS; Bauart angenommen";требует проверки;10
-Zaun -104 95;fence;-97.68;1.68;96.61;13.31;1.96;3.07;"Lage: ALKIS; Bauart angenommen";требует проверки;6
 Zaun -126 365;fence;-132.45;2.57;362.98;12.04;1.57;3.51;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun -107 370;fence;-112.78;2.65;368.62;11.66;1.22;3.39;"Lage: ALKIS; Bauart angenommen";требует проверки;5
 Zaun -67 382;fence;-76.89;2.64;378.93;19.33;1.41;5.63;"Lage: ALKIS; Bauart angenommen";требует проверки;8
-Zaun -147 112;fence;-146.21;2.91;100.08;1.66;1.45;23.0;"Lage: ALKIS; Bauart angenommen";требует проверки;10
-Zaun -143 86;fence;-131.11;2.61;89.02;23.5;1.82;5.39;"Lage: ALKIS; Bauart angenommen";требует проверки;10
 Zaun 79 169;fence;75.79;3.26;186.11;6.67;1.25;33.58;"Lage: ALKIS; Bauart angenommen";требует проверки;14
-Zaun 67 134;fence;76.29;2.43;136.11;18.1;1.35;4.16;"Lage: ALKIS; Bauart angenommen";требует проверки;8
 Zaun 83 147;fence;81.8;2.94;155.68;3.4;1.41;17.03;"Lage: ALKIS; Bauart angenommen";требует проверки;7
-Zaun 46 129;fence;55.07;2.18;131.29;18.46;1.22;4.25;"Lage: ALKIS; Bauart angenommen";требует проверки;8
 Zaun -358 19;fence;-368.49;2.75;22.7;20.28;1.27;6.72;"Lage: ALKIS; Bauart angenommen";требует проверки;9
 Zaun -327 340;fence;-318.79;0.55;337.51;16.51;1.92;5.44;"Lage: ALKIS; Bauart angenommen";требует проверки;7
 Zaun -311 336;fence;-304.43;1.2;355.52;12.46;1.86;39.9;"Lage: ALKIS; Bauart angenommen";требует проверки;17

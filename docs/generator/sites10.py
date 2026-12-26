@@ -53,38 +53,52 @@ def bahn11(W):
                 for y in(1.75,5.05):
                     if all(f['blk'][k]<pad+y-1. for k in np.flatnonzero(np.abs(f['ts']-f['u0']-u)<.8)):F.win(W,u,y,.95,1.7,3);surround(W,F,u,y,.95,1.7)
 def clinker12(W):
-    i=idx(-141.1,234.9);b=B[i];cl=(204,166,106);faces,R,pad=building(W,i,b,dict(name='Bahnstrasse 12',ok=True,kind='house',wall=(cl,CLINKER),trim=(62,46,38),plinth=(150,112,74),plm=CLINKER,over=.75,roof=TILE),('windows',));dk=(166,112,64);G=[]
+    """yellow brick house opposite the library: northern gable with one polygonal bay, measured with two solved cameras (IMG_1256 0:10 and 0:14); s runs from the eastern corner of the gable"""
+    from kita11 import bar
+    i=idx(-141.1,234.9);b=B[i];cl=(204,154,92);faces,R,pad=building(W,i,b,dict(name='Bahnstrasse 12',ok=True,kind='house',wall=(cl,CLINKER),trim=(62,46,38),plinth=(150,112,74),plm=CLINKER,over=.75,roof=TILE),('windows',));dk=(158,104,58);N=[f for f in faces if f['base'] and f['n'][2]>.75 and f['L']>2.5];gable=None
     for f in faces:
         if f['L']<2.5 or not f['base']:continue
-        F=Fa(f,pad);H=F.H
-        for y in(3.05,3.32,6.0,6.27):
+        F=Fa(f,pad);H=F.H;north=f['n'][2]>.75 and f['hi']-f['wt']>2
+        for y in(3.74,3.98,6.55,6.80):
             if y<H-.2:F.slab(W,0,F.L,y,y+.085,dk,CLINKER,.02)
-        if f['n'][2]>.75 and f['hi']-f['wt']>2:      # north gable with the polygonal bay
-            L=F.L;u=L*.40;W1,D1=2.0,1.15;top=8.1;P=[F.P(u-W1,0,0),F.P(u-W1*.55,0,D1),F.P(u+W1*.55,0,D1),F.P(u+W1,0,0)]
-            for a,c in zip(P,P[1:]):
-                n=nrm(np.cross((c-a),Y));n=n if n@F.n>0 else -n;q=[a-Y*.35,c-Y*.35,c+Y*top,a+Y*top];wallpoly(W,q,n,cl,CLINKER);m=(a+c)/2;w=np.linalg.norm(c-a)
-                for y in(3.05,3.32,5.75,6.0):W.box(m+n*.01+Y*y,math.atan2(-np.cross(n,Y)[2],np.cross(n,Y)[0]),(w,.085,.05),dk,CLINKER,1)
-                for e in(a,c):W.box(e+n*.02+Y*2.9,math.atan2(-np.cross(n,Y)[2],np.cross(n,Y)[0]),(.16,6.4,.07),(128,60,44),BRICK,0)
-                opening(W,m+Y*1.55,n,w*.78,1.75,8 if w>2 else 1);opening(W,m+Y*4.65,n,w*.78,1.35,0 if w>2 else 1);opening(W,m+Y*7.15,n,w*.92,1.45,25 if w>2 else 1)
-            c=[p+Y*top for p in P];e=[F.P(u-W1-.3,top,0),F.P(u-W1*.62,top,D1+.38),F.P(u+W1*.62,top,D1+.38),F.P(u+W1+.3,top,0)];r=[F.P(u-W1*.8,top+.75,.02),F.P(u+W1*.8,top+.75,.02)]
-            for a,d,h in((e[1],e[2],r),(e[0],e[1],[r[0],r[0]]),(e[2],e[3],[r[1],r[1]])):
-                q=[a,d,h[1],h[0]] if h[0] is not h[1] else [a,d,h[0]];n=nrm(np.cross(q[1]-q[0],q[2]-q[0]));n=n if n[1]>0 else -n;W.poly(outward(q,n),[(0,0)]*len(q),(70,58,50),FLAT,0,n);t=nrm(d-a);W.box((a+d)/2-Y*.10,math.atan2(-t[2],t[0]),(np.linalg.norm(d-a),.22,.08),(62,46,38),MATT,0)
-            W.poly(outward(e,-Y),[(0,0)]*4,(110,84,62),PLANK,0,-Y);ring=[tuple(p[[0,2]]) for p in P];W.wall(ring,pad-.5,pad+top)
-            for k in(.075,.165):F.win(W,L*k,1.55,.95,1.55,8);F.win(W,L*k,4.65,.95,1.35,1)
-            for k in(.63,.80):F.win(W,L*k,1.55,1.45,1.6,3);F.win(W,L*k,4.65,1.10,1.40,1)
-            F.win(W,L*.60,7.1,.9,1.2,1);F.win(W,L*.21,7.0,.6,1.0,1);F.win(W,L*.44,10.1,.75,.75,26,False)
-        elif abs(f['n'][0])>.75:
+        if north:
+            if gable is None or f['pt'](f['u0'])[0]>gable['pt'](gable['u0'])[0]:gable=f
+        elif f['n'][0]<-.75:                                                      # side towards the railway: a row of seven narrow windows; the ground floor stands behind spruces
             m=max(2,int(F.L/3.05))
-            for j in range(m):
-                u=F.L*(j+.5)/m
-                if all(f['blk'][k]<pad+3 for k in np.flatnonzero(np.abs(f['ts']-f['u0']-u)<.9)):F.win(W,u,1.55,1.5,1.55,7)
-                if all(f['blk'][k]<pad+5.5 for k in np.flatnonzero(np.abs(f['ts']-f['u0']-u)<.9)):F.win(W,u,4.65,1.02,1.40,1);F.slab(W,u-.60,u+.60,5.38,5.62,dk,CLINKER,.02)
+            for j in range(m):F.win(W,F.L*(j+.5)/m,1.55,1.5,1.55,7)
+            for u in(1.73,3.73,5.68,7.90,9.73,11.33,12.93):
+                if u<F.L-.6:F.win(W,u,5.20,.95,1.32,1);F.slab(W,u-.56,u+.56,5.88,6.08,dk,CLINKER,.02)
         else:
-            m=max(1,int(F.L/3.4))
+            m=max(1,int(F.L/(3.05 if abs(f['n'][0])>.75 else 3.4)))
             for j in range(m):
                 u=F.L*(j+.5)/m
-                for y in(1.55,4.65):
-                    if y<H-1 and all(f['blk'][k]<pad+y-1 for k in np.flatnonzero(np.abs(f['ts']-f['u0']-u)<.9)):F.win(W,u,y,1.05,1.40,1)
+                for y in(1.55,5.20):
+                    if y<H-1 and all(f['blk'][k]<pad+y-1 for k in np.flatnonzero(np.abs(f['ts']-f['u0']-u)<.9)):F.win(W,u,y,1.05,1.36,1)
+    if gable is None:return
+    F=Fa(gable,pad);F.L=sum(f['L'] for f in N);o=.33;D=1.0;top=9.58;w=lambda a,c,y0,y1,cell:F.win(W,(a+c)/2-o,(y0+y1)/2,c-a,y1-y0,cell)
+    for a,c in((1.39,2.33),(3.22,4.21),(11.75,12.65),(13.63,14.61)):w(a,c,4.50,5.86,1);F.slab(W,a-o-.08,c-o+.08,5.88,6.08,dk,CLINKER,.02)
+    for a,c,y0,k in((1.15,2.31,.70,32),(3.13,4.34,.70,32),(11.6,12.65,.92,0),(13.5,14.75,.92,0)):w(a,c,y0,2.24,k);F.slab(W,a-o-.08,c-o+.08,2.26,2.46,dk,CLINKER,.02)
+    w(3.92,4.50,7.95,9.12,1);w(11.1,11.95,7.92,9.06,1);P=[F.P(4.6-o,0,0),F.P(5.6-o,0,D),F.P(9.3-o,0,D),F.P(10.4-o,0,0)]
+    for j,(a,c) in enumerate(zip(P,P[1:])):
+        n=nrm(np.cross((c-a),Y));n=n if n@F.n>0 else -n;wallpoly(W,[a-Y*.35,c-Y*.35,c+Y*top,a+Y*top],n,cl,CLINKER);m=(a+c)/2;l=float(np.linalg.norm(c-a));an=math.atan2(-np.cross(n,Y)[2],np.cross(n,Y)[0]);t=(c-a)/l
+        for y in(3.74,3.98,6.55,6.80,7.62):W.box(m+n*.01+Y*y,an,(l,.085,.05),dk,CLINKER,1)
+        for e,s_ in((a,1),(c,-1)):                                               # toothed corners of darker brick
+            for k in range(13):W.box(e+t*s_*(.10 if k%2 else .16)+n*.012+Y*(.35+k*.56),an,(.20 if k%2 else .32,.26,.03),(172,116,66),CLINKER,1)
+        if j==1:
+            opening(W,m+Y*1.16,n,2.1,2.28,11);opening(W,m+Y*5.20,n,2.12,1.40,0);sill(W,m+Y*5.20,n,2.12,1.40);W.box(m+n*.03+Y*2.42,an,(2.3,.22,.08),(150,120,84),SEMI,0)
+            for q in range(4):opening(W,m+t*(q-1.5)*.90+Y*8.72,n,.84,1.50,30)
+            for q in range(5):W.box(m+t*(q-2)*.90+n*.02+Y*8.72,an,(.08,1.56,.07),(240,240,236),SEMI,1)
+        else:
+            opening(W,m+Y*(1.42 if j==2 else 1.5),n,.74,1.70 if j==2 else 1.5,32 if j==2 else 1);opening(W,m+Y*5.20,n,.62,1.40,1);opening(W,m+Y*8.72,n,l*.62,1.50,30)
+            for q in(-1,1):W.box(m+t*q*l*.33+n*.02+Y*8.72,an,(.08,1.56,.07),(240,240,236),SEMI,1)
+        for y in(7.93,9.52):W.box(m+n*.02+Y*y,an,(l,.09,.08),(240,240,236),SEMI,1)
+    e=[F.P(4.2-o,top+.02,0),F.P(5.35-o,top+.02,D+.42),F.P(9.55-o,top+.02,D+.42),F.P(10.8-o,top+.02,0)];r=[F.P(5.4-o,top+.62,.02),F.P(9.6-o,top+.62,.02)]
+    for q in([e[1],e[2],r[1],r[0]],[e[0],e[1],r[0]],[e[2],e[3],r[1]]):n=nrm(np.cross(q[1]-q[0],q[2]-q[0]));n=n if n[1]>0 else -n;W.poly(outward(q,n),[(0,0)]*len(q),(64,50,44),FELT,0,n)
+    for a,c in zip(e,e[1:]):bar(W,a-Y*.10,c-Y*.10,.07,.24,(58,42,36),PLANK)
+    W.poly(outward(e,-Y),[(0,0)]*4,(104,80,60),PLANK,0,-Y);W.wall([p[[0,2]] for p in P],pad-.5,pad+top)
+    p=F.P(8.15-o,10.88,.02);W.tube(p,p+F.n*.26,.19,.19,(244,244,240),SEMI,12,0,True)
+    for s_ in(.75,3.4,6.05,9.6,12.5,15.2):                                       # timber consoles below the verge
+        y=7.52+4.6/7.92*min(s_,15.85-s_)-.30;u=s_-o;q=lambda h,d:F.P(u,y+h,d);W.box(F.P(u,y-.42,.06),F.a,(.12,.84,.12),(62,46,38),PLANK,0);bar(W,q(-.06,0.),q(-.06,.72),.12,.13,(62,46,38));bar(W,q(-.72,.10),q(-.14,.58),.10,.11,(62,46,38))
 def senior(W):
     i=idx(-77.9,304.7);faces,R,pad=building(W,i,B[i],dict(name='Seniorenheim Dimitroffstrasse 6',ok=True,kind='block',wall=((212,140,70),PLASTER),trim=(196,196,190),plinth=(188,122,62),roof=FELT,over=.9),('windows','bumps'))
     for f in faces:
@@ -125,22 +139,46 @@ def house2(W):
 def bungalow(W):
     i=idx(-14,296);building(W,i,B[i],dict(name='Dimitroffstrasse 1',ok=True,kind='house',wall=((234,234,230),PLASTER),trim=(92,82,74),plinth=(196,194,188),win=[6,15,4],over=.6))
 def asia(W):
-    white=(226,224,216);i=idx(24,318,6);faces,R,pad=building(W,i,B[i],dict(name='Asiabistro, Prenzlauer Strasse 43',ok=True,kind='house',wall=(white,PLASTER),trim=(110,104,98),plinth=(70,56,50),plm=CLINKER,roof=TILE,win=[3,15,4],over=.45),('windows',))
+    white=(228,227,220);i=idx(24,318,6);b0=B[i];O=np.array((24.4,306.3));A_=np.array((32.55,309.2));wd=float(np.linalg.norm(A_-O));t_=(A_-O)/wd;n_=np.array((-t_[1],t_[0]));g0=float(np.mean([ground(*(O+t_*u+n_*v)) for u in(0,wd) for v in(0,3,12,21)]))
+    P3=lambda u,v,y:np.array(((O+t_*u+n_*v)[0],g0+y,(O+t_*u+n_*v)[1]))
+    def volume(v0,v1,roof,top):
+        ring=[(0,v0),(wd,v0),(wd,v1),(0,v1)];return dict(b0,W=[np.array([P3(*p,-.5),P3(*q,-.5),P3(*q,top),P3(*p,top)]) for p,q in zip(ring,ring[1:]+ring[:1])],R=[np.array([P3(*q) for q in r_]) for r_ in roof],G=[np.array([P3(*p,0.) for p in ring])],c=O+t_*wd/2+n_*(v0+v1)/2)
+    e_,y_,v0,v1,m_=7.9,12.2,2.75,21.25,wd/2
+    main=volume(v0,v1,[[(0,v0,e_),(wd,v0,e_),(m_,v0+5.2,y_)],[(wd,v0,e_),(wd,v1,e_),(m_,v1-5.,y_),(m_,v0+5.2,y_)],[(wd,v1,e_),(0,v1,e_),(m_,v1-5.,y_)],[(0,v1,e_),(0,v0,e_),(m_,v0+5.2,y_),(m_,v1-5.,y_)]],e_)
+    faces,R,pad=building(W,i,main,dict(name='Prenzlauer Strasse 43',ok=True,kind='house',wall=(white,PLASTER),trim=(96,62,52),plinth=(58,54,54),plm=CLINKER,roof=TILE,win=[3,15,4],over=.6),('windows','bumps'))
+    for l_ in W.o.tri:                                                       # dark red tiles
+        for v in l_:
+            k_=(v['m']>=20)&(v['m']<=24)
+            if k_.any():v['m'][k_]=TILE;v['c'][k_,:3]=(146,68,54)
     for f in faces:
         F=Fa(f,pad)
         if F.L<2.2 or not f['base']:continue
-        if f['n'][2]<-.6 and F.L>5:     # southern front: closed arches, lettering, terrace edge with flowers
-            for k in(.17,.44,.77):u=F.L*k;w=1.7 if k<.7 else 2.0;F.win(W,u,1.55,w,1.75,55,True);F.slab(W,u-w/2,u+w/2,2.42,2.56,white,PLASTER,.05)
-            F.box(W,F.L*.44,2.72,.12,(1.3,.10,.22),(150,150,144),SEMI);
-            for k in range(3):F.sign(W,F.L*.45,3.42,F.L*.58,.56,'asia',.05+.03*k,3,(255,255,255) if k==2 else (150,150,150))
-            for k in(.15,.5,.82):
-                if F.H>5.4:F.win(W,F.L*k,5.6,.95,1.05,3)
+        if f['n'][2]<-.6 and F.L>5:
+            for k in(.16,.82):F.win(W,F.L*k,5.55,.95,.72,1)                  # upper floor above the annex
+        elif f['n'][0]>.6:
+            for u in(3.2,8.4,13.6):F.win(W,u,1.7,.95,1.45,3);F.win(W,u,4.95,.95,1.2,3)
         else:
-            m=max(1,int(F.L/2.7))
+            m=max(1,int(F.L/3.4))
             for j in range(m):
                 u=F.L*(j+.5)/m
-                if all(f['blk'][k]<pad+1 for k in np.flatnonzero(np.abs(f['ts']-f['u0']-u)<.8)):F.win(W,u,1.7,.95,1.45,(55,3,40)[j%3] if j%3!=2 else 3)
-                if F.H>5.3 and all(f['blk'][k]<pad+4.4 for k in np.flatnonzero(np.abs(f['ts']-f['u0']-u)<.8)):F.win(W,u,4.95,.85,1.15,3)
+                for y,h in((1.7,1.4),(4.95,1.15)):
+                    if all(f['blk'][k]<pad+y-.6 for k in np.flatnonzero(np.abs(f['ts']-f['u0']-u)<.8)):F.win(W,u,y,.95,h,3)
+    # wide flat dormers: east, west and south side
+    def flat_dormer(p,out,w,h,wins):
+        """p = middle of the front foot, out = direction outwards"""
+        o=np.array((out[0],0,out[1]));tt=np.cross(Y,o);an=math.atan2(-tt[2],tt[0]);d=h/.99+.5;c=p-o*d/2;W.cbox and W.box(c+Y*h/2,an,(w,h,d),(74,76,80),SHEET,0);W.box(c+Y*(h+.05)+o*.12,an,(w+.35,.12,d+.3),(60,58,58),FELT,0)
+        for a,ww in wins:opening(W,p+tt*a+Y*(h*.55)+o*.0,o,ww,h*.62,14,.012)
+    sl=(y_-e_)/m_;flat_dormer(P3(wd-1.5,11.8,e_+1.5*sl),t_,6.4,1.15,((-2.1,1.5),(0,1.7),(2.1,1.5)));flat_dormer(P3(1.5,11.8,e_+1.5*sl),-t_,4.2,1.15,((-1.,1.4),(1.,1.4)));flat_dormer(P3(m_,v0+1.9,e_+1.9*(y_-e_)/5.2),-n_,2.3,1.05,((0,1.7),))
+    low=volume(0,v0,[[(0,0,4.35),(wd,0,4.35),(wd,v0,4.35),(0,v0,4.35)]],4.35);faces,R,pad=building(W,i,low,dict(name='Asiabistro, Prenzlauer Strasse 43',ok=True,kind='hall',wall=((232,231,226),PLASTER),trim=(150,148,142),plinth=(58,54,54),plm=CLINKER,roof=FELT,over=.02),('windows','bumps'))
+    for f in faces:
+        F=Fa(f,pad)
+        if not f['base'] or F.L<1.5:continue
+        F.box(W,F.L/2,F.H+.12,-.10,(F.L,.34,.22),(226,224,218),PLASTER,0)
+        if f['n'][2]<-.6 and F.L>5:                                          # closed arches, lettering
+            for k in(.17,.44,.77):u=F.L*k;w=1.7 if k<.7 else 2.0;F.win(W,u,1.55,w,1.75,55,True);F.slab(W,u-w/2,u+w/2,2.42,2.56,white,PLASTER,.05)
+            F.box(W,F.L*.44,2.72,.12,(1.3,.10,.22),(150,150,144),SEMI)
+            for k in range(3):F.sign(W,F.L*.45,3.62,F.L*.52,.50,'asia',.05+.03*k,3,(255,255,255) if k==2 else (150,150,150))
+        elif f['n'][0]>.6:F.box(W,F.L/2,3.55,.10,(1.95,.38,.16),(214,216,214),SEMI,0);F.win(W,F.L/2,1.45,1.6,2.3,55,False);F.box(W,F.L/2,2.72,.12,(1.8,.12,.2),(206,206,202),SEMI,0)
     i=idx(8,312,7);faces,R,pad=building(W,i,B[i],dict(name='Saal, Prenzlauer Strasse 43',ok=True,kind='hall',wall=((190,164,124),PLASTER),trim=(120,110,100),plinth=(70,56,50),plm=CLINKER,roof=TILE,over=.4),('windows','bumps'));pc=(176,150,112)
     for f in faces:
         F=Fa(f,pad)
@@ -156,12 +194,21 @@ def asia(W):
     for (x,z) in((38.4,314.8),(35.6,323.6)):
         try:i=idx(x,z,5)
         except AssertionError:continue
-        faces,R,pad=building(W,i,B[i],dict(name='Ladenbau Prenzlauer Strasse',ok=True,kind='hall',wall=((222,220,212),PLASTER),trim=(92,78,68),plinth=(206,204,196),roof=FELT,over=.18),('windows','bumps'));DONE.append(i)
+        south=z<319;faces,R,pad=building(W,i,B[i],dict(name='Ladenbau Prenzlauer Strasse '+('43a' if south else '42'),ok=True,kind='hall',wall=((190,192,192),PLASTER),trim=(44,44,46),plinth=(54,54,56),roof=FELT,over=.18),('windows','bumps'));DONE.append(i)
         for f in faces:
             F=Fa(f,pad)
             if F.L<4 or not f['base']:continue
-            if f['n'][0]>.6:F.win(W,F.L*.30,1.45,1.9,2.2,16);F.win(W,F.L*.72,1.2,1.05,2.1,49,False);F.slab(W,F.L*.10,F.L*.88,2.55,2.95,(176,38,34),SEMI,.05)
-            else:[F.win(W,F.L*k,2.2,1.25,.55,24) for k in(.28,.68)]
+            F.box(W,F.L/2,F.H-.08,.10,(F.L+.42,.42,.22),(42,42,44),SEMI,0)
+            if south and f['n'][0]>.6:
+                for u in(.9,2.1):F.win(W,u,1.72,.86,2.35,14)
+                F.box(W,4.75,2.02,.05,(1.3,1.12,.08),(26,26,28),SEMI,0)
+            elif south and f['n'][2]<-.6:
+                for k in(.24,.70):F.win(W,F.L*k,2.55,1.25,.52,14)
+                F.sign(W,F.L*.56,1.62,2.7,.27,'baudeinbad',.03,3);W.poly([F.P(F.L*.56-1.75+math.cos(q)*.26,1.58+math.sin(q)*.26,.035) for q in np.arange(18)*math.tau/18],[(0,0)]*18,(208,206,196),SEMI,3,F.n);W.poly([F.P(F.L*.56-1.75+math.cos(q)*.20,1.58+math.sin(q)*.20,.045) for q in math.pi+np.arange(10)*math.pi/9],[(0,0)]*10,(226,190,60),SEMI,3,F.n)
+            elif not south and f['n'][0]>.6:
+                for u in(1.5,3.2):F.win(W,u,1.72,1.35,1.5,14);F.slab(W,u-.62,u+.62,2.10,2.42,(172,42,38),SEMI,.03)
+                F.win(W,5.4,1.35,1.1,2.1,55,False)
+            else:[F.win(W,F.L*k,2.35,1.1,.55,14) for k in(.3,.7)]
 def flowers(W):
     """Schlestein flower market: three white gables, glass roofs, timber pergola, flat block with the oval sign"""
     i=idx(-142.9,329.1);j=idx(-140.3,315.7);foot=np.concatenate([q[:,[0,2]] for q in B[i]['G']+B[j]['G']]);pad=float(np.median([ground(*p) for p in foot]));a=B[i]['G'][0][:,[0,2]];W.begin('Blumenmarkt Schlestein','building','LGB LoD2, TrueDOP20, Nutzerfoto 04.2022',True)
@@ -174,8 +221,11 @@ def flowers(W):
             N=nrm(np.cross(E3(q,0,r if s==0 else e)-E3(p,0,e if s==0 else r),E3(p,1,0)-E3(p,0,0)));N=N if N[1]>0 else -N;m=9
             for h in range(m):v0,v1=-.35+(D+.35)*h/m,-.35+(D+.35)*(h+1)/m;W.poly(outward([E3(p,v0,e if s==0 else r),E3(q,v0,r if s==0 else e),E3(q,v1,r if s==0 else e),E3(p,v1,e if s==0 else r)],N),[(0,0)]*4,(196,206,208) if h%3 else (150,166,176),SEMI,0,N)
             for h in range(m+1):v=-.35+(D+.35)*h/m;W.tube(E3(p,v,(e if s==0 else r)+.03),E3(q,v,(r if s==0 else e)+.03),.03,.03,(236,238,236),SEMI,4,1)
-        for p,q in(((u0,e),(um,r)),((um,r),(u1,e))):W.tube(E3(p[0],-.36,p[1]),E3(q[0],-.36,q[1]),.09,.09,wh,SEMI,4)
-        c=E3(um,-.04,3.42);u_=SGN[('blumen','pflanzen','markt')[k]];T=A3 if np.cross(O3,Y)@A3>0 else -A3;W.poly([c-T*1.45-Y*.40,c-T*1.45+Y*.40,c+T*1.45+Y*.40,c+T*1.45-Y*.40],[(u_[0],u_[3]),(u_[0],u_[1]),(u_[2],u_[1]),(u_[2],u_[3])],(255,255,255),37,0,O3)
+        # wide white boards along the slopes, painted field with lettering between them (IMG_1255 0:01, 0:19)
+        for p,q in(((u0-.12*(k==0),e-.02),(um,r)),((um,r),(u1+.12*(k==n-1),e-.02))):V=[E3(p[0],-.38,p[1]+.05),E3(q[0],-.38,q[1]+.05),E3(q[0],-.38,q[1]-.40),E3(p[0],-.38,p[1]-.40)];W.poly(outward(V,O3),[(0,0)]*4,wh,SEMI,0,O3);W.poly(outward([v-O3*.10 for v in V],-O3),[(0,0)]*4,(200,202,200),SEMI,0,-O3);W.poly(outward([V[0],V[1],V[1]-O3*.12,V[0]-O3*.12],Y),[(0,0)]*4,wh,SEMI,0,Y)
+        u_=SGN[('blumen','pflanzen','markt')[k]];b0,b1,y0,y1=u0+.70,u1-.70,e-.06,r-.36;fl=1 if np.cross(O3,Y)@A3>0 else 0;sx=lambda u_x:(u_x-b0)/(b1-b0) if fl else (b1-u_x)/(b1-b0);V=[(b0,y0),(b1,y0),(um,y1)];P_=[E3(a_,-.30,b_) for a_,b_ in V];uv=[(u_[0]+(u_[2]-u_[0])*sx(a_),u_[3]+(u_[1]-u_[3])*(b_-y0)/(y1-y0)) for a_,b_ in V]
+        if np.cross(P_[1]-P_[0],P_[2]-P_[0])@O3<0:P_,uv=P_[::-1],uv[::-1]
+        W.poly(P_,uv,(255,255,255),37,0,O3)
     m=12
     for k in range(m):u0,u1=L*k/m,L*(k+1)/m;W.poly(outward([E3(u0,0,.45),E3(u1,0,.45),E3(u1,0,2.75),E3(u0,0,2.75)],O3),[(0,0)]*4,(120,136,132),GLASS,0,O3);W.tube(E3(u0,-.02,0),E3(u0,-.02,2.75),.035,.035,wh,SEMI,4,0)
     W.poly(outward([E3(0,0,-.3),E3(L,0,-.3),E3(L,0,.45),E3(0,0,.45)],O3),[(0,0)]*4,(150,146,138),CONC,0,O3)
@@ -187,32 +237,37 @@ def flowers(W):
         for h in range(m_+1):x=p+t*l*h/m_+N*.04;W.tube(x,x+Y*2.75,.035,.035,wh,SEMI,4,0)
         for y_ in(.5,1.65,2.72):W.tube(p+N*.04+Y*y_,q+N*.04+Y*y_,.03,.03,wh,SEMI,4,0)
     rg=[E3(0,0,0),E3(L,0,0),E3(L,D,0),E3(0,D,0)];W.wall([p[[0,2]] for p in rg],pad-.5,pad+3)
-    # pergola
-    tb=(128,82,48)
-    for k in range(6):p=E3(L*k/5*.98+.1,-3.1,0);y=ground(p[0],p[2]);W.box((p[0],(y+pad+2.62)/2,p[2]),math.atan2(-A3[2],A3[0]),(.14,pad+2.62-y,.14),tb,PLANK,0);W.cyl(p[0],p[2],.10,y-.5,pad+2.6);W.tube(E3(L*k/5*.98+.1,-3.1,2.0),E3(L*k/5*.98+.1,-2.3,2.62),.05,.05,tb,PLANK,4,1)
-    an=math.atan2(-A3[2],A3[0]);W.box(E3(L/2,-3.1,2.70),an,(L+.5,.18,.12),tb,PLANK,0);W.box(E3(L/2,-.12,2.70),an,(L+.5,.16,.08),tb,PLANK,0)
-    N=nrm(Y+O3*.05);W.poly(outward([E3(-.3,-3.5,2.80),E3(L+.3,-3.5,2.80),E3(L+.3,-.1,2.92),E3(-.3,-.1,2.92)],N),[(0,0),(L/1.6,0),(L/1.6,2.1),(0,2.1)],(176,166,150),CORR,0,N);W.poly(outward([E3(-.3,-3.5,2.78),E3(L+.3,-3.5,2.78),E3(L+.3,-.1,2.90),E3(-.3,-.1,2.90)],-N),[(0,0),(L/1.6,0),(L/1.6,2.1),(0,2.1)],(150,112,76),PLANK,0,-N)
+    # timber roof in front of the northern two gables (IMG_1255 0:01, 0:19)
+    tb=(122,76,48);Lp=14.6;an=math.atan2(-A3[2],A3[0])
+    for u in(.0,6.2,14.3):
+        for v in(-3.1,-.35):
+            p=E3(u+.08,v,0);y=ground(p[0],p[2]);W.box((p[0],(y+pad+2.42)/2,p[2]),an,(.16,pad+2.42-y,.16),tb,PLANK,0);W.cyl(p[0],p[2],.11,y-.5,pad+2.4)
+            for sg in(-1,1):
+                if 0<=u+sg*.8<=Lp:W.tube(E3(u+.08,v,1.62),E3(u+.08+sg*.78,v,2.38),.05,.05,tb,PLANK,4,1)
+    for v in(-3.1,-.35):W.box(E3(Lp/2,v,2.50),an,(Lp+.5,.20,.14),tb,PLANK,0)
+    for q in range(12):W.box(E3(.1+q*(Lp-.2)/11,-1.75,2.62),an,(.09,.14,3.6),tb,PLANK,1)
+    N=nrm(Y+O3*.05);W.poly(outward([E3(-.3,-3.6,2.70),E3(Lp+.3,-3.6,2.70),E3(Lp+.3,-.1,2.82),E3(-.3,-.1,2.82)],N),[(0,0),(Lp/1.6,0),(Lp/1.6,2.1),(0,2.1)],(120,122,122),CORR,0,N);W.poly(outward([E3(-.3,-3.6,2.68),E3(Lp+.3,-3.6,2.68),E3(Lp+.3,-.1,2.80),E3(-.3,-.1,2.80)],-N),[(0,0),(Lp/1.6,0),(Lp/1.6,2.1),(0,2.1)],(150,104,72),PLANK,0,-N);W.box(E3(Lp/2,-3.62,2.68),an,(Lp+.7,.12,.10),(96,100,102),SEMI,0);W.tube(E3(-.28,-3.6,.0),E3(-.28,-3.6,2.64),.05,.05,(160,166,170),GALV,7,0)
     # flat block to the south
-    c=B[j]['c'];q=[p[[0,2]] for p in B[j]['G'][0]];q=np.array(q);bx_=cv2.minAreaRect(q.astype(np.float32));P=cv2.boxPoints(bx_);P=np.array(sorted(P.tolist(),key=lambda p:p[0]));cen=q.mean(0);H=3.5;col=(196,188,170)
+    c=B[j]['c'];q=[p[[0,2]] for p in B[j]['G'][0]];q=np.array(q);bx_=cv2.minAreaRect(q.astype(np.float32));P=cv2.boxPoints(bx_);P=np.array(sorted(P.tolist(),key=lambda p:p[0]));cen=q.mean(0);H=3.5;col=(226,226,222)
     ring=cv2.boxPoints(bx_);W.wall(ring,pad-.5,pad+H)
     for a_,b_ in zip(ring,np.roll(ring,-1,0)):
         t=nrm(np.array((*(b_-a_),0))[[0,2,1]]);N=np.cross(t,Y);m=(a_+b_)/2;N=N if N@np.array((m[0]-cen[0],0,m[1]-cen[1]))>0 else -N;wallpoly(W,[(a_[0],pad-.3,a_[1]),(b_[0],pad-.3,b_[1]),(b_[0],pad+H,b_[1]),(a_[0],pad+H,a_[1])],N,col,PLASTER);W.box((m[0]+N[0]*.03,pad+H-.06,m[1]+N[2]*.03),math.atan2(-t[2],t[0]),(np.linalg.norm(b_-a_)+.1,.16,.10),(150,146,138),SEMI,0)
         if N@O3>.8:
-            Tn=np.cross(N,Y);z=np.array((m[0],pad+2.85,m[1]))+N*.05;u_=SGN['oval'];W.poly([z-Tn*1.25-Y*.62,z-Tn*1.25+Y*.62,z+Tn*1.25+Y*.62,z+Tn*1.25-Y*.62],[(u_[0],u_[3]),(u_[0],u_[1]),(u_[2],u_[1]),(u_[2],u_[3])],(255,255,255),37,3,N);wl=np.linalg.norm(b_-a_)
+            Tn=np.cross(N,Y);wl=np.linalg.norm(b_-a_)
             G_=lambda s,v,y:np.array((m[0],pad+y,m[1]))+Tn*s+N*v
             Nn=nrm(Y+N*.2);W.poly(outward([G_(-wl/2,2.9,1.95),G_(wl/2,2.9,1.95),G_(wl/2,.05,2.25),G_(-wl/2,.05,2.25)],Nn),[(0,0),(wl/1.6,0),(wl/1.6,1.8),(0,1.8)],(206,200,186),CORR,0,Nn)
             for k in range(4):p=G_(-wl/2+.2+k*(wl-.4)/3,2.8,0);W.box((p[0],pad+.95,p[2]),math.atan2(-Tn[2],Tn[0]),(.10,1.95,.10),tb,PLANK,0)
             for s in range(int(wl/.62)):
                 for lv in(0,1):p=G_(-wl/2+.5+s*.62,1.9+.35*lv,.30+.5*lv);W.tube(p-Y*.20,p+Y*.16,.13,.20,(186,92,60) if (s+lv)%4 else (92,104,116),MATT,8,1)
-            W.box(G_(0,2.1,.32),math.atan2(-Tn[2],Tn[0]),(wl-.4,.05,.9),tb,PLANK,0);opening(W,G_(-wl*.2,.0,1.3),N,2.2,1.6,16);u_=[G_(-wl/2,3.05,0)[[0,2]],G_(wl/2,3.05,0)[[0,2]]];AD.fence_run(W,u_[0],u_[1],'mat',1.7,2.4,(38,74,58));st=nrm(np.array(u_[1])-u_[0]);
+            W.box(G_(0,2.1,.32),math.atan2(-Tn[2],Tn[0]),(wl-.4,.05,.9),tb,PLANK,0);W.box(G_(-wl*.06,.03,1.02),math.atan2(-Tn[2],Tn[0]),(1.6,2.05,.06),(226,220,190),SEMI,0);u_=[G_(-wl/2,3.05,0)[[0,2]],G_(wl/2,3.05,0)[[0,2]]];AD.fence_run(W,u_[0],u_[1],'mat',1.7,2.4,(38,74,58));st=nrm(np.array(u_[1])-u_[0]);
             for k in range(int(wl/.34)):p=np.array(u_[0])+st*(.17+k*.34);y=ground(*p);r=.16+.05*((k*7)%3);W.box((p[0],y+.14,p[1]),k*.7,(r*2,.30+.06*((k*5)%3),.30),(136,128,116) if k%3 else (112,106,98),CONC,0)
-    # flower trolleys in front of the pergola
+    # flower trolleys below the timber roof
     r=random.Random(3)
-    for k in range(7):
-        u=.8+k*2.05;v=-4.6-.25*(k%2);p=E3(u,v,0);y=ground(p[0],p[2]);W.o.col.append(('box',[float(p[0]),float(y+.9),float(p[2])],float(an),[1.4,1.8,.6]))
+    for k in range(6):
+        u=1.3+k*2.25+(.5 if k>1 else 0);v=-1.7-.3*(k%2);p=E3(u,v,0);y=ground(p[0],p[2]);W.o.col.append(('box',[float(p[0]),float(y+.9),float(p[2])],float(an),[1.4,1.8,.6]))
         for s in(-.66,.66):[W.box((p+A3*s+O3*d)*np.array((1,0,1))+Y*(y+.92),an,(.04,1.84,.04),(150,156,158),GALV,0) for d in(-.25,.25)]
         for lv in range(4):
-            W.box(p*np.array((1,0,1))+Y*(y+.28+lv*.45),an,(1.36,.03,.55),(150,156,158),GALV,0);u_=SGN[f'trolley{(k+lv)%5}'];t0=u_[1]+(u_[3]-u_[1])*((lv+k)%4)/4
+            W.box(p*np.array((1,0,1))+Y*(y+.28+lv*.45),an,(1.36,.03,.55),(150,156,158),GALV,0);u_=SGN[f'trolley{(k+lv)%3}'];t0=u_[1]+(u_[3]-u_[1])*((lv+k)%4)/4
             for d,N in((.26,O3),(-.26,-O3)):Tn=np.cross(N,Y);o=p*np.array((1,0,1))+Y*(y+.43+lv*.45)+O3*d;W.poly([o-Tn*.66-Y*.15,o-Tn*.66+Y*.15,o+Tn*.66+Y*.15,o+Tn*.66-Y*.15],[(u_[0],t0+.035),(u_[0],t0+.002),(u_[2],t0+.002),(u_[2],t0+.035)],(255,255,255),37,0,N)
             o=p*np.array((1,0,1))+Y*(y+.56+lv*.45);W.poly(outward([o-A3*.66-O3*.26,o+A3*.66-O3*.26,o+A3*.66+O3*.26,o-A3*.66+O3*.26],Y),[(u_[0],t0+.035),(u_[2],t0+.035),(u_[2],t0+.004),(u_[0],t0+.004)],(255,255,255),37,0,Y)
     # pollarded tree
@@ -220,7 +275,6 @@ def flowers(W):
     for k in range(7):
         a=k*.9+.3;d=np.array((math.cos(a),0,math.sin(a)));q=c+Y*(2.2+.12*k)+d*.12;e=q+d*r.uniform(.6,1.1)+Y*r.uniform(1.,1.9);W.tube(q,e,.13,.09,bk,BARK,6);W.tube(e-Y*.10,e+Y*.18,.17,.15,(96,84,74),BARK,7,0,True)
         for s in range(5):W.tube(e,e+nrm(d*r.uniform(.2,1.4)+np.array((r.gauss(0,.5),r.uniform(.1,.8),r.gauss(0,.5))))*r.uniform(.5,1.1),.022,.006,(104,92,80),BARK,3,1)
-    for k in range(3):p=E3(-1.2-k*1.4,-5.4,0);y=ground(p[0],p[2]);W.begin('Fahnenmast','furniture','Nutzerfoto 04.2022',True,300);W.tube((p[0],y-.1,p[2]),(p[0],y+6.2,p[2]),.045,.03,(226,228,228),SEMI,8);W.cyl(p[0],p[2],.06,y-.5,y+6)
     return i,j
 DONE=[]
 def fences(W):
@@ -228,7 +282,7 @@ def fences(W):
     W.begin('Zaun Bahnstrasse 11','fence','Nutzerfoto 04.2022',True,260);AD.fence_run(W,(-154.6,306.4),(-151.9,293.4),'matA',1.05,2.5,(58,64,68));AD.fence_run(W,(-151.3,290.3),(-146.5,288.9),'matA',1.05,2.5,(58,64,68))
     W.begin('Zaun Bahnstrasse 12','fence','Nutzerfoto 07.2023',True,260);P=[(-153.6,224.),(-153.7,235.),(-153.3,243.5),(-149.8,246.9),(-131.,250.8)]
     for a,b in zip(P,P[1:]):AD.fence_run(W,a,b,'iron',1.02,1.9,(66,60,56),base=(150,146,140))
-    W.begin('Zaun Seniorenheim','fence','Nutzerfoto 07.2023',True,260);P=[(-149.5,266.),(-141.,263.6),(-120.,267.3),(-98.,271.6),(-76.,276.),(-58.5,279.6)]
+    W.begin('Zaun Seniorenheim','fence','Nutzerfoto 07.2023',True,260);P=[(-149.5,266.),(-141.5,263.6)]          # the longer part: walkdata.LINES, measured on IMG_1265
     for a,b in zip(P,P[1:]):AD.fence_run(W,a,b,'mat',1.22,2.5,(30,84,66))
 WOOD=(206,170,116);GREY=(150,154,156)
 def planter10(W,x,z,seed,pine=False):
@@ -249,15 +303,44 @@ def hexbench(W,x,z,rot):
         q0,q1=P(i,.60,.64),P(i+1,.60,.64);t=(q1-q0)/np.linalg.norm(q1-q0);W.box((q0+q1)/2+Y*.11,math.atan2(-t[2],t[0]),(np.linalg.norm(q1-q0)-.05,.20,.04),WOOD,PLANK,0)
         p=P(i,1.0,.21);W.box(p,rot+i*math.pi/3,(.07,.46,.10),GREY,GALV,0);W.box(P(i,.62,.42),rot+i*math.pi/3,(.07,.86,.07),GREY,GALV,0);W.box(P(i,.82,.40),rot+i*math.pi/3,(.06,.06,.44),GREY,GALV,1)
     W.wall([P(i,1.12,0)[[0,2]] for i in range(6)],g-.3,g+.47);W.wall([P(i,.62,0)[[0,2]] for i in range(6)],g-.3,g+.86)
+def netto_south(W,F,L,pad,wc,xd):
+    """wall towards the yard: tiled edge, two barred windows, two steel doors, louvres, cooling units; staff door and plain panels at the southern end of the front"""
+    A,B_=np.array((82.9,0,368.7)),np.array((102.8,0,375.5));T=nrm(B_-A);n=np.array((T[2],0,-T[0]));n=n if n[2]<0 else -n;l=float(np.linalg.norm(B_-A));an=math.atan2(-T[2],T[0]);P=lambda u,y,o=0.:A+T*u+n*o+Y*(pad+y);q=lambda u0,u1,y0,y1,o:outward([P(u0,y0,o),P(u1,y0,o),P(u1,y1,o),P(u0,y1,o)],n);bx=lambda u,y,o,sz,c,m=SEMI,k=0:W.box(P(u,y,o),an,sz,c,m,k)
+    nn=nrm(n*1.72+Y*1.21);sl=math.hypot(1.72,1.21)/2.2;W.poly(outward([P(-.46,3.2,.46),P(l+.02,3.2,.46),P(l+.02,4.92,-.75),P(.75,4.92,-.75)],nn),[(0,0),(l/2.2,0),(l/2.2,sl),(0,sl)],(150,76,58),TILE,0,nn);W.poly(outward([P(-.05,-.35,.05),P(l,-.35,.05),P(l,.5,.05),P(-.05,.5,.05)],n),[(0,0),(l/1.05,0),(l/1.05,.8),(0,.8)],(158,96,78),BRICK,0,n)
+    W.poly(outward([P(-.46,3.17,.46),P(l,3.17,.46),P(l,3.17,0),P(0,3.17,0)],-Y),[(0,0)]*4,(92,78,68),MATT,0,-Y);W.tube(P(-.52,3.16,.52),P(l+.05,3.16,.52),.075,.075,(136,142,146),GALV,8);bx(l/2+.4,4.95,-.72,(l-.7,.13,.22),(232,232,228));W.poly(outward([P(l,3.17,.46),P(l,3.17,-.75),P(l,4.92,-.75)],T),[(0,0)]*3,wc,PLASTER,0,T)
+    W.tube(P(.12,3.12,.46),P(.12,2.72,.10),.05,.05,(140,146,150),GALV,8);W.tube(P(.12,2.72,.10),P(.12,-.1,.10),.05,.05,(140,146,150),GALV,8)
+    for u in(1.8,3.6):
+        W.poly(q(u-.45,u+.45,1.25,2.35,.012),[(0,0)]*4,(70,78,82),GLASS,0,n);bx(u,1.18,.05,(1.08,.06,.16),(212,210,202))
+        for a,b,w,h in((0,1.12,1.02,.07),(0,0,1.02,.07),(-.48,.56,.07,1.12),(.48,.56,.07,1.12)):bx(u+a,1.24+b,.03,(w,h,.07),(196,198,196))
+        for k in range(-4,5):                                                # diagonal bars
+            for s in(-1,1):
+                c0,c1=k*.24-.55*s,k*.24+.55*s;t0,t1=0.,1.
+                for lo,d in((-.45-c0,c1-c0),(c0-.45,-(c1-c0))):
+                    t=lo/d;t0,t1=(max(t0,t),t1) if d>0 else (t0,min(t1,t))
+                if t1-t0>.08:W.tube(P(u+c0+(c1-c0)*t0,1.25+1.1*t0,.075),P(u+c0+(c1-c0)*t1,1.25+1.1*t1,.075),.008,.008,(204,206,204),GALV,4)
+    louv=lambda u,y,w,h:([W.poly(q(u-w/2,u+w/2,y-h/2,y+h/2,.01),[(0,0)]*4,(48,50,52),MATT,0,n)],[bx(u,y-h/2+(k+.5)*h/9,.05,(w,.035,.05),(120,122,120),GALV,0) for k in range(9)],[bx(u+a,y,.05,(.05,h+.06,.07),(170,172,170)) for a in(-w/2,w/2)])
+    for u in(7.2,12.0):
+        bx(u,1.06,.03,(1.08,2.10,.05),(166,170,172));bx(u+.40,1.05,.07,(.05,.16,.05),(60,62,64),SEMI,1);louv(u,2.48,1.0,.58)
+        for a in(-.57,.57):bx(u+a,1.4,.04,(.06,2.78,.09),(188,190,188))
+    bx(7.3,2.98,.12,(1.4,.10,.16),(255,246,214));louv(9.3,2.46,2.0,1.0);louv(14.2,2.46,2.0,1.0)
+    for u,w,m in((17.6,2.5,2),(20.0,1.25,1)):
+        bx(u,2.5,.32,(w,.98,.42),(214,216,212))
+        for k in range(m):W.poly([P(u-w/2+(k+.5)*w/m+math.cos(a)*.40,2.5+math.sin(a)*.40,.54) for a in np.arange(16)*math.tau/16][::1],[(0,0)]*16,(52,56,58),MATT,0,n)
+        for a in(-w*.36,w*.36):bx(u+a,1.96,.26,(.05,.06,.5),(150,152,152),GALV,1)
+    # southern end of the street front: white door with a yellow panel, then plain panels with two joints
+    u=xd+.62;W.poly(outward([F.P(u-.5,1.1,.02),F.P(u+.5,1.1,.02),F.P(u+.5,2.36,.02),F.P(u-.5,2.36,.02)],F.n),[(0,0)]*4,(120,136,142),GLASS,0,F.n);W.poly(outward([F.P(u-.5,.05,.02),F.P(u+.5,.05,.02),F.P(u+.5,1.1,.02),F.P(u-.5,1.1,.02)],F.n),[(0,0)]*4,(234,164,16),SEMI,0,F.n);W.poly(outward([F.P(u-.5,2.41,.02),F.P(u+.5,2.41,.02),F.P(u+.5,3.14,.02),F.P(u-.5,3.14,.02)],F.n),[(0,0)]*4,(234,164,16),SEMI,0,F.n)
+    for y in(.04,1.1,2.38,3.16):F.box(W,u,y,.045,(1.14,.08,.09),(238,238,234),SEMI,0)
+    for a in(-.54,.54):F.box(W,u+a,1.6,.045,(.08,3.16,.09),(238,238,234),SEMI,0)
+    for y in(1.55,2.40):F.box(W,(xd+1.3+L)/2,y,.004,(L-xd-1.4,.022,.02),(150,142,124),MATT,1)
 def netto10(W):
     """Netto and its square from the four pictures; outline and height LoD2/bDOM, furniture positions from the ortho photo of 2026"""
-    i=idx(87.,391.,9.);b=B[i];gs=[clean(v)[:,[0,2]] for v in b['G'] if len(v)>3];p=max(gs,key=lambda q:abs(cv2.contourArea(q.astype(np.float32))));pad=json.load(open(DATA+'groups.json'));pad=[q['y'] for q in pad if q['n']=='nordzeile'][0];H=4.88;wc=(236,232,224);YE=(234,164,16);WH=(238,238,234)
+    i=idx(87.,391.,9.);b=B[i];gs=[clean(v)[:,[0,2]] for v in b['G'] if len(v)>3];p=max(gs,key=lambda q:abs(cv2.contourArea(q.astype(np.float32))));pad=json.load(open(DATA+'groups.json'));pad=[q['y'] for q in pad if q['n']=='nordzeile'][0];H=4.88;wc=(238,230,208);YE=(234,164,16);WH=(238,238,234)
     W.begin('Netto','building','LGB LoD2/bDOM, Nutzerfotos (9 und 7 Jahre alt)',True,9999,80);a_=np.array((69.5,408.1));b_=np.array((82.9,368.7));T=(b_-a_)/np.linalg.norm(b_-a_);n=np.array((T[1],0,-T[0]));L=float(np.linalg.norm(b_-a_))
     f=dict(o=None,T=np.array((T[0],0,T[1])),n=n,L=L,u0=0.,um=L/2,pt=lambda t:np.array((a_[0]+T[0]*t,0,a_[1]+T[1]*t)),g=pad,lo=pad,base=True,wt=pad+H,hi=pad+H,rd=30.);F=Fa(f,pad);A=cv2.contourArea(p.astype(np.float32),True)
     for p_,u,v in[(q,*e) for q in gs for e in zip(q,np.roll(q,-1,0))]:
         l=np.linalg.norm(v-u)
         if l<.2:continue
-        t=(v-u)/l;N=np.array((t[1],0,-t[0]));m=(u+v)/2;N=-N if cv2.pointPolygonTest(p_.astype(np.float32),(float(m[0]+N[0]*.2),float(m[1]+N[2]*.2)),False)>0 else N;front=N@n>.98
+        t=(v-u)/l;N=np.array((t[1],0,-t[0]));m=(u+v)/2;N=-N if cv2.pointPolygonTest(p_.astype(np.float32),(float(m[0]+N[0]*.2),float(m[1]+N[2]*.2)),False)>0 else N;front=N@n>.98 or p_ is p and l>15 and N@np.array((T[0],0,T[1]))>.98
         gl=min(ground(*u),ground(*v),pad)-.35;wallpoly(W,[(u[0],gl,u[1]),(v[0],gl,v[1]),(v[0],pad+(3.2 if front else H),v[1]),(u[0],pad+(3.2 if front else H),u[1])],N,wc,PLASTER)
         if not front:o=N*.05;c=(np.array((u[0],0,u[1]))+np.array((v[0],0,v[1])))/2;W.box(c+N*.04+Y*(pad+H+.02),math.atan2(-t[1],t[0]),(l+.12,.18,.16),(214,216,216),SEMI,0);W.poly(outward([(u[0]+o[0],gl,u[1]+o[2]),(v[0]+o[0],gl,v[1]+o[2]),(v[0]+o[0],pad+.5,v[1]+o[2]),(u[0]+o[0],pad+.5,u[1]+o[2])],N),[(0,0),(l/1.05,0),(l/1.05,.6),(0,.6)],(158,96,78),BRICK,0,N)
     for q in gs:
@@ -266,15 +349,16 @@ def netto10(W):
         for t in earclip(q):W.poly(outward(V[list(t)],Y),(q[list(t)]-q.min(0))/2.2,(128,)*3,22,0,Y)      # flat annex at the back
     # low metal roof: ridge along the middle, colour from the ortho photo
     mid=lambda q:float(np.clip(((q-a_)@np.array((-n[0],-n[2])))/21.,0,1));hr=lambda q:pad+H+.04+.42*(1-abs(mid(q)-.5)*2)
-    r0=[a_+np.array((-n[0],-n[2]))*10.4+T*0.,b_+np.array((-n[0],-n[2]))*10.4];top=[a_-np.array((n[0],n[2]))*.75,b_-np.array((n[0],n[2]))*.75]
-    for poly_ in(np.array([top[0],top[1],r0[1],r0[0]]),np.array([r0[0],r0[1],*[q for q in p if mid(q)>.6][::1]])):
+    in_=lambda q:q-T*.75 if (q-b_)@T>-.5 else q;r0=[a_+np.array((-n[0],-n[2]))*10.4+T*0.,b_+np.array((-n[0],-n[2]))*10.4-T*.75];top=[a_-np.array((n[0],n[2]))*.75,b_-np.array((n[0],n[2]))*.75-T*.75]
+    for poly_ in(np.array([top[0],top[1],r0[1],r0[0]]),np.array([r0[0],r0[1],*[in_(q) for q in p if mid(q)>.6][::1]])):
         q=poly_ if len(poly_)==4 else cv2.convexHull(poly_.astype(np.float32))[:,0];V=np.array([(x[0],hr(x),x[1]) for x in q])
         for t in earclip(q):W.poly(outward(V[list(t)],Y),(q[list(t)]-q.min(0))/2.2,(128,)*3,22,0,Y)
     for x,z in((77.9,399.9),(87.7,403.3),(79.6,394.7),(89.6,398.1),(81.7,388.5),(91.6,391.9),(92.2,381.3),(87.7,375.4)):W.box((x,hr(np.array((x,z)))+.16,z),math.atan2(-T[1],T[0]),(2.5,.42,1.35),(232,234,234),SEMI,0)
     # street front: brick plinth, white glazing bars, yellow films, tiled mansard
     F.slab(W,0,L,-.3,.78,(166,88,68),BRICK,.07);F.box(W,L/2,.80,.07,(L,.05,.20),(150,146,140),CONC,0);u=.6;k=0;MOD=[1.9,1.3,1.35,1.95,1.95,1.3];seq=[(.4,1.9),(2.35,1.9)]+[(7.65,1.5)]
     x=9.42
-    while x<L-1.6:seq.append((x,MOD[k%6]));x+=MOD[k%6]+.07;k+=1
+    while x<26.4:seq.append((x,MOD[k%6]));x+=MOD[k%6]+.07;k+=1
+    XD=x
     def glass(u0,w,poster=None):
         c=u0+w/2;y0,y1,y2=.84,2.36,3.14;W.poly(outward([F.P(u0,y1+.05,.02),F.P(u0+w,y1+.05,.02),F.P(u0+w,y2,.02),F.P(u0,y2,.02)],F.n),[(0,0)]*4,YE,SEMI,0,F.n)
         if poster:F.sign(W,c,(y0+y1)/2,w,y1-y0,poster,.02)
@@ -284,9 +368,9 @@ def netto10(W):
         for q in(u0-.035,u0+w+.035):F.box(W,q,(y0+y2)/2,.045,(.075,y2-y0+.10,.09),WH,SEMI,0)
     for j,(q,w) in enumerate(seq):glass(q,w,{6:'poster1',7:'poster2'}.get(j))
     opening(W,F.P(6.0,1.25,.0),F.n,2.6,2.4,49);F.box(W,6.0,2.52,.06,(2.8,.10,.12),WH,SEMI,0);F.sign(W,6.0,2.82,1.9,.32,'eingang',.06)
-    e0,e1,t0,t1=F.P(-.02,3.20,.46),F.P(L+.02,3.20,.46),F.P(-.02,4.92,-.75),F.P(L+.02,4.92,-.75);nn=nrm(F.n*1.72+Y*1.21);sl=math.hypot(1.72,1.21)/2.2;W.poly(outward([e0,e1,t1,t0],nn),[(0,0),(L/2.2,0),(L/2.2,sl),(0,sl)],(190,102,74),TILE,0,nn)
-    W.poly(outward([F.P(0,3.17,.46),F.P(L,3.17,.46),F.P(L,3.17,0),F.P(0,3.17,0)],-Y),[(0,0)]*4,(226,224,218),MATT,0,-Y);W.tube(F.P(-.05,3.16,.52),F.P(L+.05,3.16,.52),.075,.075,(136,142,146),GALV,8);F.box(W,L/2,4.95,-.72,(L+.1,.13,.22),(232,232,228),SEMI,0)
-    for s_,q in((-1,0.),(1,L)):W.poly(outward([F.P(q,3.17,.46),F.P(q,3.17,-.75),F.P(q,4.92,-.75)],F.T*s_),[(0,0)]*3,wc,PLASTER,0,F.T*s_)
+    e0,e1,t0,t1=F.P(-.02,3.20,.46),F.P(L+.46,3.20,.46),F.P(-.02,4.92,-.75),F.P(L-.75,4.92,-.75);nn=nrm(F.n*1.72+Y*1.21);sl=math.hypot(1.72,1.21)/2.2;W.poly(outward([e0,e1,t1,t0],nn),[(0,0),(L/2.2,0),(L/2.2,sl),(0,sl)],(150,76,58),TILE,0,nn)
+    W.poly(outward([F.P(0,3.17,.46),F.P(L+.46,3.17,.46),F.P(L,3.17,0),F.P(0,3.17,0)],-Y),[(0,0)]*4,(92,78,68),MATT,0,-Y);W.tube(F.P(-.05,3.16,.52),F.P(L+.52,3.16,.52),.075,.075,(136,142,146),GALV,8);F.box(W,L/2-.4,4.95,-.72,(L-.7,.13,.22),(232,232,228),SEMI,0);netto_south(W,F,L,pad,wc,XD)
+    for s_,q in((-1,0.),):W.poly(outward([F.P(q,3.17,.46),F.P(q,3.17,-.75),F.P(q,4.92,-.75)],F.T*s_),[(0,0)]*3,wc,PLASTER,0,F.T*s_)
     for q in(12.9,24.5,33.):F.box(W,q,4.02,-.02,(.26,.34,.30),(124,130,134),GALV,1)
     F.sign(W,17.,4.22,4.3,.97,'netto_roof',.16,3);W.box(F.P(17.,3.86,.10),F.a,(4.2,.05,.05),(196,198,198),SEMI,1);[W.box(F.P(17+q,3.80,-.02),F.a,(.05,.40,.24),(150,152,152),SEMI,1) for q in(-1.7,0,1.7)]
     W.tube(F.P(9.32,3.12,.50),F.P(9.32,2.70,.12),.05,.05,(140,146,150),GALV,8);W.tube(F.P(9.32,2.70,.12),F.P(9.32,-.1,.12),.05,.05,(140,146,150),GALV,8)
@@ -323,7 +407,10 @@ def markt(W):
     """Am Markt: white shop houses, joined shop windows towards the car park, French windows with grey balconies above (street level pictures of version 0.7)"""
     white=(240,237,229);rail=(122,130,134)
     for n,(x,z) in enumerate(((141.1,165.2),(137.8,139.8),(148.2,114.2),(150.,86.5),(150.4,63.4))):
-        i=idx(x,z,4);faces,R,pad=building(W,i,B[i],dict(name=f'Am Markt, Geschaeftshaus {n+1}',ok=True,kind='house',wall=(white,PLASTER),trim=(232,230,224),plinth=(204,200,192),roof=TILE,over=.42),('windows',));DONE.append(i);r=random.Random(31+n)
+        i=idx(x,z,4)
+        if n:DONE.append(i)                                             # built from the walk video: rowam11.py; the northern one: walkdata.py
+        continue
+        faces,R,pad=building(W,i,B[i],dict(name=f'Am Markt, Geschaeftshaus {n+1}',ok=True,kind='house',wall=(white,PLASTER),trim=(232,230,224),plinth=(204,200,192),roof=TILE,over=.42),('windows',));DONE.append(i);r=random.Random(31+n)
         for f in faces:
             L=f['L']
             if L<1.5 or not f['base']:continue
@@ -353,6 +440,7 @@ def markt(W):
                         if q==0 and y-.72<g_+.25:continue
                         F.win(W,u,y,min(1.30,L-.7),1.45,(5,0,3,1)[r.randrange(4)])
         W.st['shop houses Am Markt']+=1
+    import rowam11;rowam11.build(W)
 def philipps(W):
     """discount store: white front, red frieze, barred windows with red frames, wide entrance (street level pictures of version 0.7)"""
     i=idx(165.7,-62.9,4);faces,R,pad=building(W,i,B[i],dict(name='Thomas Philipps, Prenzlauer Strasse',ok=True,kind='hall',wall=((236,233,226),PLASTER),trim=(96,102,106),plinth=(188,184,176),over=.14),('windows','bumps'));DONE.append(i);red=(196,44,48)
@@ -436,4 +524,4 @@ def smallthings(W):
         W.box(c-D*3.05+Y*.02,an,(2.4,.16,.24),(98,78,60),MATT,0);W.box(c-D*1.5+Y*.02,an,(2.4,.16,.24),(98,78,60),MATT,0);W.cbox(c+Y*.50,an,(2.5,1.30,.36));[W.cbox(c+T*s*.75-D*1.10+Y*.30,an,(.16,1.0,1.75)) for s in(-1,1)]
 def build(W):
     """returns indices of LoD2 buildings that are finished here"""
-    n0=len(W.objs);bahn11(W);clinker12(W);senior(W);court(W);house2(W);bungalow(W);asia(W);netto10(W);i,j=flowers(W);fences(W);markt(W);philipps(W);carts(W);fountain(W);smallthings(W);return {idx(-137.5,297.5),idx(-141.1,234.9),idx(-77.9,304.7),idx(-36.6,301.2),idx(-14,296),idx(24,318),idx(8,312,7),i,j,idx(-142,309.5),idx(-142.4,304.7),*DONE}
+    n0=len(W.objs);bahn11(W);clinker12(W);senior(W);court(W);house2(W);bungalow(W);asia(W);netto10(W);i,j=flowers(W);fences(W);markt(W);philipps(W);carts(W);smallthings(W);return {idx(-137.5,297.5),idx(-141.1,234.9),idx(-77.9,304.7),idx(-36.6,301.2),idx(-14,296),idx(24,318),idx(8,312,7),i,j,idx(-142,309.5),idx(-142.4,304.7),*DONE}

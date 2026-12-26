@@ -34,6 +34,8 @@ def run(W):
         for q in o.col:
             if q[0]=='cyl':O[piece((q[1],q[2]))].col.append(q)
             elif q[0]=='box':O[piece((q[1][0],q[1][2]))].col.append(q)
+            elif q[0]=='tri':c_=np.array(q[1:],float).reshape(3,3).mean(0);O[piece((c_[0],c_[2]))].col.append(q)
+            elif q[0]=='ws':O[piece(((q[1][0]+q[2][0])/2,(q[1][1]+q[2][1])/2))].col.append(q)
             else:
                 P=[np.array(x,float) for x in (q[1] if q[0]=='ring' else q[1:3])];E=list(zip(P,P[1:]+P[:1])) if q[0]=='ring' else [(P[0],P[1])];R=[]
                 for a_,b_ in E:n_=max(1,int(np.ceil(np.hypot(*(b_-a_))/.2)));s_=(np.arange(n_)+.5)/n_;R.append((a_,b_,n_,piece(a_+(b_-a_)*s_[:,None])))

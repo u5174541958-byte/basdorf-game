@@ -86,7 +86,7 @@ public sealed partial class Basdorf {
    Text(new Rect(x-200,y-70,400,56),"BASDORF",40);Text(new Rect(x-300,y-8,600,64),problem.Length>0?problem:"Запускаем карту…",15);return;
   }
   if(paused){
-   Box(new Rect(0,0,W,H),ink);Text(new Rect(x-200,y-169,400,52),"BASDORF   /   0.10.0",30);
+   Box(new Rect(0,0,W,H),ink);Text(new Rect(x-200,y-169,400,52),"BASDORF   /   0.11.0",30);
    Text(new Rect(x-320,y-117,640,52),"WASD   Движение      F   Сесть / выйти      Shift   Бег      C   Вид\nПробел   Прыжок / ручник      L   Фары      M   Карта",15);
    if(Button(new Rect(x-160,y-49,320,48),"Графика   •   "+new[]{"Низкая","Средняя","Высокая","Ультра"}[quality]))SetQuality((quality+1)%4);
    if(Button(new Rect(x-160,y+9,320,48),"К парковке REWE"))ResetTown();
@@ -98,7 +98,7 @@ public sealed partial class Basdorf {
    Box(new Rect(0,0,W,H),ink);float a=Mathf.Min(H,W)-67;Map(new Rect(x-a/2,y-a/2-15,a,a),true);
    if(Button(new Rect(x-115,H-44,230,38),"Закрыть карту"))OpenMap();return;
   }
-  var title=new Rect(15,12,190,40);Box(title,ink);Text(title,"BASDORF   α 0.10",19);
+  var title=new Rect(15,12,190,40);Box(title,ink);Text(title,"BASDORF   α 0.11",19);
   Text(new Rect(W-240,12,90,44),Mathf.RoundToInt(fps)+" FPS",15);
   if(Button(PauseKey,"II"))Pause();if(Button(CameraKey,"Вид"))cameraMode=(cameraMode+1)%3;
   Map(Mini,false);if(GUI.Button(Mini,GUIContent.none,GUIStyle.none))OpenMap();

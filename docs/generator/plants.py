@@ -12,6 +12,7 @@ def masks():
     from ground import road_table
     for t in road_table():cv2.polylines(LANES,[np.round((np.stack([np.asarray(t['g'])[:,0]+E_,E_-np.asarray(t['g'])[:,1]],1)/.3-.5)*16).astype(np.int32)],False,1,max(1,int(round(2*(float(np.mean([np.mean(t['l']),np.mean(t['r'])]))+.4)/.3))),8,4)
     return F,dB,dR,T1
+import facts
 LANES=np.zeros((4096,4096),np.uint8)                                   # every lane and driveway with its width: no trunk there
 F_,dB,dR,T1=masks()
 fz=lambda a,x,z,r:float(a[int(np.clip((E_-z)/r,0,a.shape[0]-1)),int(np.clip((x+E_)/r,0,a.shape[1]-1))])
@@ -23,11 +24,13 @@ def measured():
     return T,H
 def place(W,extra_block=None):
     TM,HM_=measured()
+    if HOME:TM=np.vstack([TM,np.array([(x,-z,h,r,3.,1.1) for x,z,h,r in facts.TREES])])
     fr=((cv2.resize(F_,(4096,4096),interpolation=1)>.7)&(dB>.95)&(dR>2.1)&(LANES==0)).astype(np.uint8)
     if extra_block is not None:fr&=(extra_block==0).astype(np.uint8)
     d,l=cv2.distanceTransformWithLabels(1-fr,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);d*=.3;iy,ix=np.nonzero(fr);lab=np.zeros(l.max()+1,np.int64);lab[l[iy,ix]]=np.arange(len(iy));O=[]
     for x,z,H,R,kd,k in TM:
         x,z,H,R=map(float,(x,-z,H,R))
+        if HOME and any(math.hypot(x-a_,z-b_)<2.5 for a_,b_ in facts.LEAFY):kd=3
         i,j=int((E_-z)/.3),int((x+E_)/.3)
         if d[i,j]>0:
             if d[i,j]>min(R+1.2,4.5):W.st['trees dropped']+=1;continue

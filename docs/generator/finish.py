@@ -6,6 +6,7 @@ from collections import Counter,defaultdict
 C=ctypes.CDLL('/home/claude/v11/audit/a.so');f4=np.ctypeslib.ndpointer(np.float32,flags='C');i4=np.ctypeslib.ndpointer(np.int32,flags='C');u1=np.ctypeslib.ndpointer(np.uint8,flags='C');F=ctypes.c_float;I=ctypes.c_int
 C.coplanar.argtypes=[f4,I,F,F,i4,f4,I];C.grounded.argtypes=[f4,i4,I]+[F]*6+[f4,I]+[F]*2+[u1];C.bands.argtypes=[f4,I,f4,I,F,F,u1,I,F];C.tops.argtypes=[f4,I,f4,I,F,F,f4,I,F,F,I]
 s_=.125;N_=int(2*E_/s_)
+WALKED=tuple(h_['name'] for h_ in __import__('walkdata').HOUSES.values()) if HOME else ()      # houses of the walk videos: measured openings may also hit a covered place
 def soup(W):
     P=[];O=[];K=[];T=[];M=[]
     for oi,o in enumerate(W.objs):
@@ -167,7 +168,7 @@ def hidden(W,R):
     for ids,m,N,cov,wall,roof,_ in L:
         o=W.objs[O[ids[0]]]
         why='скат крыши пересекает проём' if roof>=3 else 'проём внутри другой стены' if cov>.99 else 'за проёмом нет стены' if wall<.7 else ''
-        if not why or o.ok and not(o.name.startswith(('Am Markt','Bahnstrasse 12')) and (wall<.7 or cov>.99)):continue
+        if not why or o.ok and not(o.name.startswith(('Am Markt','Bahnstrasse 12',*WALKED)) and (wall<.7 or cov>.99)):continue
         n[why]+=1;bad[ids]=True;R['openings'].append([o.name,why,near(0,m)]);V=P[ids].reshape(-1,3);t=np.array((N[2],0,-N[0]));l=np.linalg.norm(t);j=np.array(tr.get(int(O[ids[0]]),[]),int)
         if l<.5 or not len(j):continue
         t/=l;u=(V-m)@t;D=P[j]-m;du,dn,dy=D@t,D@N,D[...,1];h=V[:,1]-m[1];ok=(du>u.min()-.25)&(du<u.max()+.25)&(np.abs(dn)<.40)&(dy>h.min()-.35)&(dy<h.max()+.30);bad[j[ok.all(1)]]=True
@@ -337,7 +338,7 @@ def run(W):
     elbows(W,R)
     if KEEP:
         import pickle;pickle.dump((dict(models=W.models,inst=dict(W.inst),objs=[(o.name,o.kind,o.src,o.ok,o.far,o.near,o.tri,o.col) for o in W.objs]),R),open(MID,'wb'))
-    last(W,R)
+    last(W,R);unveil(W,R)                                          # the last moves of the walls can bring a sheet in front of a window again
 def elbows(W,R):
     """the elbow of a downpipe goes when nobody can see the pipe below it: otherwise it hangs in the air"""
     from scipy.spatial import cKDTree
@@ -363,8 +364,11 @@ def cut(W):
     for k,L in W.inst.items():
         q=[i for i in L if -E_<=i[0]<E_ and -E_<=i[2]<E_];n+=len(L)-len(q);W.inst[k]=q
     W.objs=[o for o in W.objs if any(o.tri[k] for k in range(4)) or o.col];print('  beyond the border removed',n)
+def doubles(W):
+    """faces that became equal in the last steps"""
+    P,O,K,T,M=soup(W);n_=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);sg=np.where(np.abs(n_).max(1)>0,np.sign(np.take_along_axis(n_,np.abs(n_).argmax(1)[:,None],1)[:,0]),0);_,first,_,_=same_faces(np.round(P*200)/200,sg);bad=np.ones(len(P),bool);bad[first]=False;drop(W,O,K,T,bad);print('  doubled at the end',int(bad.sum()))
 def last(W,R):
-    cut(W);backs(W,R);separate(W,R,False);colliders(W,R);floors(W);json.dump(R,open(DATA+'finish.json','w'),ensure_ascii=False)
+    cut(W);backs(W,R);separate(W,R,False);doubles(W);colliders(W,R);floors(W);json.dump(R,open(DATA+'finish.json','w'),ensure_ascii=False)
 MID='/tmp/world_mid%s.pkl'%('' if HOME else '_%d_%d'%ZONE)
 KEEP=True                                                         # leaves the state before the last steps in /tmp for quick repeats (build.py -l)
 EXACT=('ws','foot','tri')                                       # colliders made from the drawn walls and roofs themselves
@@ -562,7 +566,8 @@ def colliders(W,R):
         if st[i,4]*s_*s_<.014:continue
         x0,y0,w,h=st[i,:4];ys,xs=np.nonzero(lb[y0:y0+h,x0:x0+w]==i);pts=np.stack([xs+x0,ys+y0],1).astype(np.float32);parts=[pts]
         r=cv2.minAreaRect(pts);ar=max(r[1][0]+1,1)*max(r[1][1]+1,1)
-        if len(pts)/ar<.72 and max(r[1])>6:                       # odd shapes: cut into small pieces
+        hv=np.array([float(A[int(p_[1]),int(p_[0])]) for p_ in pts])
+        if (len(pts)/ar<.72 or np.ptp(hv)>.6) and max(r[1])>6:                       # odd shapes and rows of different height: cut into small pieces
             kk=(pts//6).astype(int);parts=[pts[(kk==u).all(1)] for u in np.unique(kk,axis=0)]
         for q in parts:
             r=cv2.minAreaRect(q);(u,v),(a,b),an=r;x,z=(u+.5)*s_-E_,E_-(v+.5)*s_;g=g_(x,z);I2=[(int(p[1]),int(p[0])) for p in q];t=max(float(A[i]) for i in I2)

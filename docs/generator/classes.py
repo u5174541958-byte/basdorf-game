@@ -45,9 +45,13 @@ def road_table(walks=True):
             except ValueError:pass
         if n=='Prenzlauer Straße' and HOME:      # measured along the straightened strip of the ortho photo: turning lanes at the junction
             L1=np.load(DATA+'l100.npy');q,_,ta=rs(L1,1.);kk=np.array([int(np.argmin(np.hypot(*(q-p).T))) for p in smooth(g,1)]);e=np.interp(ta[kk],[0,232,262,292,335,352,2000],[3.75,3.75,4.9,5.0,5.0,3.75,3.75]);w_=np.interp(ta[kk],[0,232,262,292,345,365,2000],[3.85,3.85,5.7,5.7,5.3,3.85,3.85]);l,r=(e,w_) if kk[-1]>kk[0] else (w_,e)
-        gs=smooth(g,1);kerb=0.;kl=kr=None
+        gs=smooth(g,1);kerb=0.;kl=kr=None;wd=facts.width(n,np.asarray(gs)) if HOME else None
+        if wd:l,r=wd
         if k in('secondary','residential') and mat in('A','C','P'):
             d=np.gradient(gs,axis=0);d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9;kl=np.array([facts.kerb(n,-v[1],v[0],*p) for v,p in zip(d,gs)]);kr=np.array([facts.kerb(n,v[1],-v[0],*p) for v,p in zip(d,gs)]);kerb=float(max(kl.max(),kr.max()))
+        if kl is not None and n in facts.KERB:      # the rule of a street may change along a straight: more points, or the height of the edge is drawn out over 200 m
+            s_=np.r_[0,np.cumsum(np.hypot(*np.diff(gs,axis=0).T))];S_=np.unique(np.r_[s_,np.arange(0.,s_[-1],5.)]);S_=S_[np.r_[True,np.diff(S_)>.05]];ip=lambda v:np.interp(S_,s_,v) if np.ndim(v) else v;gs=np.stack([np.interp(S_,s_,gs[:,q]) for q in(0,1)],1);l,r=ip(l),ip(r);d=np.gradient(gs,S_,axis=0);d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9
+            kl=np.array([facts.kerb(n,-v[1],v[0],*p) for v,p in zip(d,gs)]);kr=np.array([facts.kerb(n,v[1],-v[0],*p) for v,p in zip(d,gs)]);kerb=float(max(kl.max(),kr.max()))
         T.append(dict(g=gs,l=l,r=r,k=k,n=n,i=i,m=mat,kerb=kerb,kl=kl,kr=kr))
     if walks:T+=sidewalks(T)
     return T

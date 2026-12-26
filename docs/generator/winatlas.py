@@ -73,6 +73,12 @@ def windows():
     q=Cell(23);q.rect(0,0,1,1,WH);q.rect(.02,.02,.98,.98,(118,92,66),1);r=np.random.default_rng(8)
     for k in range(90):x,y=r.uniform(.05,.93),r.uniform(.10,.92);cv2.circle(q.c,(int(x*K),int(y*K)),int(r.uniform(10,30)),tuple(float(v) for v in[(52,96,168),(48,58,176),(60,140,214),(74,150,96),(196,206,220)][k%5]),-1,cv2.LINE_AA)
     C[23]=q
+    # glass without curtains for the shop row on Am Markt (walk video 12.2026)
+    def pane(i,c,f=.03,col=(38,42,44),**k):q=Cell(i);q.rect(0,0,1,1,c);q.sash(0,0,1,1,c,f=f,col=col,seed=i,**k);C[i]=q;return q
+    pane(27,WH);q=pane(28,WH,.085);q.rect(.0,.0,1.,.035,WH,1);q.rect(.86,.46,.885,.60,(150,154,156),1.);q=pane(29,WH);q.rect(.03,.52,.97,.97,(150,158,160),.86)
+    two(30,WH,cur=0);one(31,WH,cur=0);two(32,WH,blind=1.)
+    for y in range(int(.05*K),int(.95*K)):
+        m=C[32].a[y]==.9;C[32].c[y][m]=C[32].c[y][m]*np.array((1.02,.94,.95),np.float32)
     q=Cell(24);q.rect(0,0,1,1,GR);[q.sash(a*.25,.0,a*.25+.25,1,GR,f=.02,col=(66,76,80),seed=a) for a in range(4)];C[24]=q                      # industrial strip
     q=Cell(25);q.rect(0,0,1,1,WH);[q.sash(.0+a*.2,.0,.2+a*.2,1,WH,f=.018,cur=1 if a in(1,3) else 0,seed=70+a) for a in range(5)];C[25]=q         # bay window, five parts
     q=Cell(26);q.rect(0,0,1,1,(196,176,150));cv2.circle(q.c,(K//2,K//2),int(K*.46),(226,232,234),-1,cv2.LINE_AA);cv2.circle(q.c,(K//2,K//2),int(K*.38),(38,36,32),-1,cv2.LINE_AA);yy,xx=np.mgrid[:K,:K];d=np.hypot(xx-K/2,yy-K/2)/K;q.a[:]=np.where(d<.38,0,np.where(d<.47,1,0.));C[26]=q
@@ -122,7 +128,26 @@ def fences():
             a,b=int(i*p+gap*p/2),int((i+1)*p-gap*p/2);t=int(top*h);poly=np.array([(a,t),((a+b)//2,0),(b,t),(b,h),(a,h)]);cv2.fillPoly(m,[poly],255);v=r.uniform(.82,1.12);g=cv2.GaussianBlur(r.normal(0,1,(h,b-a)).astype(np.float32),(0,0),sigmaX=1,sigmaY=25);g/=g.std()+1e-6
             q=np.clip(np.array(c[::-1],np.float32)*v*(1+.07*g[...,None]),0,255);q[:,:2]*=.7;q[:,-2:]*=.6;s=C[y:y+h,x+a:x+b];k_=cv2.fillPoly(np.zeros((h,b-a),np.uint8),[poly-(a,0)],1)>0;s[k_]=q[k_].astype(np.uint8)
         A[y:y+h,x:x+w]=m;reg(n,x,y,w,h)
-    planks('picket',1040,500,1000,420,20,.42,(146,112,78),.10,seed=2);planks('boards',8,1050,1000,520,9,.05,(122,88,58),0,(.12,.80),3);planks('white',1040,930,1000,400,20,.40,(226,226,220),.09,seed=5)
+    # brown pickets are the white ones with a tint (adapt.TINT); their place holds four light patterns that get their colour in the scene
+    def pat(n,x,y,d,w=496,h=205,k=4):
+        fill(x,y,w,h,(232,232,228));m=np.zeros((h*k,w*k),np.uint8);d(m,w*k,h*k);A[y:y+h,x:x+w]=cv2.resize(m,(w,h),interpolation=3);reg(n,x,y,w,h)
+    def arch(m,w,h):                                                        # iron bars under a curved top rail
+        f=lambda u:h*(.20-.17*math.sin(math.pi*u));t=[(int(w*i/40),int(f(i/40))) for i in range(41)]
+        for i in range(24):u=(i+.5)/24;cv2.line(m,(int(u*w),int(f(u))),(int(u*w),h),255,15)
+        for g in(0,int(h*.13)):cv2.polylines(m,[np.array([(a,b+g) for a,b in t],np.int32)],False,255,24)
+        cv2.line(m,(0,int(h*.90)),(w,int(h*.90)),255,24)
+    def arcs(m,w,h):                                                        # crossing arcs, curved top
+        f=lambda u:h*(.05+.17*math.sin(math.pi*u))
+        for i in range(-4,14):
+            for s_ in(1,-1):q=[(int(w*(i/9+s_*.36*(1-math.cos(j/16*math.pi/2)))),int(h-h*1.02*math.sin(j/16*math.pi/2))) for j in range(17)];cv2.polylines(m,[np.array(q,np.int32)],False,255,22)
+        t=np.array([(int(w*i/40),int(f(i/40))) for i in range(41)]);cv2.fillPoly(m,[np.vstack([t,[(w,0),(0,0)]]).astype(np.int32)],0);cv2.polylines(m,[t.astype(np.int32)],False,255,30);cv2.line(m,(0,h-16),(w,h-16),255,30)
+    def hslat(m,w,h):[cv2.rectangle(m,(0,int(h*(i+.18)/9)),(w,int(h*(i+.80)/9)),255,-1) for i in range(9)]
+    def wire(m,w,h):                                                        # welded mesh in an angle iron frame
+        for i in range(41):cv2.line(m,(int(w*i/40),0),(int(w*i/40),h),255,8)
+        for i in range(17):cv2.line(m,(0,int(h*i/16)),(w,int(h*i/16)),255,8)
+        cv2.rectangle(m,(0,0),(w-1,h-1),255,44)
+    pat('arch',1040,500,arch);pat('arcs',1544,500,arcs);pat('hslat',1040,715,hslat);pat('wire',1544,715,wire)
+    planks('boards',8,1050,1000,520,9,.05,(122,88,58),0,(.12,.80),3);planks('white',1040,930,1000,400,20,.40,(226,226,220),.09,seed=5)
     # slats, horizontal
     x,y,w,h=8,1580,1000,440;fill(x,y,w,h,(112,78,48));r=np.random.default_rng(4);A[y:y+h,x:x+w]=0
     for i in range(14):a=y+int(i*h/14);b=a+int(h/14*.86);g=cv2.GaussianBlur(r.normal(0,1,(b-a,w)).astype(np.float32),(0,0),sigmaX=25,sigmaY=1);g/=g.std()+1e-6;C[a:b,x:x+w]=np.clip(np.array((48,78,112),np.float32)*r.uniform(.8,1.15)*(1+.08*g[...,None]),0,255);C[b-2:b,x:x+w]=(26,42,62);A[a:b,x:x+w]=255

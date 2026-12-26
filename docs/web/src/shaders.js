@@ -20,7 +20,7 @@ float shadow(vec3 wp,vec3 n){
  return 1.;}
 vec3 fogC(vec3 v){float s=max(dot(v,sun.xyz),0.);return mix(vec3(.60,.70,.80),vec3(.98,.90,.76),.32*s*s*s);}
 vec3 tone(vec3 c,vec3 wp){vec3 v=wp-cam.xyz;float d=length(v);v/=max(d,1e-3);float f=1.-exp(-pow(d*par.x,1.35));c=mix(c,fogC(v),f*.97);
- c*=par.w;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.07);return pow(clamp(c,0.,1.),vec3(.4545));}
+ c*=par.w;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.87);return pow(clamp(c,0.,1.),vec3(.4545));}
 vec3 beam(vec3 wp,vec3 n){if(lamp.w<.5)return vec3(0.);vec3 l=lamp.xyz-wp;float d=length(l);l/=d;float c=dot(-l,lampD.xyz);return vec3(1.,.93,.80)*smoothstep(.86,.97,c)*max(dot(n,l),0.)*26./(1.+d*d*.16)*smoothstep(42.,14.,d);}
 vec3 light(vec3 alb,vec3 n,vec3 wp,float ro,float f0,float ao,float metal,float sh){
  vec3 V=normalize(cam.xyz-wp);float nl=max(dot(n,sun.xyz),0.),nv=max(dot(n,V),.001);vec3 H=normalize(V+sun.xyz);float nh=max(dot(n,H),0.),vh=max(dot(V,H),0.);
@@ -100,9 +100,9 @@ void main(){
  vec3 alb=vec3(0.),bg=mix(base,vec3(dot(base,vec3(.3,.5,.2))),.72),bp=mix(base,vec3(dot(base,vec3(.3,.5,.2)))*vec3(1.02,1.,.97),.45*(1.-smoothstep(1.12,1.32,base.r/max(base.b,.01))));
  if(a>.004){vec3 q=lay(13,p,2.3,.55,a,true,far);float cr=nz(p*.9+7.).a,pa=smoothstep(.52,.60,n2.r);q*=.90+.20*n2.g;q=mix(q,q*.80,pa*.55);float ck=abs(nz(p*2.2).r-.5)+abs(nz(p*.35).b-.5)*.8;q*=mix(.50,1.,smoothstep(.0,.028,ck));alb+=a*bg*q*.74;}
  if(c>.004){vec3 q=lay(12,g,1.7,1.1,c,false,far);alb+=c*mix(base,vec3(dot(base,vec3(.3,.5,.2))),.6)*q*.78;}
- if(v>.004){float red=smoothstep(1.12,1.32,base.r/max(base.b,.01));vec3 q=red>.5?lay(11,g.yx,1.55,.9,v,false,far):lay(10,g,1.95,.9,v,false,far);float ed=smoothstep(.30,.02,d1.g);q*=mix(1.,.70+.4*n3.r,ed*.55);alb+=v*bp*q*(.74+.18*n2.g);}
+ if(v>.004){float red=smoothstep(1.12,1.32,base.r/max(base.b,.01)),ty=d2.r;vec3 q=(ty<.2?red>.5:ty>.55)?lay(11,g.yx,1.55,.9,v,false,far):lay(10,g,1.95,.9,v,false,far);if(ty>.85)q*=mix(vec3(1.),lay(16,p,.62,.8,v*.5,true,far),.8*(1.-far*.7));float ed=smoothstep(.30,.02,d1.g);q*=mix(1.,.70+.4*n3.r,ed*.55);alb+=v*bp*q*(.74+.18*n2.g);}
  if(l>.004){vec3 q=lay(base.r>.19?17:16,p,base.r>.19?2.9:1.7,1.1,l,true,far);alb+=l*base*q*(.76+.22*n1.b);}
- if(w>.004){float f=smoothstep(.35,.72,d2.r+(n1.b-.5)*.5);vec3 q=vec3(1.),s=vec3(1.);if(f<.99)q=lay(14,p,2.7,.7,w*(1.-f),true,far);if(f>.01)s=lay(15,p,2.6,.8,w*f,true,far);float dry=smoothstep(.45,.78,n2.b*.6+n1.g*.4);
+ if(w>.004){float f=smoothstep(.35,.72,d2.r*smoothstep(.15,.8,-d1.g)+(n1.b-.5)*.5);vec3 q=vec3(1.),s=vec3(1.);if(f<.99)q=lay(14,p,2.7,.7,w*(1.-f),true,far);if(f>.01)s=lay(15,p,2.6,.8,w*f,true,far);float dry=smoothstep(.45,.78,n2.b*.6+n1.g*.4);
   vec3 gr=base*mix(vec3(1.),q,.85)*(.66+.34*n2.r);gr=mix(gr,gr*vec3(1.30,1.10,.86),dry*.5);float edge=max(max(d1.g,d1.r),d1.b);gr=mix(gr,vec3(.17,.135,.085)*(.6+.5*q.r),smoothstep(-.42,-.02,edge+(n3.r-.5)*.35)*.62);
   vec3 fo=mix(vec3(.105,.078,.045),base*.8,.30)*s;alb+=w*mix(gr,fo,f);}
  vec3 n=normalize(N+N2);float ro=mix(.62,1.,RO);vec3 c0=light(alb,n,vW,ro,.035,ao,0.,shadow(vW,N));o=vec4(tone(c0,vW),1.);}`;
@@ -149,7 +149,7 @@ precision highp float;precision highp sampler2DArray;in vec2 vU;in float vB;in f
 const VS_SKY=`#version 300 es
 precision highp float;uniform mat4 uI;out vec3 vD;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vec4 a=uI*vec4(p,1.,1.);vD=a.xyz;gl_Position=vec4(p,.99999,1.);}`;
 const FS_SKY=HEAD+`in vec3 vD;out vec4 o;uniform samplerCube tE;void main(){vec3 d=normalize(vD);vec3 c=textureLod(tE,vec3(d.x,max(d.y,.002),d.z),0.).rgb;float s=max(dot(d,sun.xyz),0.);c+=vec3(1.,.92,.78)*(smoothstep(.99985,.99995,s)*30.);float h=exp(-max(d.y,0.)*16.);vec3 f=mix(vec3(.60,.70,.80),vec3(.98,.90,.76),.32*s*s*s);c=mix(c,f,h*.92);
- c*=par.w;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.07);o=vec4(pow(clamp(c,0.,1.),vec3(.4545)),1.);}`;
+ c*=par.w;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.87);o=vec4(pow(clamp(c,0.,1.),vec3(.4545)),1.);}`;
 // sky once into a cube map: gradient, sun glow, two cloud layers lit by the sun, tree line for reflections
 const VS_CUBE=`#version 300 es
 precision highp float;out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,0.,1.);}`;

@@ -37,9 +37,23 @@ sp=np.maximum(res(sdf(pv&~loose)),SPr);sl=np.maximum(res(sdf(loose)),SS);sa=SA;s
 big=cv2.erode((pv&~loose).astype(np.uint8),np.ones((25,25),np.uint8));big=cv2.dilate(big,np.ones((27,27),np.uint8))>0;big&=pv&~loose&(sat<13)&(cv2.distanceTransform(((mat==0)).astype(np.uint8),cv2.DIST_L2,5)*R>3.4);sa=np.maximum(sa,res(sdf(despeck(big,250,40))));sa=np.maximum(sa,res(sdf(cv2.morphologyEx((cl==5).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((9,9),np.uint8))>0)))
 sa=np.minimum(sa,-res(sdf(nq|fm)));sp=np.maximum(sp,res(sdf(nq|fm)))      # shaped pavers on the pictures, not asphalt
 sm_=np.zeros((N,N),np.uint8);[poly(sm_,q) for q in facts.SETTS if HOME];sq_=res(sdf(sm_>0));sc=np.maximum(sc,sq_);sp=np.minimum(sp,-sq_);sa=np.minimum(sa,-sq_)
+# surfaces seen from the street (groundseen.py)
+SEEN_=json.load(open(DATA+'ground_seen.json')) if HOME and os.path.exists(DATA+'ground_seen.json') else [];tints=[]
+for o_ in SEEN_:
+    m_=np.zeros((N,N),np.uint8);poly(m_,o_['p']);m_=m_>0
+    if o_['soft']:m_&=pv
+    q_=res(sdf(m_));ch=dict(asph=0,pave=1,loose=2,sett=3).get(o_['k'],9);sa,sp,sl,sc=[np.maximum(c_,q_) if i_==ch else np.minimum(c_,-q_) for i_,c_ in enumerate((sa,sp,sl,sc))];pv[m_]=o_['k']!='grass';loose[m_]=o_['k']=='loose';forest[m_]=0
+    if o_['tint'] and m_.any():      # only the part of the mask that is used: whole masks of 60 surfaces took more than 2 GB
+        ys,xs=np.nonzero(m_.any(1))[0],np.nonzero(m_.any(0))[0];b_=(max(0,ys[0]-6),min(N,ys[-1]+7),max(0,xs[0]-6),min(N,xs[-1]+7));tints.append((b_,m_[b_[0]:b_[1],b_[2]:b_[3]].copy(),o_['tint'][::-1]))
 enc=lambda a:np.clip(np.round(a/2.5*127.5+127.5),0,255).astype(np.uint8)
+# on paved ground the forest channel tells the shape of the pavers: 0 by colour, 102 interlocking, 178 rectangular, 255 washed concrete stones
+fo_=res(forest.astype(np.float32));fo_[res(pv.astype(np.float32))>.02]=0
+for o_ in SEEN_:
+    m_=np.zeros((N,N),np.uint8);poly(m_,o_['p']);m_=(m_>0)&pv if o_['soft'] else m_>0
+    if o_['k']=='pave':fo_[res(cv2.dilate(m_.astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32))>.3]={'i':.4,'r':.7,'a':1.}.get(o_.get('ty'),0.)
+    elif o_['k']=='grass':fo_[res(m_.astype(np.float32))>.98]=0.
 import seam as SM_
-T1=SM_.conform(np.stack([enc(sa),enc(sp),enc(sl)],-1),lambda f:np.load(f+'T1.npy'),8,'surfaces');np.save(DATA+'T1.npy',T1);np.save(DATA+'T2a.npy',SM_.conform(np.stack([enc(sc),(res(forest.astype(np.float32))*255).astype(np.uint8)],-1),lambda f:np.load(f+'T2a.npy'),8,'setts and forest'))
+T1=SM_.conform(np.stack([enc(sa),enc(sp),enc(sl)],-1),lambda f:np.load(f+'T1.npy'),8,'surfaces');np.save(DATA+'T1.npy',T1);np.save(DATA+'T2a.npy',SM_.conform(np.stack([enc(sc),(fo_*255).astype(np.uint8)],-1),lambda f:np.load(f+'T2a.npy'),8,'setts and forest'))
 # ---- colour of the ground without shadows, crowns and cars
 hs=h;low=(hs<.45)&~bld&(br>66);grp=np.zeros((N,N),np.uint8);up=lambda a:cv2.resize(a,(N,N),interpolation=1)
 grp[:]=1;grp[pv]=2;grp[loose]=3;grp[up(sa)>0]=4;grp[up(np.maximum(sc,SPr))>0]=5;grp[up(SS)>0]=3;grp[up(SA)>0]=6
@@ -55,7 +69,7 @@ for g in range(1,7):
     for s in((2.2 if g>4 else 1. if g>1 else .8),4,8,16,34,70):      # finest scale that has data wins
         q=B_(w,s);x=B_(C*w[...,None],s)/np.maximum(q,1e-4)[...,None];a=np.clip((q-.12)/.35,0,1)*(1-aw);acc+=x*a[...,None];aw+=a
     acc+=med*(1-aw)[...,None];e=cv2.dilate(zone_.astype(np.uint8),np.ones((3,3),np.uint8))>0;out[zone_]=acc[zone_]
-print('medians BGR',pal)
+print('medians BGR',pal);del acc,aw,m0,dv,w,w1,l1,b1,kn,lum,blue,ok,zone_,q,x,a;import gc;gc.collect()
 # calibration to plausible albedo in linear light
 lin=lambda a:np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4);srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,None)**(1/2.4)-.055)
 def cal(a,k,s,gamma=1.):
@@ -72,6 +86,9 @@ for t in T:
     g=t['g'];so=g[g[:,1]<292];no=g[g[:,1]>344];e=1. if side(g,1.)[:,0].mean()>g[:,0].mean() else -1.
     for q,o_,w_,c_ in((so,-.6,.6,(98,106,136)),(so,.6,.6,(124,136,143)),(no,0.,1.15,(124,131,134)),(no,-.35,.15,(98,106,136))):
         if len(q)>1:m=np.zeros((N,N),np.uint8);ribbon(m,side(q,e*o_),w_,w_);tint(m,c_)
+whole=gr
+for (a_,b_,c0_,c1_),m_,c_ in tints:gr=whole[a_:b_,c0_:c1_];tint(m_.astype(np.uint8),c_);whole[a_:b_,c0_:c1_]=gr
+gr=whole
 rm=bld.astype(np.uint8);gi=cv2.inpaint(np.clip(cv2.resize(gr,(2048,2048),interpolation=cv2.INTER_AREA),0,255).astype(np.uint8),cv2.dilate(cv2.resize(rm,(2048,2048),interpolation=cv2.INTER_AREA),np.ones((3,3),np.uint8)),3,cv2.INPAINT_TELEA) if 0 else None
 w=(1-cv2.dilate(rm,np.ones((3,3),np.uint8))).astype(np.float32);g2=gr*w[...,None];q=w.copy();acc=g2.copy();aw=w.copy()      # ground colour runs on under the houses
 for s_ in(2,5,12,30):

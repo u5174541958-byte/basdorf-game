@@ -38,19 +38,20 @@ def track_at(W,c,f,L):
 def train(W,e):
     """parked rolling stock, position and length from the 2026 surface model, generic body"""
     ax=math.radians(e['a']);f=np.array((math.cos(ax),0,-math.sin(ax)));r=np.array((f[2],0,-f[0]));c2=track_at(W,np.array((e['c'][0],-e['c'][1]),float),np.array((f[0],f[2])),e['L']);c=np.array((c2[0],0,c2[1]));n=max(1,round(e['L']/17.5));l=e['L']/n;W.begin('Zug '+str(round(c[0]))+' '+str(round(c[2])),'train','LGB bDOM, Aufbau allgemein',False,9999,60);y=ground(c[0],c[2])+.27
-    sec=[(1.30,.42),(1.42,.75),(1.44,1.35),(1.44,2.75),(1.38,3.15),(1.05,3.62),(.45,3.82)];wh=(214,217,219);bl=(36,82,158)
+    sec=[(1.30,.42),(1.42,.75),(1.44,1.35),(1.44,2.75),(1.38,3.15),(1.05,3.62),(.45,3.82)];crm=abs(c[0]+184.7)<2.5 and c[2]>200                      # walk videos 12.2026: yellow doors on every train; blue and white in the yard, cream with a blue skirt at the eastern edge of the platform
+    wh=(238,234,216) if crm else (232,235,237);bl=(34,52,132) if crm else (40,68,168);dc=(244,180,30);BD=lambda h0:(bl if h0<.7 else (46,76,158) if 3.1<h0<3.5 else (198,202,204) if h0>3.5 else wh) if crm else (bl if h0<1.4 and h0>.35 else (226,230,232))
     P=lambda u,x,h:c+f*u+r*x+Y*(y+h)
     for i in range(n):
         a,b=(i*l-e['L']/2)+.28,((i+1)*l-e['L']/2)-.28;y=(ground(*(c+f*(a+2.6))[[0,2]])+ground(*(c+f*(b-2.6))[[0,2]]))/2+.27      # every car on its own bit of track
         for s in(1,-1):
-            for (x0,h0),(x1,h1) in zip(sec,sec[1:]):N=r*s*(h1-h0)+Y*(x0-x1);W.poly(outward([P(a,x0*s,h0),P(b,x0*s,h0),P(b,x1*s,h1),P(a,x1*s,h1)],N),[(0,0)]*4,wh if h0>1.2 or h0<.7 else bl,SEMI,0,nrm(N))
+            for (x0,h0),(x1,h1) in zip(sec,sec[1:]):N=r*s*(h1-h0)+Y*(x0-x1);W.poly(outward([P(a,x0*s,h0),P(b,x0*s,h0),P(b,x1*s,h1),P(a,x1*s,h1)],N),[(0,0)]*4,BD(h0),SEMI,0,nrm(N))
             m=int((b-a)/2.1)
             for k in range(m):
-                u=a+(b-a)*(k+.5)/m;o=r*s*1.457;dr=k in(int(m*.27),int(m*.73));hh=(.95,2.55) if not dr else (.45,2.75);w=1.45 if not dr else 1.25;q=[P(u-w/2,0,hh[0])+o,P(u+w/2,0,hh[0])+o,P(u+w/2,0,hh[1])+o,P(u-w/2,0,hh[1])+o] if dr else [P(u-w/2,0,1.62)+o,P(u+w/2,0,1.62)+o,P(u+w/2,0,2.62)+o,P(u-w/2,0,2.62)+o];W.poly(outward(q,r*s),[(0,0)]*4,bl if dr else (40,44,48),SEMI if dr else CARGLASS,0,r*s)
+                u=a+(b-a)*(k+.5)/m;o=r*s*1.457;dr=k in(int(m*.27),int(m*.73));hh=(.95,2.55) if not dr else (.45,2.75);w=1.45 if not dr else 1.25;q=[P(u-w/2,0,hh[0])+o,P(u+w/2,0,hh[0])+o,P(u+w/2,0,hh[1])+o,P(u-w/2,0,hh[1])+o] if dr else [P(u-w/2,0,1.62)+o,P(u+w/2,0,1.62)+o,P(u+w/2,0,2.62)+o,P(u-w/2,0,2.62)+o];W.poly(outward(q,r*s),[(0,0)]*4,dc if dr else (40,44,48),SEMI if dr else CARGLASS,0,r*s)
                 if dr:o=r*s*1.475;q=[P(u-.42,0,1.5)+o,P(u+.42,0,1.5)+o,P(u+.42,0,2.55)+o,P(u-.42,0,2.55)+o];W.poly(outward(q,r*s),[(0,0)]*4,(40,44,48),CARGLASS,0,r*s)
         W.poly(outward([P(a,-.45,3.82),P(b,-.45,3.82),P(b,.45,3.82),P(a,.45,3.82)],Y),[(0,0)]*4,(166,170,172),SEMI,0,Y);W.box(P((a+b)/2,0,3.95),math.atan2(-f[2],f[0]),((b-a)*.35,.28,1.5),(150,154,156),SEMI,0)
         for u,s in((a,-1),(b,1)):
-            ring=[P(u,x,h) for x,h in sec]+[P(u,-x,h) for x,h in sec[::-1]];W.poly(outward(ring,f*s),[(0,0)]*len(ring),wh if (i==0 and s<0) or (i==n-1 and s>0) else (60,62,66),SEMI,0,f*s)
+            ring=[P(u,x,h) for x,h in sec]+[P(u,-x,h) for x,h in sec[::-1]];W.poly(outward(ring,f*s),[(0,0)]*len(ring),(40,68,168) if (i==0 and s<0) or (i==n-1 and s>0) else (60,62,66),SEMI,0,f*s)
             if (i==0 and s<0) or (i==n-1 and s>0):
                 o=f*s*.012;W.poly(outward([P(u,-1.15,1.75)+o,P(u,1.15,1.75)+o,P(u,.98,2.95)+o,P(u,-.98,2.95)+o],f*s),[(0,0)]*4,(20,22,24),CARGLASS,0,f*s);[W.box(P(u,q,1.15)+o,math.atan2(-r[2],r[0]),(.30,.16,.04),(236,236,226),SEMI,0) for q in(-.95,.95)]
         for u in(a+2.6,b-2.6):

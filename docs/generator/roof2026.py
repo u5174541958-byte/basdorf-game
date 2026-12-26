@@ -12,7 +12,7 @@ PX=.2;PA=PX*PX;BIN=.25;LAM,MU,LH=1.1,3.2,2.0;EPS=1e-7
 class Surface:
     def __init__(s):
         s.S=np.array(np.load(RASTER+'s.npy',mmap_mode='r'),np.float32)-H0;D=np.array(dop());v=(D[...,3].astype(np.float32)-D[...,2])/(D[...,3].astype(np.float32)+D[...,2]+1);v=cv2.GaussianBlur(v,(0,0),1.5)
-        l=np.abs(cv2.Laplacian(cv2.GaussianBlur(s.S,(0,0),.8),cv2.CV_32F,ksize=1));r=cv2.blur(l,(9,9));s.tree=cv2.dilate(((r>.16)|(v>.12)&(r>.07)).astype(np.uint8),np.ones((3,3),np.uint8))>0;s.N=s.S.shape[0];s.T=cv2.resize(np.load(RASTER+'g.npy').astype(np.float32)-H0,(s.N,s.N),interpolation=1)      # a smooth green surface is a green roof, not a tree
+        l=np.abs(cv2.Laplacian(cv2.GaussianBlur(s.S,(0,0),.8),cv2.CV_32F,ksize=1));r=cv2.blur(l,(9,9));s.veg=((v>.12)&(cv2.GaussianBlur(D[...,1],(0,0),1.5).astype(np.float32)>=.93*cv2.GaussianBlur(D[...,2],(0,0),1.5))).astype(np.uint8);s.tree=cv2.dilate(((r>.16)|(v>.12)&(r>.07)).astype(np.uint8),np.ones((3,3),np.uint8))>0;s.N=s.S.shape[0];s.T=cv2.resize(np.load(RASTER+'g.npy').astype(np.float32)-H0,(s.N,s.N),interpolation=1)      # a smooth green surface is a green roof, not a tree
 def fill(P,j0,i0,w,h):
     """mask of plan polygons (x,z) in the raster window"""
     m=np.zeros((h,w),np.uint8)
@@ -308,6 +308,11 @@ def shift(b,S):
     core=cv2.erode(fill([q[:,[0,2]] for q in b['G']],j0,i0,w,h),np.ones((5,5),np.uint8))>0;ok=core&~S.tree[i0:i0+h,j0:j0+w];d=(S.S[i0:i0+h,j0:j0+w]-top_of(b['R'],j0,i0,w,h))[ok];d=d[~np.isnan(d)]
     if len(d)<100 or ok.sum()<.45*core.sum():return None
     m=float(np.median(d));return m,float(np.median(np.abs(d-m)))
+def canopy(b,R,S):
+    """a crown over a low house is smooth enough to pass as a roof (0.10.0 had towers of 20 m): a roof may only rise where the photo shows no leaves"""
+    up=max(float(q[:,1].max()) for q in R)-max(float(np.asarray(q)[:,1].max()) for q in b['R']);X=np.concatenate(b['G'])[:,[0,2]];j0,i0=int((X[:,0].min()+HW)/PX)-3,int((HW-X[:,1].max())/PX)-3;w,h=int(np.ptp(X[:,0])/PX)+8,int(np.ptp(X[:,1])/PX)+8
+    m=cv2.erode(fill([q[:,[0,2]] for q in b['G']],j0,i0,w,h),np.ones((3,3),np.uint8))>0;v=float(S.veg[i0:i0+h,j0:j0+w][m].mean()) if m.any() else 1.
+    return up>.8 and v>.25 or up>6 and v>.08
 def custom(c):
     """places modelled by hand from pictures: their roofs do not come from the official model"""
     return HOME and any(cv2.pointPolygonTest(np.array(g['p'],np.float32),(float(c[0]),float(c[1])),False)>0 for g in json.load(open(DATA+'groups.json')) if g['n'] in('rewe','nordzeile','suedzeile','bahnhof'))
@@ -325,9 +330,11 @@ if __name__=='__main__':
         from pack import ground
         for d in survey.NEW:
             if 'osm' not in d and not(only and d['id'] not in only):a=np.radians(d['a']);e=np.array((np.cos(a),np.sin(a)));f=np.array((-e[1],e[0]));l,w=d['s'];y0=float(min(ground(*(np.array(d['c'])+e*u*l/2+f*v*w/2)) for u in(-1,1) for v in(-1,1)));T.append((d['id'],dict(id=d['id'],c=np.array(d['c']),**survey.rect(d,y0)),True))
+    TREES=[]
     for i,b,force in T:
         r=house(b,S,force)
         if r is not None:L.append((i,*np.round(b['c'],1).tolist(),*[round(v,1) for v in r[1:5]],r[5],r[0]!='kept'))
+        if r is not None and r[0]!='kept' and canopy(b,r[0]['R'],S):TREES.append(i);r=None;continue
         if r is not None and r[0]!='kept':out[i]=dict(W=[np.round(p,3).tolist() for p in r[0]['W']],R=[np.round(p,3).tolist() for p in r[0]['R']],bad=[round(r[1],1),round(r[2],1)]);continue
         m=shift(b,S)
         if m and .3<abs(m[0])<3. and m[1]<.3:mv[i]=round(m[0],2)
@@ -343,8 +350,10 @@ if __name__=='__main__':
             ax=math.radians(e['a']);X=np.array((math.cos(ax),-math.sin(ax)));V=np.array((X[1],-X[0]));c0=np.array((e['c'][0],-e['c'][1]));l,w=e['L']/2,e['W']/2;top=ev+max(.4,min(e['ridge']-e['eave'],w*1.1));f=lambda u,v,y:np.array((*(c0+X*u+V*v),y))[[0,2,1]];R=[np.array([f(-l,s*w,ev),f(l,s*w,ev),f(l,0,top),f(-l,0,top)]) for s in(1,-1)]
         else:R=[np.c_[p[:,0],np.full(len(p),ev+.04),p[:,1]]]
         b=dict(id='S%d'%j,c=np.array((e['c'][0],-e['c'][1])),G=[np.c_[p[:,0],np.full(len(p),g),p[:,1]]],R=R,W=[]);r=house(b,S) if ar>=20 else None
+        if r is not None and r[0]!='kept' and canopy(b,r[0]['R'],S):TREES.append('S%d'%j);r=None;continue
         if r is not None and r[0]!='kept' and r[2]<.5*r[1] and min(float(q[:,1].min()) for q in r[0]['R'])>gx+1.5:shed[str(j)]=dict(W=[np.round(q,3).tolist() for q in r[0]['W']],R=[np.round(q,3).tolist() for q in r[0]['R']],bad=[round(r[1],1),round(r[2],1)]);n_[0]+=1;continue
         m=shift(b,S)
         if m and .25<abs(m[0])<2.5 and m[1]<.35 and ev+m[0]>gx+1.7:shed[str(j)]=dict(dy=round(m[0],2));n_[1]+=1
+    print('crowns taken for roofs, official height kept:',len(TREES),TREES)
     print('sheds measured again',n_[0],'moved',n_[1],'of',len(E_))
     json.dump(dict(roof=out,shift=mv,shed=shed),open(DATA+'roof2026.json' if not only else '/tmp/roof2026.json','w'));json.dump(L,open(DATA+'roof2026_log.json' if not only else '/tmp/roof2026.log.json','w'));print('roofs measured again',len(out),'of',len(L),'that disagree; wrong area before',round(sum(r[3] for r in L)),'after',round(sum(r[4] if r[8] else r[3] for r in L)),'m2; whole roofs moved',len(mv),'median',round(float(np.median(list(mv.values()) or [0])),2))

@@ -7,6 +7,9 @@ os.chdir(_c)
 # ---- gable walls: the earlier tiler left spikes where the slope crossed a tile; cut every tile exactly along the roof line
 _wallp=ST.wallp
 def wallp(a,b,y0,y1,mat,col,hy=None):
+    if mat=='plaster' and col in(0xf2e6c4,0xb4523e):                          # Fontanestrasse rows on the walk video 12.2026: white, the cafe corner and the links salmon red
+        x_,z_=(a[0]+b[0])/2,(a[2]+b[2])/2;col=0xc46a58 if col==0xb4523e or 30<x_<48.4 and 447<z_<463.5 and not(x_>46.2 and z_>461.4) else 0xf6f4ee
+    if mat=='plaster' and col==0xf2dcae:col=0xfff4dc                          # station annex: cream, walk video 12.2026
     if hy is None or abs(hy[0]-hy[1])<.05 or mat not in('plaster','paint'):return _wallp(a,b,y0,y1,mat,col,hy)
     a,b=np.array((a[0],0,a[2])),np.array((b[0],0,b[2]));L=np.linalg.norm(b-a);r=(b-a)/L;Y=np.array((0,1.,0));n=np.cross(r,Y);tw=th=4.2;x,yy=RW.PH[mat];g=lambda u,v:((x*512+8+496*u/tw+.5)/2048,1-(yy*512+8+496*(1-v/th))/1024);top=lambda s:hy[0]+(hy[1]-hy[0])*s/L;s=0.
     while s<L-1e-3:
@@ -26,6 +29,7 @@ ST.wallp=wallp
 # ---- roof pieces with four corners that do not lie in one plane (hips and valleys): split along the line through the corner that is out of plane, otherwise a hole stays open
 _roof=ST.roof
 def roof(poly,*a,**k):
+    if a and a[0]==0xe2cec6:a=(0xb08e84,*a[1:])                              # Fontanestrasse rows: dark red-brown tiles, walk video 12.2026
     P=np.asarray(poly,float)
     if len(P)==4:
         dv=[]
@@ -35,6 +39,8 @@ def roof(poly,*a,**k):
         if dv[i]>.05:_roof([P[i],P[(i+1)%4],P[(i+2)%4]],*a,**k);_roof([P[i],P[(i+2)%4],P[(i+3)%4]],*a,**k);return
     _roof(poly,*a,**k)
 ST.roof=roof
+# ---- Fontanestrasse after the walk video 12.2026
+import rows11;rows11.install()
 # ---- REWE: the metal roof edge went round the front only; behind, the roof sheet hung in the air 0.3 m above the walls
 _front=SR.shop_front
 def shop_front(*a,**k):

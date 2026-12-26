@@ -54,6 +54,7 @@ def lod2_raw():
         if m.min()>=-E_ and m.max()<E_:o.append(             # every house belongs to exactly one zone: the one with its middle
             dict(id=b['id'],fn=b['fn'].split('_')[-1],c=m,**s))
     return o
+PLATFORM=lambda z:1.30+(301.2-z)*.0019                                      # level of the island platform, 0.55 m above the rails
 def terrain(T,F):
     g=np.load(RASTER+'g.npy');g[g<30]=np.nan;m=np.isnan(g);g=g[tuple(nd.distance_transform_edt(m,return_distances=False,return_indices=True))] if m.any() else g
     x=((np.arange(N)+.5)*R-E_+HW)/.5-.5;X,Y=np.meshgrid(x.astype(np.float32),x.astype(np.float32));G=cv2.remap(g.astype(np.float32)-H0,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);G=cv2.GaussianBlur(G,(0,0),3.6)
@@ -70,7 +71,10 @@ def terrain(T,F):
     d,l=cv2.distanceTransformWithLabels((lab==0).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);iy,ix=np.nonzero(lab);t=np.zeros(l.max()+1,np.float32);t[l[iy,ix]]=np.array(pads,np.float32)[lab[iy,ix]];pad=cv2.GaussianBlur(t[l],(0,0),1.2);t[l[iy,ix]]=np.array(full,np.float32)[lab[iy,ix]];lim=np.where(cv2.GaussianBlur(t[l],(0,0),1.2)>.5,99.,.30);d=d*R
     # a house on a slope stands in the slope: the ground beside it is levelled by a hand's breadth at most, more would make a mound that the laser data does not show
     pad=G+cv2.GaussianBlur(np.clip(pad-G,-lim,lim).astype(np.float32),(0,0),1.5)
-    fr=cv2.resize(F,(N,N),interpolation=1);w=np.clip((2.6-d)/2.,0,1);w=w*w*(3-2*w)*np.clip(fr/1.5,0,1);w[lab>0]=1;return G*(1-w)+pad*w,lab>0
+    fr=cv2.resize(F,(N,N),interpolation=1);w=np.clip((2.6-d)/2.,0,1);w=w*w*(3-2*w)*np.clip(fr/1.5,0,1);w[lab>0]=1;G=G*(1-w)+pad*w
+    if HOME:                                                                 # island platform (platform11.py): the laser ground has bumps under the canopy, the platform is a straight slab
+        zz=E_-(np.arange(N)+.5)*R;xx=(np.arange(N)+.5)*R-E_;i=np.flatnonzero((zz>193.)&(zz<302.));j=np.flatnonzero((xx>-196.)&(xx<-185.));q=np.ix_(i,j);G[q]=np.minimum(G[q],(PLATFORM(zz[i])-.045)[:,None].astype(G.dtype))
+    return G,lab>0
 if __name__=='__main__':
     T=road_table();S=[t for t in T if t['kerb']>0];z=np.load(DATA+'cls0.npz');cl,mat=z['cl'],z['mat'];bld=z['B']
     F,kb=street_field(S,NV,CELL);print('streets',(F<0).mean()*E_*E_*4)

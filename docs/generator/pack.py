@@ -54,10 +54,10 @@ class World:
             if np.cross(P[1]-P[0],P[2]-P[0])@nn<0:P=P[::-1]
             s.quad(*P,col,mat,cls,tile,n=nn)
     def tube(s,p,q,r0,r1,col,mat=MATT,k=8,cls=0,cap=False):
-        p,q=np.asarray(p,float),np.asarray(q,float);d=nrm(q-p);a=nrm(np.cross(d,(0,0,1.) if abs(d[2])<.9 else(1.,0,0)));b=np.cross(d,a);L=np.linalg.norm(q-p)
+        p,q=np.asarray(p,float),np.asarray(q,float);d=nrm(q-p);a=nrm(np.cross(d,(0,0,1.) if abs(d[2])<.9 else(1.,0,0)));b=np.cross(d,a);L=np.linalg.norm(q-p);uu,vv=(math.tau*max(r0,r1)/SIZE[mat],1/SIZE[mat]) if mat==PLANK else (2.,1.)      # timber keeps its grain in true size
         for i in range(k):
             t0,t1=i*math.tau/k,(i+1)*math.tau/k;e0,e1=a*math.cos(t0)+b*math.sin(t0),a*math.cos(t1)+b*math.sin(t1)
-            s.poly([p+e0*r0,p+e1*r0,q+e1*r1,q+e0*r1],[(i/k*2,0),((i+1)/k*2,0),((i+1)/k*2,L),(i/k*2,L)],col,mat,cls,np.array([e0,e1,e1,e0]))
+            s.poly([p+e0*r0,p+e1*r0,q+e1*r1,q+e0*r1],[(i/k*uu,0),((i+1)/k*uu,0),((i+1)/k*uu,L*vv),(i/k*uu,L*vv)],col,mat,cls,np.array([e0,e1,e1,e0]))
             if cap:s.poly([q,q+e0*r1,q+e1*r1],[(0,0)]*3,col,mat,cls,d)
     # ---- colliders
     def wall(s,P,y0,y1):s.o.col.append(('ring',np.asarray(P,float).tolist(),float(y0),float(y1)))

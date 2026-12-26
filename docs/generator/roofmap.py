@@ -38,7 +38,7 @@ def clean(C,debug=None):
     b_=cv2.GaussianBlur(out*msk[...,None],(0,0),1.1)/np.maximum(cv2.GaussianBlur(msk.astype(np.float32),(0,0),1.1),1e-3)[...,None];out=np.where(msk[...,None]>0,b_,C);return out,msk,PL
 lin=lambda a:np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4);srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,None)**(1/2.4)-.055)
 def albedo(a,k=.68,s=1.12):
-    x=lin(np.clip(a/255.,0,1).astype(np.float32));y=x@np.array((.07,.72,.21),np.float32);x=y[...,None]+(x-y[...,None])*s;return np.clip(srgb(np.clip(x*k,0,1)),0,1)*255
+    x=lin(np.clip(a/255.,0,1).astype(np.float32));y=x@np.array((.07,.72,.21),np.float32);t=np.clip((x[...,2]-x[...,0])/np.maximum(x[...,2],1e-3)*2.6-.35,0,1);s=s+.42*t;k=k-.09*t;x=y[...,None]+(x-y[...,None])*s[...,None];return np.clip(srgb(np.clip(x*k[...,None],0,1)),0,1)*255      # red tiles: the hazy aerial photograph takes their colour, the walk videos show it
 def write(C):
     """roof.png: 2048 px, the colour of every roof runs on beyond its edge so that overhangs do not pick up the ground"""
     o,m,_=clean(C);r=albedo(o);M=2048;w=cv2.resize(m.astype(np.float32),(M,M),interpolation=cv2.INTER_AREA);rf=cv2.resize(r*m[...,None],(M,M),interpolation=cv2.INTER_AREA)/np.maximum(w,1e-3)[...,None];k=(w>.35).astype(np.uint8)

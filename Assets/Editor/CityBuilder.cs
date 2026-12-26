@@ -15,7 +15,7 @@ using Object=UnityEngine.Object;
 /// A new zone needs only its folder Assets/Data/Zones/east_north: all zones share one grid of parts and one set of materials.
 /// </summary>
 public static class CityBuilder {
- public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="0.10.0",PartFolder="Assets/Scenes/Parts";
+ public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="0.11.0",PartFolder="Assets/Scenes/Parts";
  const float Fov=61;
 
  sealed class Materials {public Material town,props,decals,cutouts,ground,foliage,cards,grass,sky;}

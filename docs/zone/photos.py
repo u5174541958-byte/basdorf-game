@@ -110,7 +110,7 @@ def table(O):
         if n in F:
             k=F[n];c=min(k[2],key=lambda c:np.hypot(c[0]-np.mean([q[0] for q in k[2]]),c[1]-np.mean([q[1] for q in k[2]])));la,lo=latlon(*c);R.append(dict(group=n,address=n,what=f'Заборы дворов: {k[0]} участков, {k[1]:.0f} м',lat=round(la,6),lon=round(lo,6),x=round(float(c[0]),1),z=round(float(c[1]),1),unknown='тип, высота и цвет заборов и калиток',views='вдоль улицы по обеим сторонам, 4–6 снимков',stars=2,score=.8,open='',kind='заборы',ids=[]))
     if HOME:
-        for nm,x,z,un in(('Фонтан на Marktplatz',190.,119.9,'фигура в середине, форма чаши'),('Билетный автомат, Bahnhof Basdorf',-190.4,281.,'вид автомата'),('Люки на всех улицах',0.,0.,'место и вид: расставлены условно')):la,lo=latlon(x,z);R.append(dict(group=near(x,z),address=nm,what='Мелкий объект',lat=round(la,6),lon=round(lo,6),x=x,z=z,unknown=un,views='спереди и сбоку',stars=2,score=.7,open='',kind='мелочь',ids=[]))
+        for nm,x,z,un in(('Билетный автомат, Bahnhof Basdorf',-190.4,281.,'вид автомата'),('Люки на всех улицах',0.,0.,'место и вид: расставлены условно')):la,lo=latlon(x,z);R.append(dict(group=near(x,z),address=nm,what='Мелкий объект',lat=round(la,6),lon=round(lo,6),x=x,z=z,unknown=un,views='спереди и сбоку',stars=2,score=.7,open='',kind='мелочь',ids=[]))
         import orient;orient.GATES.clear();orient.run(poi['poi'])
         for x,z,t in orient.GATES:
             if max(abs(x),abs(z))>LIM:continue
