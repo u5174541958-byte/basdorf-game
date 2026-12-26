@@ -342,7 +342,7 @@ precision highp float;precision highp sampler2DArray;uniform sampler2DArray tA;u
  world(P){for(const p of P)p[3]-=p[0]*this.ax+p[2]*this.az;return P}
  frame(cam,dt){const gl=this.gl,q=this.q;if(!this.T)this.resize(this.k);const W=Math.max(2,Math.round(this.fw*this.k)),H=Math.max(2,Math.round(this.fh*this.k));this.time+=dt;this.stats={t:0,d:0,i:0};this.shadows(cam.focus||cam.p,cam.f);
   if(Math.abs(cam.p[0]-this.ax)>3000||Math.abs(cam.p[2]-this.az)>3000){this.ax=Math.round(cam.p[0]/4915.2)*4915.2;this.az=Math.round(cam.p[2]/4915.2)*4915.2;this.gk=null;this.tick=0;if(this.act)this.setActors(this.act);this.shadows(cam.focus||cam.p,cam.f)}
-  const ey=[cam.p[0]-this.ax,cam.p[1],cam.p[2]-this.az],V=lookLH(ey,cam.f),PR=persp(cam.fov,W/H,.12,q.far*1.25),VP=mul(PR,V),F=this.fr;F.set(VP,0);for(let i=0;i<3;i++)F.set(this.SM[Math.min(i,this.SM.length-1)]||VP,16+i*16);let o=64;const put=(...a)=>{F.set(a,o);o+=4};put(...ey,this.time);put(...this.sunDir,0);put(2.75,2.48,2.08,0);put(q.sd[0],q.sd[1],q.sd[q.sh-1]||0,0);put(1/1500,1/q.sr,1,this.expo||.70);put(this.lampP[0]-this.ax,this.lampP[1],this.lampP[2]-this.az,this.lampOn);put(...this.lampF,this.brake);put(q.bump,q.mix,q.taps,q.sh);
+  const ey=[cam.p[0]-this.ax,cam.p[1],cam.p[2]-this.az],V=lookLH(ey,cam.f),PR=persp(cam.fov,W/H,.12,q.far*1.25),VP=mul(PR,V),F=this.fr;F.set(VP,0);for(let i=0;i<3;i++)F.set(this.SM[Math.min(i,this.SM.length-1)]||VP,16+i*16);let o=64;const put=(...a)=>{F.set(a,o);o+=4};put(...ey,this.time);put(...this.sunDir,0);put(...(this.sunC||[2.75,2.48,2.08]),0);put(q.sd[0],q.sd[1],q.sd[q.sh-1]||0,0);put(1/1500,1/q.sr,1,(this.expo||.70)*(this.dim||1));put(this.lampP[0]-this.ax,this.lampP[1],this.lampP[2]-this.az,this.lampOn);put(...this.lampF,this.brake);put(q.bump,q.mix,q.taps,q.sh);
   gl.bindBuffer(gl.UNIFORM_BUFFER,this.ubo);gl.bufferSubData(gl.UNIFORM_BUFFER,0,F);const P=this.world(planes(VP));gl.bindFramebuffer(gl.FRAMEBUFFER,this.T.f);gl.viewport(0,0,W,H);gl.clearColor(.6,.7,.8,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.frontFace(gl.CW);gl.cullFace(gl.BACK);
   const ds=c=>{const b=c.b;return c.d=Math.hypot(Math.max(b[0]-cam.p[0],0,cam.p[0]-b[3]),Math.max(b[2]-cam.p[2],0,cam.p[2]-b[5]))},cs=this.seen(P).filter(c=>ds(c)<q.far),fs=this.seen(P,1).filter(c=>ds(c)<q.far),near=cs.filter(c=>c.d<q.fine);
   gl.useProgram(this.P.obj);const uo=this.P.obj.u,ug=this.P.gnd.u;gl.uniform1i(uo.uCut,0);gl.uniform1i(uo.uFar,0);this.drawTown(cs,0);this.drawTown(near,1);if(fs.length){gl.uniform1i(uo.uFar,1);this.drawTown(fs,0);gl.uniform1i(uo.uFar,0)}
@@ -613,8 +613,8 @@ if(!window.__noboot)start({"v":2,"E":614.4,"size":153.6,"zone":[[0,0],[0,1]],"bu
 </script>
 <script>
 /* BASDORF 1.0 Alpha: life layer. Screen particles (pollen, dust), soft vignette, sounds made in the browser (wind, engine). Nothing is loaded from outside. */
-(()=>{const fx=document.createElement('canvas');fx.id='fx';fx.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';document.body.appendChild(fx);
- const vg=document.createElement('div');vg.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)';document.body.appendChild(vg);
+(()=>{const fx=document.createElement('canvas');fx.id='fx';fx.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';document.body.appendChild(fx);
+ const vg=document.createElement('div');vg.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)';document.body.appendChild(vg);
  const x=fx.getContext('2d');let W=0,H=0,dpr=1;const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=fx.width=innerWidth*dpr;H=fx.height=innerHeight*dpr};size();addEventListener('resize',size);
  const R=Math.random,P=[],B=[];for(let i=0;i<70;i++)P.push({x:R(),y:R(),z:.3+R()*.7,s:R()*6.3,k:R()<.25});
  let yaw0=null,t0=performance.now(),A=null,eng=null,wind=null,nextBird=3;
@@ -633,5 +633,15 @@ if(!window.__noboot)start({"v":2,"E":614.4,"size":153.6,"zone":[[0,0],[0,1]],"bu
    const r=(p.k?2.2:1.2)*p.z*dpr,a=.25+.35*p.z*(.5+.5*Math.sin(now/600+p.s));x.fillStyle=p.k?`rgba(255,250,215,${a*.8})`:`rgba(255,255,255,${a*.45})`;x.beginPath();x.arc(p.x*W,p.y*H,r,0,7);x.fill()}
   }
  requestAnimationFrame(frame)})();
+</script>
+<script>
+/* time of day: day, evening, night (button and key N). Sun colour and exposure in the engine, a tint over the picture. */
+(()=>{const M=[['День',null,1,''],['Вечер',[2.3,1.35,.7],.92,'rgba(255,140,60,.22)'],['Ночь',[.04,.05,.09],.55,'rgba(10,20,60,.55)']];
+ const tint=document.createElement('div');tint.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;mix-blend-mode:multiply;transition:background .6s';document.body.appendChild(tint);
+ const b=document.createElement('button');b.style.cssText='position:fixed;z-index:4;right:calc(80px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));height:44px;padding:0 14px;border-radius:22px;border:0;background:#0d1a1ecc;color:#fff;font:600 14px system-ui;cursor:pointer';document.body.appendChild(b);
+ let i=0;try{i=+(localStorage.getItem('basdorf-tod')||0)%3}catch(e){}
+ function set(k){i=k;const m=M[i];b.textContent=(i==0?'☀ ':i==1?'🌇 ':'🌙 ')+m[0];tint.style.background=m[3]||'transparent';if(typeof G!='undefined'&&G){G.sunC=m[1];G.dim=m[2];if(typeof still=='function'&&!run)still()}try{localStorage.setItem('basdorf-tod',i)}catch(e){}}
+ b.onclick=e=>{e.stopPropagation();set((i+1)%3)};addEventListener('keydown',e=>{if(e.code=='KeyN'&&!e.repeat)set((i+1)%3)});
+ const w=setInterval(()=>{if(typeof G!='undefined'&&G){set(i);clearInterval(w)}},500);set(i)})();
 </script>
 </body></html>
