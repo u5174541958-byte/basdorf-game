@@ -19,6 +19,7 @@ def sill(W,o,N,w,h,col=(186,184,178)):
 W=World();items=[];labels={};counts=collections.Counter()
 def add(id,kind,grade,src,x,z,**kw):
  items.append(dict(id=str(id),kind=kind,grade=grade,source=src,x=round(x,4),z=round(z,4),**kw));counts[kind]+=1
+from foundations import foundations
 from extras import evidence
 city.extend(evidence())
 footprints=[polygon(b) for b in city];houses=STRtree(footprints)
@@ -81,19 +82,8 @@ def buildings():
      opening(W,o,N,ww,hh,r.randrange(40,44) if d else r.randrange(16),.017)
      if d:door=True
      else:sill(W,o,N,ww,hh);windows+=1
-  gaps=[]
-  for f in get_parts(foot):
-   if not f.area:continue
-   v=np.array(f.exterior.coords)[:-1];W.wall(v-[0,Z],lo-2,top)
-   for a,c in zip(v,np.roll(v,-1,axis=0)):
-    h=min(groundY(*a),groundY(*c),groundY(*((a+c)/2)));gaps.append(lo-h)
-    if lo<h-.01:continue
-    near=houses.query(Point((a+c)/2),predicate='dwithin',distance=.025)
-    if len(near)>1:continue
-    p=np.array([[a[0],h-.13,a[1]-Z],[c[0],h-.13,c[1]-Z],[c[0],lo,c[1]-Z],[a[0],lo,a[1]-Z]])
-    if f.exterior.is_ccw==False:p=p[::-1]
-    W.poly(p,[(0,0)]*4,0xa49d94,CONC)
-  add(key,'LoD2' if b['tile'].startswith('33') else 'LoD1' if b['tile'].startswith('LoD1') else 'survey','A' if b['tile'].startswith('33') else 'C',b['tile'],x,z,bbox=b['extent'],function=b['fn'],facade='C',windows=windows,door=door,height=round(top-lo,3),faces=faces,areaError=round(err,5),baseDelta=[round(min(gaps),3),round(max(gaps),3)])
+  baseDelta,foundation=foundations(W,b,foot,houses,lo,top)
+  add(key,'LoD2' if b['tile'].startswith('33') else 'LoD1' if b['tile'].startswith('LoD1') else 'survey','A' if b['tile'].startswith('33') else 'C',b['tile'],x,z,bbox=b['extent'],function=b['fn'],facade='C',windows=windows,door=door,height=round(top-lo,3),faces=faces,areaError=round(err,5),baseDelta=baseDelta,foundation=foundation)
 def transit():
  rails=oldrail()
  for seq,(wid,k,t,w,line) in enumerate(routes):

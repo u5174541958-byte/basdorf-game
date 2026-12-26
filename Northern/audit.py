@@ -62,7 +62,11 @@ for obj in L:
   if len(bar.query(Point(x,z),predicate='intersects')):flag('position conflict',id,x,z)
   if k!='shrub' and coll.query([x,z-Z])[0]>.01:flag('post collider',id,x,z)
  if k in ('LoD2','survey','LoD1'):
-  if obj['baseDelta'][0]<-.35 or obj['baseDelta'][1]>.35:flag('foundation review',id,x,z)
+  if obj['baseDelta'][0]<-.35:flag('source base below terrain',id,x,z)
+  v=obj.get('foundation')
+  if v and (v['unmatched'] or abs(v['exposedLength']-v['coveredLength'])>.001):
+   flag('foundation coverage',id,x,z)
+  if not v and obj['baseDelta'][1]>.35:flag('foundation review',id,x,z)
   if obj['areaError']>.01:flag('triangulation',id,x,z)
  if 'path' in obj and k!='fence':
   curve=LineString(obj['path'])
@@ -73,6 +77,24 @@ checks['length_m']={k:round(sum(l.intersection(live).length for _,kind,_,_,l in 
 checks['osm1km_m']={k:round(sum(l.length for _,kind,_,_,l in roads() if kind==k),2) for k in checks['length_m']}
 checks['counts']=dict(C)
 checks['windows']=sum(o.get('windows',0) for o in L);checks['doors']=sum(o.get('door',0) for o in L)
+foundation=[o for o in L if 'foundation' in o]
+checks['foundations']={
+ 'buildings':len(foundation),
+ 'legacyReview':sum(o['foundation']['legacyMinBaseDelta'][0]<-.35 or o['foundation']['legacyMinBaseDelta'][1]>.35 for o in foundation),
+ 'patches':sum(o['foundation']['patches'] for o in foundation),
+ 'exposedLength':round(sum(o['foundation']['exposedLength'] for o in foundation),3),
+ 'coveredLength':round(sum(o['foundation']['coveredLength'] for o in foundation),3),
+ 'unmatched':sum(o['foundation']['unmatched'] for o in foundation),
+ 'sourceMatchError':max(o['foundation']['sourceMatchError'] for o in foundation),
+ 'sourceBelowTerrain':sum(o['baseDelta'][0]<-.35 for o in foundation),
+ 'entireBaseBelowTerrain':sum(o['baseDelta'][1]<-.35 for o in foundation),
+ 'sourceAboveTerrain':sum(o['baseDelta'][1]>.35 for o in foundation)}
+with open(report/'foundations.csv','w',encoding='utf-8',newline='') as stream:
+ w=csv.writer(stream);w.writerow(['id','x','z','min_delta_m','max_delta_m','patches','covered_m','grade','review'])
+ for o in foundation:
+  a,b=o['baseDelta'];v=o['foundation']
+  w.writerow([o['id'],o['x'],o['z'],a,b,v['patches'],v['coveredLength'],'C',
+   'whole base below terrain' if b<-.35 else 'partial embedment' if a<-.35 else 'above terrain skirt' if b>.35 else 'within 0.35 m'])
 checks['sourceDates']={}
 for name in jobs:
  if name.endswith('.zip'):
