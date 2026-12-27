@@ -75,7 +75,7 @@ public static class CityBuilder {
      var part=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);SceneManager.SetActiveScene(part);
      root=new GameObject("Участок "+index.x+" "+index.y).transform;root.position=Origin;groups.Clear();bagFolder=index.x+"_"+index.y;
      objects+=MakeCells(p);models+=MakeModels(p);
-     if(zone.x==0&&zone.y==1)SurveyBuildings(p,root,Vector3.zero,true);
+     SurveyBuildings(p,root,Vector3.zero,true);
      if(!EditorSceneManager.SaveScene(part,path))throw new IOException("Cannot save "+path);
      SceneManager.SetActiveScene(scene);EditorSceneManager.CloseScene(part,true);root=main;groups.Clear();
      map.streamer.parts.Find(q=>q.index==index).scene=path;scenes.Add(new EditorBuildSettingsScene(path,true));
@@ -267,9 +267,12 @@ public static class CityBuilder {
  // OSM footprint and measured roof plane. Neutral facade, no inferred openings.
  static void SurveyBuildings(Vector2Int p,Transform parent,Vector3 shift,bool near){
   var groups=new Dictionary<string,List<string[]>>();
-  foreach(var line in File.ReadLines(ZoneFolder(zone)+"/survey_buildings.csv")){
-   var r=line.Split(',');if(int.Parse(r[1])!=p.x-4||int.Parse(r[2])!=p.y+4)continue;
+  foreach(var file in new[]{"survey_buildings.csv","landmarks.csv"}){
+   var path=ZoneFolder(zone)+"/"+file;if(!File.Exists(path))continue;
+   foreach(var line in File.ReadLines(path)){
+   var r=line.Split(',');if(int.Parse(r[1])!=p.x+zone.x*8-4||int.Parse(r[2])!=p.y+zone.y*8-4)continue;
    if(!groups.TryGetValue(r[0],out var list))groups[r[0]]=list=new List<string[]>();list.Add(r);
+   }
   }
   foreach(var kv in groups){
    var v=new List<Vector3>();var n=new List<Vector3>();var uv=new List<Vector2>();var kind=new List<Vector2>();var c=new List<Color32>();var t=new List<int>();
@@ -277,13 +280,13 @@ public static class CityBuilder {
     float F(int i)=>float.Parse(r[i],System.Globalization.CultureInfo.InvariantCulture);
     var normal=new Vector3(F(7),F(8),F(9));var col=new Color32(byte.Parse(r[4]),byte.Parse(r[5]),byte.Parse(r[6]),255);
     for(int k=0;k<3;k++){
-     int i=10+3*k;t.Add(v.Count);v.Add(new Vector3(F(i),F(i+1),F(i+2)-1228.8f)-shift);n.Add(normal);uv.Add(Vector2.zero);kind.Add(new Vector2(F(3),0));c.Add(col);
+     int i=10+3*k;t.Add(v.Count);v.Add(new Vector3(F(i)-zone.x*1228.8f,F(i+1),F(i+2)-zone.y*1228.8f)-shift);n.Add(normal);uv.Add(Vector2.zero);kind.Add(new Vector2(F(3),0));c.Add(col);
     }
    }
    var mesh=new Mesh{name="OSM "+kv.Key};mesh.SetVertices(v);mesh.SetNormals(n);mesh.SetUVs(0,uv);mesh.SetUVs(1,kind);mesh.SetColors(c);mesh.SetTriangles(t,0);mesh.RecalculateBounds();
    AssetDatabase.CreateAsset(mesh,Out+"/Meshes/survey_"+kv.Key+(near?"_near":"_far")+".asset");
    var go=new GameObject(mesh.name){layer=BasdorfMap.Layer};go.transform.SetParent(parent,false);Show(go,mesh,mat.town);Static(go,true);
-   if(near){go.AddComponent<MeshCollider>().sharedMesh=mesh;var info=go.AddComponent<MapObject>();info.kind="building";info.source="OSM and GeoBasis-DE/LGB DOP20/bDOM; facade unknown";info.verified=false;}
+   if(near){go.AddComponent<MeshCollider>().sharedMesh=mesh;var info=go.AddComponent<MapObject>();info.kind=kv.Key.StartsWith("landmark_")?"landmark":"building";info.source="OSM and GeoBasis-DE/LGB DOP20/bDOM; approximate details";info.verified=false;}
   }
  }
  static void MakeFar(BasdorfMap map,Transform parent){
@@ -298,7 +301,7 @@ public static class CityBuilder {
     var mesh=w.FarMesh(lists[i],at,used);
     if(mesh){mesh.name="Far "+index;Keep(mesh);var h=new GameObject("Здания"){layer=BasdorfMap.Layer};h.transform.SetParent(go.transform,false);var m=new Material[used.Count];for(int k=0;k<m.Length;k++)m[k]=used[k]==0?mat.town:mat.decals;Show(h,mesh,m);}
    }
-   if(zone.x==0&&zone.y==1)SurveyBuildings(p,go.transform,at,false);
+   SurveyBuildings(p,go.transform,at,false);
    go.SetActive(false);                                    // shown in Play mode while the scene of the part is not loaded
    map.streamer.parts.Add(new PartStreamer.Part{index=index,far=go});
   }

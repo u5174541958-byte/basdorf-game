@@ -1,0 +1,260 @@
+[
+  {
+    "id": "bank_north",
+    "grade": "B footprint (DOP20), C profile and height approximation",
+    "footprint": [
+      [
+        -126.0,
+        771.5
+      ],
+      [
+        -122.1,
+        770.2
+      ],
+      [
+        -123.7,
+        766.7
+      ],
+      [
+        -127.2,
+        768.0
+      ]
+    ],
+    "height": 1.1
+  },
+  {
+    "id": "bank_west",
+    "grade": "B footprint (DOP20), C profile and height approximation",
+    "footprint": [
+      [
+        -129.0,
+        763.5
+      ],
+      [
+        -126.3,
+        761.4
+      ],
+      [
+        -127.5,
+        757.5
+      ],
+      [
+        -130.4,
+        758.7
+      ]
+    ],
+    "height": 0.36
+  },
+  {
+    "id": "funbox",
+    "grade": "B footprint (DOP20), C profile and height approximation",
+    "footprint": [
+      [
+        -132.3,
+        753.4
+      ],
+      [
+        -128.5,
+        751.5
+      ],
+      [
+        -130.1,
+        745.5
+      ],
+      [
+        -134.5,
+        747.1
+      ]
+    ],
+    "height": 0.36
+  },
+  {
+    "id": "bank_southwest",
+    "grade": "B footprint (DOP20), C profile and height approximation",
+    "footprint": [
+      [
+        -137.6,
+        741.1
+      ],
+      [
+        -132.8,
+        739.5
+      ],
+      [
+        -133.7,
+        736.8
+      ],
+      [
+        -138.6,
+        738.3
+      ]
+    ],
+    "height": 1.27
+  },
+  {
+    "id": "bank_east",
+    "grade": "B footprint (DOP20), C profile and height approximation",
+    "footprint": [
+      [
+        -119.4,
+        753.9
+      ],
+      [
+        -117.9,
+        753.4
+      ],
+      [
+        -119.2,
+        748.0
+      ],
+      [
+        -120.8,
+        748.5
+      ]
+    ],
+    "height": 0.36
+  },
+  {
+    "id": "bank_east_small",
+    "grade": "B footprint (DOP20), C profile and height approximation",
+    "footprint": [
+      [
+        -119.8,
+        747.8
+      ],
+      [
+        -118.7,
+        747.3
+      ],
+      [
+        -119.4,
+        745.5
+      ],
+      [
+        -120.6,
+        746.0
+      ]
+    ],
+    "height": 0.4
+  },
+  {
+    "id": "rail_east",
+    "grade": "B footprint (DOP20), C profile and height approximation",
+    "footprint": [
+      [
+        -117.7,
+        743.4
+      ],
+      [
+        -117.0,
+        743.1
+      ],
+      [
+        -117.9,
+        740.2
+      ],
+      [
+        -118.6,
+        740.5
+      ]
+    ],
+    "height": 0.36
+  },
+  {
+    "id": "quarter_south",
+    "grade": "B footprint (DOP20), C profile and height approximation",
+    "footprint": [
+      [
+        -122.4,
+        733.0
+      ],
+      [
+        -120.2,
+        733.6
+      ],
+      [
+        -120.7,
+        729.8
+      ],
+      [
+        -123.5,
+        730.7
+      ]
+    ],
+    "height": 0.36
+  },
+  {
+    "id": "netto_parking",
+    "osm": "34297697",
+    "grade": "B layout from DOP20; C exact line placement",
+    "lines": 31
+  },
+  {
+    "id": "netto_roof",
+    "lod2": "DEBBAL600000cmgm",
+    "grade": "B location (DOP20), A roof plane (LoD2), C height/shape of fixtures",
+    "fixtures": [
+      [
+        -157,
+        649,
+        7.245
+      ],
+      [
+        -168,
+        622.7,
+        6.419
+      ],
+      [
+        -170,
+        619.5,
+        6.063
+      ]
+    ]
+  },
+  {
+    "id": "north_crossing",
+    "osm": "262443171",
+    "grade": "B crossing position and barrier type; C geometry; signals static",
+    "posts": [
+      [
+        -124.9,
+        813
+      ],
+      [
+        -110.5,
+        810.1
+      ],
+      [
+        -108.5,
+        798.5
+      ],
+      [
+        -118,
+        793.4
+      ]
+    ]
+  },
+  {
+    "id": "south_crossing",
+    "osm": "840621196",
+    "grade": "B crossing position and barrier type; C geometry; signals static",
+    "posts": [
+      [
+        -214.8,
+        467.3
+      ],
+      [
+        -214.2,
+        477.8
+      ],
+      [
+        -190,
+        492.0
+      ],
+      [
+        -190.1,
+        482.4
+      ]
+    ]
+  }
+]
