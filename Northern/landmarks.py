@@ -150,6 +150,13 @@ for a,b in [((-122.7,814.5),(-119.4,815.6)),((-114.5,799.1),(-111.0,800.3))]:lin
 p,s,i,n,m=chunk_manifest()
 m['surveyBuildings']={k:[a for a in v if not a['id'].startswith('landmark_')] for k,v in m['surveyBuildings'].items()}
 for k,v in rows.items():m['surveyBuildings'].setdefault(k,[]).extend(v.values())
+# Filled colliders avoid a player spawning inside a hollow barrier base.
+m['landmarkCollision']={}
+for row in report:
+ if 'posts' not in row:continue
+ for x,z in row['posts']:
+  ix,iz=key(x,z);y=ground(x,z)
+  m['landmarkCollision'].setdefault(f'{ix},{iz}',[]).append([x,z,.24,y-.08,y+.88])
 m['landmarkPark']=[[round(x,3),round(z,3)] for x,z in park.exterior.coords]
 # Remove only decorative grass/shrubs whose root is inside the confirmed paved area.
 for k,v in m.get('environment',{}).items():m['environment'][k]=[r for r in v if not (park.contains(Point(r[1],r[3])) and r[0]==57)]

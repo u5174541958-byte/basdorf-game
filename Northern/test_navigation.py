@@ -20,6 +20,20 @@ with sync_playwright() as p:
     E=page.evaluate
     check('single unified navigation atlas loaded',E('maps.pics.length===1 && maps.pics[0][2].width===2048 && maps.pics[0][2].height===4096'))
     check('world manifest 128 parts, one open world',E('G.J.zone.length===2 && Object.keys(G.J.chunks).length===128 && game.inside(0,502.5,-2)'))
+    if os.environ.get("LANDMARKS_ONLY")=="1":
+        assert E("!!G.J.landmarkPark")
+        page.locator("#go").click()
+        for name,x,z,dx,dz,dy in [('netto',-160.6,646,27,42,19),('skatepark',-125,751,30,30,18),('crossing-north',-117.223,806.609,20,-28,10),('crossing-south',-200,481,26,-32,12)]:
+            E("""async ([x,z,dx,dz,dy])=>{await G.parts.settle(x,z,125,()=>{});let y=G.ground(x,z),eye=[x+dx,y+dy,z+dz],d=[x-eye[0],y+1-eye[1],z-eye[2]],l=Math.hypot(...d);G.setActors([]);G.resize(.85);G.frame({p:eye,f:d.map(v=>v/l),fov:rad(58),focus:[x,y,z]},.016)}""",[x,z,dx,dz,dy])
+            page.screenshot(path=str(OUT/f'landmark-{name}.png'))
+            check('landmark render '+name,E('G.gl.getError()===0&&!G.parts.err'))
+        for crossing in [q for q in json.loads((ROOT/'Northern/QA/landmarks.json').read_text()) if 'posts' in q]:
+            for x,z in crossing['posts']:
+                E('async ([x,z])=>{await G.parts.settle(x,z,100,()=>{})}',[x,z])
+                result=E('([x,z])=>[G.surf(x,z),G.solid(x,z)]',[x,z])
+                check('barrier clear of road '+crossing['id'],result[0]!=1 and result[1],result)
+    if os.environ.get("LANDMARKS_ONLY")=="1":
+        check("no JS/WebGL console errors",not errors,errors[:5]);page.close();browser.close();(OUT/"landmark-results.json").write_text(json.dumps(checks,indent=2));sys.exit(0 if all(c[1] for c in checks) else 1)
     page.locator('#go').click();E('maps.drawMini(true)');page.screenshot(path=str(OUT/'mini-desktop.png'))
     check('minimap visible and square',E("(()=>{let r=document.querySelector('#mini').getBoundingClientRect();return r.width>=124&&Math.abs(r.width-r.height)<2})()"))
     page.locator('#miniDock').click();check('button opens map and pauses',E('bigOpen&&!run'));page.screenshot(path=str(OUT/'full-map.png'))
