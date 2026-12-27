@@ -44,7 +44,10 @@ class Parts{
    const o=i*20;if(i>=n||v[o+11]!==mat+(J.a.wr?17:0))throw Error('Roof mesh mismatch '+p.k);
    v[o+11]=mat;v.set([r,g,blue],o+16)
   }}
-  const ix=inIndex(J.get('si')),v=this.vao(own,b,ix,20);toss(b);return{v,t:ix.BYTES_PER_ELEMENT==2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,z:ix.BYTES_PER_ELEMENT}}
+  let ix=inIndex(J.get('si')),buf=b;const extra=this.map.surveyBuildings?.[p.k]||[];
+  if(extra.length){const count=extra.reduce((a,h)=>a+h.tri.length*3,0);buf=new ArrayBuffer((n+count)*20);const u=new Uint8Array(buf);u.set(new Uint8Array(b));const dv=new DataView(buf),I=new Uint32Array(ix.length+count);I.set(ix);let at=n;J.surveyCells=[];
+   for(const h of extra){const start=ix.length+at-n,box=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];for(const t of h.tri){for(let j=0;j<3;j++){const v=t.slice(7+j*3,10+j*3),o=at*20;for(let k=0;k<3;k++){box[k]=Math.min(box[k],v[k]);box[k+3]=Math.max(box[k+3],v[k]);dv.setInt16(o+k*2,Math.round((v[k]-[p.x,J.y,p.z][k])*200),true);dv.setInt8(o+8+k,Math.round(t[4+k]*120))}u[o+11]=t[0];u.set(t.slice(1,4),o+16);u[o+19]=255;I[ix.length+at-n]=at;at++}}J.surveyCells.push({b:box,r:[[start,at-n+ix.length-start],[0,0],[0,0],[0,0]],g:[0,0]})}ix=I}
+  const v=this.vao(own,buf,ix,20);toss(b);if(buf!==b)toss(buf);return{v,t:ix.BYTES_PER_ELEMENT==2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,z:ix.BYTES_PER_ELEMENT}}
  vao(own,b,ix,st){const gl=this.G.gl,v=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();own.push('VertexArray',v,'Buffer',vb,'Buffer',ib);gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,b,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,false,st,0);gl.enableVertexAttribArray(1);
   if(st==20){gl.vertexAttribIPointer(1,4,gl.BYTE,20,8);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.SHORT,true,20,12);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,20,16)}else gl.vertexAttribPointer(1,4,gl.BYTE,true,12,8);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);gl.bindVertexArray(null);return v}
@@ -66,7 +69,7 @@ class Parts{
   for(const[k,im,fl]of[['b',J.im[0],4],['r',J.im[1],4]]){yield*this.tile(this.S[k],im,place*this.S[k].tile,row*this.S[k].tile);G.drop(im)}J.im=null;
   N.g=this.mesh(p,J,own);yield;
   {const q=J.get('gp'),n=q.c/3;if(n){const b=new ArrayBuffer(n*12);inDelta(q,new Int16Array(b),6,0);inPlanes(J.get('gn'),new Uint8Array(b),12,8);const ix=inIndex(J.get('gi'));N.e={v:this.vao(own,b,ix,12),t:ix.BYTES_PER_ELEMENT==2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,z:ix.BYTES_PER_ELEMENT};toss(b)}}yield;
-  N.cells=J.cells.map(([b,r,g])=>({b:abs(b),r,g,p,N}));N.L=this.things(p,J);yield;
+  N.cells=J.cells.map(([b,r,g])=>({b:abs(b),r,g,p,N}));for(const c of J.surveyCells||[])N.cells.push({...c,p,N});N.L=this.things(p,J);yield;
   {const a=inGrid(J.get('hg')),f=J.get('hf'),k=J.get('hk'),x0=place*128,y0=row*128,h0=J.h/1000+y;for(let j=0;j<129;j++)for(let i=0;i<129;i++){const s=j*129+i,o=(y0+j&1023)*1024+(x0+i&1023);this.H[o]=h0+a[s]/1000;this.HF[o]=f[s];this.HK[o]=k[s]}}yield;
   yield*this.masks(J,place*256,row*256);
   N.s=G.phys?G.phys.add(J,p):null;const old=p.n;p.n=N;p.sn=3;N.J=G.phys?null:J;if(old)this.free(old);this.rev=(this.rev|0)+1;G.gk=null;if(!N.J)toss(raw)}
@@ -86,7 +89,7 @@ class Parts{
   {const h=J.get('hg'),V=new ArrayBuffer((289+64)*12),P=new Int16Array(V),B=new Int8Array(V),I=[];const H=(i,j)=>h[clamp(j,0,16)*17+clamp(i,0,16)]/1000;const put=(k,i,j,d)=>{P[k*6]=(i*9.6-PS/2)*50;P[k*6+1]=(J.h/1000+H(i,j)-d)*500;P[k*6+2]=(PS/2-j*9.6)*50;const a=(H(i-1,j)-H(i+1,j))/(i>0&&i<16?19.2:9.6),b=(H(i,j+1)-H(i,j-1))/(j>0&&j<16?19.2:9.6),l=127/Math.hypot(a,1,b);B[k*12+8]=a*l;B[k*12+9]=l;B[k*12+10]=b*l};
    for(let j=0;j<17;j++)for(let i=0;i<17;i++)put(j*17+i,i,j,0);for(let j=0;j<16;j++)for(let i=0;i<16;i++){const a=j*17+i;I.push(a,a+1,a+17,a+1,a+18,a+17)}
    let k=289;const rim=[];for(let i=0;i<16;i++)rim.push([i,0]);for(let j=0;j<16;j++)rim.push([16,j]);for(let i=16;i>0;i--)rim.push([i,16]);for(let j=16;j>0;j--)rim.push([0,j]);rim.forEach(([i,j],n)=>{put(k+n,i,j,1.2)});for(let n=0;n<64;n++){const m=(n+1)%64,a=rim[n][1]*17+rim[n][0],b=rim[m][1]*17+rim[m][0];I.push(a,k+n,b,b,k+n,k+m)}
-   N.e={v:this.vao(own,V,new Uint16Array(I),12),t:gl.UNSIGNED_SHORT,z:2};N.cells=[{b:[p.x-PS/2-9,J.box[0]+y,p.z-PS/2-9,p.x+PS/2+9,J.box[1]+y,p.z+PS/2+9],r:J.r,g:[0,I.length],p,N}]}yield;
+   N.e={v:this.vao(own,V,new Uint16Array(I),12),t:gl.UNSIGNED_SHORT,z:2};N.cells=[{b:[p.x-PS/2-9,J.box[0]+y,p.z-PS/2-9,p.x+PS/2+9,J.box[1]+y,p.z+PS/2+9],r:J.r,g:[0,I.length],p,N}];for(const c of J.surveyCells||[])N.cells.push({...c,p,N})}yield;
   N.L=this.things(p,J);
   {const S=this.S.f,b=J.get('fb'),n=this.fn,x=((p.ix%n)+n)%n*64,z=(((-1-p.iz)%n)+n)%n*64;let w=64,D=b;gl.activeTexture(gl.TEXTURE0+S.u);gl.bindTexture(gl.TEXTURE_2D,S.t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);for(let l=0;l<S.n;l++){gl.texSubImage2D(gl.TEXTURE_2D,l,x>>l,z>>l,w,w,gl.RGB,gl.UNSIGNED_BYTE,D);if(w<2)break;const h=w>>1,e=new Uint8Array(h*h*3);for(let j=0;j<h;j++)for(let i=0;i<h;i++)for(let k=0;k<3;k++){const o=(j*2*w+i*2)*3+k;e[(j*h+i)*3+k]=D[o]+D[o+3]+D[o+w*3]+D[o+w*3+3]+2>>2}D=e;w=h}gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)}
   const old=p.f;p.f=N;p.sf=3;if(old)this.free(old);this.rev=(this.rev|0)+1;toss(raw)}

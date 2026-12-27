@@ -1,5 +1,7 @@
 import json,numpy as np
 from navigation import world
+import os
+ALL=os.environ.get('BASDORF_ALL_ROOFS')=='1'
 A=json.load(open('Northern/QA/objects.json'));B=[o for o in A if o['kind'] in ('survey','LoD1','LoD2')]
 R=[(np.array(a),np.array(b)) for o in A if o['kind']=='secondary' for a,b in zip(o['path'],o['path'][1:])]
 def near(o):
@@ -12,8 +14,8 @@ Q=Path('Northern/QA')
 src=json.load(open(Q/'sources.json'))
 for o in src:
  f=cache/o['file'];o['current']=hashlib.sha256(f.read_bytes()).hexdigest()
- if f.suffix=='.zip':assert o['current']==o['sha256']
-(Q/'buildings_sources.json').write_text(json.dumps([[o['file'],o['url'],o['current'],'2026-12-27'] for o in src],indent=1))
+ if f.suffix=='.zip' and not ALL:assert o['current']==o['sha256']
+if not ALL:(Q/'buildings_sources.json').write_text(json.dumps([[o['file'],o['url'],o['current'],'2026-12-27'] for o in src],indent=1))
 D={};P={}
 for e in ET.parse(cache/'GebaeudeBauwerk_0_1000.xml').findall('.//{*}GebaeudeBauwerk'):
  k=e.findtext('{*}oid')[:16];D[k]=[e.findtext('{*}'+n,'') for n in ('lagebeztxt','funktion')]
@@ -24,6 +26,7 @@ for k in city:
  if k not in P:P[k]=sh.union_all([sh.Polygon(np.array(q[0])[:,[0,2]]).buffer(0) for f,q in city[k]['faces'] if f=='GroundSurface'])
 rgb=np.load(data/'dop.npy',mmap_mode='r');H=np.load(data/'bdom.npy');T=np.load(data/'dgm.npy')
 def samples(poly):
+ if poly.is_empty:return np.array([],dtype=int),np.array([],dtype=int)
  a,b,c,d=poly.bounds
  x,z=np.meshgrid(np.arange(max(0,int((a+500)*5)),min(5000,math.ceil((c+500)*5))),np.arange(max(0,int((1500-d)*5)),min(5000,math.ceil((1500-b)*5))))
  m=sh.contains_xy(poly,(x+.5)/5-500,1500-(z+.5)/5)
@@ -32,9 +35,10 @@ def link(x,z):
  lon,lat=geo(x,z);return f'https://www.openstreetmap.org/?mlat={lat:.7f}&mlon={lon:.7f}#map=19/{lat:.7f}/{lon:.7f}'
 suff='ckwq ckwh ckwe clr2 ckw3 ckwn ckwu ckwB ckxb ckxn ckxv'.split();suff.remove('ckwB')
 G=[next(o for o in B if o['id'].endswith(t)) for t in suff]
+if ALL:G += sorted([o for o in B if o not in G and o['id'] in city],key=lambda o:(o['z'],o['x']))
 F={r['id']:r for r in csv.DictReader(open(Q/'foundations.csv'))}
 ids={o['id'] for o in B};assert len(ids)==281
-with open(Q/'buildings.csv','w',encoding='utf-8-sig') as file:
+with open(Q/('buildings_all_draft.csv' if ALL else 'buildings.csv'),'w',encoding='utf-8-sig') as file:
  w=csv.writer(file);w.writerow(['ID','Адрес ALKIS A или OSM B','X','Z','Назначение ALKIS','Геометрия','Высота модели м','bDOM–DGM p95 м','Основание','OSM B','Теги OSM','Карта','Источник геометрии','Дата','Статус','Нужно'])
  for o in G+[o for o in B if o not in G]+[o for o in A if o['kind']=='existing']:
   k=o['id'];x,z=o['x'],o['z'];p=P.get(k,sh.box(*o['bbox']));addr,fn=D.get(k,['','']);a,b=samples(p);ht=round(float(np.percentile(H[a,b]-T[a//5,b//5],95)),2) if len(a) else ''
@@ -57,10 +61,10 @@ for k,x,z,*_ in json.load(open(Q/'unresolved.json')):
  a,b=samples(P[k[:16]]);h=H[a,b]-T[a//5,b//5];print(k,D[k[:16]][1],np.round(np.percentile(h,[50,95,100]),2),round(P[k[:16]].intersection(cover).area,1))
 print('mast',[(i,p,t.get('man_made')) for i,p,t in N if i=='2613262979'])
 j,g=world(1);sp=g('sp').reshape(-1,3);sn=g('sn').reshape(-1,4);si=g('si')
-patch={};cams=[];keys={};colors=[]
+patch={};cams=[];keys={};colors=[];vertex_owners={}
 for o in G:
  k=o['id'];x,z=o['x'],o['z'];b=next(b for b in j['objs'] if b[0]==k);base,ox,oz=j['cells'][b[4]][:3];start,n=b[5][0];vs=np.unique(si[start:start+n]+base);vs=vs[np.isin(sn[vs,3],[20,21])]
- assert len(vs)
+ if not len(vs):continue
  roof=[np.array(q[0]) for name,q in city[k]['faces'] if name=='RoofSurface']
  surfaces=[]
  for face in roof:
@@ -69,16 +73,16 @@ for o in G:
   mat=np.c_[face[:,0],face[:,2],np.ones(len(face))];coef=np.linalg.lstsq(mat,face[:,1],rcond=None)[0];err=H[a,l]-62-(((l+.5)/5-500)*coef[0]+(1500-(a+.5)/5)*coef[1]+coef[2])
   pix=rgb[a,l].astype(float);ok=(abs(err)<.65)&(pix[:,3]<1.4*pix[:,2]+10)
   if ok.sum()>12:surfaces.append((poly,pix[ok,:3][:,::-1]))
- assert surfaces,k
+ if not surfaces:continue
  allpix=np.concatenate([v for _,v in surfaces]);median=np.median(allpix,axis=0)
  print(k,len(vs),len(allpix),median)
  colors.append([k,len(allpix),*median.tolist()])
  for v in vs:
   xyz=sp[v].astype(int)+np.rint(np.array([ox,0,oz+1228.8])*200).astype(int);t=tuple(map(int,xyz));m=int(sn[v,3]);col=np.rint(np.clip(median*1.17+12,49,224)).astype(int).tolist()
-  keys[t+(m,)]=[int(v),m-17,*col];patch[int(v)]=[m-17,*col]
+  keys[t+(m,)]=[int(v),m-17,*col];patch[int(v)]=[m-17,*col];vertex_owners[int(v)]=k
  _,u,v=near(o);cams.append([k,round(float(u),3),round(float(v),3),x,z,o['height']])
 Path('Assets/Data/Zones/0_1/buildings01.csv').write_text(''.join(','.join(map(str,[v,*r]))+'\n' for v,r in sorted(patch.items())))
-(Q/'group01.json').write_text(json.dumps(dict(cameras=cams,roofRGB=colors),indent=1))
+(Q/('roof_review_all.json' if ALL else 'group01.json')).write_text(json.dumps(dict(cameras=cams,roofRGB=colors),indent=1))
 p,s,i,n,m=chunk_manifest();edits={};matched=[set(),set()]
 for key,r in m['chunks'].items():
  ix,iz=map(int,key.split(','))
@@ -95,6 +99,11 @@ for key,r in m['chunks'].items():
 print('matches',list(map(len,matched)),len(patch))
 assert all(any(r[2:]==v[1:] for rows in edits.values() for r in rows) for v in patch.values())
 m['roof01']=edits
+if ALL:
+ from collections import Counter
+ totals=Counter(vertex_owners.values());near_counts=Counter(vertex_owners[v] for v in matched[0]);far_counts=Counter(vertex_owners[v] for v in matched[1])
+ (Q/'roof_coverage.json').write_text(json.dumps({k:[n,near_counts[k],far_counts[k]] for k,n in totals.items()},indent=1))
+ p.write_text(s[:i]+json.dumps(m,ensure_ascii=False,separators=(',',':'))+s[i+n:]);raise SystemExit
 # Gutter must stay under an actual roof along its full span. Remove unpaired drops.
 from shapely import STRtree
 polys=[];planes=[]

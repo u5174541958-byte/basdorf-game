@@ -126,6 +126,12 @@ with sync_playwright() as p:
             check(code,E('G.gl.getError()===0 && !G.parts.err'))
         b=io.BytesIO();sheet.save(b,'JPEG',quality=65);print('BUILDINGS01 '+base64.b64encode(b.getvalue()).decode(),flush=True)
         check('sampler budget',E("Object.values(G.P).every(p=>{let gl=G.gl,n=0;for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){let u=gl.getActiveUniform(p,i);if([gl.SAMPLER_2D,gl.SAMPLER_2D_ARRAY,gl.SAMPLER_CUBE,gl.SAMPLER_2D_ARRAY_SHADOW].includes(u.type))n+=u.size}return n<=16})"))
+    if E("!!G.J.surveyBuildings"):
+        for b in json.loads((ROOT/'Northern/QA/survey_buildings.json').read_text()):
+            x,z=b['x'],b['z']
+            E("""async ([x,z])=>{await G.parts.settle(x,z,120,()=>{});let y=G.ground(x,z),eye=[x+16,y+6,z+12],d=[x-eye[0],y+2-eye[1],z-eye[2]],l=Math.hypot(...d);G.setActors([]);G.resize(.85);G.frame({p:eye,f:d.map(v=>v/l),fov:rad(55),focus:[x,y,z]},.016)}""",[x,z])
+            page.screenshot(path=str(OUT/('survey-'+b['id']+'.png')))
+            check('survey '+b['id'],E("""([x,z])=>{const p=G.parts.part(x,z);let roofs=0,walls=0;G.phys.near(x,z,12,s=>{if(s.t===3&&G.phys.roof(s,x,z)!=null)roofs++;if(s.t===0)walls++});return p.sn===3&&p.n.cells.some(c=>c.b[0]<=x&&c.b[3]>=x&&c.b[2]<=z&&c.b[5]>=z&&c.r[0][1]>0)&&roofs>0&&walls>=4&&G.gl.getError()===0}""",[x,z]))
     check('no JS/WebGL console errors',not errors,errors[:5]);page.close()
     with tempfile.TemporaryDirectory() as temp:
         f=Path(temp)/'BASDORF.html';subprocess.run([sys.executable,str(ROOT/'Northern/offline.py'),str(f)],check=True)
