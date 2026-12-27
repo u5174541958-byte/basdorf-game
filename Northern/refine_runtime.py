@@ -19,15 +19,15 @@ vec3 worldDetail(vec2 p,float band){vec2 q=detailCoord(p);return textureLod(tDet
     float foot=1.-smoothstep(.20,.62,wallY);float splash=exp(-max(0.,wallY)*1.5);
     float streak=nz(vec2((vW.x+vW.z)*4.,vW.y*.18)).r;
     float grain=nz(vec2(vW.x+vW.z,vW.y)*32.).g;
-    alb*=mix(vec3(1.),vec3(.76,.71,.64),splash*(.18+.16*streak));alb*=.94+.12*grain;
-    vec3 concrete=texture(tA,vec3(vec2(vW.x+vW.z,vW.y)/2.6,6.)).rgb*4.*vec3(.23,.22,.21);
-    alb=mix(alb,concrete,foot*.73);ro=mix(ro,.92,foot);
+    alb*=mix(vec3(1.),vec3(.76,.71,.64),splash*(.18+.16*streak));alb*=(.90+.13*grain)*(.89+.16*nz(vW.xz*.55+vW.y*.22).g);
+    vec3 concrete=texture(tA,vec3(vec2(vW.x+vW.z,vW.y)/2.6,6.)).rgb*4.*vec3(.17,.165,.155);
+    alb=mix(alb,concrete,foot*.86);ro=mix(ro,.92,foot);
    }
   }else if(detailNorth&&ort){float streak=nz(vW.xz*.87+vec2(vW.y*.9,2.)).r;alb*=.87+.24*streak;ro=mix(ro,.78,.18);}''',1)
  # Retain exact window atlas and openings; improve trim/recess and glass contrast near.
  s=s.replace('float D=id<40?.11:.05;vec2 e=fwidth(vU);','float D=id<40?(vW.z>614.35?.145:.11):.05;vec2 e=fwidth(vU);',1)
  s=s.replace('float gl=1.-t.a;alb=t.rgb;ro=mix(.45,.06,gl);f0=mix(.04,.09,gl);ao*=mix(.80,1.,gl);','''float gl=1.-t.a;alb=t.rgb;ro=mix(.45,.06,gl);f0=mix(.04,.09,gl);ao*=mix(.80,1.,gl);
-  if(vW.z>614.35){vec2 edge=min(q,1.-q)*sz;float trim=1.-smoothstep(.025,.065,min(edge.x,edge.y));alb*=mix(1.,.82,trim);alb=mix(alb,alb*vec3(.92,.97,1.04),gl*.45);ao*=mix(1.,.85,trim);}''',1)
+  if(vW.z>614.35){vec2 edge=min(q,1.-q)*sz;float trim=1.-smoothstep(.025,.065,min(edge.x,edge.y));alb*=mix(1.,.65,trim);alb=mix(alb,alb*vec3(.92,.97,1.04),gl*.45);ao*=mix(1.,.85,trim);}''',1)
  s=s.replace('uniform float uFar;\nvec3 N2;float RO;', 'uniform float uFar;\n'+sample+'vec3 N2;float RO;',1)
  old='if(uFar>0.){vec3 b=texture(tG,vec2(p.x,-p.y)/uFar).rgb;b=b*b*(b*.305+.68)+b*.0125;b*=mix(1.,.66,northFade(p));o=vec4(tone(light(b,N,vW,.86,.035,1.,0.,shadow(vW,N)),vW),1.);return;}'
  new='''vec3 eco=worldDetail(p,1.);float meadow=eco.r;
@@ -42,8 +42,13 @@ vec3 worldDetail(vec2 p,float band){vec2 q=detailCoord(p);return textureLod(tDet
   vec3 fo=mix(vec3(.105,.078,.045),base*.8,.30)*s;fo*=.85+.30*n1.g;
   alb+=w*mix(gr,fo,f);}
  // Edge paint on the measured two-lane main-road corridor. No paint at side-road mouths.
- vec3 markings=worldDetail(p,2.);float paintAA=max(.016,fwidth(d1.r)*.6);float edgePaint=(1.-smoothstep(.021,.021+paintAA,abs(d1.r-.24)))*a*markings.r*northFade(p);
+ vec3 markings=worldDetail(p,2.);float roadD=markings.b*8.;float paintAA=clamp(fwidth(roadD)*.65,.018,.095);float edgePaint=(1.-smoothstep(.05,.05+paintAA,abs(roadD-3.13)))*a*markings.r*northFade(p);
  alb=mix(alb,vec3(.53,.53,.50)*(.72+.28*n3.g),edgePaint*.92);''',1)
+ # Reproducible near terrain skirt (outside surveyed boundary only).
+ s=s.replace('float w=1.-a-c-v-l,ao=d2.g;base*=northGain(a,c,v,l,w,p);', '''float skirt=smoothstep(0.,24.,max(abs(p.x)-500.,max(-505.-p.y,p.y-1500.)));
+ a*=1.-skirt;c*=1.-skirt;v*=1.-skirt;l*=1.-skirt;
+ float w=1.-a-c-v-l,ao=d2.g;base*=northGain(a,c,v,l,w,p);
+ base=mix(base,vec3(.11,.156,.056)*(.92+.16*n2.g),skirt);''',1)
  return s
 
 def engine(s):

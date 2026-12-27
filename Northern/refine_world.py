@@ -165,6 +165,14 @@ def main():
   L=a[:,:,None]*(lin*.28+grey*.72)*.675+c[:,:,None]*(lin*.4+grey*.6)*.76+v[:,:,None]*lin*.80+l[:,:,None]*lin*.85
   f=d2[:,:,1:2];gr=lin*np.array([1.075,1.025,.965])*.80;fo=lin*.24+np.array([.105,.078,.045])*.7
   L+=w[:,:,None]*(gr*(1-f)+fo*f);L*=.55+.45*d2[:,:,2:3]
+  # Eliminate stretched pixels outside the surveyed rectangle, not inside it.
+  X=(np.arange(N)+.5)*S-E;Z=E+2*E*k-(np.arange(N)+.5)*S
+  outside=np.maximum(np.maximum(np.abs(X[None,:])-500, -505-Z[:,None]),Z[:,None]-1500)
+  skirt=np.clip(outside/24,0,1);skirt=skirt*skirt*(3-2*skirt)
+  noise=1+.09*np.sin(X[None,:]*.048+Z[:,None]*.039)+.06*np.cos(X[None,:]*.033-Z[:,None]*.061)
+  neutral=np.array([.081,.116,.044])*noise[:,:,None]
+  L=L*(1-skirt[:,:,None])+neutral*skirt[:,:,None]
+  fields*=1-skirt;forest*=1-skirt
   xx=np.linspace(0,1,4097);yy=xx*xx*(xx*.305+.68)+xx*.0125;srgb=np.interp(np.clip(L,0,1),yy,xx);far.append(Image.fromarray(np.uint8(np.round(srgb*255))).resize((512,512),Image.Resampling.BOX))
   # Height is real terrain sampled from the packed height raster, range -10..+12m.
   h=(g('hg').reshape(1025,1025).astype('f')-30000)/1000
@@ -175,11 +183,24 @@ def main():
   print('zone',k,'field area m2',int((fields>.5).sum()*S*S),'paths edits',changes[-1],flush=True)
  # One texture packs three continuous atlases; 512x3072, low GPU memory and no new per-chunk meshes.
  mark=np.asarray(mainroad)>0;mark&=~(np.asarray(other)>0)
+ # Exact distance to the recorded road centreline, not a jagged raster edge.
+ coords=(np.arange(512)+.5)*2*E/512-E
+ X,Z=np.meshgrid(coords,E+2*E-(np.arange(512)+.5)*2*E/512)
+ distance=np.full((512,512),8.,dtype='f')
+ for o in routes:
+  if o['kind']!='secondary':continue
+  for a,b in zip(o['path'],o['path'][1:]):
+   dx,dz=b[0]-a[0],b[1]-a[1];L=dx*dx+dz*dz
+   if L<1e-8:continue
+   t=np.clip(((X-a[0])*dx+(Z-a[1])*dz)/L,0,1)
+   distance=np.minimum(distance,np.hypot(X-a[0]-t*dx,Z-a[1]-t*dz))
+ encoded=np.uint8(np.round(distance/8*255))
  effect=[]
  for k in (0,1):
   a=np.asarray(masks[k])>0;mk=mark if k else np.zeros((N,N),bool)
   im=np.stack([np.uint8(mk)*255,np.uint8(a)*255,np.zeros((N,N),'u1')],2)
-  effect.append(Image.fromarray(im).resize((512,512),Image.Resampling.BOX))
+  e=np.array(Image.fromarray(im).resize((512,512),Image.Resampling.BOX));e[:,:,2]=encoded if k else 255
+  effect.append(Image.fromarray(e))
  atlas=Image.new('RGB',(512,3072))
  for n,imgs in enumerate([far,land,effect]):
   atlas.paste(imgs[1],(0,n*1024));atlas.paste(imgs[0],(0,n*1024+512))

@@ -82,7 +82,7 @@ with sync_playwright() as p:
         check('detail texture available',E("G.gl.getError()===0 && G.J.detailAtlas==='basdorf-detail.webp'"))
         # Render representative building, forest and field positions; actual WebGL pixels, not a mock.
         page.set_viewport_size({'width':1366,'height':768})
-        for label,x,z,yaw,pitch in [('houses',-155,947,0,.10),('forest',65,636,0,.05),('field',-410,1300,0,.10),('seam',-49,611,-.33,.08)]:
+        for label,x,z,yaw,pitch in [('houses',-56.79,1414.37,2.686,.08),('forest',56.8,618,-.94,.04),('field',-410,1300,0,.10),('seam',-49,611,-.33,.08)]:
             E("""async ([x,z,yaw,pitch])=>{await G.parts.settle(x,z,125,()=>{});game.mode='foot';Object.assign(game.p,{x,z,y:G.ground(x,z)+.03,yaw,vx:0,vy:0,vz:0});game.yaw=yaw;game.pit=pitch;game.cp=null;still();maps.drawMini(true)}""",[x,z,yaw,pitch])
             page.screenshot(path=str(OUT/f'detail-{label}.png'));check('render '+label,E('G.gl.getError()===0'))
 
