@@ -20,8 +20,10 @@ W=World();items=[];labels={};counts=collections.Counter()
 def add(id,kind,grade,src,x,z,**kw):
  items.append(dict(id=str(id),kind=kind,grade=grade,source=src,x=round(x,4),z=round(z,4),**kw));counts[kind]+=1
 from foundations import foundations
-from extras import evidence
-city.extend(evidence())
+east=hasattr(sys.modules['native'],'zone')
+if not east:
+ from extras import evidence
+ city.extend(evidence())
 footprints=[polygon(b) for b in city];houses=STRtree(footprints)
 routes=list(roads());barriers=STRtree(footprints+[l.buffer(w/2+(.18 if k!='secondary' else 2.2)) for _,k,t,w,l in routes])
 off=np.array([0.,0.,Z]);white=(124,124,124)
@@ -31,11 +33,15 @@ def buildings():
   x,z=b['center'];key=b['id'];r=random.Random(key)
   if key in oldids:
    add(key,'existing','A',b['tile'],x,z,bbox=b['extent'],appearance='unchanged');continue
-  assert z>=E
+  assert east or z>=E
   W.begin(key,'building','LGB '+b['tile']+' | facade C',False,9999,78)
   col,mat=r.choice([(0xe5dfd4,PLASTER),(0xe3d3b3,PLASTER),(0xd4cabe,PLASTER),(0xdcdad4,PLASTER),(0xc6beb1,PLASTER),(0xab7256,CLINKER)])
   lo=min(p[1] for k,q in b['faces'] for p in q[0])
   top=max(p[1] for k,q in b['faces'] for p in q[0])
+  if east:
+   # Render LoD2, varying the existing component family by function and available frontage.
+   small=foot.area<45 or b['fn'].endswith(('2463','2723','2720'))
+   if small:col,mat=r.choice([(0xcac5bb,PLASTER),(0xa68b70,PLANK),(0xb6aba0,CLINKER)])
   flats=0;windows=0;door=False;faces=0;err=0
   for k,q in b['faces']:
    if k=='GroundSurface':continue
@@ -69,7 +75,13 @@ def buildings():
      hbase=groundY(p0[0],p0[2]+Z)
      if hbase<p0[1]-1 and hbase>center[1]+h0-.45:
       W.tube(p0,[p0[0],hbase+.015,p0[2]],.047,.047,0x737475,GALV,6,1)
-   rows=max(1,int((h+.4)/2.75));cols=max(1,int(w/2.95))
+   if east and small:
+    if not door and w>3 and poly.covers(box(-1.3,h0+.05,1.3,h0+2.17)):
+     o=center+U*(h0+1.11)
+     if not len(houses.query(Point((o+off+N*.25)[[0,2]]),predicate='intersects')):
+      face(W,o,N,2.55,2.10,0xaba8a0,SHEET,1,off=.025);door=True
+    continue
+   rows=max(1,int((h+.4)/2.75));cols=max(1,int(w/(r.choice([2.65,2.95,3.3]) if east else 2.95)))
    for j in range(rows):
     for i in range(cols):
      u=a+(i+.5)*w/cols;d=not door and i==0 and j==0 and w>=4.0 and center[1]+h0<lo+.5
@@ -80,6 +92,11 @@ def buildings():
      if len(houses.query(pt,predicate='intersects')):continue
      if o[1]-hh/2<groundY(pt.x,pt.y)-.07:continue
      opening(W,o,N,ww,hh,r.randrange(40,44) if d else r.randrange(16),.017)
+     if east:
+      # Projecting edge profiles give near views physical window and door depth.
+      for side in (-1,1):
+       W.box(o+N*.05+T*side*(ww/2+.028),math.atan2(-T[2],T[0]),(.055,hh+.095,.095),0xd9d7d1,MATT,1,'f')
+      W.box(o+N*.05+Y*(hh/2+.028),math.atan2(-T[2],T[0]),(ww+.11,.055,.10),0xd9d7d1,MATT,1,'f')
      if d:door=True
      else:sill(W,o,N,ww,hh);windows+=1
   baseDelta,foundation=foundations(W,b,foot,houses,lo,top)
@@ -134,6 +151,7 @@ def planting():
  R=random.Random(826);models=J['models']
  W.begin('North vegetation','trees','LGB bDOM + DOP',False)
  for i,(x,z,h,rad) in enumerate(load('trees.json')):
+  if east:x-=X
   pt=Point(x,z);rad=min(rad,float(pt.distance(barriers.geometries[barriers.nearest(pt)]))-.24)
   if rad<1 or rad/h<.085:counts['excluded']+=1;continue
   m=R.choice(models[9:14] if h>17 else models[5:9] if h<7 else models[:11])

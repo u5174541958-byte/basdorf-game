@@ -46,6 +46,7 @@ def run(za=0,zb=0,out=WEB+'map/',src=WEB+'world.bin'):
     cs=A['cs'].reshape(-1,7);ct=A['ct'].reshape(-1,9);cc=A['cc'].reshape(-1,5);cb=A['cb'].reshape(-1,7);chk=dict(tris=0,ground=0,inst=0,seg=0,floor=0,post=0,box=0);man={};far_t=0
     part=lambda x,z:np.clip(((x+E_)/CH).astype(int),0,NZ-1)*NZ+np.clip(((z+E_)/CH).astype(int),0,NZ-1)
     im=np.concatenate([np.full(m['n'],i) for i,m in enumerate(M)]) if M else np.zeros(0,int);ip=part(ID[:,0],ID[:,2]);io_=[];OC=collections.defaultdict(list)
+    collider_parts=part(cc[:,0],cc[:,1]) if za==1 else None
     for i,o in enumerate(O):      # solid things without a model of their own go by the middle of their outline
         if o[4]>=0:k=(o[4]//24//3)*NZ+(o[4]%24)//3
         else:
@@ -77,6 +78,7 @@ def run(za=0,zb=0,out=WEB+'map/',src=WEB+'world.bin'):
             # solid things
             ob=OC.get(k,[]);tk=lambda A_,a,n:np.concatenate([A_[O[i_][a]:O[i_][a]+O[i_][n]] for i_ in ob]) if ob else A_[:0]
             s1,s2,s3,s4=tk(cs,7,8).astype(np.float64),tk(cc,9,10).astype(np.float64),tk(cb,11,12).astype(np.float64),tk(ct,15,16).astype(np.float64)
+            if collider_parts is not None:s2=cc[collider_parts==k].astype(np.float64)
             s1=s1-np.array((x,z,x,z,y0,y0,y0));s2=s2-np.array((x,z,0,y0,y0));s3=s3-np.array((x,y0,z,0,0,0,0));s4=s4-np.array((x,y0,z)*3)
             i0,j0=(7-j)*128,i*128;H=hg[i0:i0+129,j0:j0+129];hb=int(H.min());m0,n0=(7-j)*256,i*256;t2_=T2[m0:m0+256,n0:n0+256];mk=np.concatenate([T1[m0:m0+256,n0:n0+256].transpose(2,0,1).reshape(-1,256),t2_[...,0]]);ms=np.concatenate([cv2.resize(t2_[...,q],(128,128),interpolation=cv2.INTER_AREA) for q in(1,2)])
             small=len(P)<65536;head=dict(c=[cx,cz],y=y0,h=hb-30000-y0*1000,cells=CL,inst=ins)

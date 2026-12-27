@@ -50,6 +50,8 @@ def garden(W,add,barriers):
   m=rng.choice(J['models'][14:18]);h=float(hi[i,j])
   W.put(m['name'],x,groundY(x,z)-.06,z-Z,rng.random()*6.28,min(.94,h*.65)/m['w'],h/m['h'])
   add('NIR:'+str(n),'shrub','C','bDOM/DOP',x,z,h=round(h,2));n+=1
+ fences(W,add,barriers)
+def fences(W,add,barriers):
  for id,p,t in ways:
   if t.get('barrier')!='fence':continue
   g=LineString(p).intersection(live)

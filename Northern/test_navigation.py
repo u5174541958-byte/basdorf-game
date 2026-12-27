@@ -18,8 +18,14 @@ with sync_playwright() as p:
     page.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.q',0)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}")
     t=time.monotonic();page.goto(f'http://127.0.0.1:{srv.server_port}/index.html');page.wait_for_function("document.querySelector('#load').hidden",polling=200);print('loaded',round(time.monotonic()-t,1),flush=True)
     E=page.evaluate
-    check('single unified navigation atlas loaded',E('maps.pics.length===1 && maps.pics[0][2].width===2048 && maps.pics[0][2].height===4096'))
-    check('world manifest 128 parts, one open world',E('G.J.zone.length===2 && Object.keys(G.J.chunks).length===128 && game.inside(0,502.5,-2)'))
+    check('single unified navigation atlas loaded',E('maps.pics.length===1 && maps.pics[0][2].width===4096 && maps.pics[0][2].height===4096'))
+    check('world manifest 256 parts, one open world',E('G.J.zone.length===4 && Object.keys(G.J.chunks).length===256 && game.inside(0,502.5,-2)'))
+    if os.environ.get("EAST_ONLY")=="1":
+        sys.path.insert(0,str(ROOT/'Eastern'))
+        from views import views
+        views(page,E,OUT,check,errors)
+        (OUT/"east-results.json").write_text(json.dumps(checks,indent=2))
+        page.close();browser.close();sys.exit(0 if all(c[1] for c in checks) else 1)
     if os.environ.get("LANDMARKS_ONLY")=="1":
         assert E("!!G.J.landmarkPark")
         page.locator("#go").click()
@@ -37,7 +43,7 @@ with sync_playwright() as p:
     page.locator('#go').click();E('maps.drawMini(true)');page.screenshot(path=str(OUT/'mini-desktop.png'))
     check('minimap visible and square',E("(()=>{let r=document.querySelector('#mini').getBoundingClientRect();return r.width>=124&&Math.abs(r.width-r.height)<2})()"))
     page.locator('#miniDock').click();check('button opens map and pauses',E('bigOpen&&!run'));page.screenshot(path=str(OUT/'full-map.png'))
-    check('full map fits world',E("(()=>{let v=maps.view();let a=maps.project(v,-505,-505),b=maps.project(v,505,1500);return a[0]>=0&&a[1]<=v.h&&b[0]<=v.w&&b[1]>=0})()"))
+    check('full map fits world',E("(()=>{let v=maps.view();let a=maps.project(v,-500,-500),b=maps.project(v,1500,1500);return a[0]>=0&&a[1]<=v.h&&b[0]<=v.w&&b[1]>=0})()"))
     pos=E("(()=>{let v=maps.view(),r=maps.big.getBoundingClientRect(),[x,y]=maps.project(v,-155,950);return [r.left+x,r.top+y]})()")
     page.mouse.click(*pos);check('map click sets north waypoint',E('Math.hypot(navWaypoint[0]+155,navWaypoint[1]-950)<3'),E('navWaypoint'))
     page.locator('#mapPlus').click();check('zoom button',E('maps.zm>1'));old=E('maps.vc.slice()');bb=page.locator('#big').bounding_box();page.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2);page.mouse.down();page.mouse.move(bb['x']+bb['width']/2+80,bb['y']+bb['height']/2+26,steps=6);page.mouse.up();check('drag pans without changing waypoint',E('Math.hypot(navWaypoint[0]+155,navWaypoint[1]-950)<3') and E('maps.vc')!=old)
@@ -93,7 +99,7 @@ with sync_playwright() as p:
         # Every link must have continuous walkable material and clear centerline.
         check('provisional path links coverage',all(x[2]<=max(1,x[1]*.03) for x in samples),samples)
         check('provisional links centerline free',all(x[3]==0 for x in samples),samples)
-        check('detail texture available',E("G.gl.getError()===0 && G.J.detailAtlas==='basdorf-detail.webp'"))
+        check('detail texture available',E("G.gl.getError()===0 && G.J.detailAtlas==='east-detail.webp'"))
         # Render representative building, forest and field positions; actual WebGL pixels, not a mock.
         page.set_viewport_size({'width':1366,'height':768})
         for label,x,z,yaw,pitch in [('houses',-56.79,1414.37,2.686,.08),('forest',56.8,618,-.94,.04),('field',-410,1300,0,.10),('seam',-49,611,-.33,.08)]:

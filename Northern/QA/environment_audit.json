@@ -10,15 +10,15 @@
     "env_branch": 540,
     "env_fern": 2671,
     "env_moss": 1160,
-    "env_tussock": 2958,
+    "env_tussock": 2951,
     "env_reflector": 26,
     "env_fencecap": 130,
     "env_busstop": 1
   },
-  "total": 10086,
+  "total": 10079,
   "solid": 404,
   "collision_footprint_samples": 5252,
   "transport_overlap": [],
   "models": 14,
-  "original_parts": 128
+  "original_parts": 256
 }

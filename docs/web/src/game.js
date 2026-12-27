@@ -119,7 +119,11 @@ class Maps{
  playerIcon(v,q,mini){const{x,w,h}=v,[a,b]=this.project(v,q.x,q.z);if(a<8||a>w-8||b<8||b>h-8)return;x.save();x.translate(a,b);x.fillStyle='#a9d8ff27';x.beginPath();x.arc(0,0,15,0,Math.PI*2);x.fill();x.rotate(q.yaw||0);x.beginPath();x.moveTo(0,-11);x.lineTo(7,8);x.lineTo(0,4);x.lineTo(-7,8);x.closePath();x.fillStyle='#b8e3ff';x.strokeStyle='#14292f';x.lineWidth=2.1;x.fill();x.stroke();x.restore();if(!mini)this.text(x,q.fly?'Камера':'Вы',a,b+22,11)}
  compass(v){const{x,w}=v;x.fillStyle='#152322c9';x.beginPath();x.roundRect(7,7,30,39,7);x.fill();this.text(x,'N',22,15,11);x.fillStyle='#edf4ed';x.beginPath();x.moveTo(22,22);x.lineTo(27,35);x.lineTo(22,32);x.lineTo(17,35);x.closePath();x.fill()}
  scale(v){const{x,h,k}=v,target=50/k,steps=[10,20,25,50,100,200,250,500,1000],n=steps.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a),s=n*k,a=12,b=h-12;x.strokeStyle='#182523';x.lineWidth=4;x.beginPath();x.moveTo(a,b-4);x.lineTo(a,b);x.lineTo(a+s,b);x.lineTo(a+s,b-4);x.stroke();x.strokeStyle='#d5e0d9';x.lineWidth=1.5;x.stroke();this.text(x,`${n} м`,a+s/2,b-8,10)}
- render(v,mini){this.ground(v);this.names(v,mini);const q=this.player(),g=this.g;for(const[n,X,Z,t,c]of PLACES)this.icon(v,X,Z,t,c,!mini?n:null);for(const[n,X,Z,t,c]of [["Netto",-160.6,631,"N","#efd34d"],["The Loop",-125,751,"S","#9fe1d1"],["Переезд",-117.223,806.609,"R","#e4b491"],["Переезд",-200,481,"R","#e4b491"]])if(mini||v.k>.38)this.icon(v,X,Z,t,c,!mini?n:null);if(!q.car&&(!mini||Math.hypot(g.c.x-q.x,g.c.z-q.z)>10))this.icon(v,g.c.x,g.c.z,'C','#8fc7e8',mini?null:'Машина',mini&&Math.hypot(g.c.x-q.x,g.c.z-q.z)<600);if(navWaypoint){this.icon(v,...navWaypoint,'way','#e0b5ff',mini?null:'Метка',mini)}this.playerIcon(v,q,mini);this.compass(v);this.scale(v)}
+ render(v,mini){this.ground(v);if(!mini&&this.zm===1&&this.G.J.zone.length===4){
+  const c=v.x;c.save();c.strokeStyle='#e5fffa60';c.lineWidth=1;c.setLineDash([4,6]);c.beginPath();
+  for(const [x,z,u,w] of [[500,-500,500,1500],[-500,500,1500,500]]){c.moveTo(...this.project(v,x,z));c.lineTo(...this.project(v,u,w))}c.stroke();c.setLineDash([]);
+  for(let i=0;i<4;i++){const [x,y]=this.project(v,-500+1000*(i>>1),1500-1000*(1-i%2));c.fillStyle=i<2?'#172722e8':'#135369ed';c.beginPath();c.roundRect(x+6,y+6,25,22,6);c.fill();this.text(c,String(i),x+18,y+17,13)}
+  c.restore()}this.names(v,mini);const q=this.player(),g=this.g;for(const[n,X,Z,t,c]of PLACES)this.icon(v,X,Z,t,c,!mini?n:null);for(const[n,X,Z,t,c]of [["Netto",-160.6,631,"N","#efd34d"],["The Loop",-125,751,"S","#9fe1d1"],["Переезд",-117.223,806.609,"R","#e4b491"],["Переезд",-200,481,"R","#e4b491"]])if(mini||v.k>.38)this.icon(v,X,Z,t,c,!mini?n:null);if(!q.car&&(!mini||Math.hypot(g.c.x-q.x,g.c.z-q.z)>10))this.icon(v,g.c.x,g.c.z,'C','#8fc7e8',mini?null:'Машина',mini&&Math.hypot(g.c.x-q.x,g.c.z-q.z)<600);if(navWaypoint){this.icon(v,...navWaypoint,'way','#e0b5ff',mini?null:'Метка',mini)}this.playerIcon(v,q,mini);this.compass(v);this.scale(v)}
  drawMini(force=false){const now=performance.now();if(!force&&now-this.lastMini<45)return;this.lastMini=now;const v=this.size(this.mini);if(!v)return;const q=this.player(),target=q.fly?150:q.car?95+Math.min(100,Math.abs(this.g.c.v)*3.2):85;this.range+=(target-this.range)*.18;Object.assign(v,{cx:q.x,cz:q.z,k:Math.min(v.w,v.h)/2/this.range});this.render(v,true);const d=navWaypoint&&Math.hypot(q.x-navWaypoint[0],q.z-navWaypoint[1]);$('#mapStatus').textContent=navWaypoint?`Метка · ${Math.round(d)} м`:`Басдорф · ${q.fly?'Полёт':q.car?'Авто':'Пешком'}`}
  view(){const v=this.size(this.big);if(!v)return null;const [l,b,r,t]=this.bounds;v.fit=Math.max(.01,Math.min((v.w-36)/(r-l),(v.h-36)/(t-b)));v.k=v.fit*this.zm;[v.cx,v.cz]=this.vc||this.mid;return v}
  constrain(){if(!this.vc)return;const [l,b,r,t]=this.bounds;this.vc[0]=clamp(this.vc[0],l,r);this.vc[1]=clamp(this.vc[1],b,t)}
@@ -161,8 +165,24 @@ function ui(){const K=game.keys,vw=$('#scene');
  vw.addEventListener('pointermove',e=>{if(e.pointerId===base.id){stick(e);return}const p=P.get(e.pointerId);if(!p||!run)return;game.look(e.clientX-p[0],e.clientY-p[1],rad(e.pointerType=='mouse'?.29:.27));p[0]=e.clientX;p[1]=e.clientY});
  const up=e=>{if(e.pointerId===base.id){base.id=null;game.stick=[0,0];knob(0,0);pad.style.transform=''}P.delete(e.pointerId)};for(const n of['pointerup','pointercancel','lostpointercapture'])vw.addEventListener(n,up);
  const tap=(s,f)=>$(s).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f(e)});tap('#use',()=>game.act('use'));tap('#lights',()=>game.act('lights'));tap('#view',()=>game.act('view'));tap('#run',()=>{game.runT=!game.runT});tap('#jump',e=>{if(game.mode=='foot')game.act('jump');else game.hand=true});for(const n of['pointerup','pointercancel','pointerleave'])$('#jump').addEventListener(n,()=>{game.hand=false});
- $('#pause').onclick=()=>setPause(true);$('#go').onclick=()=>{setPause(false);$('#go').textContent='Продолжить'};$('#home').onclick=()=>{game.reset();setPause(false);$('#go').textContent='Продолжить'};$('#info').onclick=()=>{$('#about').hidden=!$('#about').hidden};mapControls();
+ $('#pause').onclick=()=>setPause(true);$('#go').onclick=()=>{setPause(false);$('#go').textContent='Продолжить'};$('#home').onclick=()=>travelTo(...G.J.start,G.J.car);
+ $('#east2').onclick=()=>travelTo(725,14.18,155);
+ $('#east3').onclick=()=>travelTo(1344.4,1052.4,151);
+ $('#info').onclick=()=>{$('#about').hidden=!$('#about').hidden};mapControls();
  document.querySelectorAll('#q button').forEach((b,i)=>b.onclick=()=>quality(i));addEventListener('resize',()=>{if(bigOpen&&maps)maps.drawBig();else if(!run&&!busy)still()})}
+async function travelTo(x,z,yaw,car){
+ if(busy)return;
+ busy=true;run=false;$('#load').hidden=false;$('#menu').hidden=true;
+ const angle=rad(yaw);
+ try{
+  await G.parts.settle(x,z,125,t=>{$('#bar').style.transform='scaleX('+t+')';$('#msg').textContent='Загружаем район'});
+  game.reset();const p=game.p,c=game.c;
+  if(!car){car=[x+Math.sin(angle)*2.95,z+Math.cos(angle)*2.95,yaw]}
+  Object.assign(p,{x,z,y:game.S.floor(x,z,99),yaw:angle});Object.assign(c,{x:car[0],z:car[1],y:G.ground(car[0],car[1]),yaw:rad(car[2])});
+  game.yaw=angle;game.good=null;game.cp=null;game.hold=0;game.acc.length=0;
+  busy=false;$('#load').hidden=true;setPause(false);$('#go').textContent='Продолжить';maps.drawMini(true)
+ }catch(e){fail(e)}
+}
 function toggleMap(){if(!maps||busy)return;bigOpen=!bigOpen;$('#bigmap').hidden=!bigOpen;game.keys.clear();game.stick=[0,0];game.hand=false;if(typeof DEV!='undefined')DEV.k.clear();if(bigOpen){run=false;store.set('live','');maps.drawBig();$('#mapClose').focus()}else{if($('#menu').hidden){run=true;last=performance.now();keep();$('#scene').focus();maps.drawMini(true)}}}
 function marksQ(){document.querySelectorAll('#q button').forEach((b,i)=>b.classList.toggle('on',i==G.level))}
 function say(t){const n=$('#note');n.textContent=t;n.hidden=!t}

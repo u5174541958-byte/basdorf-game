@@ -15,7 +15,7 @@ using Object=UnityEngine.Object;
 /// A new zone needs only its folder Assets/Data/Zones/east_north: all zones share one grid of parts and one set of materials.
 /// </summary>
 public static class CityBuilder {
- public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="North 1.2 RC",PartFolder="Assets/Scenes/Parts";
+ public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="East 1.8 RC",PartFolder="Assets/Scenes/Parts";
  const float Fov=61;
 
  sealed class Materials {public Material town,props,decals,cutouts,ground,foliage,cards,grass,sky;}
@@ -83,7 +83,8 @@ public static class CityBuilder {
    }
    FinishField(field);map.zones=zones.ToArray();map.limits=limits.ToArray();map.streets=names.ToArray();
    // Connect the northern playable square through the existing 114.4 m buffer.
-   if(folders.Count==2 && folders[0]==new Vector2Int(0,0) && folders[1]==new Vector2Int(0,1))map.limits[1]=new Rect(-500,500,1000,1000);
+   if(folders.Count==4 && folders.Contains(new Vector2Int(1,1)) && folders.Contains(new Vector2Int(1,0)) && folders.Contains(new Vector2Int(0,1)))map.limits=new[]{new Rect(-500,-500,2000,2000)};
+   else if(folders.Count==2 && folders[0]==new Vector2Int(0,0) && folders[1]==new Vector2Int(0,1))map.limits[1]=new Rect(-500,500,1000,1000);
    Progress("Сохраняем сцену",.95f);AssetDatabase.SaveAssets();EditorSceneManager.MarkSceneDirty(scene);
    if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Cannot save "+ScenePath);
    EditorBuildSettings.scenes=scenes.ToArray();
@@ -95,6 +96,12 @@ public static class CityBuilder {
  static byte[] ZoneBytes(string folder){
   string path=folder+"/world.bytes";
   if(File.Exists(path))return File.ReadAllBytes(path);
+  if(File.Exists(folder+"/world-part0.bytes")){
+   using(var ms=new MemoryStream()){
+    for(int i=0;i<2;i++)using(var part=File.OpenRead(folder+"/world-part"+i+".bytes"))part.CopyTo(ms);
+    return ms.ToArray();
+   }
+  }
   if(Path.GetFileName(folder)!="0_1")throw new FileNotFoundException(path);
   using(var ms=new MemoryStream()){
    for(int i=0;i<4;i++)using(var part=File.OpenRead("Northern/Binary/north"+i+".bin"))part.CopyTo(ms);
@@ -107,7 +114,7 @@ public static class CityBuilder {
  }
  static List<Vector2Int> ZoneFolders(){
   var o=new List<Vector2Int>();
-  foreach(var d in Directory.GetDirectories(Data+"/Zones")){var q=Path.GetFileName(d).Split('_');if(q.Length==2&&int.TryParse(q[0],out int x)&&int.TryParse(q[1],out int y)&&(File.Exists(d+"/world.bytes")||(x==0&&y==1&&File.Exists("Northern/Binary/north0.bin"))))o.Add(new Vector2Int(x,y));}
+  foreach(var d in Directory.GetDirectories(Data+"/Zones")){var q=Path.GetFileName(d).Split('_');if(q.Length==2&&int.TryParse(q[0],out int x)&&int.TryParse(q[1],out int y)&&(File.Exists(d+"/world.bytes")||File.Exists(d+"/world-part0.bytes")||(x==0&&y==1&&File.Exists("Northern/Binary/north0.bin"))))o.Add(new Vector2Int(x,y));}
   o.Sort((a,b)=>a.sqrMagnitude!=b.sqrMagnitude?a.sqrMagnitude-b.sqrMagnitude:a.x!=b.x?a.x-b.x:a.y-b.y);if(o.Count==0)throw new FileNotFoundException(Data+"/Zones/*/world.bytes");return o;
  }
  static void Progress(string text,float share){if(!Application.isBatchMode)EditorUtility.DisplayProgressBar("BASDORF",text,share);else Debug.Log("BASDORF: "+text);}

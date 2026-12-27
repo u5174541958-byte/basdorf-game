@@ -1,9 +1,9 @@
 {
   "stats": {
-    "triangles_near": 838399,
-    "packed_near": 128,
-    "triangles_far": 166512,
-    "packed_far": 128,
+    "triangles_near": 963646,
+    "packed_near": 256,
+    "triangles_far": 179570,
+    "packed_far": 256,
     "surface_patch_pixels": 6658,
     "native_objects": 5799,
     "native_instances": 45165,

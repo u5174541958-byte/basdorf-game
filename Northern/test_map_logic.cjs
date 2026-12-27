@@ -11,7 +11,7 @@ const G={J:manifest,img:async b=>loadImage(b)};
 const ctx=vm.createContext({console,performance,devicePixelRatio:1,$:s=>el[s],E:614.4,clamp:(v,a,b)=>Math.max(a,Math.min(v,b)),fetch:async f=>({ok:true,blob:async()=>fs.readFileSync(path.join(root,'browser',f))}),G,g,DEV:{on:false,p:[-150,20,950]},Math});
 vm.runInContext(fs.readFileSync(path.join(root,'Northern/web/navigation.js'),'utf8')+'\nvar maps=new Maps(G,g);',ctx);
 (async()=>{let m=ctx.maps;await m.ready;const check=(n,v)=>{assert(v,n);console.log('PASS',n)};
-check('unified atlas decoded',m.pics.length===1&&m.pics[0][2].width===2048&&m.pics[0][2].height===4096);
+check('unified atlas decoded',m.pics.length===1&&m.pics[0][2].width===4096&&m.pics[0][2].height===4096);
 const save=(n,c)=>fs.writeFileSync(path.join(out,n),c.toBuffer('image/png'));
 m.drawMini(true);save('mini-south.png',el['#mini']);check('map center follows foot',m.player().x===216&&m.player().z===-338);
 m.drawBig();save('world-map.png',el['#big']);let v=m.view();check('map fits area',v.k>0&&m.project(v,-505,-505)[1]<=v.h&&m.project(v,505,1500)[1]>=0);

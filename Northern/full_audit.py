@@ -79,7 +79,7 @@ for iy,z in enumerate(range(-500,1500,25)):
   cells.append([ix,iy,x,z,round(float(min(Hs)),3),round(float(max(Hs)),3),int(bins[iy,ix]),*np.bincount(ss,minlength=8).tolist()])
 stats['cells_25m']=len(cells);stats['terrain_sample_points']=len(cells)*81
 stats['edge_height_max_mm']=round(float(np.max(np.abs(heights[0][0]-heights[1][-1]))*1000),4)
-assert stats['edge_height_max_mm']==0 and stats['packed_near']==stats['packed_far']==128
+assert stats['edge_height_max_mm']==0 and stats['packed_near']==stats['packed_far']==256
 with open(QA/'cells_1_4.csv','w') as f:
  w=csv.writer(f);w.writerow(['ix','iz','x','z','min_elevation','max_elevation','objects','grass','asphalt','setts','paving','loose','forest','other','building']);w.writerows(cells)
 report=dict(stats=dict(stats),flags=flags,uv_notes=details,lamp_missing=[l for l in lamp if not l['collider']],known_source_issues=json.loads((QA/'checks.json').read_text())['objectIssues'],limitations=['No new photos or raw OSM way data available; game links C, not mapped reality. Native Unity scene not executed. Terrain/visual survey fidelity cannot be established by structural audit.'])

@@ -39,7 +39,7 @@ const FS_OBJ=HEAD+LIGHT+`
 in vec3 vW,vN;in vec2 vU;in vec4 vC;in float vM;in vec4 vT;out vec4 o;
 uniform sampler2DArray tA,tN,tX;uniform sampler2D tR;uniform int uCut,uFar;
 uniform sampler2D tDetail;
-vec2 detailCoord(vec2 p){return clamp(vec2((p.x+614.4)/1228.8,(1843.2-p.y)/2457.6),vec2(.001,.001),vec2(.999,.999));}
+vec2 detailCoord(vec2 p){return clamp(vec2((p.x+614.4)/2457.6,(1843.2-p.y)/2457.6),vec2(.001,.001),vec2(.999,.999));}
 vec3 worldDetail(vec2 p,float band){vec2 q=detailCoord(p);return textureLod(tDetail,vec2(q.x,(q.y+band)/3.),0.).rgb;}
 
 const vec4 LAY[20]=vec4[20](vec4(.55,.9,0.,.6),vec4(1.,.85,0.,1.),vec4(1.,.62,0.,1.),vec4(1.1,.8,0.,1.),vec4(.5,.95,0.,1.),vec4(1.,.42,.35,1.),vec4(.5,.85,0.,1.),vec4(1.,.8,0.,1.),vec4(1.,.75,0.,1.),vec4(1.,.6,.1,1.),
@@ -49,7 +49,7 @@ void main(){
  int m=int(vM+.5);vec3 N=normalize(vN);if(uCut==1&&!gl_FrontFacing)N=-N;vec3 tint=lin(vC.rgb)*(m==67?vT.rgb:vec3(1.));float ao=vC.a,ro=.7,f0=.04,me=0.,al=1.;vec3 alb=tint,em=vec3(0.);vec3 n=N;float dist=distance(vW,cam.xyz);
  if(m<32&&uFar==1){int k=m<20?m:m==20?3:m==21?4:m==22?5:m==23?9:19;ro=LAY[k].y;me=LAY[k].z;}
  else if(m<32){
-  vec2 uv=vU*32.;bool detailNorth=vW.z>614.35;int original=m;bool ort=m>=20;
+  vec2 uv=vU*32.;bool detailNorth=vW.z>614.35||vW.x>614.35;int original=m;bool ort=m>=20;
   if(detailNorth&&(m<3||ort)){vec3 T=abs(N.y)<.98?normalize(vec3(-N.z,0.,N.x)):vec3(1.,0.,0.);vec3 U=normalize(cross(N,T));float scale=m==0?2.4:m==1?1.05:m==2?1.15:m==20?2.2:m==21?4.:m==22?2.2:m==23?1.6:2.4;uv=vec2(dot(vW,T),dot(vW,U))/scale;}if(ort){m=m==20?3:m==21?4:m==22?5:m==23?9:19;vec3 b=texture(tR,vec2(vW.x+614.4,614.4-vW.z)/1228.8).rgb;tint=lin(b)*vC.r*1.99;}vec4 L=LAY[m];vec3 t=texture(tA,vec3(uv,float(m))).rgb*4.;
   if(m==3||m==19){alb=tint*mix(vec3(dot(t,vec3(.333))),t,.45);}else alb=tint*t;
   if(m==3&&N.y>.20&&N.y<.985){
@@ -111,11 +111,11 @@ void main(){vW=aP*iS.xyz+iP.xyz;vN=aN.xyz;vK=aN.w*127.;gl_Position=VP*vec4(vW,1.
 const FS_GND=HEAD+LIGHT+`
 in vec3 vW,vN;in float vK;out vec4 o;uniform sampler2DArray tA,tN;uniform sampler2D tB,t1,t2,tG;uniform float uFar;
 uniform sampler2D tDetail;
-vec2 detailCoord(vec2 p){return clamp(vec2((p.x+614.4)/1228.8,(1843.2-p.y)/2457.6),vec2(.001,.001),vec2(.999,.999));}
+vec2 detailCoord(vec2 p){return clamp(vec2((p.x+614.4)/2457.6,(1843.2-p.y)/2457.6),vec2(.001,.001),vec2(.999,.999));}
 vec3 worldDetail(vec2 p,float band){vec2 q=detailCoord(p);return textureLod(tDetail,vec2(q.x,(q.y+band)/3.),0.).rgb;}
 vec3 N2;float RO;
 // NORTH_PALETTE — original southern palette, smoothly fade across the existing 614.4 m seam.
-float northFade(vec2 p){return smoothstep(614.4,642.4,p.y);}
+float northFade(vec2 p){return smoothstep(614.4,642.4,max(p.y,p.x));}
 float northGain(float a,float c,float v,float l,float w,vec2 p){return mix(1.,a*.66+c*.66+v*.54+l*.57+w*.66,northFade(p));}
 vec3 lay(int i,vec2 p,float sz,float k,float w,bool two,float far){ // colour ratio, adds normal and roughness
  vec2 uv=p/sz,dx=dFdx(uv),dy=dFdy(uv);vec3 c=textureGrad(tA,vec3(uv,float(i)),dx,dy).rgb,q=vec3(.5,.5,.8);if(far<1.&&opt.x>.5)q=textureGrad(tN,vec3(uv,float(i)),dx,dy).rgb;
@@ -130,7 +130,7 @@ void main(){
  vec3 base=texture(tB,uv).rgb;base=base*base*(base*.305+.68)+base*.0125;vec4 q1=texture(t1,uv);vec3 d1=(q1.rgb-.5)*5.;vec2 d2=texture(t2,uv).rg;float ds=(q1.a-.5)*5.;
  vec4 n1=nz(p*3.1),n2=nz(p.yx*.62+31.),n3=nz(p*17.);float e=max(.05,fwidth(uv.x)*1228.8*.8),r=(n1.r-.5)*.34+(n3.g-.5)*.16;
  vec2 g=vec2(p.x*.9703+p.y*.2419,p.y*.9703-p.x*.2419); // paving follows the street grid
- float a=smoothstep(-e,e,d1.r),c=smoothstep(-e,e,ds)*(1.-a),v=smoothstep(-e,e,d1.g+r*.45)*(1.-a)*(1.-c),l=smoothstep(-e*3.,e*3.,d1.b+r*1.2)*(1.-a)*(1.-c)*(1.-v);float skirt=smoothstep(0.,24.,max(abs(p.x)-500.,max(-505.-p.y,p.y-1500.)));
+ float a=smoothstep(-e,e,d1.r),c=smoothstep(-e,e,ds)*(1.-a),v=smoothstep(-e,e,d1.g+r*.45)*(1.-a)*(1.-c),l=smoothstep(-e*3.,e*3.,d1.b+r*1.2)*(1.-a)*(1.-c)*(1.-v);float skirt=smoothstep(0.,24.,max(abs(p.x-500.)-1000.,max(-500.-p.y,p.y-1500.)));
  a*=1.-skirt;c*=1.-skirt;v*=1.-skirt;l*=1.-skirt;
  float w=1.-a-c-v-l,ao=d2.g;base*=northGain(a,c,v,l,w,p);
  base=mix(base,vec3(.11,.156,.056)*(.92+.16*n2.g),skirt);
@@ -170,7 +170,7 @@ const VS_FOL=HEAD+`
 layout(location=0) in vec3 aP;layout(location=1) in ivec4 aN;layout(location=2) in vec2 aU;layout(location=3) in vec4 aC;layout(location=5) in vec4 iP;layout(location=6) in vec4 iS;layout(location=7) in vec4 iT;
 out vec3 vW,vN;out vec2 vU;out vec4 vC;out vec3 vT;out float vF;uniform sampler2D tB;uniform float uG;
 void main(){float c=cos(iP.w),s=sin(iP.w);vec3 p=aP*iS.xyz,n=vec3(aN.xyz)/127./iS.xyz;if(iT.w>.5)p.y*=1.-smoothstep(uG*.55,uG,distance(iP.xyz,cam.xyz));p=vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);vN=vec3(n.x*c+n.z*s,n.y,n.z*c-n.x*s);vec3 w=p+iP.xyz;float t=cam.w,h=clamp(p.y*.09,0.,1.);
- w.x+=(sin(t*1.1+w.z*.13+w.x*.21)*.055*h*h+sin(t*3.3+aP.x*3.1+aP.y*2.3)*.022*aC.g)*par.z;w.z+=(cos(t*.9+w.x*.17)*.05*h*h+sin(t*2.9+aP.z*3.7+aP.y)*.02*aC.g)*par.z;vW=w;vU=aU;vC=aC;vT=iT.rgb;vF=iS.w;if(iT.w>.5){vec3 b=textureLod(tB,vec2(iP.x+614.4,614.4-iP.z)/1228.8,1.).rgb;b=b*b*(b*.305+.68)+b*.0125;b*=mix(1.,.66,smoothstep(614.4,642.4,iP.z));vT=b*iT.rgb;vF=2.+clamp(aP.y,0.,1.);}gl_Position=VP*vec4(w,1.);}`;
+ w.x+=(sin(t*1.1+w.z*.13+w.x*.21)*.055*h*h+sin(t*3.3+aP.x*3.1+aP.y*2.3)*.022*aC.g)*par.z;w.z+=(cos(t*.9+w.x*.17)*.05*h*h+sin(t*2.9+aP.z*3.7+aP.y)*.02*aC.g)*par.z;vW=w;vU=aU;vC=aC;vT=iT.rgb;vF=iS.w;if(iT.w>.5){vec3 b=textureLod(tB,vec2(iP.x+614.4,614.4-iP.z)/1228.8,1.).rgb;b=b*b*(b*.305+.68)+b*.0125;b*=mix(1.,.66,smoothstep(614.4,642.4,max(iP.z,iP.x)));vT=b*iT.rgb;vF=2.+clamp(aP.y,0.,1.);}gl_Position=VP*vec4(w,1.);}`;
 const FS_FOL=HEAD+LIGHT+`
 in vec3 vW,vN;in vec2 vU;in vec4 vC;in vec3 vT;in float vF;out vec4 o;uniform sampler2D tL,tLN;uniform int uA2C;
 float hash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
