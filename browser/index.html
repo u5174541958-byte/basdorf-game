@@ -152,8 +152,8 @@ void main(){
  vec4 n1=nz(p*3.1),n2=nz(p.yx*.62+31.),n3=nz(p*17.);float e=max(.05,fwidth(uv.x)*1228.8*.8),r=(n1.r-.5)*.34+(n3.g-.5)*.16;
  vec2 g=vec2(p.x*.9703+p.y*.2419,p.y*.9703-p.x*.2419); // paving follows the street grid
  float a=smoothstep(-e,e,d1.r),c=smoothstep(-e,e,ds)*(1.-a),v=smoothstep(-e,e,d1.g+r*.45)*(1.-a)*(1.-c),l=smoothstep(-e*3.,e*3.,d1.b+r*1.2)*(1.-a)*(1.-c)*(1.-v);float w=1.-a-c-v-l,ao=d2.g;base*=northGain(a,c,v,l,w,p);
- vec3 shared=a*vec3(.227,.231,.239)+c*vec3(.254,.258,.254)+v*vec3(.220,.216,.202)+l*vec3(.175,.172,.163)+w*vec3(.11,.156,.056);
- base=mix(base,shared,a*.80+c*.65+v*.65+l*.60+w*.32);
+ vec3 commonBase=a*vec3(.227,.231,.239)+c*vec3(.254,.258,.254)+v*vec3(.220,.216,.202)+l*vec3(.175,.172,.163)+w*vec3(.11,.156,.056);
+ base=mix(base,commonBase,a*.80+c*.65+v*.65+l*.60+w*.32);
  if(vK>1.5){vec3 q=lay(6,vec2(p.x+p.y,vW.y*3.+p.x-p.y)*.7,1.6,.5,1.,false,far);vec3 al=vec3(.30,.295,.285)*q*(.82+.36*n1.g);vec3 c0=light(al,normalize(N+N2),vW,.8,.04,ao*.95+.05,0.,shadow(vW,N));o=vec4(tone(c0,vW),1.);return;}
  vec3 alb=vec3(0.),bg=mix(base,vec3(dot(base,vec3(.3,.5,.2))),.72),bp=mix(base,vec3(dot(base,vec3(.3,.5,.2)))*vec3(1.02,1.,.97),.45*(1.-smoothstep(1.12,1.32,base.r/max(base.b,.01))));
  if(a>.004){vec3 q=lay(13,p,2.3,.55,a,true,far);float cr=nz(p*.9+7.).a,pa=smoothstep(.52,.60,n2.r);q*=.90+.20*n2.g;q=mix(q,q*.80,pa*.55);float ck=abs(nz(p*2.2).r-.5)+abs(nz(p*.35).b-.5)*.8;q*=mix(.50,1.,smoothstep(.0,.028,ck));alb+=a*bg*q*.74;}
