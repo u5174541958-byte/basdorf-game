@@ -2,12 +2,11 @@
 import json,base64,sys
 from pathlib import Path
 w=Path(__file__).resolve().parents[1]/'browser'
-s=(w/'north.html').read_text();i=s.index('if(!window.__noboot)start(')+len('if(!window.__noboot)start(')
+s=(w/'index.html').read_text();i=s.index('if(!window.__noboot)start(')+len('if(!window.__noboot)start(')
 m,n=json.JSONDecoder().raw_decode(s[i:])
 files=[m['tex'][0],m['core'][0],*[p[2] for p in m['pics']]]+[v[t] for v in m['chunks'].values() for t in (0,3)]
-m.update(start=[-155.35,950,-11],car=[-158.75,950,-11])
 s=s[:i]+json.dumps(m,ensure_ascii=False,separators=(',',':'))+s[i+n:]
-s=s.replace("'basdorf.'+k","'basdorf.north.offline.'+k")
+s=s.replace("'basdorf.'+k","'basdorf.offline.'+k")
 parts=json.dumps({f:base64.b64encode((w/f).read_bytes()).decode() for f in files},separators=(',',':'))
 script=r"""<script>
 (()=>{const assets=ASSETS;window.fetch=async input=>{

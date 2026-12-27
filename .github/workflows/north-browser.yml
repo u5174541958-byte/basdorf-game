@@ -1,7 +1,7 @@
-name: BASDORF North browser QA
+name: BASDORF unified browser QA
 on:
   push:
-    branches: ['codex/north-1.2']
+    branches: ['codex/north-1.2', 'codex/basdorf-unified']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: north-navigation-qa
+          name: basdorf-navigation-qa
           path: qa-browser
           if-no-files-found: ignore

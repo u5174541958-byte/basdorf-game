@@ -146,7 +146,8 @@ float3 GroundColour(float3 wp,float3 N0,float kerb,float shade){
  float2 g=float2(p.x*.9703+p.y*.2419,p.y*.9703-p.x*.2419);float2 ga=float2(pa.x*.9703+pa.y*.2419,pa.y*.9703-pa.x*.2419);float2 gb=float2(pb.x*.9703+pb.y*.2419,pb.y*.9703-pb.x*.2419); // paving follows the street grid
  float a=smoothstep(-e,e,d1.r),c=smoothstep(-e,e,ds)*(1.-a),v=smoothstep(-e,e,d1.g+r*.45)*(1.-a)*(1.-c),l=smoothstep(-e*3.,e*3.,d1.b+r*1.2)*(1.-a)*(1.-c)*(1.-v);
  // Match northern diffuse brightness to the existing southern palette, without changing topology.
- float w=1.-a-c-v-l;base*=lerp(1.,a*.66+c*.66+v*.54+l*.57+w*.66,smoothstep(614.4,642.4,p.y));float3 LUM=float3(.3,.5,.2);float y=dot(base,LUM),red=base.r/max(base.b,.01);
+ float w=1.-a-c-v-l;base*=lerp(1.,a*.66+c*.66+v*.54+l*.57+w*.66,smoothstep(614.4,642.4,p.y));float3 shared=a*float3(.227,.231,.239)+c*float3(.254,.258,.254)+v*float3(.220,.216,.202)+l*float3(.175,.172,.163)+w*float3(.11,.156,.056);
+ base=lerp(base,shared,a*.80+c*.65+v*.65+l*.60+w*.32);float3 LUM=float3(.3,.5,.2);float y=dot(base,LUM),red=base.r/max(base.b,.01);
  float3 alb=Grey(0.);float3 bg=lerp(base,Grey(y),.72);float3 bp=lerp(base,y*float3(1.02,1.,.97),.45*(1.-smoothstep(1.12,1.32,red)));
  if(a>.004){                                                                      // asphalt with repairs and fine cracks
   float3 q=PavingLayer(13,p/2.3,pa/2.3,pb/2.3,p,.55,a,true,far_,N2,RO);q*=.90+.20*n2.g;q=lerp(q,q*.80,smoothstep(.52,.60,n2.r)*.55);

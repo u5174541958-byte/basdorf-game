@@ -1,0 +1,7 @@
+# BASDORF 1.3 — unified playable world
+
+One browser entry point (browser/index.html), one offline export (python Northern/offline.py басдорф.html), one start at REWE, one save namespace. The old north.html URL redirects to the common game. The two internal terrain zones remain as technical streaming subdivisions, with 128 near/far chunk pairs and existing coordinates unchanged. A 2048 × 4096 atlas combines both navigation raster tiles losslessly; the map, waypoint and position use common world coordinates.
+
+Common linear RGB material targets are measured medians from the original terrain; local source-photo detail remains at 20–68% depending on class, with northern brightness calibration retained. The shader standardizes asphalt, setts, concrete pavers, gravel and grass in both browser and Unity source. The browser's 93 northern centerline stripes (1160 existing vertices across ten chunks) switched from generic matt to the same worn paint material 75 as the original area; positions, sizes, layout and collision bytes are untouched. This does not add unsupported real-world markings. Native world binary paint remains unchanged; the Unity project is not tested here.
+
+Four path material classifications and existing native lamp/carriageway collider issues remain for source verification. No building reproduction or territorial expansion is included in this pass. The North 1.2 branch is preserved. 

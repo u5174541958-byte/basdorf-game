@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const root=path.resolve(__dirname,'..'),out=process.env.QA_OUT||'/tmp/basdorf-qa';fs.mkdirSync(out,{recursive:true});
-const html=fs.readFileSync(path.join(root,'browser/north.html'),'utf8'),manifest=JSON.parse(html.match(/if\(!window\.__noboot\)start\((\{[^\n]*\})\)/)[1]);
+const html=fs.readFileSync(path.join(root,'browser/index.html'),'utf8'),manifest=JSON.parse(html.match(/if\(!window\.__noboot\)start\((\{[^\n]*\})\)/)[1]);
 function wrap(w,h){let c=createCanvas(w,h);c.getBoundingClientRect=()=>({width:w,height:h,left:0,top:0});return c}
 const el={'#mini':wrap(216,216),'#big':wrap(1320,640),'#mapStatus':{},'#waypointStatus':{},'#mapClear':{},'#mapPlus':{},'#mapMinus':{}};
 const g={mode:'foot',p:{x:216,z:-338,yaw:0.6},c:{x:218,z:-335,yaw:1.6,v:0},yaw:0.6};
@@ -11,7 +11,7 @@ const G={J:manifest,img:async b=>loadImage(b)};
 const ctx=vm.createContext({console,performance,devicePixelRatio:1,$:s=>el[s],E:614.4,clamp:(v,a,b)=>Math.max(a,Math.min(v,b)),fetch:async f=>({ok:true,blob:async()=>fs.readFileSync(path.join(root,'browser',f))}),G,g,DEV:{on:false,p:[-150,20,950]},Math});
 vm.runInContext(fs.readFileSync(path.join(root,'Northern/web/navigation.js'),'utf8')+'\nvar maps=new Maps(G,g);',ctx);
 (async()=>{let m=ctx.maps;await m.ready;const check=(n,v)=>{assert(v,n);console.log('PASS',n)};
-check('navigation tiles decoded',m.pics.length===2&&m.pics.every(p=>p[2].width===2048));
+check('unified atlas decoded',m.pics.length===1&&m.pics[0][2].width===2048&&m.pics[0][2].height===4096);
 const save=(n,c)=>fs.writeFileSync(path.join(out,n),c.toBuffer('image/png'));
 m.drawMini(true);save('mini-south.png',el['#mini']);check('map center follows foot',m.player().x===216&&m.player().z===-338);
 m.drawBig();save('world-map.png',el['#big']);let v=m.view();check('map fits area',v.k>0&&m.project(v,-505,-505)[1]<=v.h&&m.project(v,505,1500)[1]>=0);

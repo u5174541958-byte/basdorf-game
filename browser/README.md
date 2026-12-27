@@ -9,3 +9,7 @@
 3. Открой в браузере `http://localhost:8000`.
 
 Исходники этой версии: `docs/web` и `docs/generator`.
+
+## BASDORF 1.3
+Use only index.html for the full streamed map; north.html is a compatibility redirect. For a single offline file with all assets embedded, run from the project root:
+`python Northern/offline.py басдорф.html`.

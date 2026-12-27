@@ -16,10 +16,10 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':1366,'height':768},device_scale_factor=1);page.set_default_timeout(120000)
     errors=[];page.on('pageerror',lambda e:errors.append(str(e))); page.on('console',lambda msg:errors.append(msg.text+' '+msg.location.get('url','')) if msg.type=='error' else None);page.on('response',lambda r:errors.append(f'HTTP {r.status} {r.url}') if r.status>=400 else None)
     page.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.q',0)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}")
-    t=time.monotonic();page.goto(f'http://127.0.0.1:{srv.server_port}/north.html');page.wait_for_function("document.querySelector('#load').hidden",polling=200);print('loaded',round(time.monotonic()-t,1),flush=True)
+    t=time.monotonic();page.goto(f'http://127.0.0.1:{srv.server_port}/index.html');page.wait_for_function("document.querySelector('#load').hidden",polling=200);print('loaded',round(time.monotonic()-t,1),flush=True)
     E=page.evaluate
-    check('both navigation tiles loaded',E('maps.pics.length===2 && maps.pics.every(p=>p[2].width===2048)'))
-    check('world manifest 128 parts, two areas',E('G.J.zone.length===2 && Object.keys(G.J.chunks).length===128'))
+    check('single unified navigation atlas loaded',E('maps.pics.length===1 && maps.pics[0][2].width===2048 && maps.pics[0][2].height===4096'))
+    check('world manifest 128 parts, one open world',E('G.J.zone.length===2 && Object.keys(G.J.chunks).length===128 && game.inside(0,502.5,-2)'))
     page.locator('#go').click();E('maps.drawMini(true)');page.screenshot(path=str(OUT/'mini-desktop.png'))
     check('minimap visible and square',E("(()=>{let r=document.querySelector('#mini').getBoundingClientRect();return r.width>=124&&Math.abs(r.width-r.height)<2})()"))
     page.locator('#miniDock').click();check('button opens map and pauses',E('bigOpen&&!run'));page.screenshot(path=str(OUT/'full-map.png'))
@@ -40,6 +40,12 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':390,'height':844});E('maps.drawBig()');check('phone layout inside viewport',E("(()=>{let r=$('#big').getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom<=innerHeight&&r.right<=innerWidth})()"));page.screenshot(path=str(OUT/'phone-map.png'))
     # Re-run the ten road/path seam approaches in both directions. The original source cache is not needed.
     E('toggleMap()'); E("""window.sim=(sec,keys=[])=>{game.keys.clear();keys.forEach(k=>game.keys.add(k));game.stick=[0,0];game.hand=false;for(let i=0,n=Math.round(sec*60);i<n;i++){game.time=(game.time||0)+1/60;game.step(1/60);game.cam=game.camera(1/60)}game.keys.clear()};window.put=(x,z,yaw)=>{const p=game.p;game.way=[];game.mode='foot';p.x=x;p.z=z;p.y=game.S.floor(x,z,G.ground(x,z)+.4);p.vx=p.vy=p.vz=0;p.gr=true;game.yaw=yaw};0""")
+    # Cross the overlap of the two published limits along Prenzlauer Straße.
+    E('async()=>{await G.parts.settle(-12,502.5,125,()=>{})}')
+    for sign in (1,-1):
+        angle=math.atan2(-.34,1)+(0 if sign==1 else math.pi)
+        r=E("""([a,sg])=>{let x=-12-4*Math.sin(a),z=502.5-4*Math.cos(a);put(x,z,a);game.mode='car';Object.assign(game.c,{x,z,yaw:a,vx:0,vz:0,r:0,v:0,y:G.ground(x,z)});sim(.1);sim(2.4,['KeyW']);return [game.c.z,G.parts.ready(game.c.x,game.c.z,20),G.gl.getError()]}""",[angle,sign])
+        check('continuous drive across playable-area overlap '+str(sign),(r[0]-502.5)*sign>3 and r[1] and r[2]==0,r)
     crossings=[]
     for o in json.loads((ROOT/'Northern/QA/objects.json').read_text()):
         if o.get('kind') not in ('secondary','residential','service','track','footway','path','cycleway') or 'path' not in o:continue
@@ -61,9 +67,9 @@ with sync_playwright() as p:
     check('28 seam crossings on roads and paths',len(crossings)==28 and all(crossings),f'{sum(crossings)}/{len(crossings)}')
     check('no JS/WebGL console errors',not errors,errors[:5]);page.close()
     with tempfile.TemporaryDirectory() as temp:
-        f=Path(temp)/'BASDORF-North-1.2-RC.html';subprocess.run([sys.executable,str(ROOT/'Northern/offline.py'),str(f)],check=True)
+        f=Path(temp)/'BASDORF.html';subprocess.run([sys.executable,str(ROOT/'Northern/offline.py'),str(f)],check=True)
         off=browser.new_page(viewport={'width':1024,'height':640});off.set_default_timeout(120000);offline_errors=[];off.on('pageerror',lambda e:offline_errors.append(str(e)));off.on('console',lambda msg:offline_errors.append(msg.text) if msg.type=='error' else None)
-        off.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.north.offline.q',0)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}")
-        off.goto(f.as_uri());off.wait_for_function("document.querySelector('#load').hidden",polling=200);off.locator('#go').click();off.evaluate('maps.drawMini(true)');check('offline HTML starts in north with both navigation tiles',off.evaluate('maps.pics.length===2&&Math.abs(game.p.z-950)<5&&G.gl.getError()===0'));off.screenshot(path=str(OUT/'offline-north.png'));check('offline without JS/WebGL errors',not offline_errors,offline_errors[:5]);off.close()
+        off.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.offline.q',0)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}")
+        off.goto(f.as_uri());off.wait_for_function("document.querySelector('#load').hidden",polling=200);off.locator('#go').click();off.evaluate('maps.drawMini(true)');check('offline HTML starts at REWE with unified navigation atlas',off.evaluate('maps.pics.length===1&&Math.abs(game.p.z+337.83)<5&&G.gl.getError()===0'));off.screenshot(path=str(OUT/'offline-basdorf.png'));check('offline without JS/WebGL errors',not offline_errors,offline_errors[:5]);off.close()
     browser.close()
 (OUT/'navigation-results.json').write_text(json.dumps(checks,ensure_ascii=False,indent=2));assert all(c[1] for c in checks),checks

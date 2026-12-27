@@ -45,7 +45,9 @@ float northGain(float a,float c,float v,float l,float w,vec2 p){return mix(1.,a*
  return s
 
 def assemble():
- p=root/'browser/index.html';s=p.read_text();i=s.index('if(!window.__noboot)start(')+len('if(!window.__noboot)start(');m,n=json.JSONDecoder().raw_decode(s[i:]);m['pics']=[[0,0,'nav-0.webp'],[0,1,'nav-1.webp']];m['build']='North 1.2 RC';s=s[:i]+json.dumps(m,ensure_ascii=False,separators=(',',':'))+s[i+n:]
+ p=root/'browser/index.html';s=p.read_text();
+ if '"mapAtlas"' in s:raise SystemExit('BASDORF 1.3 already assembled; use Northern/unify.py for its atlas.')
+ i=s.index('if(!window.__noboot)start(')+len('if(!window.__noboot)start(');m,n=json.JSONDecoder().raw_decode(s[i:]);m['pics']=[[0,0,'nav-0.webp'],[0,1,'nav-1.webp']];m['build']='North 1.2 RC';s=s[:i]+json.dumps(m,ensure_ascii=False,separators=(',',':'))+s[i+n:]
  s=colors(game(markup(s)))
  s=re.sub(r'<title>.*?</title>','<title>BASDORF North 1.2 RC</title>',s,count=1)
  s=re.sub(r'БАСДОРФ, БРАНДЕНБУРГ / (?:ALPHA [^<]+|NORTH [^<]+|1\.0 ALPHA)','БАСДОРФ, БРАНДЕНБУРГ / NORTH 1.2 RC',s)
