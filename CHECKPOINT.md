@@ -47,3 +47,6 @@
 ## Источники и права
 
 © GeoBasis-DE/LGB, [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), Daten geändert. LoD2 и LoD1 от 20.11.2025, DGM1 по метаданным 2019 с выпусками 2023–2024, TrueDOP20 и bDOM от 01.05.2026, ALKIS от 26.12.2026. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, выборка 26.12.2026. Производные линии и атрибуты OSM в objects.json по ODbL 1.0. Точные ссылки и контрольные суммы в Northern/QA/sources.json. См. также исходный SOURCES.md.
+
+## North 1.2 RC (separate branch)
+See [Northern/NORTH_1_2.md](Northern/NORTH_1_2.md) for the navigation release, reproducible tests, surface palette calibration and low-rise house reference catalog. The base 1.1 data is retained. The complete browser game can be packed by `python Northern/offline.py BASDORF-North-1.2-RC.html`.

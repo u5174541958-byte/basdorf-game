@@ -8,7 +8,7 @@ public sealed partial class Basdorf {
  float H=>Screen.height/Scale;
  float Scale=>Mathf.Max(.48f,Mathf.Min(Screen.width/760f,Screen.height/495f));
  bool Touch=>Input.touchSupported||Application.isMobilePlatform;
- Rect Mini=>new Rect(15,Touch?62:H-179,Touch?130:156,Touch?130:156);
+ Rect Mini=>new Rect(15,Touch?62:H-202,Touch?145:180,Touch?145:180);
  Rect PauseKey=>new Rect(W-70,12,54,44);
  Rect CameraKey=>new Rect(W-145,12,68,44);
  Rect EnterKey=>new Rect(W-207,H-148,93,57);
@@ -47,19 +47,21 @@ public sealed partial class Basdorf {
   Vector3 focus=(driving?car:player).position;
   var whole=world.limits.Length>0?world.limits[0]:new Rect(-505,-505,1010,1010);foreach(var l in world.limits)whole=Rect.MinMaxRect(Mathf.Min(whole.xMin,l.xMin),Mathf.Min(whole.yMin,l.yMin),Mathf.Max(whole.xMax,l.xMax),Mathf.Max(whole.yMax,l.yMax));
   Vector2 center=full?whole.center:new Vector2(focus.x,focus.z);
-  float span=full?Mathf.Max(whole.width,whole.height)+50:195;
-  Box(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),Color.white);
+  float span=full?Mathf.Max(whole.width,whole.height*r.width/r.height)+50:(driving?260:170);
+  Box(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),new Color(.43f,.52f,.49f));Box(r,new Color(.10f,.14f,.14f));
   GUI.BeginGroup(r);float one=r.width/span,size=2*BasdorfMap.E*one;
   foreach(var z in world.zones)if(z.picture)GUI.DrawTexture(new Rect(r.width/2+(world.Middle(z).x-BasdorfMap.E-center.x)*one,r.height/2-(world.Middle(z).z+BasdorfMap.E-center.y)*one,size,size),z.picture);
   GUI.EndGroup();
   if(full)Names(r,center,one);
-  Marker(r,center,span,new Vector3(210,0,-310),Color.red,full?"REWE":"");
-  Marker(r,center,span,new Vector3(-190,0,269),Color.cyan,full?"Basdorf Bf":"");
+  Marker(r,center,span,new Vector3(232,0,-347),new Color(1f,.85f,.69f),full?"REWE":"R");
+  Marker(r,center,span,new Vector3(-179,0,314),new Color(.66f,.85f,1f),full?"Basdorf Bf":"B");
+  Marker(r,center,span,new Vector3(57,0,420),new Color(.96f,.86f,.52f),full?"Netto":"N");
   if(!driving)Marker(r,center,span,car.position,new Color(1,.64f,.22f),full?"Седан":"");
-  Marker(r,center,span,focus,lime,"");
+  Marker(r,center,span,focus,new Color(.66f,.85f,1f),"");
   var pivot=r.center+new Vector2(focus.x-center.x,center.y-focus.z)*r.width/span;
   var old=GUI.matrix;GUIUtility.RotateAroundPivot(driving?car.eulerAngles.y:yaw,pivot);Box(new Rect(pivot.x-2,pivot.y-13,4,10),lime);GUI.matrix=old;
-  Text(new Rect(r.x+4,r.y+2,19,21),"N",13);
+  Box(new Rect(r.x+5,r.y+5,22,25),ink);Text(new Rect(r.x+5,r.y+5,22,25),"N",13);
+  float metres=full?250:(driving?100:50),width=metres*one;Box(new Rect(r.x+10,r.yMax-10,width,2),Color.white);Text(new Rect(r.x+6,r.yMax-33,width+8,22),metres+" м",11);
  }
  /// <summary>Street names on the large map, turned along their street.</summary>
  void Names(Rect r,Vector2 center,float one){
@@ -74,7 +76,7 @@ public sealed partial class Basdorf {
  void Marker(Rect r,Vector2 center,float span,Vector3 p,Color color,string name){
   var v=r.center+new Vector2(p.x-center.x,center.y-p.z)*r.width/span;if(!r.Contains(v))return;
   Box(new Rect(v.x-5,v.y-5,10,10),color);
-  if(name.Length>0){var tag=new Rect(v.x-48,v.y+(name=="Седан"?9:-31),96,23);Box(tag,ink);Text(tag,name,14);}
+  if(name.Length==1){label.normal.textColor=ink;Text(new Rect(v.x-6,v.y-7,12,14),name,9);label.normal.textColor=Color.white;}else if(name.Length>0){var tag=new Rect(v.x-48,v.y+(name=="Седан"?9:-31),96,23);Box(tag,ink);Text(tag,name,14);}
  }
  void OnGUI(){
   if(!view)return;
@@ -86,7 +88,7 @@ public sealed partial class Basdorf {
    Text(new Rect(x-200,y-70,400,56),"BASDORF",40);Text(new Rect(x-300,y-8,600,64),problem.Length>0?problem:"Запускаем карту…",15);return;
   }
   if(paused){
-   Box(new Rect(0,0,W,H),ink);Text(new Rect(x-200,y-169,400,52),"BASDORF   /   0.11.0",30);
+   Box(new Rect(0,0,W,H),ink);Text(new Rect(x-200,y-169,400,52),"BASDORF   /   NORTH 1.2",30);
    Text(new Rect(x-320,y-117,640,52),"WASD   Движение      F   Сесть / выйти      Shift   Бег      C   Вид\nПробел   Прыжок / ручник      L   Фары      M   Карта",15);
    if(Button(new Rect(x-160,y-49,320,48),"Графика   •   "+new[]{"Низкая","Средняя","Высокая","Ультра"}[quality]))SetQuality((quality+1)%4);
    if(Button(new Rect(x-160,y+9,320,48),"К парковке REWE"))ResetTown();
@@ -95,10 +97,10 @@ public sealed partial class Basdorf {
    return;
   }
   if(map){
-   Box(new Rect(0,0,W,H),ink);float a=Mathf.Min(H,W)-67;Map(new Rect(x-a/2,y-a/2-15,a,a),true);
+   Box(new Rect(0,0,W,H),ink);float h=H-67,w=Mathf.Min(W-38,h*.74f);Map(new Rect(x-w/2,y-h/2-15,w,h),true);
    if(Button(new Rect(x-115,H-44,230,38),"Закрыть карту"))OpenMap();return;
   }
-  var title=new Rect(15,12,190,40);Box(title,ink);Text(title,"BASDORF   α 0.11",19);
+  var title=new Rect(15,12,190,40);Box(title,ink);Text(title,"BASDORF   NORTH 1.2",19);
   Text(new Rect(W-240,12,90,44),Mathf.RoundToInt(fps)+" FPS",15);
   if(Button(PauseKey,"II"))Pause();if(Button(CameraKey,"Вид"))cameraMode=(cameraMode+1)%3;
   Map(Mini,false);if(GUI.Button(Mini,GUIContent.none,GUIStyle.none))OpenMap();

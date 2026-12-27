@@ -29,6 +29,7 @@ Shader "Basdorf/Grass"{
     w.y=root.y+(w.y-root.y)*(1.-smoothstep(_BfGrassRange*.55,_BfGrassRange,distance(root,EYE)));w=Sway(w,w.y-root.y,v.vertex.xyz,v.color);
     float3 r=frac(sin(dot(root.xz,float2(12.9898,78.233)))*float3(43758.5453,22578.1459,19642.3490));
     o.tint=tex2Dlod(_GroundColour,float4(MAP_UV(root.xz),0.,1.)).rgb*(float3(.94,.96,.92)+float3(.12,.08,.10)*r);
+    o.tint*=lerp(1.,.66,smoothstep(614.4,642.4,root.z));
     o.wp=w;o.pos=UnityWorldToClipPos(w);o.n=UnityObjectToWorldNormal(v.normal);o.uv=float3(v.uv,1.+saturate(v.vertex.y));o.paint=v.color;UNITY_TRANSFER_SHADOW(o,v.uv);return o;
    }
    float4 Fragment(Pixel i):SV_Target{

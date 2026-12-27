@@ -1,0 +1,26 @@
+name: BASDORF North browser QA
+on:
+  push:
+    branches: ['codex/north-1.2']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow numpy
+      - run: CHROME=$(command -v google-chrome || command -v chromium) python Northern/test_navigation.py
+        env:
+          QA_OUT: qa-browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: north-navigation-qa
+          path: qa-browser
+          if-no-files-found: ignore

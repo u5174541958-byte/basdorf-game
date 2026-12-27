@@ -1,0 +1,5 @@
+<div id="bigmap" hidden role="dialog" aria-modal="true" aria-label="Карта Басдорфа">
+ <header id="mapHead"><div><h2>Карта Басдорфа</h2><p>Перетаскивание — обзор · колесо или +/− — масштаб · касание — метка</p></div><div id="mapControls"><button class="mapBtn symbol" id="mapMinus" aria-label="Уменьшить масштаб">−</button><button class="mapBtn symbol" id="mapPlus" aria-label="Увеличить масштаб">+</button><button class="mapBtn" id="mapCenter">Я</button><button class="mapBtn" id="mapFit">Вся карта</button><button class="mapBtn" id="mapClear" disabled>Сбросить метку</button><button class="mapBtn close" id="mapClose">Закрыть</button></div></header>
+ <div id="mapStage"><canvas id="big" aria-label="Карта с дорогами, зданиями, игроком и меткой"></canvas></div>
+ <footer id="mapFoot"><div id="mapLegend"><span><i style="--swatch:#ddddcf"></i>Дороги</span><span><i style="--swatch:#949c93"></i>Тропы</span><span><i style="--swatch:#63696d"></i>Здания</span><span><i style="--swatch:#a9936b"></i>Ж/д</span><span><i style="--swatch:#a9d8ff"></i>Игрок</span></div><span id="waypointStatus">Метка не выбрана</span></footer>
+</div>

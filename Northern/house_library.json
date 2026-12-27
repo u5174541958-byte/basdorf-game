@@ -1,0 +1,306 @@
+[
+  {
+    "id": "house-01",
+    "name": "Dimitroffstrasse 1",
+    "source": "LGB LoD2 DEBBAL600000cmfc",
+    "sourcePosition": [
+      -14.06,
+      0.34,
+      296.08
+    ],
+    "dimensions": [
+      16.1,
+      13.3,
+      5.5
+    ],
+    "meshTriangles": 327,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-02",
+    "name": "Erlenstrasse 8",
+    "source": "LGB LoD2 DEBBAL600000cme8",
+    "sourcePosition": [
+      -96.34,
+      1.74,
+      78.33
+    ],
+    "dimensions": [
+      17.4,
+      14.3,
+      5.4
+    ],
+    "meshTriangles": 454,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-03",
+    "name": "Erlenstrasse 9",
+    "source": "LGB LoD2 DEBBAL600000cmec",
+    "sourcePosition": [
+      -92.51,
+      0.61,
+      108.65
+    ],
+    "dimensions": [
+      13.8,
+      12.7,
+      6.6
+    ],
+    "meshTriangles": 409,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-04",
+    "name": "Erlenstrasse 10",
+    "source": "LGB LoD2 DEBBAL600000cmeA",
+    "sourcePosition": [
+      -67.75,
+      0.45,
+      115.29
+    ],
+    "dimensions": [
+      13.9,
+      12.6,
+      6.3
+    ],
+    "meshTriangles": 422,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-05",
+    "name": "Erlenstrasse 11",
+    "source": "LGB LoD2 DEBBAL600000cmeT",
+    "sourcePosition": [
+      -41.85,
+      0.84,
+      121.37
+    ],
+    "dimensions": [
+      13.9,
+      12.7,
+      6.6
+    ],
+    "meshTriangles": 301,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-06",
+    "name": "Erlenstrasse 12",
+    "source": "LGB LoD2 DEBBAL600000cmfa",
+    "sourcePosition": [
+      -19.14,
+      0.99,
+      125.71
+    ],
+    "dimensions": [
+      14.1,
+      12.7,
+      6.2
+    ],
+    "meshTriangles": 364,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-07",
+    "name": "Erlenstrasse 13",
+    "source": "LGB LoD2 DEBBAL600000cmfl",
+    "sourcePosition": [
+      3.29,
+      1.41,
+      131.8
+    ],
+    "dimensions": [
+      13.9,
+      12.4,
+      6.5
+    ],
+    "meshTriangles": 325,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-08",
+    "name": "Erlenstrasse 15",
+    "source": "LGB LoD2 DEBBAL600000cmfK",
+    "sourcePosition": [
+      49.03,
+      1.99,
+      142.41
+    ],
+    "dimensions": [
+      13.6,
+      12.7,
+      6.6
+    ],
+    "meshTriangles": 373,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-09",
+    "name": "Erlenstrasse 16",
+    "source": "LGB LoD2 DEBBAL600000cmfS",
+    "sourcePosition": [
+      72.06,
+      2.3,
+      146.94
+    ],
+    "dimensions": [
+      14.0,
+      12.6,
+      6.3
+    ],
+    "meshTriangles": 432,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-10",
+    "name": "Erlenstrasse 4",
+    "source": "LGB LoD2 DEBBAL600000cmf9",
+    "sourcePosition": [
+      -18.73,
+      1.59,
+      95.06
+    ],
+    "dimensions": [
+      16.3,
+      15.7,
+      6.0
+    ],
+    "meshTriangles": 732,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-11",
+    "name": "Erlenstrasse 3",
+    "source": "LGB LoD2 DEBBAL010009lU8u",
+    "sourcePosition": [
+      1.19,
+      1.51,
+      98.76
+    ],
+    "dimensions": [
+      17.2,
+      18.1,
+      6.6
+    ],
+    "meshTriangles": 606,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-12",
+    "name": "Erlenstrasse 1",
+    "source": "LGB LoD2 DEBBAL600000cmfB",
+    "sourcePosition": [
+      38.56,
+      1.6,
+      109.62
+    ],
+    "dimensions": [
+      16.5,
+      15.9,
+      6.3
+    ],
+    "meshTriangles": 380,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-13",
+    "name": "Bahnstrasse 15",
+    "source": "LGB LoD2 DEBBAL01000bLQxW",
+    "sourcePosition": [
+      -137.14,
+      1.87,
+      145.29
+    ],
+    "dimensions": [
+      10.6,
+      15.3,
+      4.3
+    ],
+    "meshTriangles": 223,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-14",
+    "name": "Primelstrasse 8",
+    "source": "LGB LoD2 DEBBAL600000clkM",
+    "sourcePosition": [
+      242.31,
+      2.58,
+      241.43
+    ],
+    "dimensions": [
+      12.5,
+      13.9,
+      7.5
+    ],
+    "meshTriangles": 521,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-15",
+    "name": "Waldheimstrasse 17",
+    "source": "LGB LoD2 DEBBAL01000c3gqu",
+    "sourcePosition": [
+      131.68,
+      2.74,
+      291.63
+    ],
+    "dimensions": [
+      15.6,
+      17.2,
+      7.1
+    ],
+    "meshTriangles": 335,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  },
+  {
+    "id": "house-16",
+    "name": "Dimitroffstrasse 8",
+    "source": "LGB LoD2 DEBBAL600000cmeP",
+    "sourcePosition": [
+      -52.9,
+      1.08,
+      251.69
+    ],
+    "dimensions": [
+      14.6,
+      14.2,
+      7.7
+    ],
+    "meshTriangles": 507,
+    "sourceVerified": true,
+    "targetGrade": "C",
+    "roofNeedsRebake": true
+  }
+]
