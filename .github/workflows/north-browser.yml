@@ -1,7 +1,7 @@
 name: BASDORF unified browser QA
 on:
   push:
-    branches: ['codex/north-1.2', 'codex/basdorf-unified']
+    branches: ['codex/north-1.2', 'codex/basdorf-unified', 'codex/basdorf-detail']
   workflow_dispatch:
 permissions:
   contents: read

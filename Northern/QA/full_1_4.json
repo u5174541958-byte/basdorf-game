@@ -1,0 +1,90 @@
+{
+  "stats": {
+    "triangles_near": 838399,
+    "packed_near": 128,
+    "triangles_far": 166512,
+    "packed_far": 128,
+    "surface_patch_pixels": 6658,
+    "native_objects": 5799,
+    "native_instances": 45165,
+    "native_ground_triangles": 2687770,
+    "buildings_0": 1675,
+    "uv_constant_triangles_0": 0,
+    "buildings_1": 281,
+    "uv_constant_triangles_1": 0,
+    "lamp_instances": 234,
+    "lamp_colliders_present": 234,
+    "scene_carriageway_flags": 8,
+    "cells_25m": 3200,
+    "terrain_sample_points": 259200,
+    "edge_height_max_mm": 0.0
+  },
+  "flags": [
+    {
+      "id": "Zaun EL 105.2",
+      "x": -48.8,
+      "z": 107.39,
+      "surface": 1,
+      "status": "review actual lane vs paved margin; video-confirmed object retained"
+    },
+    {
+      "id": "Zaun 78 459",
+      "x": 82.04,
+      "z": 447.83,
+      "surface": 1,
+      "status": "review actual lane vs paved margin; video-confirmed object retained"
+    },
+    {
+      "id": "Holzbarriere W 244.6",
+      "x": 165.77,
+      "z": 327.07,
+      "surface": 1,
+      "status": "review actual lane vs paved margin; video-confirmed object retained"
+    },
+    {
+      "id": "Holzbarriere W 212.6",
+      "x": 193.96,
+      "z": 335.76,
+      "surface": 0,
+      "status": "review actual lane vs paved margin; video-confirmed object retained"
+    },
+    {
+      "id": "Holzbarriere W 188.8",
+      "x": 216.42,
+      "z": 342.66,
+      "surface": 1,
+      "status": "review actual lane vs paved margin; video-confirmed object retained"
+    },
+    {
+      "id": "Holzbarriere W 9",
+      "x": 378.57,
+      "z": 389.47,
+      "surface": 1,
+      "status": "review actual lane vs paved margin; video-confirmed object retained"
+    },
+    {
+      "id": "Holzbarriere X 17",
+      "x": 423.08,
+      "z": 408.53,
+      "surface": 1,
+      "status": "review actual lane vs paved margin; video-confirmed object retained"
+    },
+    {
+      "id": "Holzbarriere X 9",
+      "x": 421.67,
+      "z": 401.44,
+      "surface": 1,
+      "status": "review actual lane vs paved margin; video-confirmed object retained"
+    }
+  ],
+  "uv_notes": [],
+  "lamp_missing": [],
+  "known_source_issues": {
+    "verify parent material": 4,
+    "ALKIS unmatched": 5,
+    "source base below terrain": 105
+  },
+  "limitations": [
+    "No new photos or raw OSM way data available; game links C, not mapped reality. Native Unity scene not executed. Terrain/visual survey fidelity cannot be established by structural audit."
+  ]
+}

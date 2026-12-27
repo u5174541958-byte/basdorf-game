@@ -65,6 +65,27 @@ with sync_playwright() as p:
                 r=E("""([x,z,a,car])=>{x-=3*Math.sin(a);z-=3*Math.cos(a);put(x,z,a);if(car){game.mode='car';Object.assign(game.c,{x,z,yaw:a,vx:0,vz:0,r:0,v:0,y:G.ground(x,z)})}sim(.1);sim(car?2:4,['KeyW']);const q=car?game.c:game.p;return [q.z,G.parts.ready(q.x,q.z,20),G.gl.getError()]}""",[x,z,ang,car])
                 passed=(r[0]-z)*sign>0 and r[1] and r[2]==0; crossings.append(passed);print('CROSS',o['id'],o['kind'],car,sign,round(r[0],3),passed,flush=True)
     check('28 seam crossings on roads and paths',len(crossings)==28 and all(crossings),f'{sum(crossings)}/{len(crossings)}')
+    if E("!!G.J.pathLinks"):
+        samples=[];clear=[];surf=[]
+        for link in E("G.J.pathLinks"):
+            pts=link['points'];total=0;bad=0;blocked=0
+            for a,b in zip(pts,pts[1:]):
+                d=math.dist(a,b);n=max(2,math.ceil(d/2))
+                coords=[[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n] for i in range(n)]
+                E('async ([x,z])=>{await G.parts.settle(x,z,125,()=>{})}',coords[len(coords)//2])
+                r=E("(pts)=>pts.map(([x,z])=>[G.surf(x,z),G.solid(x,z)])",coords)
+                total+=len(r);bad+=sum(k not in (1,2,3,4) for k,_ in r);blocked+=sum(b for _,b in r)
+            samples.append([link['id'],total,bad,blocked])
+        # Every link must have continuous walkable material and clear centerline.
+        check('provisional path links coverage',all(x[2]<=max(1,x[1]*.03) for x in samples),samples)
+        check('provisional links centerline free',all(x[3]==0 for x in samples),samples)
+        check('detail texture available',E("G.gl.getError()===0 && G.J.detailAtlas==='basdorf-detail.webp'"))
+        # Render representative building, forest and field positions; actual WebGL pixels, not a mock.
+        page.set_viewport_size({'width':1366,'height':768})
+        for label,x,z,yaw,pitch in [('houses',-155,947,0,.10),('forest',65,636,0,.05),('field',-410,1300,0,.10),('seam',-49,611,-.33,.08)]:
+            E("""async ([x,z,yaw,pitch])=>{await G.parts.settle(x,z,125,()=>{});game.mode='foot';Object.assign(game.p,{x,z,y:G.ground(x,z)+.03,yaw,vx:0,vy:0,vz:0});game.yaw=yaw;game.pit=pitch;game.cp=null;still();maps.drawMini(true)}""",[x,z,yaw,pitch])
+            page.screenshot(path=str(OUT/f'detail-{label}.png'));check('render '+label,E('G.gl.getError()===0'))
+
     check('no JS/WebGL console errors',not errors,errors[:5]);page.close()
     with tempfile.TemporaryDirectory() as temp:
         f=Path(temp)/'BASDORF.html';subprocess.run([sys.executable,str(ROOT/'Northern/offline.py'),str(f)],check=True)
@@ -72,4 +93,13 @@ with sync_playwright() as p:
         off.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.offline.q',0)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}")
         off.goto(f.as_uri());off.wait_for_function("document.querySelector('#load').hidden",polling=200);off.locator('#go').click();off.evaluate('maps.drawMini(true)');check('offline HTML starts at REWE with unified navigation atlas',off.evaluate('maps.pics.length===1&&Math.abs(game.p.z+337.83)<5&&G.gl.getError()===0'));off.screenshot(path=str(OUT/'offline-basdorf.png'));check('offline without JS/WebGL errors',not offline_errors,offline_errors[:5]);off.close()
     browser.close()
+# Compact visual contact sheet in QA log for reviewers without artifact access.
+if (OUT/'detail-houses.png').exists():
+    from PIL import Image,ImageDraw
+    import io,base64
+    sheet=Image.new('RGB',(960,570),'#182423');d=ImageDraw.Draw(sheet)
+    for i,label in enumerate(('houses','forest','field','seam')):
+        im=Image.open(OUT/f'detail-{label}.png').convert('RGB');im.thumbnail((480,255));x=(i%2)*480;y=(i//2)*285;sheet.paste(im,(x,y+20));d.text((x+8,y+3),label,fill='white')
+    sheet.save(OUT/'detail-contact.jpg',quality=78)
+    b=io.BytesIO();sheet.resize((720,428)).save(b,'JPEG',quality=55);print('QA_CONTACT_BASE64 '+base64.b64encode(b.getvalue()).decode(),flush=True)
 (OUT/'navigation-results.json').write_text(json.dumps(checks,ensure_ascii=False,indent=2));assert all(c[1] for c in checks),checks

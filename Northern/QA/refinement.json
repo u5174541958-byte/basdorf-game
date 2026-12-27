@@ -1,0 +1,569 @@
+{
+  "pathLinks": [
+    {
+      "id": "osm:25271487:9",
+      "grade": "C: gameplay-only southern connection, northern OSM retained",
+      "points": [
+        [
+          61.707,
+          614.4
+        ],
+        [
+          63.0,
+          613.8
+        ],
+        [
+          119.4,
+          549.0
+        ]
+      ],
+      "length_m": 87.3
+    },
+    {
+      "id": "osm:77687375:33",
+      "grade": "C: gameplay-only southern connection, northern OSM retained",
+      "points": [
+        [
+          -337.598,
+          614.4
+        ],
+        [
+          -336.6,
+          613.8
+        ],
+        [
+          -443.4,
+          544.2
+        ]
+      ],
+      "length_m": 128.6
+    },
+    {
+      "id": "osm:1195274207:80",
+      "grade": "C: gameplay-only southern connection, northern OSM retained",
+      "points": [
+        [
+          133.963,
+          614.4
+        ],
+        [
+          132.6,
+          612.6
+        ],
+        [
+          132.6,
+          555.0
+        ]
+      ],
+      "length_m": 59.9
+    },
+    {
+      "id": "osm:1450203975:84",
+      "grade": "C: gameplay-only southern connection, northern OSM retained",
+      "points": [
+        [
+          208.162,
+          614.4
+        ],
+        [
+          208.2,
+          612.6
+        ],
+        [
+          220.2,
+          600.6
+        ]
+      ],
+      "length_m": 18.8
+    }
+  ],
+  "patchParts": 8,
+  "pixels": [
+    4451,
+    2207
+  ],
+  "routeCoverage": [
+    {
+      "id": "osm:25093856:1",
+      "kind": "residential",
+      "length_m": 347.398,
+      "samples": 349,
+      "before": 349,
+      "after": 349
+    },
+    {
+      "id": "osm:25219008:2",
+      "kind": "residential",
+      "length_m": 122.335,
+      "samples": 124,
+      "before": 124,
+      "after": 124
+    },
+    {
+      "id": "osm:25269878:4",
+      "kind": "residential",
+      "length_m": 29.095,
+      "samples": 31,
+      "before": 31,
+      "after": 31
+    },
+    {
+      "id": "osm:25270030:6",
+      "kind": "residential",
+      "length_m": 135.526,
+      "samples": 137,
+      "before": 137,
+      "after": 137
+    },
+    {
+      "id": "osm:25271487:9",
+      "kind": "path",
+      "length_m": 165.06,
+      "samples": 167,
+      "before": 165,
+      "after": 167
+    },
+    {
+      "id": "osm:25272382:10",
+      "kind": "residential",
+      "length_m": 68.97,
+      "samples": 70,
+      "before": 70,
+      "after": 70
+    },
+    {
+      "id": "osm:25272474:11",
+      "kind": "residential",
+      "length_m": 62.786,
+      "samples": 64,
+      "before": 64,
+      "after": 64
+    },
+    {
+      "id": "osm:25272501:12",
+      "kind": "secondary",
+      "length_m": 160.195,
+      "samples": 162,
+      "before": 162,
+      "after": 162
+    },
+    {
+      "id": "osm:25273337:13",
+      "kind": "service",
+      "length_m": 36.965,
+      "samples": 38,
+      "before": 38,
+      "after": 38
+    },
+    {
+      "id": "osm:34297698:15",
+      "kind": "service",
+      "length_m": 136.486,
+      "samples": 138,
+      "before": 138,
+      "after": 138
+    },
+    {
+      "id": "osm:34297698:16",
+      "kind": "service",
+      "length_m": 15.188,
+      "samples": 17,
+      "before": 17,
+      "after": 17
+    },
+    {
+      "id": "osm:35099978:21",
+      "kind": "residential",
+      "length_m": 365.041,
+      "samples": 367,
+      "before": 367,
+      "after": 367
+    },
+    {
+      "id": "osm:35099979:22",
+      "kind": "service",
+      "length_m": 19.672,
+      "samples": 21,
+      "before": 21,
+      "after": 21
+    },
+    {
+      "id": "osm:35099980:23",
+      "kind": "service",
+      "length_m": 55.292,
+      "samples": 57,
+      "before": 57,
+      "after": 57
+    },
+    {
+      "id": "osm:35099981:24",
+      "kind": "service",
+      "length_m": 56.947,
+      "samples": 58,
+      "before": 58,
+      "after": 58
+    },
+    {
+      "id": "osm:35099982:25",
+      "kind": "service",
+      "length_m": 71.383,
+      "samples": 73,
+      "before": 73,
+      "after": 73
+    },
+    {
+      "id": "osm:38166764:26",
+      "kind": "track",
+      "length_m": 135.684,
+      "samples": 137,
+      "before": 137,
+      "after": 137
+    },
+    {
+      "id": "osm:39107405:27",
+      "kind": "footway",
+      "length_m": 102.081,
+      "samples": 104,
+      "before": 104,
+      "after": 104
+    },
+    {
+      "id": "osm:62124253:28",
+      "kind": "service",
+      "length_m": 95.669,
+      "samples": 97,
+      "before": 97,
+      "after": 97
+    },
+    {
+      "id": "osm:68953134:30",
+      "kind": "footway",
+      "length_m": 3.519,
+      "samples": 5,
+      "before": 5,
+      "after": 5
+    },
+    {
+      "id": "osm:68953136:31",
+      "kind": "service",
+      "length_m": 179.388,
+      "samples": 181,
+      "before": 181,
+      "after": 181
+    },
+    {
+      "id": "osm:68953148:32",
+      "kind": "footway",
+      "length_m": 10.5,
+      "samples": 12,
+      "before": 12,
+      "after": 12
+    },
+    {
+      "id": "osm:77687375:33",
+      "kind": "path",
+      "length_m": 187.693,
+      "samples": 189,
+      "before": 187,
+      "after": 189
+    },
+    {
+      "id": "osm:78331843:34",
+      "kind": "track",
+      "length_m": 59.586,
+      "samples": 61,
+      "before": 61,
+      "after": 61
+    },
+    {
+      "id": "osm:210384505:37",
+      "kind": "service",
+      "length_m": 116.908,
+      "samples": 118,
+      "before": 118,
+      "after": 118
+    },
+    {
+      "id": "osm:219349483:38",
+      "kind": "path",
+      "length_m": 594.496,
+      "samples": 596,
+      "before": 596,
+      "after": 596
+    },
+    {
+      "id": "osm:219349509:39",
+      "kind": "service",
+      "length_m": 125.65,
+      "samples": 127,
+      "before": 127,
+      "after": 127
+    },
+    {
+      "id": "osm:237274328:40",
+      "kind": "secondary",
+      "length_m": 104.559,
+      "samples": 106,
+      "before": 106,
+      "after": 106
+    },
+    {
+      "id": "osm:237274329:41",
+      "kind": "secondary",
+      "length_m": 169.526,
+      "samples": 171,
+      "before": 171,
+      "after": 171
+    },
+    {
+      "id": "osm:254664811:43",
+      "kind": "path",
+      "length_m": 268.2,
+      "samples": 270,
+      "before": 270,
+      "after": 270
+    },
+    {
+      "id": "osm:254664812:44",
+      "kind": "service",
+      "length_m": 41.914,
+      "samples": 43,
+      "before": 43,
+      "after": 43
+    },
+    {
+      "id": "osm:255783268:48",
+      "kind": "service",
+      "length_m": 208.063,
+      "samples": 210,
+      "before": 210,
+      "after": 210
+    },
+    {
+      "id": "osm:320241927:51",
+      "kind": "track",
+      "length_m": 149.1,
+      "samples": 151,
+      "before": 151,
+      "after": 151
+    },
+    {
+      "id": "osm:738192033:53",
+      "kind": "service",
+      "length_m": 29.777,
+      "samples": 31,
+      "before": 31,
+      "after": 31
+    },
+    {
+      "id": "osm:746110669:56",
+      "kind": "service",
+      "length_m": 6.325,
+      "samples": 8,
+      "before": 8,
+      "after": 8
+    },
+    {
+      "id": "osm:746320792:57",
+      "kind": "service",
+      "length_m": 7.018,
+      "samples": 9,
+      "before": 9,
+      "after": 9
+    },
+    {
+      "id": "osm:778818710:60",
+      "kind": "service",
+      "length_m": 65.692,
+      "samples": 67,
+      "before": 67,
+      "after": 67
+    },
+    {
+      "id": "osm:796860144:61",
+      "kind": "service",
+      "length_m": 66.611,
+      "samples": 68,
+      "before": 68,
+      "after": 68
+    },
+    {
+      "id": "osm:873388060:62",
+      "kind": "service",
+      "length_m": 57.189,
+      "samples": 59,
+      "before": 59,
+      "after": 59
+    },
+    {
+      "id": "osm:873388061:63",
+      "kind": "service",
+      "length_m": 25.266,
+      "samples": 27,
+      "before": 27,
+      "after": 27
+    },
+    {
+      "id": "osm:873388062:64",
+      "kind": "service",
+      "length_m": 47.185,
+      "samples": 49,
+      "before": 49,
+      "after": 49
+    },
+    {
+      "id": "osm:873388063:65",
+      "kind": "service",
+      "length_m": 149.844,
+      "samples": 151,
+      "before": 151,
+      "after": 151
+    },
+    {
+      "id": "osm:873388064:66",
+      "kind": "footway",
+      "length_m": 72.185,
+      "samples": 74,
+      "before": 74,
+      "after": 74
+    },
+    {
+      "id": "osm:944110695:68",
+      "kind": "service",
+      "length_m": 32.659,
+      "samples": 34,
+      "before": 34,
+      "after": 34
+    },
+    {
+      "id": "osm:971865696:69",
+      "kind": "service",
+      "length_m": 55.217,
+      "samples": 57,
+      "before": 57,
+      "after": 57
+    },
+    {
+      "id": "osm:971865697:70",
+      "kind": "service",
+      "length_m": 20.751,
+      "samples": 22,
+      "before": 22,
+      "after": 22
+    },
+    {
+      "id": "osm:1033171281:71",
+      "kind": "service",
+      "length_m": 19.783,
+      "samples": 21,
+      "before": 21,
+      "after": 21
+    },
+    {
+      "id": "osm:1033171299:72",
+      "kind": "service",
+      "length_m": 12.338,
+      "samples": 14,
+      "before": 14,
+      "after": 14
+    },
+    {
+      "id": "osm:1033171300:73",
+      "kind": "service",
+      "length_m": 38.566,
+      "samples": 40,
+      "before": 40,
+      "after": 40
+    },
+    {
+      "id": "osm:1033171301:74",
+      "kind": "service",
+      "length_m": 73.035,
+      "samples": 75,
+      "before": 75,
+      "after": 75
+    },
+    {
+      "id": "osm:1033171302:75",
+      "kind": "service",
+      "length_m": 44.249,
+      "samples": 46,
+      "before": 46,
+      "after": 46
+    },
+    {
+      "id": "osm:1063592603:76",
+      "kind": "secondary",
+      "length_m": 672.817,
+      "samples": 674,
+      "before": 674,
+      "after": 674
+    },
+    {
+      "id": "osm:1063596553:77",
+      "kind": "residential",
+      "length_m": 40.3,
+      "samples": 42,
+      "before": 42,
+      "after": 42
+    },
+    {
+      "id": "osm:1063599753:78",
+      "kind": "track",
+      "length_m": 126.619,
+      "samples": 128,
+      "before": 128,
+      "after": 128
+    },
+    {
+      "id": "osm:1195274207:80",
+      "kind": "path",
+      "length_m": 219.968,
+      "samples": 221,
+      "before": 220,
+      "after": 221
+    },
+    {
+      "id": "osm:1203283030:81",
+      "kind": "path",
+      "length_m": 145.416,
+      "samples": 147,
+      "before": 147,
+      "after": 147
+    },
+    {
+      "id": "osm:1206810544:82",
+      "kind": "path",
+      "length_m": 157.709,
+      "samples": 159,
+      "before": 159,
+      "after": 159
+    },
+    {
+      "id": "osm:1450203974:83",
+      "kind": "path",
+      "length_m": 157.891,
+      "samples": 159,
+      "before": 159,
+      "after": 159
+    },
+    {
+      "id": "osm:1450203975:84",
+      "kind": "path",
+      "length_m": 105.906,
+      "samples": 107,
+      "before": 106,
+      "after": 107
+    },
+    {
+      "id": "osm:1594673633:85",
+      "kind": "service",
+      "length_m": 11.199,
+      "samples": 13,
+      "before": 13,
+      "after": 13
+    }
+  ],
+  "routeCount": 60,
+  "routeLength_m": 6862.39
+}

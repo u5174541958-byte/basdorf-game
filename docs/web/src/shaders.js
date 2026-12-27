@@ -38,23 +38,37 @@ void main(){float c=cos(iP.w),s=sin(iP.w);vec3 p=aP*iS.xyz,n=vec3(aN.xyz)/127./i
 const FS_OBJ=HEAD+LIGHT+`
 in vec3 vW,vN;in vec2 vU;in vec4 vC;in float vM;in vec4 vT;out vec4 o;
 uniform sampler2DArray tA,tN,tX;uniform sampler2D tR;uniform int uCut,uFar;
+uniform sampler2D tDetail;
+vec2 detailCoord(vec2 p){return clamp(vec2((p.x+614.4)/1228.8,(1843.2-p.y)/2457.6),vec2(.001,.001),vec2(.999,.999));}
+vec3 worldDetail(vec2 p,float band){vec2 q=detailCoord(p);return textureLod(tDetail,vec2(q.x,(q.y+band)/3.),0.).rgb;}
+
 const vec4 LAY[20]=vec4[20](vec4(.55,.9,0.,.6),vec4(1.,.85,0.,1.),vec4(1.,.62,0.,1.),vec4(1.1,.8,0.,1.),vec4(.5,.95,0.,1.),vec4(1.,.42,.35,1.),vec4(.5,.85,0.,1.),vec4(1.,.8,0.,1.),vec4(1.,.75,0.,1.),vec4(1.,.6,.1,1.),
  vec4(1.,.85,0.,1.),vec4(1.,.85,0.,1.),vec4(1.,.8,0.,1.),vec4(.6,.8,0.,1.),vec4(.6,.8,0.,1.),vec4(.6,.8,0.,1.),vec4(.9,.8,0.,1.),vec4(.6,.8,0.,1.),vec4(1.2,.9,0.,1.),vec4(1.,.8,0.,1.));
 vec3 lin(vec3 c){return c*c*(c*.305+.68)+c*.0125;}
 void main(){
  int m=int(vM+.5);vec3 N=normalize(vN);if(uCut==1&&!gl_FrontFacing)N=-N;vec3 tint=lin(vC.rgb)*(m==67?vT.rgb:vec3(1.));float ao=vC.a,ro=.7,f0=.04,me=0.,al=1.;vec3 alb=tint,em=vec3(0.);vec3 n=N;float dist=distance(vW,cam.xyz);
- if(m<32&&uFar==1){ro=LAY[m].y;me=LAY[m].z;}
+ if(m<32&&uFar==1){int k=m<20?m:m==20?3:m==21?4:m==22?5:m==23?9:19;ro=LAY[k].y;me=LAY[k].z;}
  else if(m<32){
-  vec2 uv=vU*32.;bool ort=m>=20;if(ort){m=m==20?3:m==21?4:m==22?5:m==23?9:19;vec3 b=texture(tR,vec2(vW.x+614.4,614.4-vW.z)/1228.8).rgb;tint=lin(b)*vC.r*1.99;}vec4 L=LAY[m];vec3 t=texture(tA,vec3(uv,float(m))).rgb*4.;
+  vec2 uv=vU*32.;bool detailNorth=vW.z>614.35;int original=m;bool ort=m>=20;
+  if(detailNorth&&(m<3||ort)){vec3 T=abs(N.y)<.98?normalize(vec3(-N.z,0.,N.x)):vec3(1.,0.,0.);vec3 U=normalize(cross(N,T));float scale=m==0?2.4:m==1?1.05:m==2?1.15:m==20?2.2:m==21?4.:m==22?2.2:m==23?1.6:2.4;uv=vec2(dot(vW,T),dot(vW,U))/scale;}if(ort){m=m==20?3:m==21?4:m==22?5:m==23?9:19;vec3 b=texture(tR,vec2(vW.x+614.4,614.4-vW.z)/1228.8).rgb;tint=lin(b)*vC.r*1.99;}vec4 L=LAY[m];vec3 t=texture(tA,vec3(uv,float(m))).rgb*4.;
   if(m==3||m==19){alb=tint*mix(vec3(dot(t,vec3(.333))),t,.45);}else alb=tint*t;
   ro=L.y;me=L.z;
   if(opt.x>.5&&dist<90.){vec3 q=texture(tN,vec3(uv,float(m))).rgb;n=bump(N,vW,uv,(q.xy*2.-1.),L.x*(1.-smoothstep(45.,90.,dist)));ro=mix(ro,q.z,.5);}
   // weather: large patches, splash zone, streaks
   float a=nz(vec2(vW.x+vW.z,vW.y*.7+vW.x*.3)*1.7).r,b=nz(vec2((vW.x-vW.z)*2.6+vW.x*.7,vW.y*.35)*3.).g;alb*=.93+.14*a;
-  if(m<3){alb*=mix(vec3(1.),vec3(.78,.76,.70),(1.-vC.a)*.45+.10*smoothstep(.55,.9,b));}
+  if(m<3){alb*=mix(vec3(1.),vec3(.78,.76,.70),(1.-vC.a)*.45+.10*smoothstep(.55,.9,b));
+   if(detailNorth&&abs(N.y)<.25){float gy=worldDetail(vW.xz,1.).b*22.-10.;float wallY=vW.y-gy;
+    float foot=1.-smoothstep(.20,.62,wallY);float splash=exp(-max(0.,wallY)*1.5);
+    float streak=nz(vec2((vW.x+vW.z)*4.,vW.y*.18)).r;
+    float grain=nz(vec2(vW.x+vW.z,vW.y)*32.).g;
+    alb*=mix(vec3(1.),vec3(.76,.71,.64),splash*(.18+.16*streak));alb*=.94+.12*grain;
+    vec3 concrete=texture(tA,vec3(vec2(vW.x+vW.z,vW.y)/2.6,6.)).rgb*4.*vec3(.23,.22,.21);
+    alb=mix(alb,concrete,foot*.73);ro=mix(ro,.92,foot);
+   }
+  }else if(detailNorth&&ort){float streak=nz(vW.xz*.87+vec2(vW.y*.9,2.)).r;alb*=.87+.24*streak;ro=mix(ro,.78,.18);}
  }else if(m==32){ // window or door set back in its opening; colour channels: width/6, height/6, cell
   vec2 sz=vC.rg*6.;int id=int(vC.b*255.+.5);vec2 cell=vec2(float(id&7),float(id>>3));vec3 T=normalize(cross(N,vec3(0.,1.,0.)));vec3 B=normalize(cross(T,N));if(B.y<0.)B=-B;
-  vec3 rd=normalize(vW-cam.xyz);vec3 d=vec3(dot(rd,T),dot(rd,B),-dot(rd,N));vec2 p=vU*sz;float D=id<40?.11:.05;vec2 e=fwidth(vU);
+  vec3 rd=normalize(vW-cam.xyz);vec3 d=vec3(dot(rd,T),dot(rd,B),-dot(rd,N));vec2 p=vU*sz;float D=id<40?(vW.z>614.35?.145:.11):.05;vec2 e=fwidth(vU);
   float k=D/max(d.z,.04);vec2 h=p+d.xy*k;vec3 s3=vec3(dot(sun.xyz,T),dot(sun.xyz,B),dot(sun.xyz,N));
   if(dist<70.&&(h.x<0.||h.y<0.||h.x>sz.x||h.y>sz.y)){ // reveal
    float tx=d.x>0.?(sz.x-p.x)/d.x:d.x<0.?-p.x/d.x:1e9,ty=d.y>0.?(sz.y-p.y)/d.y:d.y<0.?-p.y/d.y:1e9;alb=vec3(.60,.59,.56);ro=.85;n=tx<ty?T*(-sign(d.x)):B*(-sign(d.y));ao*=.62;if(ty<tx&&d.y<0.)alb=vec3(.42,.41,.39);
@@ -62,6 +76,7 @@ void main(){
   vec2 q=dist<70.?clamp(h/sz,.002,.998):vU;vec4 t=textureGrad(tX,vec3(vec2(cell.x+.012+q.x*.976,cell.y+.012+(1.-q.y)*.976)/8.,0.),vec2(dFdx(vU.x),-dFdx(vU.y))/8.,vec2(dFdy(vU.x),-dFdy(vU.y))/8.);
   float sh=shadow(vW,N);if(s3.z>0.&&dist<70.){vec2 z=q*sz+s3.xy/s3.z*D;if(z.y>sz.y||z.x<0.||z.x>sz.x)sh=0.;}
   float gl=1.-t.a;alb=t.rgb;ro=mix(.45,.06,gl);f0=mix(.04,.09,gl);ao*=mix(.80,1.,gl);
+  if(vW.z>614.35){vec2 edge=min(q,1.-q)*sz;float trim=1.-smoothstep(.025,.065,min(edge.x,edge.y));alb*=mix(1.,.82,trim);alb=mix(alb,alb*vec3(.92,.97,1.04),gl*.45);ao*=mix(1.,.85,trim);}
   vec3 c=light(alb,N,vW,ro,f0,ao,0.,sh);o=vec4(tone(c,vW),1.);return;
  }else if(m<40){vec4 t=texture(tX,vec3(vU,float(m-32)));alb=t.rgb*tint;al=t.a;ro=.62;if(uCut==0)al=1.;
  }else if(m==64){ro=.72;float a=nz(vW.xz*5.+vW.y*3.).r;alb*=.94+.12*a;}
@@ -84,6 +99,9 @@ layout(location=0) in vec3 aP;layout(location=1) in vec4 aN;layout(location=5) i
 void main(){vW=aP*iS.xyz+iP.xyz;vN=aN.xyz;vK=aN.w*127.;gl_Position=VP*vec4(vW,1.);}`;
 const FS_GND=HEAD+LIGHT+`
 in vec3 vW,vN;in float vK;out vec4 o;uniform sampler2DArray tA,tN;uniform sampler2D tB,t1,t2,tG;uniform float uFar;
+uniform sampler2D tDetail;
+vec2 detailCoord(vec2 p){return clamp(vec2((p.x+614.4)/1228.8,(1843.2-p.y)/2457.6),vec2(.001,.001),vec2(.999,.999));}
+vec3 worldDetail(vec2 p,float band){vec2 q=detailCoord(p);return textureLod(tDetail,vec2(q.x,(q.y+band)/3.),0.).rgb;}
 vec3 N2;float RO;
 // NORTH_PALETTE — original southern palette, smoothly fade across the existing 614.4 m seam.
 float northFade(vec2 p){return smoothstep(614.4,642.4,p.y);}
@@ -94,7 +112,10 @@ vec3 lay(int i,vec2 p,float sz,float k,float w,bool two,float far){ // colour ra
  N2+=w*vec3((q.x*2.-1.)*k*(1.-far),0.,(q.y*2.-1.)*k*(1.-far));RO+=w*q.z;return c*4.;}
 void main(){
  vec2 p=vW.xz,uv=vec2(p.x+614.4,614.4-p.y)/1228.8;float dist=distance(vW,cam.xyz),far=smoothstep(28.,85.,dist);vec3 N=normalize(vN);N2=vec3(0.);RO=0.;
- if(uFar>0.){vec3 b=texture(tG,vec2(p.x,-p.y)/uFar).rgb;b=b*b*(b*.305+.68)+b*.0125;b*=mix(1.,.66,northFade(p));o=vec4(tone(light(b,N,vW,.86,.035,1.,0.,shadow(vW,N)),vW),1.);return;}
+ vec3 eco=worldDetail(p,1.);float meadow=eco.r;
+ if(uFar>0.){vec3 b=worldDetail(p,0.);b=b*b*(b*.305+.68)+b*.0125;
+  float variation=nz(p*.12).r*.6+nz(p*.42).g*.4;b*=mix(1.,.85+.30*variation,meadow);
+  o=vec4(tone(light(b,N,vW,.86,.035,1.,0.,shadow(vW,N)),vW),1.);return;}
  vec3 base=texture(tB,uv).rgb;base=base*base*(base*.305+.68)+base*.0125;vec4 q1=texture(t1,uv);vec3 d1=(q1.rgb-.5)*5.;vec2 d2=texture(t2,uv).rg;float ds=(q1.a-.5)*5.;
  vec4 n1=nz(p*3.1),n2=nz(p.yx*.62+31.),n3=nz(p*17.);float e=max(.05,fwidth(uv.x)*1228.8*.8),r=(n1.r-.5)*.34+(n3.g-.5)*.16;
  vec2 g=vec2(p.x*.9703+p.y*.2419,p.y*.9703-p.x*.2419); // paving follows the street grid
@@ -107,9 +128,16 @@ void main(){
  if(c>.004){vec3 q=lay(12,g,1.7,1.1,c,false,far);alb+=c*mix(base,vec3(dot(base,vec3(.3,.5,.2))),.6)*q*.78;}
  if(v>.004){float red=smoothstep(1.12,1.32,base.r/max(base.b,.01)),ty=d2.r;vec3 q=(ty<.2?red>.5:ty>.55)?lay(11,g.yx,1.55,.9,v,false,far):lay(10,g,1.95,.9,v,false,far);if(ty>.85)q*=mix(vec3(1.),lay(16,p,.62,.8,v*.5,true,far),.8*(1.-far*.7));float ed=smoothstep(.30,.02,d1.g);q*=mix(1.,.70+.4*n3.r,ed*.55);alb+=v*bp*q*(.74+.18*n2.g);}
  if(l>.004){vec3 q=lay(base.r>.19?17:16,p,base.r>.19?2.9:1.7,1.1,l,true,far);alb+=l*base*q*(.76+.22*n1.b);}
- if(w>.004){float f=smoothstep(.35,.72,d2.r*smoothstep(.15,.8,-d1.g)+(n1.b-.5)*.5);vec3 q=vec3(1.),s=vec3(1.);if(f<.99)q=lay(14,p,2.7,.7,w*(1.-f),true,far);if(f>.01)s=lay(15,p,2.6,.8,w*f,true,far);float dry=smoothstep(.45,.78,n2.b*.6+n1.g*.4);
+ if(w>.004){float f=smoothstep(.35,.72,max(d2.r,eco.g*.77)*smoothstep(.15,.8,-d1.g)+(n1.b-.5)*.5);vec3 q=vec3(1.),s=vec3(1.);if(f<.99)q=lay(14,p,2.7,.7,w*(1.-f),true,far);if(f>.01)s=lay(15,p,2.6,.8,w*f,true,far);float dry=smoothstep(.45,.78,n2.b*.6+n1.g*.4);
   vec3 gr=base*mix(vec3(1.),q,.85)*(.66+.34*n2.r);gr=mix(gr,gr*vec3(1.30,1.10,.86),dry*.5);float edge=max(max(d1.g,d1.r),d1.b);gr=mix(gr,vec3(.17,.135,.085)*(.6+.5*q.r),smoothstep(-.42,-.02,edge+(n3.r-.5)*.35)*.62);
-  vec3 fo=mix(vec3(.105,.078,.045),base*.8,.30)*s;alb+=w*mix(gr,fo,f);}
+  // Distinct grass species/tones across large open parcels; no fabricated crop rows.
+  float meadowNoise=nz(p*.12).r*.6+nz(p*.42).g*.4;
+  gr*=mix(vec3(1.),mix(vec3(.80,.91,.72),vec3(1.13,1.06,.87),meadowNoise),meadow);
+  vec3 fo=mix(vec3(.105,.078,.045),base*.8,.30)*s;fo*=.85+.30*n1.g;
+  alb+=w*mix(gr,fo,f);}
+ // Edge paint on the measured two-lane main-road corridor. No paint at side-road mouths.
+ vec3 markings=worldDetail(p,2.);float paintAA=max(.016,fwidth(d1.r)*.6);float edgePaint=(1.-smoothstep(.021,.021+paintAA,abs(d1.r-.24)))*a*markings.r*northFade(p);
+ alb=mix(alb,vec3(.53,.53,.50)*(.72+.28*n3.g),edgePaint*.92);
  vec3 n=normalize(N+N2);float ro=mix(.62,1.,RO);vec3 c0=light(alb,n,vW,ro,.035,ao,0.,shadow(vW,N));o=vec4(tone(c0,vW),1.);}`;
 // foliage: leaf cards, bark
 const VS_FOL=HEAD+`
