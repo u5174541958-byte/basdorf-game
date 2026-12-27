@@ -63,6 +63,7 @@ public static class CityBuilder {
    var field=MakeField();
    for(int z=0;z<folders.Count;z++){
     zone=folders[z];string folder=ZoneFolder(zone);Progress("Читаем карту "+zone,.03f);w=WorldData.Load(ZoneBytes(folder));
+    if(zone.x==0&&zone.y==1)w.ApplyRoofSamples(folder+"/buildings01.csv");
     Progress("Готовим материалы",.06f);mat=MakeMaterials(folder,z==0?"":" "+zone.x+" "+zone.y);
     if(z==0){MakeSky(map);MakeActors(map);map.playerStart=w.playerStart;map.carStart=w.carStart;if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Cannot save "+ScenePath);}
     zones.Add(new BasdorfMap.Zone{index=zone,picture=AssetDatabase.LoadAssetAtPath<Texture2D>(folder+"/map.jpg"),ground=AssetDatabase.LoadAssetAtPath<Texture2D>(folder+"/ground_colour.jpg"),surface=AssetDatabase.LoadAssetAtPath<TextAsset>(folder+"/surface.bytes"),heights=Bytes("heights_"+zone.x+"_"+zone.y,w.HeightBytes())});

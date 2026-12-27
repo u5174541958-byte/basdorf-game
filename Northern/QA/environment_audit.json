@@ -1,7 +1,7 @@
 {
   "counts": {
-    "env_gutter": 1095,
-    "env_downpipe": 1089,
+    "env_gutter": 1016,
+    "env_downpipe": 1010,
     "env_deck": 52,
     "env_garden_set": 52,
     "env_bin": 193,
@@ -15,7 +15,7 @@
     "env_fencecap": 130,
     "env_busstop": 1
   },
-  "total": 10244,
+  "total": 10086,
   "solid": 404,
   "collision_footprint_samples": 5252,
   "transport_overlap": [],

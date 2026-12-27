@@ -118,6 +118,15 @@ public sealed class WorldData {
  /// Mesh of one object around its pivot with up to three parts: solid (classes 0 and, near the camera, 1), decals (2), cut-outs (3).
  /// used tells which of the parts exist, in the order of the submeshes.
  /// </summary>
+ // Apply after the north BDW1 checksum check, before near and far mesh creation.
+ public void ApplyRoofSamples(string path){
+  foreach(string line in File.ReadLines(path)){
+   var r=line.Split(',');int index=int.Parse(r[0])*4;int mat=int.Parse(r[1]);
+   if((mat!=3&&mat!=4)||sn[index+3]!=mat+17)throw new InvalidDataException("Roof sample incompatible with zone");
+   sn[index+3]=(sbyte)mat;
+   for(int c=0;c<3;c++)sc[index+c]=byte.Parse(r[2+c]);
+  }
+ }
  public Mesh ObjectMesh(Item o,Vector3 pivot,bool fine,List<int> used){
   used.Clear();if(o.cell<0)return null;
   var b=new Builder();var c=cells[o.cell];

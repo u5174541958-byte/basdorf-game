@@ -116,6 +116,16 @@ with sync_playwright() as p:
         r=examples['env_garden_set'];x,y,z,yaw=r[1:5]
         E("""async ([x,y,z,a])=>{await G.parts.settle(x,z,125,()=>{});G.setActors([]);G.resize(.85);const e=[x+Math.sin(a+.8)*5,y+1.6,z+Math.cos(a+.8)*5],d=[x-e[0],y+.4-e[1],z-e[2]],l=Math.hypot(...d);G.frame({p:e,f:d.map(v=>v/l),fov:rad(58),focus:[x,y,z]},.016)}""",[x,y,z,yaw])
         page.screenshot(path=str(OUT/'environment-medium.png'));check('medium graphics render with shadows',E('G.gl.getError()===0'))
+    if E("!!G.J.roof01"):
+        from PIL import Image,ImageDraw
+        import base64,io
+        sheet=Image.new("RGB",(960,900))
+        for idx,(code,u,v,x,z,h) in enumerate(json.loads((ROOT/'Northern/QA/group01.json').read_text())['cameras']):
+            E("""async ([u,v,x,z,h])=>{await G.parts.settle(x,z,140,()=>{});let y=G.ground(x,z),eye=[u,G.ground(u,v)+4.6,v],d=[x-u,y+h*.42-eye[1],z-v],l=Math.hypot(...d);G.setActors([]);G.resize(.85);G.frame({p:eye,f:d.map(t=>t/l),fov:rad(55),focus:[x,y,z]},.016)}""",[u,v,x,z,h])
+            path=OUT/(code+'.png');page.screenshot(path=str(path));im=Image.open(path).convert('RGB');im.thumbnail((480,180));sheet.paste(im,(idx%2*480,idx//2*180))
+            check(code,E('G.gl.getError()===0 && !G.parts.err'))
+        b=io.BytesIO();sheet.save(b,'JPEG',quality=65);print('BUILDINGS01 '+base64.b64encode(b.getvalue()).decode(),flush=True)
+        check('sampler budget',E("Object.values(G.P).every(p=>{let gl=G.gl,n=0;for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){let u=gl.getActiveUniform(p,i);if([gl.SAMPLER_2D,gl.SAMPLER_2D_ARRAY,gl.SAMPLER_CUBE,gl.SAMPLER_2D_ARRAY_SHADOW].includes(u.type))n+=u.size}return n<=16})"))
     check('no JS/WebGL console errors',not errors,errors[:5]);page.close()
     with tempfile.TemporaryDirectory() as temp:
         f=Path(temp)/'BASDORF.html';subprocess.run([sys.executable,str(ROOT/'Northern/offline.py'),str(f)],check=True)

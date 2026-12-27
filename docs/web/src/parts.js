@@ -37,7 +37,14 @@ class Parts{
    p[s]=2;const own=[];this.jobs.push({p,s,k,id,own,it:w=='n'?this.near(p,J,raw,own):this.far(p,J,raw,own)});this.err=0}
   catch(e){if(!ok())return;p[s]=0;this.err++;this.again=performance.now()+4000;console.warn('part '+p.k+': '+(e&&e.message))}finally{this.busy--}}
  // corners of 20 bytes: place 3 x 16 bit in 5 mm steps from the middle of the part, direction and material, picture place, colour
- mesh(p,J,own){const G=this.G,gl=G.gl,sp=J.get('sp'),n=sp.c/3;if(!n)return null;const b=new ArrayBuffer(n*20);inDelta(sp,new Int16Array(b),10,0);inPlanes(J.get('sn'),new Uint8Array(b),20,8);inDelta(J.get('su'),new Int16Array(b),10,6);inPlanes(J.get('sc'),new Uint8Array(b),20,16);const ix=inIndex(J.get('si')),v=this.vao(own,b,ix,20);toss(b);return{v,t:ix.BYTES_PER_ELEMENT==2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,z:ix.BYTES_PER_ELEMENT}}
+ mesh(p,J,own){const G=this.G,gl=G.gl,sp=J.get('sp'),n=sp.c/3;if(!n)return null;const b=new ArrayBuffer(n*20);inDelta(sp,new Int16Array(b),10,0);inPlanes(J.get('sn'),new Uint8Array(b),20,8);inDelta(J.get('su'),new Int16Array(b),10,6);inPlanes(J.get('sc'),new Uint8Array(b),20,16);
+  // Verified index ranges for specific immutable northern mesh files only.
+  const patch=this.map.roof01?.[p.c[J.a.wr?0:3]];
+  if(patch){const v=new Uint8Array(b);for(const [i,mat,r,g,blue] of patch){
+   const o=i*20;if(i>=n||v[o+11]!==mat+(J.a.wr?17:0))throw Error('Roof mesh mismatch '+p.k);
+   v[o+11]=mat;v.set([r,g,blue],o+16)
+  }}
+  const ix=inIndex(J.get('si')),v=this.vao(own,b,ix,20);toss(b);return{v,t:ix.BYTES_PER_ELEMENT==2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,z:ix.BYTES_PER_ELEMENT}}
  vao(own,b,ix,st){const gl=this.G.gl,v=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();own.push('VertexArray',v,'Buffer',vb,'Buffer',ib);gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,b,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,false,st,0);gl.enableVertexAttribArray(1);
   if(st==20){gl.vertexAttribIPointer(1,4,gl.BYTE,20,8);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.SHORT,true,20,12);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,20,16)}else gl.vertexAttribPointer(1,4,gl.BYTE,true,12,8);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);gl.bindVertexArray(null);return v}
