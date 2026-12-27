@@ -9,6 +9,7 @@ nav=(web/'navigation.js').read_text().rstrip();css=(web/'navigation.css').read_t
 mini='<button id="miniDock" class="hud" aria-label="Открыть карту"><canvas id="mini" aria-hidden="true"></canvas><span id="mapStatus">Басдорф</span></button>'
 
 def markup(s):
+ if 'rel="icon"' not in s:s=s.replace('</head>','<link rel="icon" href="data:," /></head>',1)
  s=re.sub(r'<canvas id="mini" class="hud"[^>]*></canvas>|<button id="miniDock".*?</button>',mini,s,count=1,flags=re.S)
  s=re.sub(r'<div id="bigmap" hidden(?:><canvas id="big"></canvas></div>| role="dialog".*?</footer>\s*</div>)',lambda _:ui,s,count=1,flags=re.S)
  s=re.sub(r'/\* North 1\.2: shared map palette.*?\n(?=</style>)','',s,flags=re.S)

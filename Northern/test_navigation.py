@@ -1,10 +1,11 @@
 """Browser smoke/integration tests; real headless Chromium WebGL2 and map UI."""
-import functools, http.server, json, math, os, threading, time
+import functools, http.server, json, math, os, threading, time, subprocess, sys, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
+    def log_error(self,fmt,*args):print("HTTP",self.path,fmt%args,flush=True)
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(ROOT/'browser')));threading.Thread(target=srv.serve_forever,daemon=True).start()
 OUT=Path(os.environ.get('QA_OUT','/tmp/basdorf-qa'));OUT.mkdir(parents=True,exist_ok=True)
 checks=[]
@@ -13,7 +14,7 @@ def check(name,condition,detail=None):
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/chromium'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--no-proxy-server'])
     page=browser.new_page(viewport={'width':1366,'height':768},device_scale_factor=1);page.set_default_timeout(120000)
-    errors=[];page.on('pageerror',lambda e:errors.append(str(e))); page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
+    errors=[];page.on('pageerror',lambda e:errors.append(str(e))); page.on('console',lambda msg:errors.append(msg.text+' '+msg.location.get('url','')) if msg.type=='error' else None);page.on('response',lambda r:errors.append(f'HTTP {r.status} {r.url}') if r.status>=400 else None)
     page.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.q',0)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}")
     t=time.monotonic();page.goto(f'http://127.0.0.1:{srv.server_port}/north.html');page.wait_for_function("document.querySelector('#load').hidden",polling=200);print('loaded',round(time.monotonic()-t,1),flush=True)
     E=page.evaluate
@@ -37,5 +38,32 @@ with sync_playwright() as p:
     # Test full map responsive on tablet/mobile without expensive reload.
     page.set_viewport_size({'width':768,'height':1024});page.keyboard.press('m');E('maps.drawBig()');check('tablet layout inside viewport',E("(()=>{let r=$('#big').getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom<=innerHeight&&r.right<=innerWidth})()"));page.screenshot(path=str(OUT/'tablet-map.png'))
     page.set_viewport_size({'width':390,'height':844});E('maps.drawBig()');check('phone layout inside viewport',E("(()=>{let r=$('#big').getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom<=innerHeight&&r.right<=innerWidth})()"));page.screenshot(path=str(OUT/'phone-map.png'))
-    check('no JS/WebGL console errors',not errors,errors[:5]);browser.close()
+    # Re-run the ten road/path seam approaches in both directions. The original source cache is not needed.
+    E('toggleMap()'); E("""window.sim=(sec,keys=[])=>{game.keys.clear();keys.forEach(k=>game.keys.add(k));game.stick=[0,0];game.hand=false;for(let i=0,n=Math.round(sec*60);i<n;i++){game.time=(game.time||0)+1/60;game.step(1/60);game.cam=game.camera(1/60)}game.keys.clear()};window.put=(x,z,yaw)=>{const p=game.p;game.way=[];game.mode='foot';p.x=x;p.z=z;p.y=game.S.floor(x,z,G.ground(x,z)+.4);p.vx=p.vy=p.vz=0;p.gr=true;game.yaw=yaw};0""")
+    crossings=[]
+    for o in json.loads((ROOT/'Northern/QA/objects.json').read_text()):
+        if o.get('kind') not in ('secondary','residential','service','track','footway','path','cycleway') or 'path' not in o:continue
+        pts=o['path'];pts=pts[::-1] if abs(pts[-1][1]-614.4)<.01 else pts
+        if abs(pts[0][1]-614.4)>.01:continue
+        x,z=pts[0];remaining=7.;u,v=x,z
+        for a,b in zip(pts,pts[1:]):
+            d=math.dist(a,b)
+            if d==0:continue
+            f=min(1.,remaining/d);u,v=a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f;remaining-=d
+            if remaining<=0:break
+        yaw=math.atan2(u-x,v-z)
+        E('async ([x,z])=>{await G.parts.settle(x,z,125,()=>{})}',[x,z])
+        for car in ([False,True] if o['kind'] in ('secondary','residential') else [False]):
+            for sign in (1,-1):
+                ang=yaw+(0 if sign==1 else math.pi)
+                r=E("""([x,z,a,car])=>{x-=3*Math.sin(a);z-=3*Math.cos(a);put(x,z,a);if(car){game.mode='car';Object.assign(game.c,{x,z,yaw:a,vx:0,vz:0,r:0,v:0,y:G.ground(x,z)})}sim(.1);sim(car?2:4,['KeyW']);const q=car?game.c:game.p;return [q.z,G.parts.ready(q.x,q.z,20),G.gl.getError()]}""",[x,z,ang,car])
+                passed=(r[0]-z)*sign>0 and r[1] and r[2]==0; crossings.append(passed);print('CROSS',o['id'],o['kind'],car,sign,round(r[0],3),passed,flush=True)
+    check('28 seam crossings on roads and paths',len(crossings)==28 and all(crossings),f'{sum(crossings)}/{len(crossings)}')
+    check('no JS/WebGL console errors',not errors,errors[:5]);page.close()
+    with tempfile.TemporaryDirectory() as temp:
+        f=Path(temp)/'BASDORF-North-1.2-RC.html';subprocess.run([sys.executable,str(ROOT/'Northern/offline.py'),str(f)],check=True)
+        off=browser.new_page(viewport={'width':1024,'height':640});off.set_default_timeout(120000);offline_errors=[];off.on('pageerror',lambda e:offline_errors.append(str(e)));off.on('console',lambda msg:offline_errors.append(msg.text) if msg.type=='error' else None)
+        off.add_init_script("window.__shot=1;try{localStorage.setItem('basdorf.north.offline.q',0)}catch(e){};window.requestAnimationFrame=f=>{window.__tick=f;return 1}")
+        off.goto(f.as_uri());off.wait_for_function("document.querySelector('#load').hidden",polling=200);off.locator('#go').click();off.evaluate('maps.drawMini(true)');check('offline HTML starts in north with both navigation tiles',off.evaluate('maps.pics.length===2&&Math.abs(game.p.z-950)<5&&G.gl.getError()===0'));off.screenshot(path=str(OUT/'offline-north.png'));check('offline without JS/WebGL errors',not offline_errors,offline_errors[:5]);off.close()
+    browser.close()
 (OUT/'navigation-results.json').write_text(json.dumps(checks,ensure_ascii=False,indent=2));assert all(c[1] for c in checks),checks

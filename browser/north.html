@@ -38,7 +38,7 @@ fieldset{border:0;margin:16px 0 8px;padding:0}legend{padding:0;margin:0 0 7px;co
 #mapFoot{font-size:12px;color:#b5c5bd;min-height:28px}#mapLegend{display:flex;gap:12px;flex-wrap:wrap;align-items:center}#mapLegend span{display:inline-flex;align-items:center;gap:5px}#mapLegend i{width:11px;height:7px;display:inline-block;border-radius:2px;background:var(--swatch)}#waypointStatus{color:#e8d8ff;font-weight:650}
 @media(max-width:600px){#mapHead p{display:none}#mapHead{gap:7px}#mapControls{gap:4px}.mapBtn{min-width:36px;min-height:37px;padding:0 8px}#mapLegend{gap:7px}#mapFoot{font-size:11px}}
 @media(max-height:440px){#bigmap{gap:5px;padding:5px max(7px,env(safe-area-inset-right)) 5px max(7px,env(safe-area-inset-left))}#mapHead p{display:none}#mapFoot{min-height:20px}.mapBtn{min-height:32px}}
-</style></head><body>
+</style><link rel="icon" href="data:," /></head><body>
 <div id="scene" tabindex="0" aria-label="Игра BASDORF"><canvas id="c"></canvas></div>
 <button id="miniDock" class="hud" aria-label="Открыть карту"><canvas id="mini" aria-hidden="true"></canvas><span id="mapStatus">Басдорф</span></button><div id="fps" class="hud"></div><button id="pause" class="hud" aria-label="Пауза"></button><div id="speed" class="hud" hidden></div><div id="hint" class="hud"></div>
 <div id="pad" class="hud t"><div id="knob"></div></div><div id="btn" class="hud t"><button id="use">Сесть</button><button id="jump">Прыжок</button><button id="run">Бег</button><button id="lights">Фары</button><button id="view">Вид</button></div>
@@ -617,13 +617,13 @@ function ui(){const K=game.keys,vw=$('#scene');
  const up=e=>{if(e.pointerId===base.id){base.id=null;game.stick=[0,0];knob(0,0);pad.style.transform=''}P.delete(e.pointerId)};for(const n of['pointerup','pointercancel','lostpointercapture'])vw.addEventListener(n,up);
  const tap=(s,f)=>$(s).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f(e)});tap('#use',()=>game.act('use'));tap('#lights',()=>game.act('lights'));tap('#view',()=>game.act('view'));tap('#run',()=>{game.runT=!game.runT});tap('#jump',e=>{if(game.mode=='foot')game.act('jump');else game.hand=true});for(const n of['pointerup','pointercancel','pointerleave'])$('#jump').addEventListener(n,()=>{game.hand=false});
  $('#pause').onclick=()=>setPause(true);$('#go').onclick=()=>{setPause(false);$('#go').textContent='Продолжить'};$('#home').onclick=()=>{game.reset();setPause(false);$('#go').textContent='Продолжить'};$('#info').onclick=()=>{$('#about').hidden=!$('#about').hidden};mapControls();
- document.querySelectorAll('#q button').forEach((b,i)=>b.onclick=()=>quality(i));addEventListener('resize',()=>{if(bigOpen&&maps)maps.drawBig();else if(bigOpen&&maps)maps.drawBig();else if(!run&&!busy)still()})}
+ document.querySelectorAll('#q button').forEach((b,i)=>b.onclick=()=>quality(i));addEventListener('resize',()=>{if(bigOpen&&maps)maps.drawBig();else if(bigOpen&&maps)maps.drawBig();else if(bigOpen&&maps)maps.drawBig();else if(!run&&!busy)still()})}
 function toggleMap(){if(!maps||busy)return;bigOpen=!bigOpen;$('#bigmap').hidden=!bigOpen;game.keys.clear();game.stick=[0,0];game.hand=false;if(typeof DEV!='undefined')DEV.k.clear();if(bigOpen){run=false;store.set('live','');maps.drawBig();$('#mapClose').focus()}else{if($('#menu').hidden){run=true;last=performance.now();keep();$('#scene').focus();maps.drawMini(true)}}}
 function marksQ(){document.querySelectorAll('#q button').forEach((b,i)=>b.classList.toggle('on',i==G.level))}
 function say(t){const n=$('#note');n.textContent=t;n.hidden=!t}
 function still(){if(!game||busy||G.dead||G.gl.isContextLost())return;const q=game.mode=='car'?game.c:game.p;G.stream(q.x,q.z,30);game.pose();G.resize(game.res);G.tick=0;G.frame(game.camera(.001),.001)}
 function fail(e){console.error(e);busy=true;run=false;const p=$('#msg');$('#load').hidden=false;$('#menu').hidden=true;p.textContent=(e&&e.say)||'Ошибка запуска: '+String(e&&e.message||e).slice(0,260);if(!$('#again')){const b=document.createElement('button');b.id='again';b.textContent='Повторить';b.onclick=()=>location.reload();p.after(b)}}
-async function build(l,what){busy=true;run=false;$('#load').hidden=false;store.set('live',Date.now());if(G){if(game)game.S=null;if(maps)maps.dispose();if(maps)maps.dispose();maps=null;G.dispose();await nap(60)}
+async function build(l,what){busy=true;run=false;$('#load').hidden=false;store.set('live',Date.now());if(G){if(game)game.S=null;if(maps)maps.dispose();if(maps)maps.dispose();if(maps)maps.dispose();maps=null;G.dispose();await nap(60)}
  G=new Engine(cv,Q[l].ms&&!(touch&&(devicePixelRatio||1)>2.4),tablet);G.full=!!window.__full;G.setQuality(l);G.loaded=l;G.compile();const q=game&&game.p?(game.mode=='car'?game.c:game.p):null;await G.load(FILES,(v,t)=>{$('#bar').style.transform=`scaleX(${v})`;$('#msg').textContent=(what||t)+' '+Math.round(v*100)+' %'},q?[q.x,q.z]:first(FILES));
  if(game){game.link(G);game.good=null;game.acc.length=0}else game=new Game(G);maps=new Maps(G,game);await maps.ready;marksQ();busy=false;$('#load').hidden=true;store.set('live','');still()}
 function first(J){try{const a=JSON.parse(store.get('place')),i=a[0]=='car'?5:1,x=a[i],z=a[i+(i==5?1:2)];if(J.limits.some(r=>x>=r[0]-1&&x<=r[2]+1&&z>=r[1]-1&&z<=r[3]+1))return[x,z]}catch(e){}return J.start}
@@ -680,7 +680,7 @@ if(!window.__noboot)start({"v":2,"E":614.4,"size":153.6,"zone":[[0,0],[0,1]],"bu
 <script>
 /* developer mode: F2 = free flight through walls. WASD, E/Space up, Q/Ctrl down, Shift fast, Alt slow, wheel = speed, mouse drag = look. */
 const DEV={on:false,p:[0,0,0],v:12,k:new Set()};
-addEventListener('keydown',e=>{DEV.k.add(e.code);if(e.code=='F2'&&!e.repeat){e.preventDefault();devToggle()}});addEventListener('keyup',e=>DEV.k.delete(e.code));addEventListener('blur',()=>DEV.k.clear());addEventListener('blur',()=>DEV.k.clear());
+addEventListener('keydown',e=>{DEV.k.add(e.code);if(e.code=='F2'&&!e.repeat){e.preventDefault();devToggle()}});addEventListener('keyup',e=>DEV.k.delete(e.code));addEventListener('blur',()=>DEV.k.clear());addEventListener('blur',()=>DEV.k.clear());addEventListener('blur',()=>DEV.k.clear());
 addEventListener('wheel',e=>{if(DEV.on&&!bigOpen)DEV.v=Math.min(300,Math.max(1,DEV.v*Math.pow(1.2,-Math.sign(e.deltaY))))},{passive:true});
 const devBox=document.createElement('div');devBox.style.cssText='position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));padding:8px 14px;border-radius:10px;background:#000c;color:#ffd86b;font:600 13px/1.4 ui-monospace,monospace;white-space:pre;pointer-events:none';devBox.hidden=true;document.body.appendChild(devBox);
 function devToggle(){if(!game||!G||bigOpen||!run||busy)return;DEV.k.clear();DEV.on=!DEV.on;devBox.hidden=!DEV.on;
