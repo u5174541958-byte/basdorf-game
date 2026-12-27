@@ -13,7 +13,10 @@ function inGrid(q){const{b,c,t,w}=q,o=new TYP[t](c),two=t=='u2';for(let i=0;i<c;
 // ---------- the sheets and everything that is kept per place
 class Parts{
  constructor(G,map){this.G=G;this.map=map;this.P=new Map();this.list=[];this.get=[];this.jobs=[];this.busy=0;this.at=null;this.err=0;const w=2048;this.kind=new Uint8Array(w*w);this.edge=new Uint8Array(w*w);this.H=new Float32Array(1024*1024);this.HF=new Int8Array(1024*1024);this.HK=new Uint8Array(1024*1024);
-  for(const k in map.chunks){const[x,z]=k.split(',').map(Number),c=map.chunks[k],p={k,ix:x,iz:z,x:(x+.5)*PS,z:(z+.5)*PS,c,n:null,f:null,sn:0,sf:0};this.P.set(k,p);this.list.push(p)}}
+  for(const k in map.chunks){const[x,z]=k.split(',').map(Number),c=map.chunks[k],p={k,ix:x,iz:z,x:(x+.5)*PS,z:(z+.5)*PS,c,n:null,f:null,sn:0,sf:0};this.P.set(k,p);this.list.push(p)}
+  // ENVIRONMENT_DECK_EXCLUSION
+  this.deck=new Map();const mi=G.models.find(m=>m.name==='env_deck')?.i;for(const [k,rows] of Object.entries(map.environment||{})){const a=rows.filter(r=>r[0]===mi);if(a.length)this.deck.set(k,a)}
+ }
  // pictures of the ground: base photo, roof photo, two masks; and one small sheet for the far parts
  sheets(){const G=this.G,gl=G.gl,q=G.q,Z=G.packer;this.bs=Math.min(G.max,q.map>2048&&!(G.touch&&!Z)?4096:2048);this.fn=q.far>1100?32:16;const mk=(u,s,tile,kind)=>{const t=G.tex(u,gl.TEXTURE_2D,{an:u==3?8:4}),pk=Z&&kind=='photo',n=Math.log2(tile)+1-(pk?2:0);gl.texStorage2D(gl.TEXTURE_2D,n,pk?0x93B0:kind=='photo'?gl.RGB565:kind,s,s);return{t,u,s,tile,n,pk}};
   this.S={b:mk(3,this.bs,this.bs/PW,'photo'),r:mk(13,2048,256,'photo'),m:mk(4,2048,256,gl.RGBA8),a:mk(5,2048,256,gl.RG8),f:mk(16,this.fn*64,64,gl.RGB565)};

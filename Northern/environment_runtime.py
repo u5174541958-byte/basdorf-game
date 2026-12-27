@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 ROOT=Path(__file__).resolve().parents[1]
 def patch(s):
- if 'ENVIRONMENT_1_5' in s:return s
+ if any(k in s for k in ('ENVIRONMENT_1_5','G.J.environmentCollision','float fiss=','h=(.055+.065*r1')):return s
  # Same instancing path and distance/frustum checks as native scenery, per streamed chunk.
  old='L.push({b:[x-6,a-1,z-6,x+CS+6,b+1,z+CS+6],l,D})}return L}'
  new='''L.push({b:[x-6,a-1,z-6,x+CS+6,b+1,z+CS+6],l,D})}
@@ -61,9 +61,31 @@ def patch(s):
  new='h=(.055+.065*r1+wild*(.08+.22*r2))*e*(kd==5?1.65:1)'
  if old in s:s=s.replace(old,new,1)
  return s
+def polish(s):
+ if 'ENVIRONMENT_DECK_EXCLUSION' in s:return s
+ # Deck rectangles use the same local yaw and dimensions as the instanced model.
+ old="this.P.set(k,p);this.list.push(p)}}"
+ new="""this.P.set(k,p);this.list.push(p)}
+  // ENVIRONMENT_DECK_EXCLUSION
+  this.deck=new Map();const mi=G.models.find(m=>m.name==='env_deck')?.i;for(const [k,rows] of Object.entries(map.environment||{})){const a=rows.filter(r=>r[0]===mi);if(a.length)this.deck.set(k,a)}
+ }"""
+ if old in s:s=s.replace(old,new,1)
+ old="||this.solid&&this.solid(px,pz))continue;"
+ new="||this.solid&&this.solid(px,pz)||this.deckCover(px,pz))continue;"
+ if old in s:s=s.replace(old,new,1)
+ old=" grass(x,z){const q=this.q"
+ new=""" deckCover(x,z){const a=Math.floor(x/PS),b=Math.floor(z/PS),u=x-a*PS,v=z-b*PS,X=u<2?[-1,0]:u>PS-2?[0,1]:[0],Z=v<2?[-1,0]:v>PS-2?[0,1]:[0];for(const i of X)for(const j of Z)for(const r of this.parts.deck?.get((a+i)+','+(b+j))||[]){const d=x-r[1],e=z-r[3],c=Math.cos(r[4]),s=Math.sin(r[4]);if(Math.abs(d*c-e*s)<r[5]*.5+.06&&Math.abs(d*s+e*c)<r[7]*.5+.06)return true}return false}
+ grass(x,z){const q=this.q"""
+ if old in s:s=s.replace(old,new,1)
+ old="if(m==7||m==8){float grain="
+ new="""if((m==5||m==9)&&abs(N.y)<.22){float ridge=abs(fract(vW.y/.24)-.5);alb*=mix(1.,1.-smoothstep(.42,.49,ridge)*.18,1.-smoothstep(15.,55.,dist));}
+  if(m==7||m==8){float grain="""
+ if old in s:s=s.replace(old,new,1)
+ return s
+
 if __name__=='__main__':
- p=ROOT/'browser/index.html';s=p.read_text();i=s.index('if(!window.__noboot)start(');code=patch(s[:i]);assert 'ENVIRONMENT_1_5' in code and 'G.J.environmentCollision' in code
+ p=ROOT/'browser/index.html';s=p.read_text();i=s.index('if(!window.__noboot)start(');code=polish(patch(s[:i]));assert 'ENVIRONMENT_1_5' in code and 'G.J.environmentCollision' in code
  code=code.replace('БАСДОРФ, БРАНДЕНБУРГ / 1.4','БАСДОРФ, БРАНДЕНБУРГ / 1.5');code=re.sub(r'<title>.*?</title>','<title>BASDORF 1.5 — Environment</title>',code,count=1)
  p.write_text(code+s[i:])
  for f in ('parts.js','game.js','engine.js','shaders.js'):
-  p=ROOT/'docs/web/src'/f;p.write_text(patch(p.read_text()))
+  p=ROOT/'docs/web/src'/f;p.write_text(polish(patch(p.read_text())))

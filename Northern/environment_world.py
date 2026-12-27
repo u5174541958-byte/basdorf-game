@@ -60,7 +60,9 @@ def zone(k):
  rail=rail_mask(k);solid=clearance(surf,rail,g,k);transport=np.isin(surf,[1,2,3,4,6])|rail
  way=ndimage.distance_transform_edt(~transport)*S;road=ndimage.distance_transform_edt(surf!=1)*S
  house=ndimage.distance_transform_edt(surf!=7)*S;h=(g('hg').reshape(1025,1025).astype('f')-30000)/1000
- veg=shade_existing(g,j,k);cs=g('cs').reshape(-1,7);terrain=lambda x,z:getheight(h,x,z,k)
+ veg=shade_existing(g,j,k);cs=g('cs').reshape(-1,7);hf=g('hf').reshape(1025,1025).astype('f');hk=g('hk').reshape(1025,1025).astype('f')
+ def terrain(x,z):
+  a=getheight(h,x,z,k);return a-getheight(hk,x,z,k)/1000 if getheight(hf,x,z,k)<0 else a
  used=collections.defaultdict(list)
  native_idx=g('si');native_mat=g('sn').reshape(-1,4)[:,3].astype('u1')
  def reserved(x,z,r):
@@ -191,5 +193,5 @@ assert all(k in manifest['chunks'] for k in chunks)
 manifest['core']=core;manifest['environment']={k:v for k,v in sorted(chunks.items())};manifest['environmentCollision']={k:v for k,v in sorted(coll.items())};manifest['build']='BASDORF 1.5 Environment'
 p.write_text(s[:i]+json.dumps(manifest,ensure_ascii=False,separators=(',',':'))+s[i+n:])
 report={'counts':dict(counts),'total':sum(counts.values()),'colliders':sum(map(len,coll.values())),'parts':len(chunks),'source':'Existing LGB/OSM masks and colliders; new appearance grade C except existing geometry retained','samples':samples}
-(ROOT/'Northern/QA/environment_1_5.json').write_text(json.dumps(report,ensure_ascii=False,separators=(',',':')))
+(ROOT/'Northern/QA/environment_1_5.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
 print({k:v for k,v in report.items() if k!='samples'})

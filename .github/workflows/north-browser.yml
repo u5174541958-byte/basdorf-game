@@ -14,7 +14,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright pillow numpy
+      - run: pip install playwright pillow numpy scipy
+      - run: python Northern/environment_audit.py
       - run: CHROME=$(command -v google-chrome || command -v chromium) python Northern/test_navigation.py
         env:
           QA_OUT: qa-browser

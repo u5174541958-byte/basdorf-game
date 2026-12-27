@@ -60,6 +60,7 @@ void main(){
    float shift=nz(vec2(floor(tile.x+mod(row,2.)*.5),row)*.11).r;
    alb*=mix(1.,(.94+.14*shift)*(1.-edge*.24),tFade);
   }
+  if((m==5||m==9)&&abs(N.y)<.22){float ridge=abs(fract(vW.y/.24)-.5);alb*=mix(1.,1.-smoothstep(.42,.49,ridge)*.18,1.-smoothstep(15.,55.,dist));}
   if(m==7||m==8){float grain=nz(vec2((vW.x+vW.z)*29.,vW.y*.8)).g;alb*=mix(1.,.86+.25*grain,1.-smoothstep(16.,65.,dist));}
 
   ro=L.y;me=L.z;

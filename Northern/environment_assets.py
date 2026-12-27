@@ -43,7 +43,7 @@ def models():
  m=Mesh();m.tube((0,0,0),(0,.72,0),.19,.25,green);m.box(0,.71,0,.53,.065,.51,dark);m.box(0,.76,.14,.21,.045,.045,gray);m.tube((-.23,.095,-.17),(.23,.095,-.17),.095,.095,dark);m.box(0,.22,.21,.33,.31,.012,(73,105,64));add('env_bin',m,95,.82,.56,.67,True)
  m=Mesh();m.box(0,0,0,.07,1.05,.07,metal,66);m.box(0,.98,0,.38,.30,.23,(65,73,71),65);m.box(0,1.19,.122,.29,.032,.025,(23,27,25));m.box(0,1.04,.123,.27,.11,.015,(99,106,103));m.box(.09,1.09,.135,.04,.025,.02,metal,66);m.box(0,1.28,0,.42,.045,.25,metal,66);add('env_mailbox',m,92,1.33,.43,.75,True)
  m=Mesh(); # slim wood garden fence section end cap on existing posts
- m.box(0,0,0,.115,.07,.115,wood);m.box(0,.07,0,.13,.025,.13,(98,83,66));add('env_fencecap',m,60,.095,.13,.18,False)
+ m.box(0,0,0,.09,.045,.09,(95,103,101),66);m.box(0,.045,0,.106,.022,.106,(111,117,115),66);add('env_fencecap',m,60,.095,.13,.18,False)
  m=Mesh(); # actual table and two chairs, one compact asset
  for x in (-.53,.53):
   for z in (-.32,.32):m.box(x,0,z,.065,.72,.065,dark)

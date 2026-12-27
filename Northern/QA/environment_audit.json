@@ -1,0 +1,24 @@
+{
+  "counts": {
+    "env_gutter": 1095,
+    "env_downpipe": 1089,
+    "env_deck": 52,
+    "env_garden_set": 52,
+    "env_bin": 193,
+    "env_mailbox": 133,
+    "env_manhole": 144,
+    "env_branch": 540,
+    "env_fern": 2671,
+    "env_moss": 1160,
+    "env_tussock": 2958,
+    "env_reflector": 26,
+    "env_fencecap": 130,
+    "env_busstop": 1
+  },
+  "total": 10244,
+  "solid": 404,
+  "collision_footprint_samples": 5252,
+  "transport_overlap": [],
+  "models": 14,
+  "original_parts": 128
+}

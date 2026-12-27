@@ -108,6 +108,14 @@ with sync_playwright() as p:
             # Render close inspection from several metres away without placing the player inside an object.
             E("""([x,y,z,a,name])=>{const h=G.ground(x,z),dist=name==='env_garden_set'?5:name==='env_fencecap'?3:name==='env_reflector'?4:2.4;const target=[x,name==='env_fencecap'?y:y+.36,z];const e=[x+Math.sin(a+.8)*dist,Math.max(h+1.35,target[1]+.65),z+Math.cos(a+.8)*dist];const d=target.map((v,i)=>v-e[i]),l=Math.hypot(...d);G.setActors([]);G.resize(1);G.frame({p:e,f:d.map(v=>v/l),fov:rad(58),focus:target},.016)}""",[x,y,z,yaw,name])
             page.screenshot(path=str(OUT/f'environment-{name}.png'));check('environment render '+name,E('G.gl.getError()===0'))
+        deck=next(r for r in env if r[0]=='env_deck')
+        check('grass excluded from deck footprint',E('([x,z])=>G.deckCover(x,z)',[deck[1],deck[3]]))
+        # Exercise shadow and detailed grass shaders, at the same desktop resolution.
+        E("""async()=>{await quality(1);return G.level}""")
+        check('medium graphics initializes',E('G.level===1&&!busy&&G.gl.getError()===0'))
+        r=examples['env_garden_set'];x,y,z,yaw=r[1:5]
+        E("""async ([x,y,z,a])=>{await G.parts.settle(x,z,125,()=>{});G.setActors([]);G.resize(.85);const e=[x+Math.sin(a+.8)*5,y+1.6,z+Math.cos(a+.8)*5],d=[x-e[0],y+.4-e[1],z-e[2]],l=Math.hypot(...d);G.frame({p:e,f:d.map(v=>v/l),fov:rad(58),focus:[x,y,z]},.016)}""",[x,y,z,yaw])
+        page.screenshot(path=str(OUT/'environment-medium.png'));check('medium graphics render with shadows',E('G.gl.getError()===0'))
     check('no JS/WebGL console errors',not errors,errors[:5]);page.close()
     with tempfile.TemporaryDirectory() as temp:
         f=Path(temp)/'BASDORF.html';subprocess.run([sys.executable,str(ROOT/'Northern/offline.py'),str(f)],check=True)
@@ -127,9 +135,9 @@ if (OUT/'detail-houses.png').exists():
 if (OUT/'environment-env_garden_set.png').exists():
     from PIL import Image,ImageDraw
     import io,base64
-    sheet=Image.new('RGB',(960,570),'#182423');d=ImageDraw.Draw(sheet)
+    sheet=Image.new('RGB',(960,400),'#182423');d=ImageDraw.Draw(sheet)
     for i,label in enumerate(('env_garden_set','env_mailbox','env_reflector','env_fencecap','env_fern','env_manhole')):
-        im=Image.open(OUT/f'environment-{label}.png').convert('RGB');im.thumbnail((320,260));x=(i%3)*320;y=(i//3)*285;sheet.paste(im,(x,y+20));d.text((x+8,y+3),label,fill='white')
+        im=Image.open(OUT/f'environment-{label}.png').convert('RGB');im.thumbnail((320,180));x=(i%3)*320;y=(i//3)*200;sheet.paste(im,(x,y+20));d.text((x+8,y+3),label,fill='white')
     sheet.save(OUT/'environment-contact.jpg',quality=78)
-    b=io.BytesIO();sheet.resize((720,428)).save(b,'JPEG',quality=60);print('QA_ENV_BASE64 '+base64.b64encode(b.getvalue()).decode(),flush=True)
+    b=io.BytesIO();sheet.resize((960,400)).save(b,'JPEG',quality=70);print('QA_ENV_BASE64 '+base64.b64encode(b.getvalue()).decode(),flush=True)
 (OUT/'navigation-results.json').write_text(json.dumps(checks,ensure_ascii=False,indent=2));assert all(c[1] for c in checks),checks
