@@ -86,6 +86,28 @@ with sync_playwright() as p:
             E("""async ([x,z,yaw,pitch])=>{await G.parts.settle(x,z,125,()=>{});game.mode='foot';Object.assign(game.p,{x,z,y:G.ground(x,z)+.03,yaw,vx:0,vy:0,vz:0});game.yaw=yaw;game.pit=pitch;game.cp=null;still();maps.drawMini(true)}""",[x,z,yaw,pitch])
             page.screenshot(path=str(OUT/f'detail-{label}.png'));check('render '+label,E('G.gl.getError()===0'))
 
+    if E("!!G.J.environment"):
+        env=E("""()=>{const m=G.models;return Object.values(G.J.environment).flat().map(r=>[m[r[0]].name,...r.slice(1)])}""")
+        check('environment models and positions loaded',len(env)>8000 and all(r[0].startswith('env_') for r in env),len(env))
+        # Verify the runtime stream, ground alignment and solid prop collision against actual physics.
+        examples={}
+        for name in ['env_garden_set','env_mailbox','env_reflector','env_fencecap','env_fern','env_manhole']:
+            rows=[r for r in env if r[0]==name and 620<r[3]<1490]
+            if not rows:rows=[r for r in env if r[0]==name]
+            assert rows,name
+            examples[name]=rows[len(rows)//2]
+        for name,r in examples.items():
+            x,y,z,yaw=r[1:5]
+            E('async ([x,z])=>{await G.parts.settle(x,z,125,()=>{})}',[x,z])
+            result=E("""([x,y,z,kind])=>{const h=G.ground(x,z),k=G.surf(x,z);const p=G.parts.list.find(p=>p.k===Math.floor(x/153.6)+','+Math.floor(z/153.6));return [h,k,!!p?.n?.L?.some(c=>c.l.some(a=>a[0].name===kind)),G.solid(x,z)]}""",[x,y,z,name])
+            check('environment part loaded '+name,result[2],result)
+            if name in ('env_garden_set','env_mailbox','env_reflector','env_fern','env_manhole'):
+                check('ground alignment '+name,abs(result[0]-y)<.28,[y,result[0]])
+            if name in ('env_garden_set','env_mailbox','env_reflector'):
+                check('solid environment prop collision '+name,result[3] and result[1] not in (1,2,3,4),result)
+            # Render close inspection from several metres away without placing the player inside an object.
+            E("""([x,y,z,a,name])=>{const h=G.ground(x,z),dist=name==='env_garden_set'?5:name==='env_fencecap'?3:name==='env_reflector'?4:2.4;const target=[x,name==='env_fencecap'?y:y+.36,z];const e=[x+Math.sin(a+.8)*dist,Math.max(h+1.35,target[1]+.65),z+Math.cos(a+.8)*dist];const d=target.map((v,i)=>v-e[i]),l=Math.hypot(...d);G.setActors([]);G.resize(1);G.frame({p:e,f:d.map(v=>v/l),fov:rad(58),focus:target},.016)}""",[x,y,z,yaw,name])
+            page.screenshot(path=str(OUT/f'environment-{name}.png'));check('environment render '+name,E('G.gl.getError()===0'))
     check('no JS/WebGL console errors',not errors,errors[:5]);page.close()
     with tempfile.TemporaryDirectory() as temp:
         f=Path(temp)/'BASDORF.html';subprocess.run([sys.executable,str(ROOT/'Northern/offline.py'),str(f)],check=True)
@@ -102,4 +124,12 @@ if (OUT/'detail-houses.png').exists():
         im=Image.open(OUT/f'detail-{label}.png').convert('RGB');im.thumbnail((480,255));x=(i%2)*480;y=(i//2)*285;sheet.paste(im,(x,y+20));d.text((x+8,y+3),label,fill='white')
     sheet.save(OUT/'detail-contact.jpg',quality=78)
     b=io.BytesIO();sheet.resize((720,428)).save(b,'JPEG',quality=55);print('QA_CONTACT_BASE64 '+base64.b64encode(b.getvalue()).decode(),flush=True)
+if (OUT/'environment-env_garden_set.png').exists():
+    from PIL import Image,ImageDraw
+    import io,base64
+    sheet=Image.new('RGB',(960,570),'#182423');d=ImageDraw.Draw(sheet)
+    for i,label in enumerate(('env_garden_set','env_mailbox','env_reflector','env_fencecap','env_fern','env_manhole')):
+        im=Image.open(OUT/f'environment-{label}.png').convert('RGB');im.thumbnail((320,260));x=(i%3)*320;y=(i//3)*285;sheet.paste(im,(x,y+20));d.text((x+8,y+3),label,fill='white')
+    sheet.save(OUT/'environment-contact.jpg',quality=78)
+    b=io.BytesIO();sheet.resize((720,428)).save(b,'JPEG',quality=60);print('QA_ENV_BASE64 '+base64.b64encode(b.getvalue()).decode(),flush=True)
 (OUT/'navigation-results.json').write_text(json.dumps(checks,ensure_ascii=False,indent=2));assert all(c[1] for c in checks),checks

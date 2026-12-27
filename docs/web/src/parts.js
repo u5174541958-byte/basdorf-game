@@ -43,7 +43,14 @@ class Parts{
   const runs=this.map.surfaceFixes?.[p.k];let patch=null;if(runs){patch=new Uint8Array(65536);for(const [at,v] of runs)patch.set(v,at)}
   const onPath=(x,z)=>{if(!patch)return false;const i=Math.floor((x-p.x+PS/2)/.6),j=Math.floor((p.z+PS/2-z)/.6);return i>=0&&i<256&&j>=0&&j<256&&patch[j*256+i]>128};for(const[mi,s,n]of J.inst){const m=M[mi];for(let i=s;i<s+n;i++){const o=i*11;D[o]+=p.x;D[o+1]+=y;D[o+2]+=p.z}
    const e=[];for(let i=s;i<s+n;i++)e.push([clamp(Math.floor((D[i*11]-p.x+PS/2)/CS),0,2)*3+clamp(Math.floor((D[i*11+2]-p.z+PS/2)/CS),0,2),i]);e.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const T=D.slice(s*11,(s+n)*11);e.forEach(([c,i],k)=>{D.set(T.subarray((i-s)*11,(i-s+1)*11),(s+k)*11);let l=C.get(c);if(!l)C.set(c,l=[]);const q=l[l.length-1];if(q&&q[0]===m)q[2]++;else l.push([m,s+k,1])})}
-  const L=[];for(const[c,l]of C){const x=p.x-PS/2+(c/3|0)*CS,z=p.z-PS/2+c%3*CS;let a=1e9,b=-1e9;for(const[m,s,n]of l)for(let i=s;i<s+n;i++){a=Math.min(a,D[i*11+1]);b=Math.max(b,D[i*11+1]+m.h*D[i*11+5])}L.push({b:[x-6,a-1,z-6,x+CS+6,b+1,z+CS+6],l,D})}return L}
+  const L=[];for(const[c,l]of C){const x=p.x-PS/2+(c/3|0)*CS,z=p.z-PS/2+c%3*CS;let a=1e9,b=-1e9;for(const[m,s,n]of l)for(let i=s;i<s+n;i++){a=Math.min(a,D[i*11+1]);b=Math.max(b,D[i*11+1]+m.h*D[i*11+5])}L.push({b:[x-6,a-1,z-6,x+CS+6,b+1,z+CS+6],l,D})}
+  // ENVIRONMENT_1_5: one set per part, grouped in 51.2m cells and by reusable model.
+  const env=this.map.environment?.[p.k];if(env?.length){const groups=new Map();
+   for(const [mi,x,y,z,yaw,sx,sy,sz] of env){const c=clamp(Math.floor((x-p.x+PS/2)/CS),0,2)*3+clamp(Math.floor((z-p.z+PS/2)/CS),0,2);let g=groups.get(c);if(!g)groups.set(c,g=new Map());let t=g.get(mi);if(!t)g.set(mi,t=[]);t.push(x,y,z,yaw,sx,sy,sz,1,1,1,0)}
+   for(const[c,g]of groups){const x=p.x-PS/2+(c/3|0)*CS,z=p.z-PS/2+c%3*CS;let a=1e9,b=-1e9,at=0;const rows=[],l=[];
+    for(const[mi,t]of g){const m=M[mi];if(!m)continue;for(let i=0;i<t.length;i+=11){a=Math.min(a,t[i+1]);b=Math.max(b,t[i+1]+m.h*t[i+5])}l.push([m,at,t.length/11]);at+=t.length/11;rows.push(...t)}
+    L.push({b:[x-12,a-1,z-12,x+CS+12,b+1,z+CS+12],l,D:new Float32Array(rows)})}}
+  return L}
  *near(p,J,raw,own){const G=this.G,gl=G.gl,y=J.y,N={own,y};const abs=b=>[b[0]+p.x,b[1]+y,b[2]+p.z,b[3]+p.x,b[4]+y,b[5]+p.z];
   const place=(p.ix%PW+PW+4)%PW,row=((3-p.iz)%PW+PW)%PW;             // column and row in the sheets, north is up
   for(const[k,im,fl]of[['b',J.im[0],4],['r',J.im[1],4]]){yield*this.tile(this.S[k],im,place*this.S[k].tile,row*this.S[k].tile);G.drop(im)}J.im=null;

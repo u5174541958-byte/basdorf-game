@@ -13,3 +13,6 @@
 ## BASDORF 1.3
 Use only index.html for the full streamed map; north.html is a compatibility redirect. For a single offline file with all assets embedded, run from the project root:
 `python Northern/offline.py басдорф.html`.
+
+## BASDORF 1.5 Environment
+Detail-only browser update on the full unified 1.4 terrain. See `Northern/BASDORF_1_5.md` for changes, approximate prop placement and reproduction.

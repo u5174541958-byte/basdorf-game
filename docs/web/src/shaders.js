@@ -52,6 +52,16 @@ void main(){
   vec2 uv=vU*32.;bool detailNorth=vW.z>614.35;int original=m;bool ort=m>=20;
   if(detailNorth&&(m<3||ort)){vec3 T=abs(N.y)<.98?normalize(vec3(-N.z,0.,N.x)):vec3(1.,0.,0.);vec3 U=normalize(cross(N,T));float scale=m==0?2.4:m==1?1.05:m==2?1.15:m==20?2.2:m==21?4.:m==22?2.2:m==23?1.6:2.4;uv=vec2(dot(vW,T),dot(vW,U))/scale;}if(ort){m=m==20?3:m==21?4:m==22?5:m==23?9:19;vec3 b=texture(tR,vec2(vW.x+614.4,614.4-vW.z)/1228.8).rgb;tint=lin(b)*vC.r*1.99;}vec4 L=LAY[m];vec3 t=texture(tA,vec3(uv,float(m))).rgb*4.;
   if(m==3||m==19){alb=tint*mix(vec3(dot(t,vec3(.333))),t,.45);}else alb=tint*t;
+  if(m==3&&N.y>.20&&N.y<.985){
+   vec3 tangent=normalize(vec3(-N.z,0.,N.x));vec3 slope=normalize(cross(N,tangent));
+   vec2 tile=vec2(dot(vW,tangent)/.30,dot(vW,slope)/.36);float row=floor(tile.y);
+   float seamX=abs(fract(tile.x+mod(row,2.)*.5)-.5),seamY=abs(fract(tile.y)-.5);
+   float edge=max(smoothstep(.43,.49,seamX),smoothstep(.435,.49,seamY));float tFade=(1.-smoothstep(20.,57.,dist))*(1.-smoothstep(.12,.45,max(fwidth(tile.x),fwidth(tile.y))));
+   float shift=nz(vec2(floor(tile.x+mod(row,2.)*.5),row)*.11).r;
+   alb*=mix(1.,(.94+.14*shift)*(1.-edge*.24),tFade);
+  }
+  if(m==7||m==8){float grain=nz(vec2((vW.x+vW.z)*29.,vW.y*.8)).g;alb*=mix(1.,.86+.25*grain,1.-smoothstep(16.,65.,dist));}
+
   ro=L.y;me=L.z;
   if(opt.x>.5&&dist<90.){vec3 q=texture(tN,vec3(uv,float(m))).rgb;n=bump(N,vW,uv,(q.xy*2.-1.),L.x*(1.-smoothstep(45.,90.,dist)));ro=mix(ro,q.z,.5);}
   // weather: large patches, splash zone, streaks
@@ -80,7 +90,7 @@ void main(){
   vec3 c=light(alb,N,vW,ro,f0,ao,0.,sh);o=vec4(tone(c,vW),1.);return;
  }else if(m<40){vec4 t=texture(tX,vec3(vU,float(m-32)));alb=t.rgb*tint;al=t.a;ro=.62;if(uCut==0)al=1.;
  }else if(m==64){ro=.72;float a=nz(vW.xz*5.+vW.y*3.).r;alb*=.94+.12*a;}
- else if(m==65){ro=.38;}else if(m==66){ro=.45;me=.75;alb*=.9+.2*nz(vW.xz*9.+vW.y*7.).g;}
+ else if(m==65){ro=.38;}else if(m==66){ro=.48;me=.66;float pat=nz(vW.xz*9.+vW.y*7.).g;alb*=.78+.34*pat;ro+=.13*nz(vW.xz*31.+vW.y*11.).r;}
  else if(m==67){ro=.42;vec3 V=normalize(cam.xyz-vW);float f=.04+.96*pow(1.-max(dot(N,V),0.),5.);float sh=shadow(vW,N);vec3 c=light(alb,N,vW,.5,.04,ao,0.,sh);vec3 H=normalize(V+sun.xyz);
   c+=textureLod(tE,reflect(-V,N),.6).rgb*f*ao*1.05+sunC.rgb*sh*pow(max(dot(N,H),0.),900.)*9.;o=vec4(tone(c,vW),1.);return;}
  else if(m==68||m==69){alb=m==68?vec3(.012,.015,.017):tint*.12;ro=.05;f0=.07;}
@@ -127,7 +137,10 @@ void main(){
  base=mix(base,commonBase,a*.80+c*.65+v*.65+l*.60+w*.32);
  if(vK>1.5){vec3 q=lay(6,vec2(p.x+p.y,vW.y*3.+p.x-p.y)*.7,1.6,.5,1.,false,far);vec3 al=vec3(.30,.295,.285)*q*(.82+.36*n1.g);vec3 c0=light(al,normalize(N+N2),vW,.8,.04,ao*.95+.05,0.,shadow(vW,N));o=vec4(tone(c0,vW),1.);return;}
  vec3 alb=vec3(0.),bg=mix(base,vec3(dot(base,vec3(.3,.5,.2))),.72),bp=mix(base,vec3(dot(base,vec3(.3,.5,.2)))*vec3(1.02,1.,.97),.45*(1.-smoothstep(1.12,1.32,base.r/max(base.b,.01))));
- if(a>.004){vec3 q=lay(13,p,2.3,.55,a,true,far);float cr=nz(p*.9+7.).a,pa=smoothstep(.52,.60,n2.r);q*=.90+.20*n2.g;q=mix(q,q*.80,pa*.55);float ck=abs(nz(p*2.2).r-.5)+abs(nz(p*.35).b-.5)*.8;q*=mix(.50,1.,smoothstep(.0,.028,ck));alb+=a*bg*q*.74;}
+ if(a>.004){vec3 q=lay(13,p,2.3,.55,a,true,far);float cr=nz(p*.9+7.).a,pa=smoothstep(.52,.60,n2.r);q*=.90+.20*n2.g;q=mix(q,q*.80,pa*.55);float ck=abs(nz(p*2.2).r-.5)+abs(nz(p*.35).b-.5)*.8;q*=mix(.58,1.,smoothstep(.0,.028,ck));
+  // Fine irregular fissures and repaired asphalt, restrained to aged patches.
+  float fiss=abs(nz(p*vec2(1.7,2.4)+nz(p*.33).rg*.32).r-.5);float crack=(1.-smoothstep(.007,.026+fwidth(fiss),fiss))*smoothstep(.48,.72,n2.b)*(1.-far);
+  q*=1.-crack*.27;alb+=a*bg*q*.74;}
  if(c>.004){vec3 q=lay(12,g,1.7,1.1,c,false,far);alb+=c*mix(base,vec3(dot(base,vec3(.3,.5,.2))),.6)*q*.78;}
  if(v>.004){float red=smoothstep(1.12,1.32,base.r/max(base.b,.01)),ty=d2.r;vec3 q=(ty<.2?red>.5:ty>.55)?lay(11,g.yx,1.55,.9,v,false,far):lay(10,g,1.95,.9,v,false,far);if(ty>.85)q*=mix(vec3(1.),lay(16,p,.62,.8,v*.5,true,far),.8*(1.-far*.7));float ed=smoothstep(.30,.02,d1.g);q*=mix(1.,.70+.4*n3.r,ed*.55);alb+=v*bp*q*(.74+.18*n2.g);}
  if(l>.004){vec3 q=lay(base.r>.19?17:16,p,base.r>.19?2.9:1.7,1.1,l,true,far);alb+=l*base*q*(.76+.22*n1.b);}
@@ -141,6 +154,15 @@ void main(){
  // Edge paint on the measured two-lane main-road corridor. No paint at side-road mouths.
  vec3 markings=worldDetail(p,2.);float roadD=markings.b*8.;float paintAA=clamp(fwidth(roadD)*.65,.018,.095);float edgePaint=(1.-smoothstep(.05,.05+paintAA,abs(roadD-3.13)))*a*markings.r*northFade(p);
  alb=mix(alb,vec3(.53,.53,.50)*(.72+.28*n3.g),edgePaint*.92);
+ // Concrete curb edging only where mapped asphalt actually meets mapped paving.
+ // Visual edge on existing terrain; original 3D curb meshes remain intact.
+ float kerb=(1.-smoothstep(.08,.18+e*.55,abs(d1.r+.09)))*smoothstep(-.04,.24,d1.g)*(1.-far*.9);
+ float kJoint=smoothstep(.46,.49,abs(fract((p.x+p.y)*2.)-.5));
+ alb=mix(alb,vec3(.29,.284,.266)*(.83+.22*n1.g)*(1.-.19*kJoint),kerb*.82);
+ // Leaf litter, moss and sparse grassy edge variations on natural ground only.
+ float moss=smoothstep(.61,.85,nz(p*.66).g)*eco.g*w*(1.-far*.65);
+ alb=mix(alb,alb*vec3(.81,1.12,.64),moss*.68);
+
  vec3 n=normalize(N+N2);float ro=mix(.62,1.,RO);vec3 c0=light(alb,n,vW,ro,.035,ao,0.,shadow(vW,N));o=vec4(tone(c0,vW),1.);}`;
 // foliage: leaf cards, bark
 const VS_FOL=HEAD+`

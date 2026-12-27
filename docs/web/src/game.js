@@ -20,6 +20,7 @@ class Solid{
   const B=J.get('cb');for(let i=0;i<B.length;i+=7){const x=B[i]+X,y=B[i+1]+Y,z=B[i+2]+Z,a=B[i+3],w=B[i+4],h=B[i+5],d=B[i+6],c=Math.cos(a),s=Math.sin(a),q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+u*w/2*c+v*d/2*s,z-u*w/2*s+v*d/2*c]);for(let k=0;k<4;k++)seg(...q[k],...q[(k+1)%4],y-h/2,y+h/2,y+h/2);flat(q,y+h/2)}
   // roofs: three corners and the plane through them
   const T=J.get('ct');for(let i=0;i<T.length;i+=9){const x0=T[i]+X,y0=T[i+1]+Y,z0=T[i+2]+Z,x1=T[i+3]+X,y1=T[i+4]+Y,z1=T[i+5]+Z,x2=T[i+6]+X,y2=T[i+7]+Y,z2=T[i+8]+Z,D=(x1-x0)*(z2-z0)-(x2-x0)*(z1-z0);if(Math.abs(D)<1e-6)continue;const gx=((y1-y0)*(z2-z0)-(y2-y0)*(z1-z0))/D,gz=((x1-x0)*(y2-y0)-(x2-x0)*(y1-y0))/D;put({t:3,x0,y0,z0,x1,z1,x2,z2,gx,gz,e:D>0?1:-1,l:.004*Math.sqrt(Math.abs(D))},Math.min(x0,x1,x2),Math.min(z0,z1,z2),Math.max(x0,x1,x2),Math.max(z0,z1,z2))}
+  for(const [x,z,r,y0,y1] of G.J.environmentCollision?.[p.k]||[])put({t:1,x,z,r,y0,y1},x-r,z-r,x+r,z+r);
   return S}
  remove(S){if(S)for(const s of S)for(let i=s.a;i<=s.b;i++)for(let j=s.c;j<=s.d;j++){const l=this.L[this.i(i,j)],k=l?l.indexOf(s):-1;if(k>=0){l[k]=l[l.length-1];l.pop()}}}
  near(x,z,r,f){const t=++this.tag,a=this.k(x-r),b=this.k(x+r),c=this.k(z-r),d=this.k(z+r);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const l=this.L[this.i(i,j)];if(l)for(const s of l)if(s.n!==t){s.n=t;f(s)}}}

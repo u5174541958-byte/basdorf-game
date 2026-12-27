@@ -1,0 +1,2033 @@
+{
+  "counts": {
+    "env_bin": 193,
+    "env_gutter": 1095,
+    "env_downpipe": 1089,
+    "env_mailbox": 133,
+    "env_deck": 52,
+    "env_garden_set": 52,
+    "env_manhole": 144,
+    "env_branch": 540,
+    "env_fern": 2671,
+    "env_tussock": 2958,
+    "env_moss": 1160,
+    "env_reflector": 26,
+    "env_busstop": 1,
+    "env_fencecap": 130
+  },
+  "total": 10244,
+  "colliders": 404,
+  "parts": 112,
+  "source": "Existing LGB/OSM masks and colliders; new appearance grade C except existing geometry retained",
+  "samples": [
+    [
+      "env_bin",
+      173.783,
+      -178.678,
+      "C",
+      "Prenzlauer Strasse 73"
+    ],
+    [
+      "env_bin",
+      170.262,
+      -253.653,
+      "C",
+      "Prenzlauer Strasse 71a"
+    ],
+    [
+      "env_gutter",
+      -32.006,
+      476.865,
+      "C",
+      "Prenzlauer Strasse 36"
+    ],
+    [
+      "env_downpipe",
+      -31.232,
+      474.666,
+      "C",
+      "Prenzlauer Strasse 36"
+    ],
+    [
+      "env_gutter",
+      -40.572,
+      501.863,
+      "C",
+      "Prenzlauer Strasse 36"
+    ],
+    [
+      "env_downpipe",
+      -39.806,
+      499.672,
+      "C",
+      "Prenzlauer Strasse 36"
+    ],
+    [
+      "env_gutter",
+      11.416,
+      389.844,
+      "C",
+      "Prenzlauer Strasse 39"
+    ],
+    [
+      "env_downpipe",
+      9.189,
+      397.378,
+      "C",
+      "Prenzlauer Strasse 39"
+    ],
+    [
+      "env_gutter",
+      2.951,
+      384.21,
+      "C",
+      "Prenzlauer Strasse 39"
+    ],
+    [
+      "env_downpipe",
+      4.337,
+      379.552,
+      "C",
+      "Prenzlauer Strasse 39"
+    ],
+    [
+      "env_mailbox",
+      12.656,
+      392.709,
+      "C",
+      "Prenzlauer Strasse 39"
+    ],
+    [
+      "env_deck",
+      14.196,
+      390.661,
+      "C",
+      "Prenzlauer Strasse 39"
+    ],
+    [
+      "env_garden_set",
+      14.196,
+      390.661,
+      "C",
+      "Prenzlauer Strasse 39"
+    ],
+    [
+      "env_gutter",
+      182.704,
+      -100.926,
+      "C",
+      "Prenzlauer Strasse 75, Markthalle"
+    ],
+    [
+      "env_downpipe",
+      181.296,
+      -91.618,
+      "C",
+      "Prenzlauer Strasse 75, Markthalle"
+    ],
+    [
+      "env_gutter",
+      36.178,
+      332.432,
+      "C",
+      "Prenzlauer Strasse 42"
+    ],
+    [
+      "env_downpipe",
+      35.142,
+      335.365,
+      "C",
+      "Prenzlauer Strasse 42"
+    ],
+    [
+      "env_gutter",
+      29.748,
+      330.2,
+      "C",
+      "Prenzlauer Strasse 42"
+    ],
+    [
+      "env_downpipe",
+      30.781,
+      327.27,
+      "C",
+      "Prenzlauer Strasse 42"
+    ],
+    [
+      "env_gutter",
+      -400.197,
+      118.773,
+      "C",
+      "Nebengebaeude 00000cmaM"
+    ],
+    [
+      "env_downpipe",
+      -394.152,
+      116.67,
+      "C",
+      "Nebengebaeude 00000cmaM"
+    ],
+    [
+      "env_gutter",
+      -398.904,
+      122.445,
+      "C",
+      "Nebengebaeude 00000cmaM"
+    ],
+    [
+      "env_downpipe",
+      -404.95,
+      124.529,
+      "C",
+      "Nebengebaeude 00000cmaM"
+    ],
+    [
+      "env_gutter",
+      -414.493,
+      460.765,
+      "C",
+      "Wochenendhaus 00000cmaI"
+    ],
+    [
+      "env_downpipe",
+      -411.424,
+      459.77,
+      "C",
+      "Wochenendhaus 00000cmaI"
+    ],
+    [
+      "env_gutter",
+      -412.817,
+      465.248,
+      "C",
+      "Wochenendhaus 00000cmaI"
+    ],
+    [
+      "env_downpipe",
+      -415.839,
+      466.196,
+      "C",
+      "Wochenendhaus 00000cmaI"
+    ],
+    [
+      "env_bin",
+      -412.048,
+      -462.354,
+      "C",
+      "Wohnhaus 00000cmut"
+    ],
+    [
+      "env_bin",
+      -425.392,
+      224.996,
+      "C",
+      "Wohnhaus 00000cmae"
+    ],
+    [
+      "env_gutter",
+      -425.366,
+      430.293,
+      "C",
+      "Wochenendhaus 00000cmao"
+    ],
+    [
+      "env_downpipe",
+      -428.814,
+      431.429,
+      "C",
+      "Wochenendhaus 00000cmao"
+    ],
+    [
+      "env_deck",
+      -423.816,
+      434.938,
+      "C",
+      "Wochenendhaus 00000cmao"
+    ],
+    [
+      "env_garden_set",
+      -423.816,
+      434.938,
+      "C",
+      "Wochenendhaus 00000cmao"
+    ],
+    [
+      "env_bin",
+      -447.698,
+      162.168,
+      "C",
+      "Wohnhaus 00000cma3"
+    ],
+    [
+      "env_bin",
+      -391.01,
+      336.435,
+      "C",
+      "Wohnhaus 00000cmbT"
+    ],
+    [
+      "env_deck",
+      -437.693,
+      373.917,
+      "C",
+      "Wochenendhaus 00000cmal"
+    ],
+    [
+      "env_garden_set",
+      -437.693,
+      373.917,
+      "C",
+      "Wochenendhaus 00000cmal"
+    ],
+    [
+      "env_deck",
+      -437.897,
+      457.542,
+      "C",
+      "Wochenendhaus 00000cmaf"
+    ],
+    [
+      "env_garden_set",
+      -437.897,
+      457.542,
+      "C",
+      "Wochenendhaus 00000cmaf"
+    ],
+    [
+      "env_bin",
+      -450.063,
+      266.231,
+      "C",
+      "Nebengebaeude 00000cm9V"
+    ],
+    [
+      "env_mailbox",
+      -448.92,
+      265.865,
+      "C",
+      "Nebengebaeude 00000cm9V"
+    ],
+    [
+      "env_bin",
+      -410.751,
+      171.862,
+      "C",
+      "Wohnhaus 00000cmaJ"
+    ],
+    [
+      "env_bin",
+      -388.333,
+      -384.724,
+      "C",
+      "Wohnhaus 00000cmuz"
+    ],
+    [
+      "env_deck",
+      -411.514,
+      35.019,
+      "C",
+      "Wohnhaus 10009F6OL"
+    ],
+    [
+      "env_garden_set",
+      -411.514,
+      35.019,
+      "C",
+      "Wohnhaus 10009F6OL"
+    ],
+    [
+      "env_bin",
+      -496.154,
+      -16.967,
+      "C",
+      "Nebengebaeude 00000cm9B"
+    ],
+    [
+      "env_bin",
+      -452.822,
+      257.069,
+      "C",
+      "Nebengebaeude 00000cm9O"
+    ],
+    [
+      "env_mailbox",
+      -451.667,
+      256.742,
+      "C",
+      "Nebengebaeude 00000cm9O"
+    ],
+    [
+      "env_mailbox",
+      168.937,
+      -489.394,
+      "C",
+      "Nebengebaeude 00000cmF2"
+    ],
+    [
+      "env_bin",
+      -8.852,
+      -223.726,
+      "C",
+      "Garage 00000cmKW"
+    ],
+    [
+      "env_mailbox",
+      -27.002,
+      -405.786,
+      "C",
+      "Wohnhaus 00000cmKo"
+    ],
+    [
+      "env_mailbox",
+      128.356,
+      -458.917,
+      "C",
+      "Wohnhaus 00000cmNS"
+    ],
+    [
+      "env_mailbox",
+      157.33,
+      474.984,
+      "C",
+      "Garage 00000cliz"
+    ],
+    [
+      "env_mailbox",
+      302.018,
+      -134.346,
+      "C",
+      "Wochenendhaus 00000clm6"
+    ],
+    [
+      "env_deck",
+      -74.04,
+      -356.136,
+      "C",
+      "Nebengebaeude 00000cmJs"
+    ],
+    [
+      "env_garden_set",
+      -74.04,
+      -356.136,
+      "C",
+      "Nebengebaeude 00000cmJs"
+    ],
+    [
+      "env_deck",
+      -353.022,
+      -127.069,
+      "C",
+      "Wohnhaus 00000cmGj"
+    ],
+    [
+      "env_garden_set",
+      -353.022,
+      -127.069,
+      "C",
+      "Wohnhaus 00000cmGj"
+    ],
+    [
+      "env_deck",
+      -96.931,
+      -134.776,
+      "C",
+      "Garage 00000cmJ7"
+    ],
+    [
+      "env_garden_set",
+      -96.931,
+      -134.776,
+      "C",
+      "Garage 00000cmJ7"
+    ],
+    [
+      "env_mailbox",
+      349.37,
+      70.504,
+      "C",
+      "Wohnhaus 00000clmE"
+    ],
+    [
+      "env_mailbox",
+      -286.257,
+      -377.811,
+      "C",
+      "Wohnhaus 00000cmH8"
+    ],
+    [
+      "env_deck",
+      -283.847,
+      -375.924,
+      "C",
+      "Wohnhaus 00000cmH8"
+    ],
+    [
+      "env_garden_set",
+      -283.847,
+      -375.924,
+      "C",
+      "Wohnhaus 00000cmH8"
+    ],
+    [
+      "env_mailbox",
+      242.311,
+      388.479,
+      "C",
+      "Garage 00000clkY"
+    ],
+    [
+      "env_mailbox",
+      124.068,
+      -458.903,
+      "C",
+      "Garage 00000cmNT"
+    ],
+    [
+      "env_deck",
+      -361.965,
+      -298.78,
+      "C",
+      "Wohnhaus 00000cmG4"
+    ],
+    [
+      "env_garden_set",
+      -361.965,
+      -298.78,
+      "C",
+      "Wohnhaus 00000cmG4"
+    ],
+    [
+      "env_deck",
+      229.577,
+      -219.863,
+      "C",
+      "Wohnhaus 00000clkb"
+    ],
+    [
+      "env_garden_set",
+      229.577,
+      -219.863,
+      "C",
+      "Wohnhaus 00000clkb"
+    ],
+    [
+      "env_deck",
+      -359.343,
+      -208.674,
+      "C",
+      "Wohnhaus 00000cmGe"
+    ],
+    [
+      "env_garden_set",
+      -359.343,
+      -208.674,
+      "C",
+      "Wohnhaus 00000cmGe"
+    ],
+    [
+      "env_manhole",
+      -160.5,
+      606.9,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -48.9,
+      606.9,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -179.1,
+      588.3,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -86.1,
+      588.3,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -179.1,
+      569.7,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      341.7,
+      569.7,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      360.3,
+      569.7,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -48.9,
+      551.1,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -30.3,
+      551.1,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      471.9,
+      551.1,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      397.5,
+      532.5,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -30.3,
+      513.9,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_branch",
+      -496.86,
+      610.905,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -479.123,
+      611.041,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -473.263,
+      610.958,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -431.843,
+      611.576,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -418.857,
+      610.998,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -412.386,
+      609.966,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -407.035,
+      610.668,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -400.875,
+      612.033,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -382.215,
+      611.232,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -352.83,
+      610.113,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -257.168,
+      612.306,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -252.249,
+      612.309,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -222.372,
+      611.939,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -215.254,
+      612.349,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -201.878,
+      612.0,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -198.165,
+      612.152,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -141.979,
+      610.624,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -137.652,
+      610.675,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -78.018,
+      611.099,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -70.785,
+      611.425,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -42.38,
+      612.375,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -35.809,
+      610.168,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -24.197,
+      610.625,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -11.622,
+      611.294,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      13.024,
+      611.331,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      18.031,
+      612.114,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      55.407,
+      611.212,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      80.027,
+      612.05,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      85.564,
+      611.526,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      91.243,
+      610.973,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      102.022,
+      611.563,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      108.712,
+      611.971,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      139.452,
+      610.946,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      150.227,
+      611.424,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      156.871,
+      611.452,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      421.514,
+      611.23,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -497.004,
+      605.344,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -491.65,
+      605.34,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -472.196,
+      604.93,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -461.672,
+      605.552,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -419.675,
+      604.435,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -357.885,
+      604.031,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      192.452,
+      604.901,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      391.628,
+      605.258,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      409.838,
+      604.342,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      456.701,
+      604.857,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -495.944,
+      598.542,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -450.124,
+      598.11,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_gutter",
+      59.809,
+      1419.111,
+      "C",
+      "DEBBAL600000ckwY"
+    ],
+    [
+      "env_downpipe",
+      62.726,
+      1420.491,
+      "C",
+      "DEBBAL600000ckwY"
+    ],
+    [
+      "env_gutter",
+      55.825,
+      1419.321,
+      "C",
+      "DEBBAL600000ckwY"
+    ],
+    [
+      "env_downpipe",
+      56.497,
+      1417.896,
+      "C",
+      "DEBBAL600000ckwY"
+    ],
+    [
+      "env_deck",
+      61.037,
+      1416.487,
+      "C",
+      "DEBBAL600000ckwY"
+    ],
+    [
+      "env_garden_set",
+      61.037,
+      1416.487,
+      "C",
+      "DEBBAL600000ckwY"
+    ],
+    [
+      "env_gutter",
+      -181.2,
+      693.409,
+      "C",
+      "DEBBAL600000cmgl"
+    ],
+    [
+      "env_downpipe",
+      -182.187,
+      690.723,
+      "C",
+      "DEBBAL600000cmgl"
+    ],
+    [
+      "env_gutter",
+      -175.09,
+      692.729,
+      "C",
+      "DEBBAL600000cmgl"
+    ],
+    [
+      "env_downpipe",
+      -174.611,
+      694.211,
+      "C",
+      "DEBBAL600000cmgl"
+    ],
+    [
+      "env_gutter",
+      137.734,
+      1280.156,
+      "C",
+      "DEBBAL600000clrQ"
+    ],
+    [
+      "env_downpipe",
+      136.202,
+      1284.386,
+      "C",
+      "DEBBAL600000clrQ"
+    ],
+    [
+      "env_gutter",
+      89.475,
+      1263.778,
+      "C",
+      "DEBBAL600000clrQ"
+    ],
+    [
+      "env_downpipe",
+      90.905,
+      1259.577,
+      "C",
+      "DEBBAL600000clrQ"
+    ],
+    [
+      "env_gutter",
+      -171.68,
+      1290.063,
+      "C",
+      "DEBBAL600000ckvO"
+    ],
+    [
+      "env_downpipe",
+      -175.762,
+      1288.031,
+      "C",
+      "DEBBAL600000ckvO"
+    ],
+    [
+      "env_gutter",
+      -166.492,
+      1290.052,
+      "C",
+      "DEBBAL600000ckvO"
+    ],
+    [
+      "env_downpipe",
+      -167.214,
+      1291.924,
+      "C",
+      "DEBBAL600000ckvO"
+    ],
+    [
+      "env_mailbox",
+      -113.962,
+      863.775,
+      "C",
+      "DEBBAL600000clrc"
+    ],
+    [
+      "env_gutter",
+      304.672,
+      669.052,
+      "C",
+      "DEBBAL600000clsL"
+    ],
+    [
+      "env_downpipe",
+      305.679,
+      666.936,
+      "C",
+      "DEBBAL600000clsL"
+    ],
+    [
+      "env_gutter",
+      307.999,
+      670.563,
+      "C",
+      "DEBBAL600000clsL"
+    ],
+    [
+      "env_downpipe",
+      307.013,
+      672.635,
+      "C",
+      "DEBBAL600000clsL"
+    ],
+    [
+      "env_gutter",
+      -33.464,
+      1388.656,
+      "C",
+      "DEBBAL600000ckww"
+    ],
+    [
+      "env_downpipe",
+      -32.234,
+      1383.381,
+      "C",
+      "DEBBAL600000ckww"
+    ],
+    [
+      "env_gutter",
+      -30.945,
+      1389.24,
+      "C",
+      "DEBBAL600000ckww"
+    ],
+    [
+      "env_downpipe",
+      -32.199,
+      1394.479,
+      "C",
+      "DEBBAL600000ckww"
+    ],
+    [
+      "env_bin",
+      367.351,
+      681.073,
+      "C",
+      "DEBBAL600000clsZ"
+    ],
+    [
+      "env_mailbox",
+      367.844,
+      679.979,
+      "C",
+      "DEBBAL600000clsZ"
+    ],
+    [
+      "env_bin",
+      -218.881,
+      996.551,
+      "C",
+      "DEBBAL600000cmg5"
+    ],
+    [
+      "env_bin",
+      246.141,
+      618.941,
+      "C",
+      "DEBBAL600000clsx"
+    ],
+    [
+      "env_mailbox",
+      247.229,
+      619.448,
+      "C",
+      "DEBBAL600000clsx"
+    ],
+    [
+      "env_deck",
+      -183.522,
+      1268.603,
+      "C",
+      "DEBBAL600000ckvH"
+    ],
+    [
+      "env_garden_set",
+      -183.522,
+      1268.603,
+      "C",
+      "DEBBAL600000ckvH"
+    ],
+    [
+      "env_bin",
+      197.303,
+      1486.223,
+      "C",
+      "DEBBAL600000ckxz"
+    ],
+    [
+      "env_mailbox",
+      196.149,
+      1485.895,
+      "C",
+      "DEBBAL600000ckxz"
+    ],
+    [
+      "env_deck",
+      195.78,
+      1488.285,
+      "C",
+      "DEBBAL600000ckxz"
+    ],
+    [
+      "env_garden_set",
+      195.78,
+      1488.285,
+      "C",
+      "DEBBAL600000ckxz"
+    ],
+    [
+      "env_bin",
+      -152.816,
+      987.728,
+      "C",
+      "DEBBAL600000clr1"
+    ],
+    [
+      "env_deck",
+      -179.023,
+      1276.362,
+      "C",
+      "DEBBAL600000ckvK"
+    ],
+    [
+      "env_garden_set",
+      -179.023,
+      1276.362,
+      "C",
+      "DEBBAL600000ckvK"
+    ],
+    [
+      "env_deck",
+      -238.377,
+      970.688,
+      "C",
+      "DEBBAL600000cmg1"
+    ],
+    [
+      "env_garden_set",
+      -238.377,
+      970.688,
+      "C",
+      "DEBBAL600000cmg1"
+    ],
+    [
+      "env_mailbox",
+      -44.075,
+      1430.741,
+      "C",
+      "DEBBAL600000ckwq"
+    ],
+    [
+      "env_bin",
+      117.228,
+      1473.026,
+      "C",
+      "DEBBAL600000ckxf"
+    ],
+    [
+      "env_mailbox",
+      116.857,
+      1474.168,
+      "C",
+      "DEBBAL600000ckxf"
+    ],
+    [
+      "env_mailbox",
+      -52.925,
+      1407.733,
+      "C",
+      "DEBBAL600000ckwn"
+    ],
+    [
+      "env_bin",
+      268.037,
+      635.475,
+      "C",
+      "DEBBAL600000clsC"
+    ],
+    [
+      "env_bin",
+      352.007,
+      645.012,
+      "C",
+      "DEBBAL600000clsQ"
+    ],
+    [
+      "env_mailbox",
+      -127.368,
+      1241.222,
+      "C",
+      "DEBBAL600000ckw5"
+    ],
+    [
+      "env_deck",
+      266.188,
+      870.105,
+      "C",
+      "DEBBAL600000clsE"
+    ],
+    [
+      "env_garden_set",
+      266.188,
+      870.105,
+      "C",
+      "DEBBAL600000clsE"
+    ],
+    [
+      "env_bin",
+      26.796,
+      775.675,
+      "C",
+      "DEBBAL600000clrD"
+    ],
+    [
+      "env_mailbox",
+      25.624,
+      775.417,
+      "C",
+      "DEBBAL600000clrD"
+    ],
+    [
+      "env_mailbox",
+      106.665,
+      1467.747,
+      "C",
+      "DEBBAL600000ckxb"
+    ],
+    [
+      "env_mailbox",
+      -115.155,
+      842.019,
+      "C",
+      "DEBBAL600000clre"
+    ],
+    [
+      "env_bin",
+      108.759,
+      806.052,
+      "C",
+      "DEBBAL600000clrU"
+    ],
+    [
+      "env_mailbox",
+      107.613,
+      805.695,
+      "C",
+      "DEBBAL600000clrU"
+    ],
+    [
+      "env_deck",
+      25.954,
+      827.992,
+      "C",
+      "DEBBAL600000clrE"
+    ],
+    [
+      "env_garden_set",
+      25.954,
+      827.992,
+      "C",
+      "DEBBAL600000clrE"
+    ],
+    [
+      "env_bin",
+      -163.752,
+      1266.228,
+      "C",
+      "DEBBAL600000ckvN"
+    ],
+    [
+      "env_bin",
+      81.325,
+      792.646,
+      "C",
+      "DEBBAL600000clrO"
+    ],
+    [
+      "env_deck",
+      252.866,
+      1445.364,
+      "C",
+      "DEBBAL600000ckxL"
+    ],
+    [
+      "env_garden_set",
+      252.866,
+      1445.364,
+      "C",
+      "DEBBAL600000ckxL"
+    ],
+    [
+      "env_deck",
+      -201.708,
+      1222.865,
+      "C",
+      "DEBBAL01000cIaSP"
+    ],
+    [
+      "env_garden_set",
+      -201.708,
+      1222.865,
+      "C",
+      "DEBBAL01000cIaSP"
+    ],
+    [
+      "env_deck",
+      131.049,
+      835.659,
+      "C",
+      "DEBBAL600000cls2"
+    ],
+    [
+      "env_garden_set",
+      131.049,
+      835.659,
+      "C",
+      "DEBBAL600000cls2"
+    ],
+    [
+      "env_deck",
+      -77.596,
+      1000.451,
+      "C",
+      "DEBBAL600000clrp"
+    ],
+    [
+      "env_garden_set",
+      -77.596,
+      1000.451,
+      "C",
+      "DEBBAL600000clrp"
+    ],
+    [
+      "env_reflector",
+      147.9,
+      1498.5,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      72.3,
+      1475.7,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      26.7,
+      1460.1,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      -92.1,
+      1403.7,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      -119.7,
+      1373.7,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      -114.9,
+      1343.7,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      -123.3,
+      1306.5,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      -150.9,
+      1230.9,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      -141.3,
+      1199.7,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      -147.3,
+      1167.3,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      -167.7,
+      1134.9,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_reflector",
+      -173.7,
+      1102.5,
+      "C",
+      "verge raster; estimated"
+    ],
+    [
+      "env_manhole",
+      230.1,
+      1482.3,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      62.7,
+      1463.7,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -67.5,
+      1407.9,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      248.7,
+      1407.9,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -123.3,
+      1352.1,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -141.9,
+      1240.5,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -216.3,
+      1017.3,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -253.5,
+      998.7,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      248.7,
+      831.3,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      174.3,
+      812.7,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      62.7,
+      775.5,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_manhole",
+      -48.9,
+      738.3,
+      "C",
+      "decorative; utility not surveyed"
+    ],
+    [
+      "env_busstop",
+      151.151,
+      1498.242,
+      "C",
+      "OSM node 3509649764; overlay to existing sign, style estimated"
+    ],
+    [
+      "env_tussock",
+      -497.881,
+      1496.796,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -484.17,
+      1498.068,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -449.936,
+      1497.734,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -443.664,
+      1497.559,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -400.525,
+      1496.931,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -387.846,
+      1497.96,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -358.979,
+      1497.527,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -256.538,
+      1498.949,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -82.016,
+      1497.91,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -29.239,
+      1498.057,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -22.774,
+      1498.008,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -17.124,
+      1498.828,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -4.839,
+      1498.268,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      301.171,
+      1498.424,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -496.835,
+      1492.472,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -492.27,
+      1492.257,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -466.472,
+      1491.09,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -442.091,
+      1492.81,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -377.282,
+      1492.0,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -371.626,
+      1491.624,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -339.822,
+      1492.278,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -84.344,
+      1490.972,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -27.979,
+      1490.644,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      -22.937,
+      1492.82,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -16.015,
+      1490.663,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -11.185,
+      1490.61,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -5.504,
+      1491.425,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      474.5,
+      1493.047,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      492.807,
+      1491.863,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_tussock",
+      498.996,
+      1490.837,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -490.149,
+      1486.266,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -448.589,
+      1487.048,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -443.727,
+      1484.614,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      -84.057,
+      1486.689,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -78.061,
+      1486.268,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -15.992,
+      1486.548,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -12.213,
+      1484.631,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fern",
+      391.075,
+      1486.206,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -437.415,
+      1479.34,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      19.428,
+      1478.967,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      272.189,
+      1480.709,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -495.872,
+      1475.051,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_moss",
+      -461.884,
+      1474.58,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -71.538,
+      1468.259,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      251.774,
+      1467.823,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -130.16,
+      1461.795,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      294.029,
+      1462.293,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_branch",
+      -148.416,
+      1457.196,
+      "C",
+      "classified land cover; decorative"
+    ],
+    [
+      "env_fencecap",
+      -428.395,
+      1482.327,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -428.609,
+      1479.884,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -428.822,
+      1477.441,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -429.035,
+      1474.998,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -429.249,
+      1472.556,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -429.462,
+      1470.113,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -430.29,
+      1468.058,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -432.403,
+      1466.813,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -434.515,
+      1465.568,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -436.628,
+      1464.322,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -438.74,
+      1463.077,
+      "C",
+      "fence:1594673630:0-0"
+    ],
+    [
+      "env_fencecap",
+      -440.852,
+      1461.832,
+      "C",
+      "fence:1594673630:0-0"
+    ]
+  ]
+}
