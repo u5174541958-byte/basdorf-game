@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "categories": [
+    "Buildings",
+    "Roads",
+    "Vegetation",
+    "Street",
+    "Interiors",
+    "Products",
+    "Vehicles",
+    "Materials"
+  ],
+  "assets": []
+}
