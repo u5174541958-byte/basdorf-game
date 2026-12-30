@@ -513,14 +513,14 @@ public static class CityBuilder {
   foreach(var m in w.models){
    if(m.number==0||Batched(m))continue;bool car=m.name.StartsWith("car_");
    for(int i=m.first;i<m.first+m.number;i++){
-    var at=w.InstanceAt(i).position;int k=car?Find(boxes,at,1.2f,q=>new Vector2(w.boxes[q*7],w.boxes[q*7+2])):Find(posts,at,.35f,q=>new Vector2(w.cylinders[q*5],w.cylinders[q*5+1]));
+    var at=w.InstanceAt(i).position;int k=car?Find(boxes,usedBox,at,1.2f,q=>new Vector2(w.boxes[q*7],w.boxes[q*7+2])):Find(posts,used,at,.35f,q=>new Vector2(w.cylinders[q*5],w.cylinders[q*5+1]));
     if(k>=0&&(car?usedBox:used).Add(k))solidOf[i]=k;
    }
   }
  }
- static int Find(Dictionary<long,List<int>> d,Vector3 p,float reach,Func<int,Vector2> at){
+ static int Find(Dictionary<long,List<int>> d,HashSet<int> taken,Vector3 p,float reach,Func<int,Vector2> at){
   int best=-1;float r=reach*reach,b=r;int n=Mathf.CeilToInt(reach);
-  for(int i=-n;i<=n;i++)for(int j=-n;j<=n;j++)if(d.TryGetValue(Key(p.x+i,p.z+j),out var l))foreach(int k in l){float q=(at(k)-new Vector2(p.x,p.z)).sqrMagnitude;if(q<b){b=q;best=k;}}
+  for(int i=-n;i<=n;i++)for(int j=-n;j<=n;j++)if(d.TryGetValue(Key(p.x+i,p.z+j),out var l))foreach(int k in l){if(taken.Contains(k))continue;float q=(at(k)-new Vector2(p.x,p.z)).sqrMagnitude;if(q<b){b=q;best=k;}}
   return best;
  }
  static Vector2Int PartAt(Vector3 p)=>new Vector2Int(Mathf.Clamp(Mathf.FloorToInt((p.x+WorldData.E)/WorldData.PartSize),0,WorldData.Parts-1),Mathf.Clamp(Mathf.FloorToInt((p.z+WorldData.E)/WorldData.PartSize),0,WorldData.Parts-1));
@@ -540,6 +540,16 @@ public static class CityBuilder {
      }
     }else{
      if(solidOf.TryGetValue(m.first+i,out int k))Post(g,d.position,k*5,d.scale);
+     else if(m.name.StartsWith("lamp")||(m.tree&&m.height*d.scale.y>4f)){
+      // A missing source post must not make a visible trunk/pole non-solid.
+      // Conservative estimated trunk only; never give the whole tree canopy a collider.
+      float horizontal=Mathf.Max(d.scale.x,d.scale.z),vertical=d.scale.y;
+      float radius=m.tree?Mathf.Clamp(m.height*vertical*.014f,.07f,.32f):.07f;
+      float height=Mathf.Min(m.height*vertical,m.tree?2.5f:3f);
+      var c=g.AddComponent<CapsuleCollider>();c.direction=1;c.radius=radius/horizontal;
+      c.height=Mathf.Max(2*c.radius,height/vertical);c.center=new Vector3(0,c.height*.5f,0);
+      var info=g.GetComponent<MapObject>();info.source+="; trunk/pole collider estimated (source post missing)";
+     }
     }
     made++;
    }
