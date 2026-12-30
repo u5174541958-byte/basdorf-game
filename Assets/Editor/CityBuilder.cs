@@ -540,11 +540,11 @@ public static class CityBuilder {
      }
     }else{
      if(solidOf.TryGetValue(m.first+i,out int k))Post(g,d.position,k*5,d.scale);
-     else if(m.name.StartsWith("lamp")||(m.tree&&m.height*d.scale.y>4f)){
+     else if(m.name.StartsWith("lamp")||m.tree){
       // A missing source post must not make a visible trunk/pole non-solid.
       // Conservative estimated trunk only; never give the whole tree canopy a collider.
       float horizontal=Mathf.Max(d.scale.x,d.scale.z),vertical=d.scale.y;
-      float radius=m.tree?Mathf.Clamp(m.height*vertical*.014f,.07f,.32f):.07f;
+      float radius=m.tree?Mathf.Clamp(m.height*vertical*.014f,.04f,.32f):.07f;
       float height=Mathf.Min(m.height*vertical,m.tree?2.5f:3f);
       var c=g.AddComponent<CapsuleCollider>();c.direction=1;c.radius=radius/horizontal;
       c.height=Mathf.Max(2*c.radius,height/vertical);c.center=new Vector3(0,c.height*.5f,0);
