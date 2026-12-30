@@ -30,8 +30,27 @@ public sealed class BasdorfMap : MonoBehaviour {
  }
  public Zone ZoneAt(float x,float z)=>At(ref x,ref z);
  public Vector4 Middle(Zone q)=>new Vector4(q.index.x*2*E,0,q.index.y*2*E,0);
- /// <summary>Inside the built map; margin makes it larger.</summary>
- public bool Inside(float x,float z,float margin){foreach(var r in limits)if(x>=r.xMin-margin&&x<=r.xMax+margin&&z>=r.yMin-margin&&z<=r.yMax+margin)return true;return limits.Length==0;}
+ /// <summary>Inside the union of playable rectangles; negative margins do not create phantom edges at shared seams.</summary>
+ public bool Inside(float x,float z,float margin){
+  if(float.IsNaN(x)||float.IsNaN(z)||float.IsNaN(margin)||float.IsInfinity(x)||float.IsInfinity(z)||float.IsInfinity(margin))return false;
+  foreach(var r in limits)if(x>=r.xMin-margin&&x<=r.xMax+margin&&z>=r.yMin-margin&&z<=r.yMax+margin)return true;
+  if(margin>=0||limits.Length==0)return false;
+  // The footprint may straddle a seam without being wholly inside any one rectangle. Check the union:
+  // partition the footprint into X slabs at rectangle edges, and check full coverage of its Z interval in each slab.
+  float left=x+margin,right=x-margin,bottom=z+margin,top=z-margin;
+  if(!(left<right&&bottom<top))return false;
+  while(left<right){
+   float next=right;foreach(var r in limits){if(r.xMin>left&&r.xMin<next)next=r.xMin;if(r.xMax>left&&r.xMax<next)next=r.xMax;}
+   float covered=bottom;
+   while(covered<top){
+    float reach=covered;
+    foreach(var r in limits)if(r.xMin<=left&&r.xMax>=next&&r.yMin<=covered&&r.yMax>reach)reach=r.yMax;
+    if(reach<=covered)return false;covered=reach;
+   }
+   left=next;
+  }
+  return true;
+ }
  /// <summary>0 grass, 1 asphalt, 2 setts, 3 pavers, 4 loose ground, 5 forest floor.</summary>
  public int Kind(float x,float z,out float edge){
   edge=0;var q=At(ref x,ref z);if(q==null)return 0;if(q.kinds==null)q.kinds=q.surface!=null?q.surface.bytes:new byte[0];var kinds=q.kinds;

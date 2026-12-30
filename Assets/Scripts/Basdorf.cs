@@ -34,24 +34,34 @@ public sealed partial class Basdorf : MonoBehaviour {
   view.backgroundColor=new Color(.06f,.10f,.13f);view.clearFlags=CameraClearFlags.SolidColor;view.cullingMask=0;
   SetupUI();yield return null;
   world=FindFirstObjectByType<BasdorfMap>();
-  if(!world){problem="Карта ещё не построена.\nВ Unity: меню BASDORF → Построить карту, затем снова Play.";yield break;}
+  if(!world||!world.streamer||world.limits==null||world.limits.Length==0||!world.player||!world.car||!world.carBody||!world.sun||!world.hips||!world.chest||!CompleteRig(world.axles,4)||!CompleteRig(world.legs,2)||!CompleteRig(world.shins,2)||!CompleteRig(world.arms,2)||!CompleteRig(world.forearms,2)){FailStart("Карта ещё не построена или повреждена.\nВ Unity: меню BASDORF → Построить карту, затем снова Play.");yield break;}
   view.clearFlags=CameraClearFlags.Skybox;view.cullingMask=~0;
   sun=world.sun;RenderSettings.sun=sun;                     // light colours, haze and exposure: BasdorfSurface.cginc
   player=world.player;car=world.car;actor=player.gameObject.AddComponent<CharacterController>();
   actor.height=1.78f;actor.radius=.28f;actor.center=Vector3.up*.91f;actor.stepOffset=.36f;actor.slopeLimit=50;actor.skinWidth=.03f;actor.minMoveDistance=0;
   SetupCar();SetQuality(Application.isMobilePlatform||Touch?1:2);ResetTown();Recall();
-  while(!Waiting(true))yield return null;                   // the parts around the start
-  if(problem.Length>0)yield break;
+  float deadline=Time.unscaledTime+90;
+  while(!Waiting(true)){                                    // the parts around the start
+   if(Time.unscaledTime>=deadline){FailStart(problem.Length==0?"Не удалось загрузить стартовый участок карты. BASDORF → Построить карту.":problem);yield break;}
+   yield return null;
+  }
   Settle();ready=true;
   #if UNITY_EDITOR || DEVELOPMENT_BUILD
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-check")>=0)RunCheck();
   #endif
  }
 
- /// <summary>Loads the parts around the player; true as soon as he can move on or something is missing.</summary>
+ static bool CompleteRig(Transform[] joints,int count){if(joints==null||joints.Length!=count)return false;foreach(var t in joints)if(!t)return false;return true;}
+ void FailStart(string message){
+  problem=message;Debug.LogError(message);
+  #if UNITY_EDITOR || DEVELOPMENT_BUILD
+  if(!Application.isEditor&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-check")>=0)Application.Quit(1);
+  #endif
+ }
+ /// <summary>Loads the parts around the player; true only when the required geometry is ready.</summary>
  bool Waiting(bool urgent){
   Vector3 p=(driving?car:player).position;world.streamer.Tick(p.x,p.z,urgent);
-  if(world.streamer.problem.Length>0){problem=world.streamer.problem;return true;}
+  problem=world.streamer.problem;
   return world.streamer.Ready(p.x,p.z,driving?26:12);
  }
  void SetupCar(){
@@ -68,7 +78,7 @@ public sealed partial class Basdorf : MonoBehaviour {
  }
 
  void ResetTown(){
-  paused=map=driving=false;Time.timeScale=1;stick=move=Vector2.zero;delay=phase=vertical=steer=pace=air=0;cameraMode=0;pitch=9;
+  paused=map=driving=handbrake=run=jump=braking=false;Time.timeScale=1;stick=move=Vector2.zero;delay=phase=vertical=steer=pace=air=0;cameraMode=0;pitch=9;
   Vector3 c=world.carStart,p=world.playerStart;
   Freeze(true);kept=keptTurn=Vector3.zero;rb.position=new Vector3(c.x,world.Terrain(c.x,c.z)+.06f,c.z);rb.rotation=Turn(c.y);
   car.SetPositionAndRotation(rb.position,rb.rotation);actor.enabled=false;player.gameObject.SetActive(true);
@@ -84,7 +94,7 @@ public sealed partial class Basdorf : MonoBehaviour {
   if(on){kept=rb.linearVelocity;keptTurn=rb.angularVelocity;rb.linearVelocity=rb.angularVelocity=Vector3.zero;rb.collisionDetectionMode=CollisionDetectionMode.ContinuousSpeculative;rb.isKinematic=true;}
   else{rb.isKinematic=false;rb.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;rb.linearVelocity=kept;rb.angularVelocity=keptTurn;}
  }
- bool Bedded=>world.streamer.Ready(rb.position.x,rb.position.z,5);
+ bool Bedded=>world.streamer.Ready(rb.position.x,rb.position.z,driving?26:5);
  /// <summary>After loading: car and player stand on the ground, nobody inside a wall.</summary>
  void Settle(){
   kept=keptTurn=Vector3.zero;Physics.SyncTransforms();Vector3 p=player.position;p.y=BasdorfMap.Height(p.x,p.z,p.y+1.2f,out _)+.03f;
@@ -96,7 +106,7 @@ public sealed partial class Basdorf : MonoBehaviour {
  }
  void Recall(){
   var q=PlayerPrefs.GetString("place","").Split(';');if(q.Length!=8)return;var v=new float[8];
-  for(int i=0;i<8;i++)if(!float.TryParse(q[i],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out v[i])||float.IsNaN(v[i]))return;
+  for(int i=0;i<8;i++)if(!float.TryParse(q[i],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out v[i])||float.IsNaN(v[i])||float.IsInfinity(v[i]))return;
   if(!world.Inside(v[0],v[2],0)||!world.Inside(v[4],v[6],-2)||Mathf.Abs(v[1]-world.Terrain(v[0],v[2]))>12)return;
   if(Mathf.Abs(v[5]-world.Terrain(v[4],v[6]))<1.5f){rb.position=new Vector3(v[4],v[5]+.05f,v[6]);rb.rotation=Turn(v[7]);car.SetPositionAndRotation(rb.position,rb.rotation);}
   actor.enabled=false;player.SetPositionAndRotation(new Vector3(v[0],v[1],v[2]),Turn(yaw=v[3]));actor.enabled=true;Physics.SyncTransforms();focus=player.position+Vector3.up*1.46f;
@@ -106,7 +116,7 @@ public sealed partial class Basdorf : MonoBehaviour {
   if(world.Inside(p.x,p.z,margin))return p;rim=1.6f;
   if(world.Inside(p.x,from.z,margin))p.z=from.z;else if(world.Inside(from.x,p.z,margin))p.x=from.x;else{p.x=from.x;p.z=from.z;}
   if(world.Inside(p.x,p.z,margin))return p;
-  Vector3 best=p;float near=float.MaxValue;foreach(var r in world.limits){var q=new Vector3(Mathf.Clamp(p.x,r.xMin-margin,r.xMax+margin),p.y,Mathf.Clamp(p.z,r.yMin-margin,r.yMax+margin));float d=(q-p).sqrMagnitude;if(d<near){near=d;best=q;}}
+  Vector3 best=p;float near=float.MaxValue;foreach(var r in world.limits){if(r.xMin-margin>r.xMax+margin||r.yMin-margin>r.yMax+margin)continue;var q=new Vector3(Mathf.Clamp(p.x,r.xMin-margin,r.xMax+margin),p.y,Mathf.Clamp(p.z,r.yMin-margin,r.yMax+margin));float d=(q-p).sqrMagnitude;if(d<near){near=d;best=q;}}
   return best;
  }
  /// <summary>No way out of a slot of 4.5 m around a place: flood fill in steps of 0.35 m with the free width of a person.</summary>
@@ -127,7 +137,7 @@ public sealed partial class Basdorf : MonoBehaviour {
   if(!want){tryTime=0;return;}if(tryTime<=0)tryFrom=p;tryTime+=dt;if(tryTime<4)return;tryTime=0;
   if(new Vector2(p.x-tryFrom.x,p.z-tryFrom.z).magnitude>3||!Closed(p))return;
   for(int i=way.Count-1;i>=0;i--){
-   var a=way[i];way.RemoveAt(i);if(new Vector2(a.x-p.x,a.z-p.z).magnitude<=2||Closed(a))continue;
+   var a=way[i];way.RemoveAt(i);if(new Vector2(a.x-p.x,a.z-p.z).magnitude<=2||!world.Inside(a.x,a.z,0)||!world.streamer.Ready(a.x,a.z,5)||Closed(a))continue;
    actor.enabled=false;player.position=a;actor.enabled=true;Physics.SyncTransforms();vertical=0;helped=2.5f;return;
   }
  }
@@ -154,7 +164,9 @@ public sealed partial class Basdorf : MonoBehaviour {
   }
   if(rb.linearVelocity.magnitude>1)return;
   foreach(var side in new[]{new Vector2(-1.45f,.1f),new Vector2(1.45f,.1f),new Vector2(-1.5f,-1.6f),new Vector2(1.5f,-1.6f),new Vector2(0,-3.1f),new Vector2(0,3.1f)}){
-   Vector3 p=car.position+car.right*side.x+car.forward*side.y;p.y=BasdorfMap.Height(p.x,p.z,car.position.y+1.4f,out _)+.03f;
+   Vector3 p=car.position+car.right*side.x+car.forward*side.y;
+   if(!world.Inside(p.x,p.z,0)||!world.streamer.Ready(p.x,p.z,12)||!Physics.Raycast(new Vector3(p.x,car.position.y+1.4f,p.z),Vector3.down,out var hit,3,environment,QueryTriggerInteraction.Ignore))continue;
+   p.y=hit.point.y+.03f;
    if(Mathf.Abs(p.y-car.position.y)>.8f||Physics.CheckCapsule(p+Vector3.up*.70f,p+Vector3.up*1.50f,.28f,environment))continue;
    player.SetPositionAndRotation(p,Turn(car.eulerAngles.y));player.gameObject.SetActive(true);vertical=pace=0;driving=false;break;
   }

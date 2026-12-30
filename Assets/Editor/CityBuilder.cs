@@ -442,10 +442,19 @@ public static class CityBuilder {
      int i=10+3*k;t.Add(v.Count);v.Add(new Vector3(F(i)-zone.x*1228.8f,F(i+1),F(i+2)-zone.y*1228.8f)-shift);n.Add(normal);uv.Add(Vector2.zero);kind.Add(new Vector2(F(3),0));c.Add(col);
     }
    }
-   var mesh=new Mesh{name="OSM "+kv.Key};mesh.SetVertices(v);mesh.SetNormals(n);mesh.SetUVs(0,uv);mesh.SetUVs(1,kind);mesh.SetColors(c);mesh.SetTriangles(t,0);mesh.RecalculateBounds();
-   AssetDatabase.CreateAsset(mesh,Out+"/Meshes/survey_"+kv.Key+(near?"_near":"_far")+".asset");
-   var go=new GameObject(mesh.name){layer=BasdorfMap.Layer};go.transform.SetParent(parent,false);Show(go,mesh,mat.town);Static(go,true);
-   if(near){go.AddComponent<MeshCollider>().sharedMesh=mesh;var info=go.AddComponent<MapObject>();info.kind=kv.Key.StartsWith("landmark_")?"landmark":"building";info.source="OSM and GeoBasis-DE/LGB DOP20/bDOM; approximate details";info.verified=false;}
+   // Give survey geometry a real local pivot and per-part asset path; preserve its world position.
+   if(v.Count==0)continue;
+   var lo=v[0];var hi=v[0];foreach(var vertex in v){lo=Vector3.Min(lo,vertex);hi=Vector3.Max(hi,vertex);}
+   var pivot=(lo+hi)*.5f;for(int i=0;i<v.Count;i++)v[i]-=pivot;
+   var mesh=new Mesh{name="OSM "+kv.Key};if(v.Count>65535)mesh.indexFormat=IndexFormat.UInt32;
+   mesh.SetVertices(v);mesh.SetNormals(n);mesh.SetUVs(0,uv);mesh.SetUVs(1,kind);mesh.SetColors(c);mesh.SetTriangles(t,0);mesh.RecalculateBounds();
+   AssetDatabase.CreateAsset(mesh,Out+"/Meshes/survey_"+zone.x+"_"+zone.y+"_"+p.x+"_"+p.y+"_"+kv.Key+(near?"_near":"_far")+".asset");
+   var go=new GameObject(mesh.name){layer=BasdorfMap.Layer};go.transform.SetParent(parent,false);go.transform.localPosition=pivot;
+   var renderer=Show(go,mesh,mat.town);Static(go,true);
+   if(near){
+    var lod=go.AddComponent<LODGroup>();lod.SetLODs(new[]{new LOD(0,new Renderer[]{renderer})});lod.RecalculateBounds();
+    go.AddComponent<MeshCollider>().sharedMesh=mesh;var info=go.AddComponent<MapObject>();info.kind=kv.Key.StartsWith("landmark_")?"landmark":"building";info.source="OSM and GeoBasis-DE/LGB DOP20/bDOM; approximate details";info.verified=false;
+   }
   }
  }
  static void MakeFar(BasdorfMap map,Transform parent){

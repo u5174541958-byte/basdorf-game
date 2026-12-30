@@ -88,7 +88,7 @@ public sealed partial class Basdorf {
    Text(new Rect(x-200,y-70,400,56),"BASDORF",40);Text(new Rect(x-300,y-8,600,64),problem.Length>0?problem:"Запускаем карту…",15);return;
   }
   if(paused){
-   Box(new Rect(0,0,W,H),ink);Text(new Rect(x-200,y-169,400,52),"BASDORF   /   NORTH 1.2",30);
+   Box(new Rect(0,0,W,H),ink);Text(new Rect(x-200,y-169,400,52),"BASDORF   /   "+world.version,24);
    Text(new Rect(x-320,y-117,640,52),"WASD   Движение      F   Сесть / выйти      Shift   Бег      C   Вид\nПробел   Прыжок / ручник      L   Фары      M   Карта",15);
    if(Button(new Rect(x-160,y-49,320,48),"Графика   •   "+new[]{"Низкая","Средняя","Высокая","Ультра"}[quality]))SetQuality((quality+1)%4);
    if(Button(new Rect(x-160,y+9,320,48),"К парковке REWE"))ResetTown();
@@ -100,7 +100,7 @@ public sealed partial class Basdorf {
    Box(new Rect(0,0,W,H),ink);float h=H-67,w=Mathf.Min(W-38,h*.74f);Map(new Rect(x-w/2,y-h/2-15,w,h),true);
    if(Button(new Rect(x-115,H-44,230,38),"Закрыть карту"))OpenMap();return;
   }
-  var title=new Rect(15,12,190,40);Box(title,ink);Text(title,"BASDORF   NORTH 1.2",19);
+  var title=new Rect(15,12,190,40);Box(title,ink);var caption="BASDORF  "+world.version;Text(title,caption,Mathf.Clamp(330/caption.Length,11,19));
   Text(new Rect(W-240,12,90,44),Mathf.RoundToInt(fps)+" FPS",15);
   if(Button(PauseKey,"II"))Pause();if(Button(CameraKey,"Вид"))cameraMode=(cameraMode+1)%3;
   Map(Mini,false);if(GUI.Button(Mini,GUIContent.none,GUIStyle.none))OpenMap();
@@ -113,7 +113,7 @@ public sealed partial class Basdorf {
   if(driving){
    var speed=new Rect(W-180,Touch?H-211:H-90,166,54);Box(speed,ink);Text(speed,(Speed<-.1f?"R  ":"D  ")+Mathf.RoundToInt(Mathf.Abs(Speed)*3.6f)+" км/ч",24);
   }
-  string note=hold>.4f?"Загружаю участок карты…":helped>0?"Отсюда не выбраться. Возвращаю назад":rim>0?"Край карты: дальше ещё не построено":"";
+  string note=hold>.4f?(problem.Length>0?"Участок недоступен. Повторяю загрузку…":"Загружаю участок карты…"):helped>0?"Отсюда не выбраться. Возвращаю назад":rim>0?"Край карты: дальше ещё не построено":"";
   if(note.Length>0){var line=new Rect(x-190,64,380,40);Box(line,ink);Text(line,note,16);}
   if(!driving&&Vector3.Distance(car.position,player.position)<3.6f){
    var hint=new Rect(x-119,H-84,238,44);Box(hint,ink);Text(hint,Touch?"Нажми «Сесть»":"F    Сесть в седан");
