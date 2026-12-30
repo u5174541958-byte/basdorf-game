@@ -15,3 +15,10 @@
 /Assets/Generated.meta
 /Assets/Scenes/
 /Assets/Scenes.meta
+
+/Backups/
+/Build-Windows.log
+/Build-Web.log
+
+__pycache__/
+*.pyc

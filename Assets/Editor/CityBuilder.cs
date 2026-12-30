@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
+using System.Security.Cryptography;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,7 +17,7 @@ using Object=UnityEngine.Object;
 /// A new zone needs only its folder Assets/Data/Zones/east_north: all zones share one grid of parts and one set of materials.
 /// </summary>
 public static class CityBuilder {
- public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="East 1.8 RC",PartFolder="Assets/Scenes/Parts";
+ public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="Technical 2.0.1 RC",PartFolder="Assets/Scenes/Parts";
  const float Fov=61;
 
  sealed class Materials {public Material town,props,decals,cutouts,ground,foliage,cards,grass,sky;}
@@ -34,7 +36,7 @@ public static class CityBuilder {
  }
  [MenuItem("BASDORF/1. Построить карту",priority=1)]
  public static void BuildMenu(){
-  if(File.Exists(ScenePath)&&!EditorUtility.DisplayDialog("BASDORF","Сцена "+ScenePath+" будет создана заново. Ручные изменения в ней пропадут — если они нужны, сначала сохрани проект копией.","Построить заново","Отмена"))return;
+  if(File.Exists(ScenePath)&&!EditorUtility.DisplayDialog("BASDORF","Сцена "+ScenePath+" будет создана заново. Сохранённые сцены, модели и GUID будут автоматически скопированы в Backups/BASDORF. Ручные изменения не переносятся в новую карту автоматически.","Построить заново","Отмена"))return;
   if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())Build();
  }
  [MenuItem("BASDORF/Открыть сцену",priority=20)]
@@ -52,14 +54,28 @@ public static class CityBuilder {
 
  public static void Build(){
   var clock=System.Diagnostics.Stopwatch.StartNew();
+  string backup=null;
   try{
-   Progress("Читаем карту",.02f);
+   Progress("Проверяем данные карты",.02f);
+   var folders=ZoneFolders();
+   var playable=ReadPlayableLimits(folders);
+   PreflightZones(folders,playable); // Never destroy the old map before validating its replacement.
+   #if UNITY_EDITOR && !LOGIC_TEST
+   // Refuse to close a dirty scene, even if the user pressed Don't Save in the dialog.
+   for(int i=0;i<SceneManager.sceneCount;i++)if(SceneManager.GetSceneAt(i).isDirty)
+    throw new InvalidOperationException("Сначала сохрани все открытые сцены или отмени изменения. Карта не изменена.");
+   #endif
+   AssetDatabase.SaveAssets();
+   backup=BackupPreviousBuild();
+   if(backup!=null)Debug.Log("BASDORF: предыдущая карта защищена копией "+backup);
    var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
    groups.Clear();meshes.Clear();prefabs.Clear();sharedStacks=null;
-   if(AssetDatabase.IsValidFolder(Out))AssetDatabase.DeleteAsset(Out);
-   Directory.CreateDirectory(Out+"/Meshes");Directory.CreateDirectory(Out+"/Prefabs");if(Directory.Exists(PartFolder))AssetDatabase.DeleteAsset(PartFolder);Directory.CreateDirectory(PartFolder);AssetDatabase.Refresh();
+   if(AssetDatabase.IsValidFolder(Out)&&!AssetDatabase.DeleteAsset(Out))throw new IOException("Cannot remove "+Out);
+   Directory.CreateDirectory(Out+"/Meshes");Directory.CreateDirectory(Out+"/Prefabs");
+   if(Directory.Exists(PartFolder)&&!AssetDatabase.DeleteAsset(PartFolder))throw new IOException("Cannot remove "+PartFolder);
+   Directory.CreateDirectory(PartFolder);AssetDatabase.Refresh();
    root=new GameObject("BASDORF map").transform;var main=root;var map=root.gameObject.AddComponent<BasdorfMap>();map.version=Version;map.streamer=root.gameObject.AddComponent<PartStreamer>();
-   var folders=ZoneFolders();int objects=0,plants=0,models=0;var zones=new List<BasdorfMap.Zone>();var limits=new List<Rect>();var names=new List<BasdorfMap.Name>();var scenes=new List<EditorBuildSettingsScene>{new EditorBuildSettingsScene(ScenePath,true)};
+   int objects=0,plants=0,models=0;var zones=new List<BasdorfMap.Zone>();var names=new List<BasdorfMap.Name>();var scenes=new List<EditorBuildSettingsScene>{new EditorBuildSettingsScene(ScenePath,true)};
    var field=MakeField();
    for(int z=0;z<folders.Count;z++){
     zone=folders[z];string folder=ZoneFolder(zone);Progress("Читаем карту "+zone,.03f);w=WorldData.Load(ZoneBytes(folder));
@@ -67,7 +83,7 @@ public static class CityBuilder {
     Progress("Готовим материалы",.06f);mat=MakeMaterials(folder,z==0?"":" "+zone.x+" "+zone.y);
     if(z==0){MakeSky(map);MakeActors(map);map.playerStart=w.playerStart;map.carStart=w.carStart;if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Cannot save "+ScenePath);}
     zones.Add(new BasdorfMap.Zone{index=zone,picture=AssetDatabase.LoadAssetAtPath<Texture2D>(folder+"/map.jpg"),ground=AssetDatabase.LoadAssetAtPath<Texture2D>(folder+"/ground_colour.jpg"),surface=AssetDatabase.LoadAssetAtPath<TextAsset>(folder+"/surface.bytes"),heights=Bytes("heights_"+zone.x+"_"+zone.y,w.HeightBytes())});
-    limits.Add(new Rect(Origin.x-505,Origin.z-505,1010,1010));foreach(var q in w.streets)names.Add(new BasdorfMap.Name{text=q.name,at=q.at+new Vector2(Origin.x,Origin.z),turn=q.turn});
+    foreach(var q in w.streets)names.Add(new BasdorfMap.Name{text=q.name,at=q.at+new Vector2(Origin.x,Origin.z),turn=q.turn});
     plants+=MakePlants(field);MakeFar(map,main);Colliders();
     for(int i=0;i<WorldData.Parts*WorldData.Parts;i++){
      var p=new Vector2Int(i/WorldData.Parts,i%WorldData.Parts);Progress("Рельеф, дома и деревья, участок "+(i+1)+" из 64",.1f+.8f*i/64);
@@ -81,41 +97,177 @@ public static class CityBuilder {
      map.streamer.parts.Find(q=>q.index==index).scene=path;scenes.Add(new EditorBuildSettingsScene(path,true));
     }
    }
-   FinishField(field);map.zones=zones.ToArray();map.limits=limits.ToArray();map.streets=names.ToArray();
-   // Connect the northern playable square through the existing 114.4 m buffer.
-   if(folders.Count==4 && folders.Contains(new Vector2Int(1,1)) && folders.Contains(new Vector2Int(1,0)) && folders.Contains(new Vector2Int(0,1)))map.limits=new[]{new Rect(-500,-500,2000,2000)};
-   else if(folders.Count==2 && folders[0]==new Vector2Int(0,0) && folders[1]==new Vector2Int(0,1))map.limits[1]=new Rect(-500,500,1000,1000);
+   FinishField(field);map.zones=zones.ToArray();map.limits=playable;map.streets=names.ToArray();
    Progress("Сохраняем сцену",.95f);AssetDatabase.SaveAssets();EditorSceneManager.MarkSceneDirty(scene);
    if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Cannot save "+ScenePath);
    EditorBuildSettings.scenes=scenes.ToArray();
    Debug.Log($"BASDORF: {objects} objects, {models} trees, lamps and cars, {plants} shrubs and hedge pieces built in {clock.Elapsed.TotalSeconds:F0} s.");
+  }catch(Exception e){
+   if(backup!=null)Debug.LogWarning("BASDORF: сборка карты прервана; сохранённая копия: "+backup+"\n"+e.Message);
+   throw;
   }finally{EditorUtility.ClearProgressBar();w=null;}
  }
- static string ZoneFolder(Vector2Int z)=>Data+"/Zones/"+z.x+"_"+z.y;
- /// <summary>Zones that have data, the start zone (0,0) first.</summary>
- static byte[] ZoneBytes(string folder){
-  string path=folder+"/world.bytes";
-  if(File.Exists(path))return File.ReadAllBytes(path);
-  if(File.Exists(folder+"/world-part0.bytes")){
-   using(var ms=new MemoryStream()){
-    for(int i=0;i<2;i++)using(var part=File.OpenRead(folder+"/world-part"+i+".bytes"))part.CopyTo(ms);
-    return ms.ToArray();
-   }
+ static string ZoneFolder(Vector2Int z)=>Data+"/Zones/"+z.x.ToString(CultureInfo.InvariantCulture)+"_"+z.y.ToString(CultureInfo.InvariantCulture);
+ /// <summary>Snapshot all paths that a rebuild may overwrite, including Unity meta/GUID files.
+ /// Outside Assets so Unity cannot import it; an incomplete copy never authorizes a rebuild.</summary>
+ static string BackupPreviousBuild(){
+  string[] paths={Out,Out+".meta","Assets/Scenes","Assets/Scenes.meta","ProjectSettings/EditorBuildSettings.asset"};
+  if(!Directory.Exists(Out)&&!Directory.Exists("Assets/Scenes")&&!File.Exists(Out+".meta")&&!File.Exists("Assets/Scenes.meta"))return null;
+  string parent="Backups/BASDORF";
+  Directory.CreateDirectory(parent);
+  string complete=parent+"/"+DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff",CultureInfo.InvariantCulture)+"-"+Guid.NewGuid().ToString("N").Substring(0,8);
+  string temporary=complete+".incomplete";
+  Directory.CreateDirectory(temporary);
+  foreach(string relative in paths){
+   string target=Path.Combine(temporary,relative);
+   if(Directory.Exists(relative))CopyDirectory(relative,target);
+   else if(File.Exists(relative))CopyFile(relative,target);
   }
-  if(Path.GetFileName(folder)!="0_1")throw new FileNotFoundException(path);
-  using(var ms=new MemoryStream()){
-   for(int i=0;i<4;i++)using(var part=File.OpenRead("Northern/Binary/north"+i+".bin"))part.CopyTo(ms);
-   byte[] data=ms.ToArray();
-   using(var hash=System.Security.Cryptography.SHA256.Create()){
-    if(BitConverter.ToString(hash.ComputeHash(data)).Replace("-","").ToLowerInvariant()!=File.ReadAllText("Northern/Binary/sha256.txt").Trim())throw new InvalidDataException("Northern zone checksum mismatch");
+  File.WriteAllText(Path.Combine(temporary,"README.txt"),"BASDORF pre-rebuild snapshot UTC "+DateTime.UtcNow.ToString("O",CultureInfo.InvariantCulture)+"\nRestore with Unity closed: see Technical-Regeneration.md. Do not mix with regenerated assets.\n");
+  Directory.Move(temporary,complete);
+  return complete;
+ }
+ static void CopyDirectory(string source,string target){
+  if((File.GetAttributes(source)&FileAttributes.ReparsePoint)!=0)throw new IOException("Cannot back up linked directory "+source);
+  Directory.CreateDirectory(target);
+  foreach(string file in Directory.GetFiles(source))CopyFile(file,Path.Combine(target,Path.GetFileName(file)));
+  foreach(string dir in Directory.GetDirectories(source))CopyDirectory(dir,Path.Combine(target,Path.GetFileName(dir)));
+ }
+ static void CopyFile(string source,string target){
+  if((File.GetAttributes(source)&FileAttributes.ReparsePoint)!=0)throw new IOException("Cannot back up linked file "+source);
+  Directory.CreateDirectory(Path.GetDirectoryName(target));File.Copy(source,target,false);
+  if(new FileInfo(source).Length!=new FileInfo(target).Length)throw new IOException("Incomplete backup of "+source);
+  using(var hash=SHA256.Create())using(var a=File.OpenRead(source))using(var b=File.OpenRead(target)){
+   if(BitConverter.ToString(hash.ComputeHash(a))!=BitConverter.ToString(hash.ComputeHash(b)))
+    throw new IOException("Backup checksum mismatch for "+source);
+  }
+ }
+
+ /// <summary>Read the currently selected package, never fall back from an invalid split package to historical data.</summary>
+ internal static byte[] ZoneBytes(string folder){
+  string path=Path.Combine(folder,"world.bytes");
+  string[] matches=Directory.GetFiles(folder,"world-part*.bytes");
+  if(File.Exists(path)&&matches.Length>0)throw new InvalidDataException("Ambiguous world.bytes and split files in "+folder);
+  byte[] data;
+  if(File.Exists(path))data=File.ReadAllBytes(path);
+  else if(matches.Length>0){
+   var parts=new SortedDictionary<int,string>();
+   foreach(string f in matches){
+    string name=Path.GetFileName(f);
+    string n=name.Substring("world-part".Length,name.Length-"world-part".Length-".bytes".Length);
+    if(!int.TryParse(n,NumberStyles.None,CultureInfo.InvariantCulture,out int i)||i<0||n!=i.ToString(CultureInfo.InvariantCulture)||parts.ContainsKey(i))
+     throw new InvalidDataException("Invalid world part name "+f);
+    parts.Add(i,f);
    }
-   return data;
+   using(var ms=new MemoryStream()){
+    int expected=0;
+    foreach(var part in parts){
+     if(part.Key!=expected++)throw new InvalidDataException("Missing world part "+(expected-1)+" in "+folder);
+     using(var f=File.OpenRead(part.Value)){if(f.Length==0)throw new InvalidDataException("Empty world part "+part.Value);f.CopyTo(ms);}
+    }
+    data=ms.ToArray();
+   }
+  }else{
+   if(Path.GetFileName(folder)!="0_1")throw new FileNotFoundException(path);
+   using(var ms=new MemoryStream()){
+    for(int i=0;i<4;i++)using(var part=File.OpenRead("Northern/Binary/north"+i+".bin")){if(part.Length==0)throw new InvalidDataException("Empty legacy north part "+i);part.CopyTo(ms);}
+    data=ms.ToArray();
+   }
+   VerifyHash(data,"Northern/Binary/sha256.txt");
+  }
+  string checksum=Path.Combine(folder,"world.sha256");
+  if(File.Exists(checksum))VerifyHash(data,checksum);
+  if(data.Length<20)throw new InvalidDataException("Empty or truncated world data in "+folder);
+  return data;
+ }
+ static void VerifyHash(byte[] data,string checksum){
+  using(var hash=SHA256.Create()){
+   if(!string.Equals(BitConverter.ToString(hash.ComputeHash(data)).Replace("-",""),File.ReadAllText(checksum).Trim(),StringComparison.OrdinalIgnoreCase))
+    throw new InvalidDataException("World checksum mismatch: "+checksum);
   }
  }
  static List<Vector2Int> ZoneFolders(){
   var o=new List<Vector2Int>();
-  foreach(var d in Directory.GetDirectories(Data+"/Zones")){var q=Path.GetFileName(d).Split('_');if(q.Length==2&&int.TryParse(q[0],out int x)&&int.TryParse(q[1],out int y)&&(File.Exists(d+"/world.bytes")||File.Exists(d+"/world-part0.bytes")||(x==0&&y==1&&File.Exists("Northern/Binary/north0.bin"))))o.Add(new Vector2Int(x,y));}
-  o.Sort((a,b)=>a.sqrMagnitude!=b.sqrMagnitude?a.sqrMagnitude-b.sqrMagnitude:a.x!=b.x?a.x-b.x:a.y-b.y);if(o.Count==0)throw new FileNotFoundException(Data+"/Zones/*/world.bytes");return o;
+  foreach(var d in Directory.GetDirectories(Data+"/Zones")){
+   var q=Path.GetFileName(d).Split('_');
+   if(q.Length!=2||!int.TryParse(q[0],out int x)||!int.TryParse(q[1],out int y))continue;
+   if(Math.Abs((long)x)>10000||Math.Abs((long)y)>10000)throw new InvalidDataException("Zone index exceeds supported world scale "+d);
+   var index=new Vector2Int(x,y);
+   if(Path.GetFileName(d)!=x.ToString(CultureInfo.InvariantCulture)+"_"+y.ToString(CultureInfo.InvariantCulture))
+    throw new InvalidDataException("Non-canonical zone directory "+d);
+   // Every coordinate directory is an intended zone: missing data is an error, not a silently dropped region.
+   o.Add(index);
+  }
+  o.Sort((a,b)=>a.sqrMagnitude!=b.sqrMagnitude?a.sqrMagnitude.CompareTo(b.sqrMagnitude):a.x!=b.x?a.x.CompareTo(b.x):a.y.CompareTo(b.y));
+  if(!o.Contains(new Vector2Int(0,0)))throw new FileNotFoundException("Missing start zone "+Data+"/Zones/0_0");
+  return o;
+ }
+ static void PreflightZones(List<Vector2Int> folders,Rect[] playable){
+  foreach(var index in folders){
+   string folder=ZoneFolder(index);
+   foreach(string file in new[]{"map.jpg","ground_colour.jpg","roof_colour.jpg","classes_1.png","classes_2.png","surface.bytes"})
+    if(!File.Exists(Path.Combine(folder,file)))throw new FileNotFoundException("Missing zone input "+Path.Combine(folder,file));
+   if(new FileInfo(Path.Combine(folder,"surface.bytes")).Length!=2048L*2048L)throw new InvalidDataException("Invalid surface map size "+folder);
+   var world=WorldData.Load(ZoneBytes(folder));
+   if(world.cells.Count!=WorldData.Cells*WorldData.Cells||world.HeightBytes().Length!=WorldData.Grid*WorldData.Grid*4)
+    throw new InvalidDataException("Invalid zone terrain dimensions "+folder);
+   if(index==new Vector2Int(0,0)){
+    bool Contains(Vector3 p){foreach(var r in playable)if(p.x>=r.xMin&&p.x<=r.xMax&&p.z>=r.yMin&&p.z<=r.yMax)return true;return false;}
+    if(!Contains(world.playerStart)||!Contains(world.carStart))throw new InvalidDataException("Playable bounds exclude player or car start");
+   }
+  }
+ }
+ /// <summary>A logical 1 km tile grid, independent of the 1228.8 m streamed terrain grid.
+ /// Join neighboring tiles, never use a bounding box that includes a missing zone.</summary>
+ internal static Rect[] PlayableLimits(List<Vector2Int> folders){
+  var pending=new HashSet<Vector2Int>(folders);
+  var result=new List<Rect>();
+  while(pending.Count>0){
+   // Deterministic order: first row at lowest z, then the westernmost tile.
+   Vector2Int first=default;
+   bool found=false;
+   foreach(var p in pending)if(!found||p.y<first.y||(p.y==first.y&&p.x<first.x)){first=p;found=true;}
+   int endX=first.x+1;while(pending.Contains(new Vector2Int(endX,first.y)))endX++;
+   int endZ=first.y+1;
+   while(true){
+    bool next=true;for(int x=first.x;x<endX;x++)if(!pending.Contains(new Vector2Int(x,endZ))){next=false;break;}
+    if(!next)break;endZ++;
+   }
+   for(int z=first.y;z<endZ;z++)for(int x=first.x;x<endX;x++)pending.Remove(new Vector2Int(x,z));
+   result.Add(new Rect(first.x*1000f-500,first.y*1000f-500,(endX-first.x)*1000f,(endZ-first.y)*1000f));
+  }
+  return result.ToArray();
+ }
+ static Rect[] ReadPlayableLimits(List<Vector2Int> folders){
+  // A persistent explicit manifest is required for intentional expansions outside the original four-zone footprint.
+  string manifest=Data+"/playable-bounds.csv";
+  Rect[] result;
+  if(File.Exists(manifest)){
+   var rectangles=new List<Rect>();int line=0;
+   foreach(string raw in File.ReadAllLines(manifest)){
+    line++;string row=raw.Trim();if(row.Length==0||row.StartsWith("#",StringComparison.Ordinal))continue;
+    var parts=row.Split(',');
+    if(parts.Length!=4)throw new InvalidDataException("Invalid playable bounds on line "+line);
+    var n=new float[4];
+    for(int i=0;i<4;i++)if(!float.TryParse(parts[i],NumberStyles.Float,CultureInfo.InvariantCulture,out n[i])||float.IsNaN(n[i])||float.IsInfinity(n[i]))
+     throw new InvalidDataException("Invalid playable coordinate on line "+line);
+    if(n[2]<=n[0]||n[3]<=n[1])throw new InvalidDataException("Inverted playable bounds on line "+line);
+    rectangles.Add(new Rect(n[0],n[1],n[2]-n[0],n[3]-n[1]));
+   }
+   result=rectangles.ToArray();
+  }else result=PlayableLimits(folders);
+  if(result.Length==0)throw new InvalidDataException("No playable area");
+  var built=new HashSet<Vector2Int>(folders);
+  foreach(var r in result){
+   // Every streamed tile having a nonzero intersection must exist. Test half-open maxima.
+   int x0=Mathf.FloorToInt((r.xMin+WorldData.E)/(2*WorldData.E)),z0=Mathf.FloorToInt((r.yMin+WorldData.E)/(2*WorldData.E));
+   int x1=Mathf.CeilToInt((r.xMax+WorldData.E)/(2*WorldData.E))-1,z1=Mathf.CeilToInt((r.yMax+WorldData.E)/(2*WorldData.E))-1;
+   long nx=(long)x1-x0+1,nz=(long)z1-z0+1;
+   if(nx<=0||nz<=0||nx>built.Count||nz>built.Count||nx*nz>built.Count)throw new InvalidDataException("Playable bounds exceed available terrain");
+   for(long z=z0;z<=z1;z++)for(long x=x0;x<=x1;x++)if(!built.Contains(new Vector2Int((int)x,(int)z)))
+    throw new InvalidDataException("Playable bounds cross missing physical zone "+x+"_"+z);
+  }
+  return result;
  }
  static void Progress(string text,float share){if(!Application.isBatchMode)EditorUtility.DisplayProgressBar("BASDORF",text,share);else Debug.Log("BASDORF: "+text);}
 

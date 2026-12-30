@@ -1,0 +1,3 @@
+# BASDORF 1.8 / 2.0.1 playable bounds in world metres: minX,minZ,maxX,maxZ
+# May contain several rectangles. Expand only with verified terrain coverage.
+-500,-500,1500,1500
