@@ -14,7 +14,7 @@ public static class BuildBasdorf {
  public static void LinuxCheck(){Build(BuildTarget.StandaloneLinux64,"Builds/LinuxCheck/Basdorf.x86_64",BuildOptions.Development);}
 
  public static void Settings(){
-  PlayerSettings.productName="BASDORF";PlayerSettings.companyName="Basdorf";PlayerSettings.bundleVersion="2.0.1";
+  PlayerSettings.productName="BASDORF";PlayerSettings.companyName="Basdorf";PlayerSettings.bundleVersion="2.0.2";
   PlayerSettings.colorSpace=ColorSpace.Linear;PlayerSettings.bakeCollisionMeshes=true;PlayerSettings.runInBackground=false;
   PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Disabled;   // simple web servers and GitHub Pages send no Content-Encoding header
   PlayerSettings.WebGL.dataCaching=true;PlayerSettings.WebGL.initialMemorySize=256;PlayerSettings.WebGL.maximumMemorySize=2048;

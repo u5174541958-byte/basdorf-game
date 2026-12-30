@@ -95,11 +95,19 @@ static class Program {
   var missingTreeColliders=infos.Where(i=>i.kind=="tree"&&map.Inside(i.transform.position.x,i.transform.position.z,0)&&i.GetComponentsInChildren<MeshRenderer>().Any(r=>r.bounds.size.y>4)&&i.GetComponent<CapsuleCollider>()==null).ToArray();
   Check(missingTreeColliders.Length==0,$"tall playable trees with trunk collider: {posts}; missing {missingTreeColliders.Length}");
   var tall=infos.Where(i=>i.kind=="tree").Select(i=>i.GetComponent<CapsuleCollider>()).Where(c=>c!=null).Select(c=>c.bounds.size).ToList();if(tall.Count>0)Console.WriteLine($"trunk colliders: radius {tall.Min(s=>s.x)/2:F2}-{tall.Max(s=>s.x)/2:F2} m, height {tall.Min(s=>s.y):F1}-{tall.Max(s=>s.y):F1} m");else Check(false,"tree trunk colliders exist");
+  // Crossing geometry: 4 paint triangles are visible but excluded from physics, and stay close to the terrain.
+  var crossing=infos.Single(i=>i.gameObject.name=="OSM landmark_north_crossing_-1_5");
+  var markingMesh=crossing.GetComponent<MeshFilter>().sharedMesh;var crossingSolid=crossing.GetComponent<MeshCollider>().sharedMesh;
+  Check(markingMesh.t[0].Length-crossingSolid.t[0].Length==12,"crossing paint has no physical bump; railway equipment remains solid");
+  var paintVertices=markingMesh.t[0].Skip(markingMesh.t[0].Length-12).Select(i=>crossing.transform.position+markingMesh.v[i]).ToArray();
+  Check(paintVertices.All(v=>Mathf.Abs(v.y-map.Terrain(v.x,v.z))<.055f),"all four crossing paint triangles are grounded within 5.5 cm");
+  Check(MapAudit.SquareAt(1398,1142,-500,1500)=="75-14"&&MapAudit.SquareAt(655,-243,-500,1500)=="46-69","audit grid distinguishes east and north zones");
   Parts(w,map,infos);
   // moving an object moves its physics
   var one=infos.First(i=>i.kind=="building"&&i.GetComponent<MeshCollider>()!=null);var before=one.GetComponent<MeshCollider>().bounds.center;one.transform.position+=new Vector3(5,0,0);var after=one.GetComponent<MeshCollider>().bounds.center;Check(Mathf.Abs(after.x-before.x-5)<.01f,"collider follows a moved house");one.transform.position-=new Vector3(5,0,0);
   time.Restart();var found=MapAudit.Run();Console.WriteLine($"audit took {time.Elapsed.TotalSeconds:F0} s");MapAudit.Save("Audit");foreach(var g in found.GroupBy(f=>f.kind).OrderByDescending(g=>g.Count()))Console.WriteLine($"  {g.Key}: {g.Count()}   e.g. "+string.Join(" | ",g.Take(4).Select(f=>$"{f.name} ({f.at.x:F1};{f.at.y:F1};{f.at.z:F1}) {f.detail}")));
   Check(!found.Any(f=>f.kind=="на проезжей части"),"nothing on the carriageway");Check(!found.Any(f=>f.kind=="LOD"||f.kind=="материал"||f.kind=="масштаб"),"LOD groups, materials, scales");Check(found.Count(f=>f.kind=="висит в воздухе")==0,"nothing hangs in the air");
+  Check(found.Count==0,"all audit categories clear (not only road and hanging objects): "+found.Count+" remaining");
   // the tool must find defects that are put in on purpose
   var hang=infos.First(i=>i.kind=="sign"&&Mathf.Abs(i.transform.position.x)<400&&Mathf.Abs(i.transform.position.z)<400);hang.transform.position+=new Vector3(0,9,0);var house=infos.Where(i=>i.kind=="building").Skip(40).First(i=>Mathf.Abs(i.transform.position.x)<400&&Mathf.Abs(i.transform.position.z)<400&&i.GetComponent<MeshCollider>()!=null&&i.GetComponentsInChildren<MeshRenderer>().Any(r=>r.bounds.size.y>3));
   foreach(var c in house.gameObject.parts.OfType<Collider>().ToList())house.gameObject.parts.Remove(c);var lamp=infos.First(i=>i.kind=="lamp");lamp.transform.position=new Vector3(144.62f,map.Terrain(144.62f,-188.38f),-188.38f);

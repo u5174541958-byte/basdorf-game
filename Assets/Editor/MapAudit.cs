@@ -14,9 +14,24 @@ using UnityEngine;
 /// </summary>
 public sealed class MapAudit : EditorWindow {
  public struct Finding {public string kind,name,detail;public Vector3 at;public GameObject go;public int weight;
-  public string Square=>$"{Mathf.Clamp((int)((at.x+500)/25),0,39):00}-{Mathf.Clamp((int)((500-at.z)/25),0,39):00}";}
+  public string Square;}
  static readonly string[] Places={"144.62;-188.38;светофор посреди Prenzlauer Straße","260.255;-357.817;мерцание на парковке REWE","227.115;-347.425;мерцание на парковке REWE",
   "-211.74;125.81;навес","-230.93;33.20;навес","-308.53;58.49;навес","454.88;243.66;навес"};
+ // Audit indexes use the full playable extent rather than clipping east/north zones to the old 40×40 grid.
+ static float gridX,gridZ;static int gridCount;
+ static void InitGrid(Rect[] limits){
+  if(limits.Length==0){gridX=gridZ=0;gridCount=0;return;}
+  gridX=limits[0].xMin;gridZ=limits[0].yMax;
+  foreach(var r in limits){gridX=Mathf.Min(gridX,r.xMin);gridZ=Mathf.Max(gridZ,r.yMax);}
+  var cells=new HashSet<Vector2Int>();
+  foreach(var r in limits){
+   int a=Mathf.FloorToInt((r.xMin-gridX)/25),b=Mathf.CeilToInt((r.xMax-gridX)/25);
+   int c=Mathf.FloorToInt((gridZ-r.yMax)/25),d=Mathf.CeilToInt((gridZ-r.yMin)/25);
+   for(int x=a;x<b;x++)for(int z=c;z<d;z++)cells.Add(new Vector2Int(x,z));
+  }
+  gridCount=cells.Count;
+ }
+ internal static string SquareAt(float x,float z,float minX,float maxZ)=>$"{Mathf.FloorToInt((x-minX)/25):00}-{Mathf.FloorToInt((maxZ-z)/25):00}";
  static List<Finding> found=new List<Finding>();static string summary="";
  Vector2 scroll;string filter="";
 
@@ -50,7 +65,7 @@ public sealed class MapAudit : EditorWindow {
  sealed class Part {public int first,count,owner;public bool ground;public List<int> next=new List<int>();}
  static Vector3[] tri,normal,low,high;static int[] owner,partOf;static byte[] sheet;static uint[] look;static readonly List<GameObject> objects=new List<GameObject>();static readonly List<Part> parts=new List<Part>();static BasdorfMap map;
  static void Add(string kind,GameObject go,Vector3 at,string detail,int weight=2){
-  if(!map.Inside(at.x,at.z,-5))return;found.Add(new Finding{kind=kind,go=go,name=go?go.name:"",at=at,detail=detail,weight=weight});
+  if(!map.Inside(at.x,at.z,-5))return;found.Add(new Finding{Square=SquareAt(at.x,at.z,gridX,gridZ),kind=kind,go=go,name=go?go.name:"",at=at,detail=detail,weight=weight});
  }
 
  /// <summary>Objects of all open scenes: the main scene holds the map, the scenes of the parts hold the houses.</summary>
@@ -59,6 +74,7 @@ public sealed class MapAudit : EditorWindow {
   found=new List<Finding>();objects.Clear();parts.Clear();map=UnityEngine.Object.FindFirstObjectByType<BasdorfMap>();
   if(!map){summary="В открытой сцене нет карты. Сначала BASDORF → Построить карту.";return found;}
   if(All().Length==0){summary="Открыта только главная сцена. Меню BASDORF → Открыть сцену открывает её вместе со всеми участками карты.";return found;}
+  InitGrid(map.limits);
   var clock=System.Diagnostics.Stopwatch.StartNew();
   try{
    Step("Собираем геометрию",.05f);Collect();
@@ -70,7 +86,7 @@ public sealed class MapAudit : EditorWindow {
    foreach(var p in Places){var q=p.Split(';');Reported(float.Parse(q[0],CultureInfo.InvariantCulture),float.Parse(q[1],CultureInfo.InvariantCulture),q[2]);}
   }finally{EditorUtility.ClearProgressBar();}
   var n=new SortedDictionary<string,int>();var squares=new HashSet<string>();foreach(var f in found){n.TryGetValue(f.kind,out int k);n[f.kind]=k+1;squares.Add(f.Square);}
-  var text=new StringBuilder($"Проверено объектов: {objects.Count}, треугольников: {owner.Length}, квадратов 25×25 м: 1600, время {clock.Elapsed.TotalSeconds:F0} с. Замечаний: {found.Count} в {squares.Count} квадратах.");
+  var text=new StringBuilder($"Проверено объектов: {objects.Count}, треугольников: {owner.Length}, квадратов 25×25 м в игровой области: {gridCount}, время {clock.Elapsed.TotalSeconds:F0} с. Замечаний: {found.Count} в {squares.Count} квадратах.");
   foreach(var e in n)text.Append($"\n{e.Key}: {e.Value}");summary=text.ToString();return found;
  }
  static void Step(string text,float share){if(!Application.isBatchMode)EditorUtility.DisplayProgressBar("Проверка карты",text,share);else Debug.Log($"{DateTime.Now:HH:mm:ss} {text}");}

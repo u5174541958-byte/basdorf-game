@@ -3,7 +3,7 @@ name: BASDORF Unity technical QA
 on:
   workflow_dispatch:
   push:
-    branches: ['alpha-0.11', 'codex/basdorf-east-2-3', 'codex/basdorf-technical-2.0.1']
+    branches: ['alpha-0.11', 'codex/basdorf-east-2-3', 'codex/basdorf-technical-2.0.1', 'codex/basdorf-technical-2.0.2']
 permissions:
   contents: read
 concurrency:

@@ -17,7 +17,7 @@ using Object=UnityEngine.Object;
 /// A new zone needs only its folder Assets/Data/Zones/east_north: all zones share one grid of parts and one set of materials.
 /// </summary>
 public static class CityBuilder {
- public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="Technical 2.0.1 RC",PartFolder="Assets/Scenes/Parts";
+ public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="Technical 2.0.2 RC",PartFolder="Assets/Scenes/Parts";
  const float Fov=61;
 
  sealed class Materials {public Material town,props,decals,cutouts,ground,foliage,cards,grass,sky;}
@@ -434,11 +434,13 @@ public static class CityBuilder {
    }
   }
   foreach(var kv in groups){
-   var v=new List<Vector3>();var n=new List<Vector3>();var uv=new List<Vector2>();var kind=new List<Vector2>();var c=new List<Color32>();var t=new List<int>();
+   var v=new List<Vector3>();var n=new List<Vector3>();var uv=new List<Vector2>();var kind=new List<Vector2>();var c=new List<Color32>();var t=new List<int>();var solidTriangles=new List<int>();
    foreach(var r in kv.Value){
     float F(int i)=>float.Parse(r[i],System.Globalization.CultureInfo.InvariantCulture);
     var normal=new Vector3(F(7),F(8),F(9));var col=new Color32(byte.Parse(r[4]),byte.Parse(r[5]),byte.Parse(r[6]),255);
-    for(int k=0;k<3;k++){
+    // The two surveyed crossing paint strips are visuals, not raised physical obstacles.
+    bool paint=kv.Key=="landmark_north_crossing_-1_5"&&r[4]=="225"&&r[5]=="223"&&r[6]=="213";
+    for(int k=0;k<3;k++){if(!paint)solidTriangles.Add(v.Count);
      int i=10+3*k;t.Add(v.Count);v.Add(new Vector3(F(i)-zone.x*1228.8f,F(i+1),F(i+2)-zone.y*1228.8f)-shift);n.Add(normal);uv.Add(Vector2.zero);kind.Add(new Vector2(F(3),0));c.Add(col);
     }
    }
@@ -453,7 +455,12 @@ public static class CityBuilder {
    var renderer=Show(go,mesh,mat.town);Static(go,true);
    if(near){
     var lod=go.AddComponent<LODGroup>();lod.SetLODs(new[]{new LOD(0,new Renderer[]{renderer})});lod.RecalculateBounds();
-    go.AddComponent<MeshCollider>().sharedMesh=mesh;var info=go.AddComponent<MapObject>();info.kind=kv.Key.StartsWith("landmark_")?"landmark":"building";info.source="OSM and GeoBasis-DE/LGB DOP20/bDOM; approximate details";info.verified=false;
+    var collision=mesh;
+    if(solidTriangles.Count!=t.Count){
+     collision=new Mesh{name=mesh.name+" solid",indexFormat=mesh.indexFormat};collision.SetVertices(v);collision.SetTriangles(solidTriangles,0);collision.RecalculateBounds();
+     AssetDatabase.CreateAsset(collision,Out+"/Meshes/survey_"+zone.x+"_"+zone.y+"_"+p.x+"_"+p.y+"_"+kv.Key+"_collision.asset");
+    }
+    go.AddComponent<MeshCollider>().sharedMesh=collision;var info=go.AddComponent<MapObject>();info.kind=kv.Key.StartsWith("landmark_")?"landmark":"building";info.source="OSM and GeoBasis-DE/LGB DOP20/bDOM; approximate details";info.verified=false;
    }
   }
  }

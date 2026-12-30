@@ -1,7 +1,7 @@
 name: BASDORF unified browser QA
 on:
   push:
-    branches: ['codex/north-1.2', 'codex/basdorf-unified', 'codex/basdorf-detail', 'codex/basdorf-environment', 'codex/basdorf-buildings', 'codex/basdorf-east-2-3', 'codex/basdorf-technical-2.0.1']
+    branches: ['codex/north-1.2', 'codex/basdorf-unified', 'codex/basdorf-detail', 'codex/basdorf-environment', 'codex/basdorf-buildings', 'codex/basdorf-east-2-3', 'codex/basdorf-technical-2.0.1', 'codex/basdorf-technical-2.0.2']
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,7 +46,7 @@ jobs:
           path: qa-landmarks
           if-no-files-found: ignore
   east:
-    if: github.ref_name == 'codex/basdorf-east-2-3' || github.ref_name == 'codex/basdorf-technical-2.0.1'
+    if: github.ref_name == 'codex/basdorf-east-2-3' || github.ref_name == 'codex/basdorf-technical-2.0.1' || github.ref_name == 'codex/basdorf-technical-2.0.2'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
