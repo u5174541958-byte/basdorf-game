@@ -29,7 +29,9 @@ jobs:
           mkdir -p Audit
           python3 -m unittest discover -s Tests -p test_check_world.py -v 2>&1 | tee Audit/world-regressions.log
           python3 Tests/check_world.py 2>&1 | tee Audit/world-validation.log
-      - run: dotnet run -c Release --project Tests/logic
+      - run: |
+          set -o pipefail
+          dotnet run -c Release --project Tests/logic 2>&1 | tee Audit/logic.log
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: audit, path: Audit, retention-days: 14, if-no-files-found: ignore}

@@ -14,5 +14,10 @@ if errorlevel 1 (
  pause
  exit /b 1
 )
+if not exist "Builds\Web\index.html" (
+ echo Build output missing. See Build-Web.log.
+ pause
+ exit /b 1
+)
 echo Web build written to Builds\Web. Serve it over HTTP.
 pause

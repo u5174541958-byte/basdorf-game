@@ -14,7 +14,7 @@ public static class BuildBasdorf {
  public static void LinuxCheck(){Build(BuildTarget.StandaloneLinux64,"Builds/LinuxCheck/Basdorf.x86_64",BuildOptions.Development);}
 
  public static void Settings(){
-  PlayerSettings.productName="BASDORF";PlayerSettings.companyName="Basdorf";PlayerSettings.bundleVersion=CityBuilder.Version;
+  PlayerSettings.productName="BASDORF";PlayerSettings.companyName="Basdorf";PlayerSettings.bundleVersion="2.0.1";
   PlayerSettings.colorSpace=ColorSpace.Linear;PlayerSettings.bakeCollisionMeshes=true;PlayerSettings.runInBackground=false;
   PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Disabled;   // simple web servers and GitHub Pages send no Content-Encoding header
   PlayerSettings.WebGL.dataCaching=true;PlayerSettings.WebGL.initialMemorySize=256;PlayerSettings.WebGL.maximumMemorySize=2048;
@@ -31,12 +31,28 @@ public static class BuildBasdorf {
   if(File.Exists(CityBuilder.ScenePath))CityBuilder.RefreshTextures();else CityBuilder.Build();
   CityBuilder.OpenAll();
   if(StaticOcclusionCulling.umbraDataSize==0)try{CityBuilder.Occlusion();}catch(Exception e){Debug.LogWarning("BASDORF: built without occlusion culling. "+e.Message);}
-  // never mix with files of an older build
-  string folder=target==BuildTarget.WebGL?file:Path.GetDirectoryName(file);if(Directory.Exists(folder))Directory.Delete(folder,true);Directory.CreateDirectory(folder);
+  // Build into a fresh sibling directory: a failed build cannot erase the last working player.
+  string folder=target==BuildTarget.WebGL?file:Path.GetDirectoryName(file);
+  string staging=folder+".staging-"+Guid.NewGuid().ToString("N");Directory.CreateDirectory(staging);
+  string stagedFile=target==BuildTarget.WebGL?staging:Path.Combine(staging,Path.GetFileName(file));
   EditorSceneManager.OpenScene(CityBuilder.ScenePath);var scenes=CityBuilder.Scenes();
   if(scenes.Length<2)throw new FileNotFoundException("No map parts in "+CityBuilder.PartFolder+": BASDORF -> build the map first");
-  var report=BuildPipeline.BuildPlayer(scenes,file,target,options);
-  if(report.summary.result!=BuildResult.Succeeded)throw new Exception("Build failed: "+report.summary.result+", "+report.summary.totalErrors+" errors");
+  var report=BuildPipeline.BuildPlayer(scenes,stagedFile,target,options);
+  if(report.summary.result!=BuildResult.Succeeded)throw new Exception("Build failed: "+report.summary.result+", "+report.summary.totalErrors+" errors; previous build retained; staging: "+staging);
+  string expected=target==BuildTarget.WebGL?Path.Combine(staging,"index.html"):stagedFile;
+  if(!File.Exists(expected))throw new IOException("Build reported success but output is absent: "+expected);
+  File.WriteAllText(Path.Combine(staging,"build-info.txt"),"version="+PlayerSettings.bundleVersion+"\nlabel="+CityBuilder.Version+"\nunity="+Application.unityVersion+"\ntarget="+target+"\nutc="+DateTime.UtcNow.ToString("O")+"\n");
+  string backup=folder+".previous-"+Guid.NewGuid().ToString("N");
+  bool backedUp=false;
+  try{
+   if(Directory.Exists(folder)){Directory.Move(folder,backup);backedUp=true;}
+   Directory.Move(staging,folder);
+  }catch{
+   if(backedUp&&!Directory.Exists(folder))Directory.Move(backup,folder);
+   throw;
+  }
+  if(backedUp)Debug.Log("BASDORF: previous player preserved at "+backup);
   Debug.Log($"BASDORF: {target} build in {folder}, {report.summary.totalSize/1048576} MB, {report.summary.totalTime.TotalMinutes:F1} min.");
+
  }
 }

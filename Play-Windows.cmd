@@ -3,7 +3,11 @@ setlocal
 cd /d "%~dp0"
 set "EDITOR=%ProgramFiles%\Unity\Hub\Editor\6000.0.62f1\Editor\Unity.exe"
 if defined UNITY_EDITOR set "EDITOR=%UNITY_EDITOR%"
-if exist "Builds\Windows\Basdorf.exe" goto launch
+if /i "%~1"=="--rebuild" goto build
+if exist "Builds\Windows\Basdorf.exe" if exist "Builds\Windows\build-info.txt" (
+ findstr /x /c:"version=2.0.1" "Builds\Windows\build-info.txt" >nul && goto launch
+)
+:build
 if not exist "%EDITOR%" (
  echo Install Unity 6000.0.62f1 through Unity Hub or set UNITY_EDITOR to Unity.exe.
  pause
