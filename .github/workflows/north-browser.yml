@@ -1,7 +1,7 @@
 name: BASDORF unified browser QA
 on:
   push:
-    branches: ['codex/north-1.2', 'codex/basdorf-unified', 'codex/basdorf-detail', 'codex/basdorf-environment', 'codex/basdorf-buildings']
+    branches: ['codex/north-1.2', 'codex/basdorf-unified', 'codex/basdorf-detail', 'codex/basdorf-environment', 'codex/basdorf-buildings', 'codex/basdorf-east-2-3', 'codex/basdorf-technical-2.0.1']
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,4 +44,24 @@ jobs:
         with:
           name: basdorf-landmarks-qa
           path: qa-landmarks
+          if-no-files-found: ignore
+  east:
+    if: github.ref_name == 'codex/basdorf-east-2-3' || github.ref_name == 'codex/basdorf-technical-2.0.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow numpy scipy
+      - run: CHROME=$(command -v google-chrome || command -v chromium) python Northern/test_navigation.py
+        env:
+          QA_OUT: qa-east
+          EAST_ONLY: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: basdorf-east-qa
+          path: qa-east
           if-no-files-found: ignore
