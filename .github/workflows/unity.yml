@@ -32,6 +32,14 @@ jobs:
       - run: |
           set -o pipefail
           dotnet run -c Release --project Tests/logic 2>&1 | tee Audit/logic.log
+      - name: Before and after audit
+        if: always()
+        run: |
+          if [ -f Audit/audit.csv ]; then
+            python3 Tests/compare_audits.py docs/audit/technical-2.0.2-before.csv Audit/audit.csv --out Audit/comparison.md | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Audit did not produce an output; no comparison available." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: audit, path: Audit, retention-days: 14, if-no-files-found: ignore}
