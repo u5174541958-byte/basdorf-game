@@ -91,6 +91,90 @@ public sealed class WorldData {
   var s=(List<object>)root["start"];playerStart=new Vector3(F(s[0]),F(s[2]),F(s[1]));
   s=(List<object>)root["car"];carStart=new Vector3(F(s[0]),F(s[2]),F(s[1]));
   if(root.TryGetValue("streets",out var names))foreach(List<object> q in (List<object>)names)streets.Add(new Street{name=(string)q[0],at=new Vector2(F(q[1]),F(q[2])),turn=F(q[3])});
+  RepairRepeatedDetail();
+ }
+
+ // Technical 2.0.2: repair the known duplicate window detail in this exact BDW1 object.
+ // The underlying source arrays stay unchanged on disk; only its own index range is compacted.
+ void RepairRepeatedDetail(){
+  foreach(var o in items){
+   if(o.name!="DEBBAL600000ckUj"||o.cell!=370||o.start[1]!=68235||o.count[1]!=4008||o.start[2]!=72315||o.count[2]!=132)continue;
+   var c=cells[o.cell];
+   for(int k=1;k<=2;k++){
+    var seen=new HashSet<(Vector3Int,Vector3Int,Vector3Int)>();
+    int end=o.start[k]+o.count[k],write=o.start[k];
+    Vector3Int P(int index){int v=(int)si[index]+c.firstVertex;return new Vector3Int(sp[v*3],sp[v*3+1],sp[v*3+2]);}
+    bool Less(Vector3Int a,Vector3Int b)=>a.x!=b.x?a.x<b.x:a.y!=b.y?a.y<b.y:a.z<b.z;
+    for(int i=o.start[k];i<end;i+=3){
+     // An additional inferred window partially overlaps a retained window. Drop its entire
+     // frame/sill (40 faces) and two glazing faces together; never leave orphaned trim.
+     if(k==1&&i>=71547&&i<=71664||k==2&&(i==72423||i==72426))continue;
+     var a=P(i);var b=P(i+1);var d=P(i+2);
+     if(a!=b&&b!=d&&d!=a){
+      while(Less(b,a)||Less(d,a)){var q=a;a=b;b=d;d=q;}
+      if(!seen.Add((a,b,d)))continue;  // retain first material/colour/UV, preserve winding
+     }
+     si[write++]=si[i];si[write++]=si[i+1];si[write++]=si[i+2];
+    }
+    o.count[k]=write-o.start[k];
+   }
+  }
+ }
+
+ // Clip generated, overlapping render geometry, not the measured walls or physics.
+ // All repair predicates include source ranges to avoid affecting later survey revisions.
+ struct RepairVertex {
+  public Vector3 p,n;public Vector2 uv,kind;public Color32 colour;
+  public static RepairVertex Mix(RepairVertex a,RepairVertex b,float f){
+   byte B(byte x,byte y)=>(byte)Mathf.Clamp(Mathf.RoundToInt(x+(y-x)*f),0,255);
+   return new RepairVertex{p=a.p+(b.p-a.p)*f,n=(a.n+(b.n-a.n)*f).normalized,uv=a.uv+(b.uv-a.uv)*f,kind=a.kind,
+    colour=new Color32(B(a.colour.r,b.colour.r),B(a.colour.g,b.colour.g),B(a.colour.b,b.colour.b),B(a.colour.a,b.colour.a))};
+  }
+ }
+ RepairVertex RepairPoint(int key,Cell c)=>new RepairVertex{
+  p=new Vector3(sp[key*3]/200f+c.x,sp[key*3+1]/200f,sp[key*3+2]/200f+c.z),n=new Vector3(sn[key*4],sn[key*4+1],sn[key*4+2]).normalized,
+  uv=new Vector2(su[key*2]/32767f,su[key*2+1]/32767f),kind=new Vector2((byte)sn[key*4+3],0),
+  colour=new Color32(sc[key*4],sc[key*4+1],sc[key*4+2],sc[key*4+3])};
+ static List<RepairVertex> ClipRepair(List<RepairVertex> input,Func<Vector3,float> signed){
+  var output=new List<RepairVertex>();
+  for(int j=0;j<input.Count;j++){
+   var a=input[j];var b=input[(j+1)%input.Count];float da=signed(a.p),db=signed(b.p);
+   if(da>=0)output.Add(a);
+   if((da>=0)!=(db>=0))output.Add(RepairVertex.Mix(a,b,da/(da-db)));
+  }
+  return output;
+ }
+ static void AppendRepair(Builder b,List<int> t,List<RepairVertex> poly,Vector3 pivot,bool distant){
+  for(int j=1;j+1<poly.Count;j++){
+   var a=poly[0];var c=poly[j];var d=poly[j+1];
+   float area=Vector3.Cross(c.p-a.p,d.p-a.p).magnitude*.5f;
+   if(area<(distant?.35f:.000001f))continue;
+   foreach(var v in new[]{a,c,d}){
+    t.Add(b.v.Count);b.v.Add(v.p-pivot);b.n.Add(v.n);b.uv.Add(v.uv);b.kind.Add(v.kind);b.c.Add(v.colour);
+   }
+  }
+ }
+ bool RepairFace(Item o,Cell cell,int k,int i,Builder b,List<int> t,Vector3 pivot,bool distant){
+  if(k!=0)return false;float cap;
+  if(o.name=="DEBBAL010008ILDA"&&o.cell==7&&o.start[0]==12144&&o.count[0]==477)cap=3.08f;
+  else if(o.name=="DEBBAL010007O0xp"&&o.cell==75&&o.start[0]==105453&&o.count[0]==534)cap=3.15f;
+  else cap=float.NaN;
+  bool attachment=o.name=="Nebengebaeude 00000cluj"&&o.cell==556&&o.start[0]==2265999&&o.count[0]==309&&(i==2266266||i==2266269);
+  if(!attachment&&(float.IsNaN(cap)||(byte)sn[((int)si[i]+cell.firstVertex)*4+3]!=6))return false;
+  var poly=new List<RepairVertex>();
+  for(int q=0;q<3;q++)poly.Add(RepairPoint((int)si[i+q]+cell.firstVertex,cell));
+  if(!attachment){
+   // The generated footing ran from ground all the way to the eaves; keep only its exposed portion below LoD2 wall base.
+   AppendRepair(b,t,ClipRepair(poly,p=>cap-p.y),pivot,distant);
+  }else{
+   // Adjacent LoD2 facade covers this old brick panel from 2.915 m up to the sloping top edge.
+   // Preserve the brick strip underneath and the wedge above that measured top; no normal offset.
+   Vector2 start=new Vector2(612.595f,-374.045f),axis=new Vector2(614.58f,-373.62f)-start;
+   float Top(Vector3 p){var v=new Vector2(p.x,p.z)-start;return 3.83f+(5.005f-3.83f)*((v.x*axis.x+v.y*axis.y)/axis.sqrMagnitude);}
+   AppendRepair(b,t,ClipRepair(poly,p=>2.915f-p.y),pivot,distant);
+   AppendRepair(b,t,ClipRepair(poly,p=>p.y-Top(p)),pivot,distant);
+  }
+  return true;
  }
 
  static int I(object o)=>o is bool b?(b?1:0):(int)Math.Round((double)o);
@@ -131,8 +215,10 @@ public sealed class WorldData {
   used.Clear();if(o.cell<0)return null;
   var b=new Builder();var c=cells[o.cell];
   void Add(List<int> t,int k){
-   for(int i=o.start[k],end=o.start[k]+o.count[k];i<end;i++){
-    int key=(int)si[i]+c.firstVertex,at;
+   for(int i=o.start[k],end=o.start[k]+o.count[k];i+2<end;i+=3){
+    if(RepairFace(o,c,k,i,b,t,pivot,false))continue;
+    for(int j=0;j<3;j++){
+    int key=(int)si[i+j]+c.firstVertex,at;
     if(!b.Seen(key,out at)){
      at=b.v.Count;b.Set(key,at);
      b.v.Add(new Vector3(sp[key*3]/200f+c.x,sp[key*3+1]/200f,sp[key*3+2]/200f+c.z)-pivot);
@@ -141,6 +227,7 @@ public sealed class WorldData {
      b.c.Add(new Color32(sc[key*4],sc[key*4+1],sc[key*4+2],sc[key*4+3]));
     }
     t.Add(at);
+    }
    }
   }
   if(o.count[0]>0||fine&&o.count[1]>0){var t=b.Part();Add(t,0);if(fine)Add(t,1);used.Add(0);}
@@ -160,6 +247,7 @@ public sealed class WorldData {
   foreach(var o in list){
    if(o.cell<0||o.kind!="building"&&o.kind!="structure"&&o.kind!="train")continue;var c=cells[o.cell];
    for(int k=0;k<3;k+=2)for(int i=o.start[k],end=o.start[k]+o.count[k];i+2<end;i+=3){
+    if(RepairFace(o,c,k,i,b,k==0?solid:glass,pivot,true))continue;
     int x=(int)si[i]+c.firstVertex,y=(int)si[i+1]+c.firstVertex,z=(int)si[i+2]+c.firstVertex,kind=(byte)sn[x*4+3];
     if(Area(x,y,z)<(k==0?.35f:.4f)||k==2&&kind!=32||k==0&&kind>32&&kind<40&&o.kind!="building")continue;
     foreach(int key in new[]{x,y,z}){

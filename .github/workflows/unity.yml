@@ -35,6 +35,7 @@ jobs:
       - name: Before and after audit
         if: always()
         run: |
+          set -o pipefail
           if [ -f Audit/audit.csv ]; then
             python3 Tests/compare_audits.py docs/audit/technical-2.0.2-before.csv Audit/audit.csv --out Audit/comparison.md | tee -a "$GITHUB_STEP_SUMMARY"
           else

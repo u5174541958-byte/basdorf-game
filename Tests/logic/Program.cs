@@ -87,6 +87,8 @@ static class Program {
   }
   var infos=GameObject.All.Where(g=>!g.dead).Select(g=>g.GetComponent<MapObject>()).Where(i=>i!=null).ToArray();var kinds=infos.GroupBy(i=>i.kind).OrderByDescending(g=>g.Count()).Select(g=>g.Key+" "+g.Count());Console.WriteLine(string.Join(", ",kinds));
   Check(infos.Length>10000,"objects: "+infos.Length);
+  var roadAdjusted=infos.Where(i=>i.source.Contains("technical 2.0.2 road clearance adjusted")).ToArray();
+  Check(roadAdjusted.Length==9&&roadAdjusted.All(i=>i.GetComponent<LODGroup>()&&i.GetComponentsInChildren<Collider>().Length>0),"all nine corrected roadside objects remain visible and solid");
   long tri=0;foreach(var i in infos)foreach(var r in (i.GetComponent<LODGroup>() is LODGroup g && g.lodCount>0?g.GetLODs()[0].renderers:i.GetComponentsInChildren<MeshRenderer>()))foreach(var t in r.GetComponent<MeshFilter>().sharedMesh.t)tri+=t.Length/3;Console.WriteLine($"triangles at full detail: {tri:N0}, assets {UnityEditor.AssetDatabase.Files.Count}, game objects {GameObject.All.Count(g=>!g.dead):N0}");
   var missingBuildingColliders=infos.Where(i=>(i.kind=="building"||i.kind=="structure")&&map.Inside(i.transform.position.x,i.transform.position.z,0)&&i.GetComponentsInChildren<Collider>().Length==0&&i.GetComponentsInChildren<MeshRenderer>().Any(r=>r.bounds.size.y>=1)).ToArray();
   Check(missingBuildingColliders.Length==0,"playable buildings >=1 m with colliders; missing "+missingBuildingColliders.Length+" "+string.Join(", ",missingBuildingColliders.Take(5).Select(i=>i.gameObject.name)));
