@@ -102,6 +102,13 @@ static class Program {
   var paintVertices=markingMesh.t[0].Skip(markingMesh.t[0].Length-12).Select(i=>crossing.transform.position+markingMesh.v[i]).ToArray();
   Check(paintVertices.All(v=>Mathf.Abs(v.y-map.Terrain(v.x,v.z))<.055f),"all four crossing paint triangles are grounded within 5.5 cm");
   Check(MapAudit.SquareAt(1398,1142,-500,1500)=="75-14"&&MapAudit.SquareAt(655,-243,-500,1500)=="46-69","audit grid distinguishes east and north zones");
+  // Verify that the ownership correction did not delete the detached physical hedge edges.
+  var detachedHedges=GameObject.All.Where(g=>!g.dead&&g.name.StartsWith("Technical 2.0.2 – hedge collision ")).Select(g=>g.GetComponent<MeshCollider>()).ToArray();
+  Check(detachedHedges.Length==3&&detachedHedges.All(c=>c!=null)&&detachedHedges.Sum(c=>c.sharedMesh.t[0].Length)==50*36,"48 original hedge edges preserved as 50 physical pieces in three streaming tiles");
+  var notice=infos.Single(i=>i.gameObject.name=="Schaukasten Hotel").GetComponent<MeshCollider>();
+  Check(notice!=null&&notice.sharedMesh.t[0].Length==3*36,"notice-board panel, badge and support all have separate physical boxes");
+  var islandSpruce=infos.Single(i=>i.kind=="tree"&&Mathf.Abs(i.transform.position.x+163.4f)<.01f&&Mathf.Abs(i.transform.position.z-241f)<.01f);
+  Check(islandSpruce.GetComponent<CapsuleCollider>()!=null&&islandSpruce.GetComponent<CapsuleCollider>().bounds.max.y>4.0f,"measured island spruce trunk is owned by the tree, not the kerb");
   Parts(w,map,infos);
   // moving an object moves its physics
   var one=infos.First(i=>i.kind=="building"&&i.GetComponent<MeshCollider>()!=null);var before=one.GetComponent<MeshCollider>().bounds.center;one.transform.position+=new Vector3(5,0,0);var after=one.GetComponent<MeshCollider>().bounds.center;Check(Mathf.Abs(after.x-before.x-5)<.01f,"collider follows a moved house");one.transform.position-=new Vector3(5,0,0);

@@ -16,7 +16,7 @@ using Object=UnityEngine.Object;
 /// its own LOD group and its own colliders: moving or deleting it moves or deletes its physics as well.
 /// A new zone needs only its folder Assets/Data/Zones/east_north: all zones share one grid of parts and one set of materials.
 /// </summary>
-public static class CityBuilder {
+public static partial class CityBuilder {
  public const string ScenePath="Assets/Scenes/Basdorf.unity",Out="Assets/Generated",Data="Assets/Data",Version="Technical 2.0.2 RC",PartFolder="Assets/Scenes/Parts";
  const float Fov=61;
 
@@ -79,6 +79,7 @@ public static class CityBuilder {
    var field=MakeField();
    for(int z=0;z<folders.Count;z++){
     zone=folders[z];string folder=ZoneFolder(zone);Progress("Читаем карту "+zone,.03f);w=WorldData.Load(ZoneBytes(folder));
+    RepairColliderOwnership();
     if(zone.x==0&&zone.y==1)w.ApplyRoofSamples(folder+"/buildings01.csv");
     Progress("Готовим материалы",.06f);mat=MakeMaterials(folder,z==0?"":" "+zone.x+" "+zone.y);
     if(z==0){MakeSky(map);MakeActors(map);map.playerStart=w.playerStart;map.carStart=w.carStart;if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Cannot save "+ScenePath);}
@@ -558,6 +559,7 @@ public static class CityBuilder {
       var info=g.GetComponent<MapObject>();info.source+="; trunk/pole collider estimated (source post missing)";
      }
     }
+    FitLampPost(g,m);
     made++;
    }
   }
