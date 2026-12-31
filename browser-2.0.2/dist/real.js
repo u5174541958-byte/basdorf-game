@@ -33,18 +33,23 @@ const Real=(()=>{
   if(f&64){const y0=h+.12,o=1.5,q=.42,l=-.35,r=w+.35,n=Math.max(4,Math.round((r-l)/.32));box(l,r,y0-.04,y0+.10,-.02,.14,64,[226,226,222]);for(let i=0;i<n;i++){const a=l+(r-l)*i/n,b=l+(r-l)*(i+1)/n,c=i&1?[240,236,226]:C,N=[nx*q/o,1,nz*q/o];quad(64,c,P(a,y0,.12),P(b,y0,.12),P(b,y0-q,.12+o),P(a,y0-q,.12+o),N);quad(64,sh(c,.72),P(a,y0-.008,.12),P(b,y0-.008,.12),P(b,y0-q-.008,.12+o),P(a,y0-q-.008,.12+o),N.map(v=>-v));for(const s of[1,-1])quad(64,sh(c,s>0?1:.8),P(a,y0-q-.17,.12+o+.004*s),P(b,y0-q-.17,.12+o+.004*s),P(b,y0-q,.12+o+.004*s),P(a,y0-q,.12+o+.004*s),F.map(v=>v*s))}
    for(const u of[l+.12,r-.12]){box(u-.015,u+.015,y0-.02,y0+.01,.1,.12,64,[200,202,204]);quad(64,[206,208,210],P(u-.015,y0-.05,.12),P(u+.015,y0-.05,.12),P(u+.015,y0-q-.03,.1+o),P(u-.015,y0-q-.03,.1+o),D)}}
  }
+ const FAR={20:3,21:4,23:6};          // tiles close by and from afar
+ // old bodies of houses whose height was wrong: their triangles go, the measured house comes with tris()
+ function hide(p,near,ix){const h=H&&!globalThis.__nofix&&H.z[p.k];if(!h)return;const l=h[near?0:1];for(let i=0;i<l.length;i+=2)for(let t=l[i]*3,e=t+l[i+1]*3;t<e;t+=3)ix[t+1]=ix[t+2]=ix[t]}
  function tris(p,near){
-  if(!near||!H||globalThis.__nofix)return null;const T=[],t=H.t[p.k],k=H.k[p.k],W=p.win;
-  if(t){const d=new DataView(B,o0+t[0],t[1]*32);for(let i=0,o=0;i<t[1];i++,o+=32){const a=[d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3)];for(let j=0;j<3;j++)a.push(d.getInt8(o+4+j)/120);for(let j=0;j<3;j++)a.push(d.getInt16(o+8+j*8,true)/200+p.x,d.getInt32(o+10+j*8,true)/1000,d.getInt16(o+14+j*8,true)/200+p.z);T.push(a)}}
+  if(!H||globalThis.__nofix)return null;const T=[],t=H.t[p.k],k=near&&H.k[p.k],W=p.win,nt=t?near?t[1]:t[2]||0:0;          // from far away only the walls and roofs of the added buildings
+  if(nt){const d=new DataView(B,o0+t[0],nt*32);for(let i=0,o=0;i<nt;i++,o+=32){const a=[near?d.getUint8(o):FAR[d.getUint8(o)]??d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3)];for(let j=0;j<3;j++)a.push(d.getInt8(o+4+j)/120);for(let j=0;j<3;j++)a.push(d.getInt16(o+8+j*8,true)/200+p.x,d.getInt32(o+10+j*8,true)/1000,d.getInt16(o+14+j*8,true)/200+p.z);T.push(a)}}
   if(k&&W&&W.length===k[1]*7){const s=new Uint8Array(B,o0+k[0],k[1]*3);for(let i=0;i<k[1];i++){const f=s[i*3];if(f)dress(T,W[i*7],W[i*7+1],W[i*7+2],W[i*7+3],W[i*7+4],W[i*7+5],W[i*7+6],f,H.p[s[i*3+1]]||H.p[0],H.p[s[i*3+2]]||H.p[8],i*37+k[1])}}
   else if(k&&W)console.warn('real: windows of part '+p.k+': '+W.length/7+' instead of '+k[1]);
   return T.length?{id:'real_'+p.k,tri:T}:null
  }
  function solid(k,put,seg){if(!H)return;for(const[x,z,r,a,b]of H.s[k]||[])put({t:1,x,z,r,y0:a,y1:b},x-r,z-r,x+r,z+r);for(const[a,b,c,d,y0,y1]of H.g[k]||[])seg(a,b,c,d,y0,y1,y1)}
- const inst=k=>H&&!globalThis.__nofix&&H.i[k]||[];
+ // plants without a colour of their own get a slightly different green each, the same spread as the trees of the map
+ const tone=q=>{if(q[0]>17||q.length>8)return q;const f=n=>{const v=Math.sin(q[1]*12.9898+q[3]*78.233+n*37.7)*43758.5453;return v-Math.floor(v)},v=.80+.20*f(1);q.push(v*(.93+.07*f(2)),v,v*(.86+.12*f(3)));return q};
+ const inst=k=>H&&!globalThis.__nofix&&(H.i[k]||[]).map(tone)||[];
  // trees of the first map that are another kind on the photos: the old model stays away, the right one comes with inst()
  const gone=(k,m,x,z)=>!!(H&&!globalThis.__nofix&&H.q[k]?.includes(m+','+Math.round(x*100)+','+Math.round(z*100)));
  // a parked car that stood in a hedge is pushed along its bay
  const move=(k,x,z)=>{for(const q of H&&!globalThis.__nofix&&H.m[k]||[])if(Math.abs(q[0]/100-x)<.35&&Math.abs(q[1]/100-z)<.35)return[q[2]/100,q[3]/100];return null};
- return{prep,paint,tris,solid,inst,gone,move,dress,get data(){return H}}
+ return{prep,paint,tris,hide,has:(k,near)=>!!(H&&H.t[k]&&(near||H.t[k][2])),solid,inst,gone,move,dress,get data(){return H}}
 })();

@@ -9,6 +9,30 @@ from game import M,Part,parts,PS
 import plan2 as B
 from catalog import F as CAT
 Z=pickle.load(open('plan2b.pkl','rb'));R=B.R;C=lambda v:int(round(v*100));T4=lambda v:int(round(v*1e4))
+# buildings of the survey that rl/newb.py adds: fences and hedges end at their walls, nothing of the yard stands inside
+import os
+NB=[Polygon(p) for p,y in pickle.load(open('/home/claude/rl/newbox.pkl','rb'))] if os.path.exists('/home/claude/rl/newbox.pkl') else [];NT=STRtree(NB) if NB else None;ZN=[Polygon(p) for p in pickle.load(open('/home/claude/rl/newzone.pkl','rb'))] if NB else [];cb=collections.Counter()
+def clip(P,hh):
+    "polyline (x,z[,h]) without the parts inside a new building"
+    l=LineString([(p[0],p[1]) for p in P]);w=[NB[int(k)].buffer(.03) for k in NT.query(l)]+[q for q in ZN if q.intersects(l)] if NB else [];w=[q for q in w if q.intersection(l).length>.12]
+    if not w:return [P]
+    g=l.difference(unary_union(w));o=[];cb['runs cut']+=1;s=[0.]
+    for a,b in zip(P,P[1:]):s.append(s[-1]+math.dist(a[:2],b[:2]))
+    for q in (g.geoms if hasattr(g,'geoms') else [g]):
+        if q.length<.45:continue
+        c=[]
+        for x,y in q.coords:
+            d=l.project(Point(x,y));i=min(len(s)-2,max(0,int(np.searchsorted(s,d))-1));t=(d-s[i])/max(1e-6,s[i+1]-s[i]);c.append((x,y,*([P[i][2]+(P[i+1][2]-P[i][2])*t] if hh else [])))
+        o.append(c)
+    return o
+if NB:
+    inside=lambda x,z,d:any(NB[int(k)].distance(Point(x,z))<d for k in NT.query(Point(x,z).buffer(d)))
+    for z in Z:
+        z['f']=[(s,fl,q) for s,fl,P in z['f'] for q in clip(P,True)];z['h']=[(sp,h,d,q,rl) for sp,h,d,P,rl in z['h'] for q in clip(P,False)]
+        n=len(z['o']);z['o']=[o for o in z['o'] if not inside(o[1],o[2],.3)];cb['things']+=n-len(z['o']);n=len(z['g']);z['g']=[g for g in z['g'] if not inside(g[1],g[2],.35)];cb['gates']+=n-len(z['g'])
+        k_=[i for i,p in enumerate(z['shp']) if any(NB[int(k)].intersection(Polygon(p)).area>.45*Polygon(p).area for k in NT.query(Polygon(p)))]
+        if k_:cb['sheds']+=len(k_);z['s']=[v for i,v in enumerate(z['s']) if i not in k_];z['shp']=[v for i,v in enumerate(z['shp']) if i not in k_]
+    print('new buildings',len(NB),dict(cb))
 def dl(P):
     o=[*P[0]]
     for a,b in zip(P,P[1:]):o+=[b[i]-a[i] for i in range(len(a))]
@@ -73,7 +97,7 @@ def poly(z):
     if z['b']:b=z['b'];ob.append(B.rect(b[1],b[2],len(b[7])*.66,.75,math.degrees(math.atan2(b[6],b[5]))))
     hd=[LineString(h[3]).buffer(h[2]*.4) for h in z['h']]
     return unary_union([w.buffer(.3)]+[q.buffer(.1) for q in s+f]),unary_union([w.buffer(.55)]+[q.buffer(.4) for q in s+f]+[q.buffer(.15) for q in ob]+hd),unary_union([w.buffer(.75)]+[q.buffer(.3) for q in s+f])
-SHP=[poly(z) for z in Z];T1,T2,T3=[STRtree([s[i] for s in SHP]) for i in range(3)];hit=lambda T,i,x,z:any(SHP[int(k)][i].contains(Point(x,z)) for k in T.query(Point(x,z)))
+SHP=[poly(z) for z in Z]+[(q.buffer(.15),q.buffer(.45),q.buffer(.3)) for q in NB];T1,T2,T3=[STRtree([s[i] for s in SHP]) for i in range(3)];hit=lambda T,i,x,z:any(SHP[int(k)][i].contains(Point(x,z)) for k in T.query(Point(x,z)))
 CL=json.load(open(game.D+'clearance-1928.json'));rm=collections.defaultdict(lambda:dict(v=[],c=[]));jr=lambda v:math.floor(v+.5);cn=collections.Counter();drops=collections.defaultdict(set);gone=[]
 for k in parts:
     p=Part(k);fx={(i,x,z):d for i,x,z,*d in CL.get(k,{}).get('v',[])};fc={(x,z):d for x,z,*d in CL.get(k,{}).get('c',[])};d=p.get('id');dead=[]
@@ -92,11 +116,13 @@ for k in parts:
         for a in c:
             x,z=float(a[0])+p.x,float(a[1])+p.z
             if K.query((x,z))[0]<.12:rm[k]['c'].append([jr(x*100),jr(z*100)]);cn['trunk']+=1
-WA=json.load(open('walls.json'));GH=[q for q in gone if q[2] in(18,19)];KH=cKDTree(np.array([q[:2] for q in GH])) if GH else None
+WA=json.load(open('walls.json'));HIDDEN=[Polygon(p).buffer(.4) for p in pickle.load(open('/home/claude/rl/hide.pkl','rb'))['poly']]
+GH=[q for q in gone if q[2] in(18,19)];KH=cKDTree(np.array([q[:2] for q in GH])) if GH else None
 OT=STRtree(OL)
 for w in WA:
     m=((w[2]+w[4])/2,(w[3]+w[5])/2)
-    if w[-2]=='ass' and edge(*m,1.8):drops[w[0]].add(w[1]);cn['old fence collider']+=1
+    if w[-2]=='wall' and any(q.contains(Point(m)) for q in HIDDEN):drops[w[0]].add(w[1]);cn['wall of a house with a wrong height']+=1
+    elif w[-2]=='ass' and edge(*m,1.8):drops[w[0]].add(w[1]);cn['old fence collider']+=1
     elif w[-2]=='seen' and any(OL[int(k)].hausdorff_distance(LineString([(w[2],w[3]),(w[4],w[5]+1e-5)]))<.2 for k in OT.query(LineString([(w[2],w[3]),(w[4],w[5]+1e-5)]))):drops[w[0]].add(w[1]);cn['seen fence opened']+=1
     elif w[-2]=='hedge' and (KH is not None and KH.query(m)[0]<.98 or any(SHP[int(k)][0].buffer(.12).intersects(LineString([(w[2],w[3]),(w[4],w[5]+1e-5)])) for k in T1.query(LineString([(w[2],w[3]),(w[4],w[5]+1e-5)]).buffer(.3)))):drops[w[0]].add(w[1]);cn['hedge collider']+=1
 for k,l in OW.items():
@@ -119,7 +145,7 @@ for k,l in S.items():
 for k,l in Dt.items():
     o=[i for i,r in enumerate(l) if r[0]=='fence' and (edge((r[1]+r[4])/2,(r[3]+r[6])/2,2.6) or near((r[1]+r[4])/2,(r[3]+r[6])/2,.1))]
     if o:ds[k]=o;cn['district fences']+=len(o)
-FL=[LineString([(x,y) for x,y,h in P]) for z in Z for s,f,P in z['f']]+[LineString(h[3]) for z in Z for h in z['h']]+[Polygon(z['pgv']) for z in Z if z.get('pgv')]+[Polygon(p) for z in Z for p,sh in zip(z['shp'],z['s']) if sh[0] not in(2,8)];FT=STRtree(FL);cars=collections.defaultdict(list)
+FL=[LineString([(x,y) for x,y,h in P]) for z in Z for s,f,P in z['f']]+[LineString(h[3]) for z in Z for h in z['h']]+[Polygon(z['pgv']) for z in Z if z.get('pgv')]+[Polygon(p) for z in Z for p,sh in zip(z['shp'],z['s']) if sh[0] not in(2,8)]+NB;FT=STRtree(FL);cars=collections.defaultdict(list)
 for i,q in zip([i for i in B.A.EX['I'] if 30<=i[2]<=35],B.CARS):
     if any(FL[int(k)].intersects(q.buffer(-.12)) for k in FT.query(q)):cars[i[0]].append([C(i[3]),C(i[5])]);cn['cars in the way']+=1
 J=dict(cars=cars,v=203,src='GeoBasis-DE/LGB, dl-de/by-2-0 (Daten geaendert)',styles=[{k:v for k,v in d.items() if k not in('u','w','h')} for d in CAT],names=list(B.OBJ),plots=P,hide=hide,walls=walls,env=env,envc=envc,yards=ys,districts=ds,rm={k:{a:b for a,b in v.items() if b} for k,v in rm.items()})

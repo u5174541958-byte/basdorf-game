@@ -45,3 +45,4 @@ for n,v in sorted(N.items()):
         g=v.get('G');same=g is None or sum(abs(a-c) for a,c in zip(g,rgb or g))<30;s['g']=f if same else add(B[36],g,h/100,'ворота');s['gc']=0;s['gh']=round(h/100+.04,2)
     s.update(f=f,c=0 if rgb else s.get('c',0)%len(new[f-66]['c']),h=round(h/100,2),seen=1);used+=1
 json.dump(new,open('/home/claude/yd/obs.json','w'),ensure_ascii=False);pickle.dump(d,open('/home/claude/yd/plan2a.pkl','wb'));print('plots with the fence of the photo',used,'designs',len(new),'without a style',skip)
+json.dump(sorted(q.OPEN),open('/home/claude/yd/open.json','w'))

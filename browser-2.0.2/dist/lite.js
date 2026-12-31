@@ -69,5 +69,5 @@ void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float a=
   gl.useProgram(p);const h=Math.max(2,Math.round(G.fh*G.k));gl.uniform4f(p.u.uV,h/(2*Math.tan(cam.fov/2)),Math.max(1.6,h/480),dk,Math.min(h*.55,S.max||(S.max=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1])));
   gl.enable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);gl.bindVertexArray(S.v);gl.drawArrays(gl.POINTS,0,S.n);gl.bindVertexArray(null);gl.disable(gl.BLEND);gl.depthMask(true)
  }
- return{prep,lamps,posts,walls,inst,solid,seed,tris,shine,draw,dark,get data(){return H},get state(){return S}}
+ return{prep,lamps,posts,walls,inst,solid,seed,tris,has:(k,near)=>!!(near&&H&&H.t[k]),shine,draw,dark,get data(){return H},get state(){return S}}
 })();

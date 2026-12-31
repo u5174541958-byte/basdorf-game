@@ -334,8 +334,120 @@ for kind,ph,px,off,k in Q.O:
             fr.box(-.42,.42,1.24,1.30,-.46,.46,64,sh(c,.75));fr.box(-.36,.36,1.30,1.36,-.40,.40,64,sh(c,.8));SOLID.append([q[0],q[1],.42,y,y+1.3]);w=1;ST['bin box']+=1
     elif kind=='postbox':w=1
     if not w:MISS.append((kind,ph,px))
+# ---- things at fixed places (Mapillary, second part): brick wall with spray paint, crash barrier, boulders, transformer kiosk, clothes container, entrance sign, bench
+def pline(pts,step):
+    """points every step metres along a line"""
+    P=[np.array(p,float) for p in pts];o=[P[0]]
+    for a,b in zip(P,P[1:]):
+        n=max(1,round(np.linalg.norm(b-a)/step));o+=[a+(b-a)*i/n for i in range(1,n+1)]
+    return o
+def frame2(a,b,toward):
+    d=b-a;L=float(np.linalg.norm(d));d/=L;nn=np.array([-d[1],d[0]]);nn=nn if nn@(np.asarray(toward)-(a+b)/2)>0 else -nn;fr=Fr(a[0],gy(*a),a[1],*nn)
+    if fr.t[0]*d[0]+fr.t[2]*d[1]<0:fr=Fr(b[0],gy(*b),b[1],*nn);return fr,L,gy(*a)-gy(*b)
+    return fr,L,gy(*b)-gy(*a)
+def grafwall(k):
+    P=pline(k['pts'],3.1);H=k['h'];road=np.array([-330.,250.]);r=random.Random(5);u0=0;tags=list(k['tags']);C_=k['rgb']
+    for i,(a,b) in enumerate(zip(P,P[1:])):
+        fr,L,dy=frame2(a,b,road);strip(fr,L,dy,-.25,H,-.13,.13,1,sh(C_,.93+.12*r.random()));strip(fr,L,dy,H,H+.07,-.19,.19,1,sh(C_,.80));strip(fr,L,dy,-.25,.22,-.17,.17,6,(132,126,118),'b')
+        for e in([0] if i<len(P)-2 else [0,L]):fr.box(e-.21,e+.21,dy*e/L-.25,dy*e/L+H+.12,-.21,.21,1,sh(C_,.90));fr.box(e-.26,e+.26,dy*e/L+H+.12,dy*e/L+H+.19,-.26,.26,6,(150,144,134))
+        for t in[t for t in tags if u0<=t[0]<u0+L]:
+            q=t[0]-u0;q=min(max(q,.9),L-.9)
+            if fr.t@np.array([b[0]-a[0],0,b[1]-a[1]])<0:q=L-q
+            h=t[2];W_=width(t[1],h);h=h*min(1,(L-.6)/W_);c=t[3];v=.55+.35*r.random() if h<1.2 else .38
+            text(fr,t[1],q,v+dy*q/L,h,.142,sh(c,.55),64,.34);text(fr,t[1],q,v+dy*q/L,h,.147,c,64,.19)
+        seg(a,b,H);u0+=L
+    ST['brick wall with paint m']+=int(u0);return 1
+def guard(k):
+    P=pline(k['pts'],2.);road=np.array([-330.,270.]);c=(176,180,182)
+    for i,(a,b) in enumerate(zip(P,P[1:])):
+        fr,L,dy=frame2(a,b,road);U=[(.45,.02),(.52,.085),(.58,.085),(.63,.03),(.68,.03),(.73,.085),(.79,.085),(.85,.02)]
+        for (v0,w0),(v1,w1) in zip(U,U[1:]):
+            for s in(1,-1):quad(64,sh(c,1.06 if w0==w1 else .92),fr.P(0,v0,w0+.06),fr.P(L,v0+dy,w0+.06),fr.P(L,v1+dy,w1+.06),fr.P(0,v1,w1+.06),fr.N(0,(w0-w1)*8,1)*s)
+        for e in([0] if i<len(P)-2 else [0,L]):fr.box(e-.05,e+.05,dy*e/L-.3,dy*e/L+.80,-.07,.05,64,sh(c,.82))
+        seg(a,b,.85)
+    ST['crash barrier m']+=int(len(P)*2);return 1
+def boulder(x,z,w,d,h,yaw,c,seed):
+    """uneven block of granite with a flat-ish top"""
+    r=random.Random(seed);y=gy(x,z);n=9;R=[]
+    for j,(v,f) in enumerate(((-.12,1.),(.34,1.06),(.72,.92),(.97,.55))):
+        ring=[]
+        for i in range(n):
+            a=2*math.pi*(i+.35*(j%2))/n;q=f*(.86+.26*r.random());u,v_=math.cos(a)*w/2*q,math.sin(a)*d/2*q;ring.append(np.array([x+u*math.cos(yaw)-v_*math.sin(yaw),y+h*v*(.93+.14*r.random()),z+u*math.sin(yaw)+v_*math.cos(yaw)]))
+        R.append(ring)
+    m=np.array([x,y+h*.35,z])
+    for A,B in zip(R,R[1:]):
+        for i in range(n):
+            a,b,e,f=A[i],A[(i+1)%n],B[(i+1)%n],B[i];k=.86+.26*r.random();tri(6,sh(c,k),a,b,e,(a+b+e)/3-m);tri(6,sh(c,k*(.95+.1*r.random())),a,e,f,(a+e+f)/3-m)
+    t=sum(R[-1])/n+np.array([0,h*.03,0])
+    for i in range(n):tri(6,sh(c,1.02+.1*r.random()),R[-1][i],R[-1][(i+1)%n],t,UPV)
+    SOLID.append([x,z,max(w,d)*.42,y-.2,y+h]);free.own.append((x,z))
+def rocks(k):
+    import json as js
+    r=random.Random(56);F=js.load(open('/home/claude/rl/fronts56.json'))[str(k['plot'])];n=0
+    WY=[(LineString(c['line']),c['w']/2+1.15) for c in js.load(open('/home/claude/rl/ways56.json'))]      # the drive and the path stay open
+    for p in F:
+        s=.9
+        while s<p['L']-.7:
+            a=(p['a'][0]+p['t'][0]*s-p['o'][0]*.55,p['a'][1]+p['t'][1]*s-p['o'][1]*.55)
+            if all(l.distance(Point(a))>d_ for l,d_ in WY) and GT.query(a)[0]>gates[GT.query(a)[1],2]/2+1.0 and not paved(*a) and net.sd(*a)<-.6:w=r.uniform(.85,1.45);boulder(a[0],a[1],w,r.uniform(.65,.95),r.uniform(.62,1.18),r.random()*3,r.choice([(150,146,142),(168,150,138),(132,132,134),(176,166,152),(124,116,112)]),n+3);n+=1;s+=w+r.uniform(.35,1.1)
+            else:s+=.5
+    ST['boulders']+=n;return n
+def trafo(k):
+    x,z=k['at'];q=spot((x,z),1.7,reach=7.,plot=True)
+    if q is None:return 0
+    a=math.radians(k['yaw']);_,t,n=side(q);y=gy(*q);fr=Fr(q[0],y,q[1],*n);H=2.45;W_,D=1.75,1.35;r=random.Random(3)
+    fr.box(-W_,W_,-.3,.16,-D,D,6,(126,124,118));fr.box(-W_+.05,W_-.05,.16,H,-D+.05,D-.05,6,(222,224,222));fr.box(-W_-.10,W_+.10,H,H+.17,-D-.10,D+.10,6,(150,150,146))
+    for s_ in(-1,1):
+        f=Fr(q[0],y,q[1],*(n*s_))
+        for u in(-.62,.62):f.box(u-.55,u+.55,.22,2.15,D-.05,D-.02,64,(66,104,156));[f.box(u-.42,u+.42,.45+i*.07,.48+i*.07,D-.02,D-.005,64,(48,80,126)) for i in range(7)];f.box(u+.40,u+.46,1.15,1.3,D-.02,D+.02,64,(40,42,44))
+        text(f,('E.DIS','NEB')[s_<0],-.1,1.55,.42,D-.012,(232,236,238),64,.16);text(f,('BSC','27')[s_<0],.35,.5,.62,D-.004,(206,60,66),64,.2)
+    for s_ in(-1,1):
+        f=Fr(q[0],y,q[1],*(np.array([-n[1],n[0]])*s_));f.face([(-1.25,.2),(1.25,.2),(1.25,1.15),(-1.25,1.15)],W_-.045,64,(74,116,168));text(f,('BASDORF','B109')[s_<0],0,.95,.6,W_-.04,((240,196,60),(230,232,234))[s_<0],64,.22);f.face([(-.12,1.95),(.12,1.95),(0,2.17)],W_-.04,64,(246,206,40))
+    SOLID.append([q[0],q[1],1.75,y-.2,y+H]);free.own.append(tuple(q));ST['transformer kiosk']+=1;return 1
+def clothes(k):
+    q=spot(k['at'],.75,reach=8.,plot=True)
+    if q is None:return 0
+    a=math.radians(k['yaw']);n=np.array([math.sin(a),math.cos(a)]);y=gy(*q);fr=Fr(q[0],y,q[1],*n);c=(196,40,42)
+    fr.box(-.56,.56,.05,1.62,-.52,.52,64,c,'t')
+    pr=[(-.52,1.62),(.52,1.62),(.30,1.98),(-.52,2.02)]                 # sloping top with the flap
+    for s_ in(1,-1):P=[fr.P(s_*.56,v,w) for w,v in pr];quad(64,sh(c,.92),*P,fr.N(s_,0,0))
+    quad(64,sh(c,1.08),fr.P(-.56,1.62,.52),fr.P(.56,1.62,.52),fr.P(.56,1.98,.30),fr.P(-.56,1.98,.30),fr.N(0,.5,1));quad(64,sh(c,1.05),fr.P(-.56,1.98,.30),fr.P(.56,1.98,.30),fr.P(.56,2.02,-.52),fr.P(-.56,2.02,-.52),UPV);quad(64,sh(c,.85),fr.P(-.56,1.62,-.52),fr.P(.56,1.62,-.52),fr.P(.56,2.02,-.52),fr.P(-.56,2.02,-.52),fr.N(0,0,-1))
+    fr.box(-.40,.40,1.70,1.76,.44,.56,64,(60,62,64));fr.face([(-.44,.70),(.44,.70),(.44,1.38),(-.44,1.38)],.524,64,(240,240,236));text(fr,'KLEIDER',0,1.12,.15,.53,(196,40,42));text(fr,'SCHUHE',0,.86,.15,.53,(196,40,42))
+    SOLID.append([q[0],q[1],.62,y-.1,y+2.]);free.own.append(tuple(q));ST['clothes container']+=1;return 1
+def pylonx(k):
+    q=spot(k['at'],.35,reach=8.)
+    if q is None:return 0
+    a=math.radians(k['yaw']);n=np.array([math.sin(a),math.cos(a)]);y=gy(*q);H=k['h'];fr=Fr(q[0],y,q[1],*n);fr.box(-.75,.75,-.2,.18,-.24,.24,6,(140,138,132));fr.box(-.62,.62,.18,H,-.11,.11,64,(196,28,34));fr.box(-.65,.65,H,H+.04,-.13,.13,64,(120,20,24))
+    for s_ in(1,-1):
+        f=Fr(q[0],y,q[1],*(n*s_));f.face([(-.56,H-.72),(.56,H-.72),(.56,H-.10),(-.56,H-.10)],.114,64,(246,244,240));text(f,k['txt'],0,H-.54,.27,.119,(196,28,34),136,.2);text(f,k['sub'].upper(),0,H-1.02,.13,.115,(250,250,248),136)
+        f.face([(-.36,H-1.95),(.36,H-1.95),(.36,H-1.23),(-.36,H-1.23)],.114,64,(36,84,164));text(f,'P',0,H-1.86,.52,.119,(250,250,248),64,.2)
+        u=-1 if s_>0 else 1;f.face([(-.36*u,.62),(.10*u,.62),(.10*u,.74),(-.36*u,.74)],.115,64,(250,250,248));f.face([(.10*u,.48),(.42*u,.68),(.10*u,.88)],.115,64,(250,250,248))
+        LAMP.append((fr.P(0,H-.5,.6*s_),5.,(255,120,110),1.3,(n[0]*s_,n[1]*s_)))
+    SOLID.append([q[0],q[1],.62,y-.1,y+H]);free.own.append(tuple(q));ST['entrance sign']+=1;return 1
+def benchw(k):
+    q=spot(k['at'],.7,reach=6.)
+    if q is None:return 0
+    _,t,n=side(q);y=gy(*q);fr=Fr(q[0],y,q[1],*n);w=(238,238,234)
+    for s_ in(-1,1):fr.box(s_*.70-.04,s_*.70+.04,-.1,.42,-.22,.24,64,(70,74,78));fr.box(s_*.70-.04,s_*.70+.04,.42,.92,-.26,-.19,64,(70,74,78))
+    for a in range(4):fr.box(-.92,.92,.42,.455,-.20+a*.115,-.105+a*.115,64,sh(w,.94+.04*(a%2)))
+    for a in range(3):fr.box(-.92,.92,.56+a*.13,.66+a*.13,-.19,-.155,64,sh(w,.95+.03*(a%2)))
+    SOLID.append([q[0],q[1],.6,y-.1,y+.9]);free.own.append(tuple(q));ST['white bench']+=1;return 1
+def bake(k):
+    """traffic board: red and white stripes that fall towards the lane, on both sides"""
+    q=spot(k['at'],.12,reach=3.)
+    if q is None:return 0
+    q=np.asarray(q,float);n=np.array(k['look'])-q;n/=np.linalg.norm(n);y=gy(*q);post(q[0],q[1],1.55,.03,(150,154,156));fr=Fr(q[0],y,q[1],*n);w,b,t=.125,.55,1.55;fr.box(-w,w,b,t,-.012,.012,64,(240,240,238))
+    for s_ in(1,-1):
+        f=Fr(q[0],y,q[1],*(n*s_))
+        for i in range(-1,5):
+            v=b+i*.25;P=[(-w,v),(w,v+.25),(w,v+.375),(-w,v+.125)];P=[(u,min(t,max(b,z))) for u,z in P]
+            if P[2][1]-P[0][1]>.01:f.face(P if s_>0 else [(u,z) for u,z in P],.0135,64,(200,30,36))
+    ST['narrowing boards']+=1;return 1
+exec(open('/home/claude/rl/newb.py').read());n0_=len(geo.TRI);go();NEW_=(n0_,len(geo.TRI));pickle.dump([(list(p.exterior.coords)[:4],float(y)) for p,y in BOX],open('/home/claude/rl/newbox.pkl','wb'));pickle.dump(ZONE,open('/home/claude/rl/newzone.pkl','wb'))
+for kind,k in getattr(Q,'XO',[]):
+    if not globals()[kind](k):MISS.append((kind,k.get('at')))
 for x,z,y in pickle.load(open('/home/claude/rl/trees.pkl','rb'))['young']:   # YOUNG trees: three stakes with a frame, as on the photos
     c=(150,128,100);P=[(x+.62*math.cos(a),z+.62*math.sin(a)) for a in(.3,.3+2*math.pi/3,.3+4*math.pi/3)]
     for i,(a,b) in enumerate(P):rod((a,y-.2,b),(a*.94+x*.06,y+2.05,b*.94+z*.06),.042,sh(c,.9+.08*i),64,7);q=P[(i+1)%3];rod((a*.94+x*.06,y+1.9,b*.94+z*.06),(q[0]*.94+x*.06,y+1.9,q[1]*.94+z*.06),.034,c,64,6)
     ST['staked young trees']+=1
-pickle.dump(dict(tri=geo.TRI,solid=geo.SOLID,seg=geo.SEG,lamp=geo.LAMP),open('/home/claude/rl/objs.pkl','wb'));print('triangles',len(geo.TRI),'posts',len(geo.SOLID),'walls',len(geo.SEG));print(dict(ST));print('no room for',MISS)
+pickle.dump(dict(tri=geo.TRI,solid=geo.SOLID,seg=geo.SEG,lamp=geo.LAMP,new=NEW_),open('/home/claude/rl/objs.pkl','wb'));print('triangles',len(geo.TRI),'posts',len(geo.SOLID),'walls',len(geo.SEG));print(dict(ST));print('no room for',MISS)

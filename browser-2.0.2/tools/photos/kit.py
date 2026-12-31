@@ -29,8 +29,9 @@ front=T.ray(mid+N*.12,N,2.2)[0]>2.0
 print('free sides',round(side.mean(),2),'bands',round((band&top).mean(),2),'below',round(bot.mean(),2),flush=True)
 F=np.zeros((len(rows),3),int);use=collections.Counter()
 def white(c):return min(c)>205 and max(c)-min(c)<28
+HIDE=set(pickle.load(open('/home/claude/rl/hide.pkl','rb'))['ids'])      # houses that newb.py builds anew
 for h in sorted(cnt):
-    if h<0:continue
+    if h<0 or h in HIDE:continue
     I=np.flatnonzero((own==h)&vert&(CE<33)&(WW>.42)&(HH>.42));I=I[(mid[I,1]-gl[I])>.4]
     if not len(I):continue
     s=SEEN.get(h,{});rng=random.Random(h*7919+3);x,z=FP[h].centroid.coords[0];q=W.get(h);mc=q.most_common(1)[0][0] if q else (0,220,218,212);mat,c=mc[0],mc[1:];big=cnt[h]>34 or FP[h].area>420

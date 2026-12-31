@@ -14,6 +14,7 @@ def gy(x,z):
     u=(x+520)*5-.5;v=(1520-z)*5-.5;i=int(np.clip(v,0,10198));j=int(np.clip(u,0,10198));f=u-j;g=v-i;q=GG[i:i+2,j:j+2];return float((q[0,0]*(1-f)+q[0,1]*f)*(1-g)+(q[1,0]*(1-f)+q[1,1]*f)*g)
 WI=json.load(open('windows.json'));WIT=STRtree([Point(w[0],w[1]) for w in WI])
 dot=lambda a,b:a[0]*b[0]+a[1]*b[1]
+OPENP=set(json.load(open('open.json')))                          # plots without a street fence on the photos
 PLA_=json.load(open('plates.json'));PLT=STRtree([Point(q[0],q[1]) for q in PLA_])
 # ------------- who builds the fence between two neighbours: the right side seen from the street (Brandenburg rule)
 def fronts():
@@ -439,8 +440,8 @@ def passB(n):
     for x in pa['pc']:
         p=r['pc'][x['k']];L=p['L'];front=p['lab'][0]=='r';gs=[(a,b) for a,b,_ in x['gt']]
         for a,b,kd in x['gt']:
-            if kd!='gap':gates.append((p,a,b,kd,x))
-        md=ownside(n,p,_S);shared=p['lab'][0]=='p' and p['lab'][1] in _S;mine=not shared or OWN[tuple(sorted((n,p['lab'][1])))]==n;ds=CAT[st['f']]
+            if kd!='gap' and not(front and n in OPENP):gates.append((p,a,b,kd,x))
+        md=ownside(n,p,_S);md=dict(md,f=False,h=None) if front and n in OPENP else md;shared=p['lab'][0]=='p' and p['lab'][1] in _S;mine=not shared or OWN[tuple(sorted((n,p['lab'][1])))]==n;ds=CAT[st['f']]
         iv=cutout([(0,L)],[(a-.12,b+.12) for a,b in gs]+list(x['bl']));ivf=cutout(iv,x['sn']);hd=[]
         for h in x['hg']:
             for a,b in cutout([(max(0,h['s0']),min(L,h['s1']))],[(a-.35,b+.35) for a,b in gs]+[(a-.2,b+.2) for a,b in x['bl']]):
