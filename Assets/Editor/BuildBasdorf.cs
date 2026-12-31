@@ -28,7 +28,13 @@ public static class BuildBasdorf {
    if(Application.isBatchMode)throw new InvalidOperationException("Start Unity with -buildTarget for "+target+": a running batch editor cannot change its platform.");
    if(!EditorUserBuildSettings.SwitchActiveBuildTarget(group,target))throw new InvalidOperationException("Cannot switch to "+target);
   }
-  if(File.Exists(CityBuilder.ScenePath))CityBuilder.RefreshTextures();else CityBuilder.Build();
+  if(File.Exists(CityBuilder.ScenePath)){
+   EditorSceneManager.OpenScene(CityBuilder.ScenePath);
+   var existing=UnityEngine.Object.FindFirstObjectByType<BasdorfMap>();
+   if(!existing||existing.version!=CityBuilder.Version)
+    throw new InvalidOperationException("The generated map belongs to an older version. Open the project in Unity and run BASDORF / 1. Построить карту (backup is automatic), then build again. Existing scenes have not been overwritten.");
+   CityBuilder.RefreshTextures();
+  }else CityBuilder.Build();
   CityBuilder.OpenAll();
   if(StaticOcclusionCulling.umbraDataSize==0)try{CityBuilder.Occlusion();}catch(Exception e){Debug.LogWarning("BASDORF: built without occlusion culling. "+e.Message);}
   // Build into a fresh sibling directory: a failed build cannot erase the last working player.
