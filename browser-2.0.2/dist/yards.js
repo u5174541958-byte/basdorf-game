@@ -4,7 +4,7 @@
 const Yards=(()=>{
 const TAU=Math.PI*2,R5=1024,cl=(v,a,b)=>v<a?a:v>b?b:v,hy=Math.hypot;
 // material numbers of the town shader
-const PLA=163,BRI=164,CLI=165,TIL=3,FEL=4,SHE=5,CON=6,COR=9,PAV=10,REC=11,SET=12,ASP=13,GRA=16,BAR=18,MAT=64,PLS=65,MET=66,GLA=69,WAT=73,PAN=74,CLR=76,GLO=136,WOO=151,PAT=152,SLA=157,LOG=159,POO=162;
+const PLA=163,BRI=164,CLI=165,TIL=3,FEL=4,SHE=5,CON=6,COR=9,PAV=10,REC=11,SET=12,ASP=13,GRA=16,BAR=18,MAT=64,PLS=65,MET=66,GLA=69,WAT=73,PAN=74,CLR=76,GLO=136,WOO=169,PAT=170,SLA=157,LOG=159,POO=162;
 const TILE={163:2.4,164:1.05,165:1.15,4:3,5:1.6,6:2.4,9:1.2,10:1.55,11:1.75,12:1.35,13:2.4,16:1.15,18:.7};
 const rnd=s=>{s=(s*2654435761)>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}};
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),sh=(c,k)=>[cl(c[0]*k,0,255),cl(c[1]*k,0,255),cl(c[2]*k,0,255)];
@@ -66,7 +66,7 @@ class Pen{
  // turned body: rows of [radius,height]
  lathe(u,v,R,n,m,col){for(let i=1;i<R.length;i++)this.cyl(u,v,R[i-1][0],R[i-1][1],R[i][1],n,m,col,R[i][0],i===R.length-1?1:0)}
  ball(u,y,v,r,m,col,n=8,sq=1){const k=Math.max(3,n>>1);for(let i=0;i<k;i++){const a=-Math.PI/2+i*Math.PI/k,b=a+Math.PI/k;this.cyl(u,v,Math.max(.001,Math.cos(a)*r),y+Math.sin(a)*r*sq,y+Math.sin(b)*r*sq,n,m,col,Math.max(.001,Math.cos(b)*r),0)}}
- // upright sheet with an open pattern: material 152, kind in the fourth colour channel, metres in the texture position
+ // upright sheet with an open pattern: material 170, kind in the fourth colour channel, metres in the texture position
  net(p,q,b,t,kind,col,o=0,y0=0,B2=null){const L=hy(q[0]-p[0],q[2]-p[2]),d=this.pass;this.pass=3;const n=this.nrm((q[2]-p[2])/L,0,-(q[0]-p[0])/L),e=B2||[0,0];
   this.q4(this.w(p[0],p[1]+t,p[2]),this.w(q[0],q[1]+t,q[2]),this.w(q[0]+e[0],q[1]+b,q[2]+e[1]),this.w(p[0]+e[0],p[1]+b,p[2]+e[1]),n,PAT,col,[o*R5,(t+y0)*R5,(o+L)*R5,(t+y0)*R5,(o+L)*R5,(b+y0)*R5,o*R5,(b+y0)*R5],kind);this.pass=d}
  sheet(a,b,c,d,kind,col,w,h){const s=this.pass;this.pass=3;const A=this.w(...a),B=this.w(...b),C=this.w(...c),D=this.w(...d),e=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],f=[D[0]-A[0],D[1]-A[1],D[2]-A[2]];let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]],l=hy(...n)||1;this.q4(A,B,C,D,n.map(v=>v/l),PAT,col,[0,h*R5,w*R5,h*R5,w*R5,0,0,0],kind);this.pass=s}

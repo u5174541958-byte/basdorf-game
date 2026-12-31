@@ -7,11 +7,11 @@ def once(a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:110]);s=s.replace(a,b)
 once('<script src="fronts.js?v=1928"></script>','<script src="fronts.js?v=1928"></script><script src="yards.js?v=203"></script>')
 # ---- shader: timber, open patterns, slabs, end grain, pool, plain masonry
-once(" else if(m>=121&&m<=125){",""" else if(m==151){ // timber, grain along v
+once(" else if(m>=121&&m<=125){",""" else if(m==169){ // timber, grain along v
   vec2 w=vU*32.;float g=nz(vec2(w.x*19.+vC.r*37.,w.y*1.3+vC.g*11.)).r,k=nz(vec2(w.x*67.,w.y*2.9)).g;
   alb=tint*mix(1.,.76+.30*g+.18*k,1.-smoothstep(20.,70.,dist));ro=.82;
  }
- else if(m==152){ // wire, mesh, nets, pierced blocks: exact share of the pixel that is covered
+ else if(m==170){ // wire, mesh, nets, pierced blocks: exact share of the pixel that is covered
   int k=int(vC.a*255.+.5);vec2 w=vU*32.,f=max(fwidth(w),vec2(2e-4));float c=1.;ao=1.;ro=.5;me=.22;
   if(k==0)c=1.-(1.-pul(w.x,.05,.0080,f.x))*(1.-pul(w.y,.2,.020,f.y));
   else if(k==1)c=1.-(1.-pul(w.x,.15,.0042,f.x))*(1.-pul(w.y,.17,.0048,f.y));
@@ -58,8 +58,8 @@ once("vec3 lin(vec3 c){return c*c*(c*.305+.68)+c*.0125;}\nvoid main(){\n int m=i
 float pul(float x,float p,float w,float f){float a=x-f*.5+w*.5,b=a+f;return clamp((floor(b/p)*w+min(mod(b,p),w)-floor(a/p)*w-min(mod(a,p),w))/f,0.,1.);}
 void main(){
  int m=int(vM+.5);""")
-once("if(uCut==1){float w=fwidth(al);if(m!=76)al=clamp((al-.42)/max(w,.02)+.5,0.,1.);if(al<.04)discard;}","if(uCut==1){float w=fwidth(al);if(m!=76&&m!=152)al=clamp((al-.42)/max(w,.02)+.5,0.,1.);if(m==152){float h=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(opt.x<.5){ivec2 q=ivec2(gl_FragCoord.xy)&3;int k=q.x^q.y;h=(float(((k&1)<<3)|((q.y&1)<<2)|((k&2))|((q.y&2)>>1))+.5)/16.;if(al<h)discard;al=1.;}else al=clamp(al+(h-.5)*.24,0.,1.);}if(al<.04)discard;}")
-once("int m=int(vM+.5);if(m==76)discard;float l=","int m=int(vM+.5);if(m==76||m==152)discard;float l=")
+once("if(uCut==1){float w=fwidth(al);if(m!=76)al=clamp((al-.42)/max(w,.02)+.5,0.,1.);if(al<.04)discard;}","if(uCut==1){float w=fwidth(al);if(m!=76&&m!=170)al=clamp((al-.42)/max(w,.02)+.5,0.,1.);if(m==170){float h=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(opt.x<.5){ivec2 q=ivec2(gl_FragCoord.xy)&3;int k=q.x^q.y;h=(float(((k&1)<<3)|((q.y&1)<<2)|((k&2))|((q.y&2)>>1))+.5)/16.;if(al<h)discard;al=1.;}else al=clamp(al+(h-.5)*.24,0.,1.);}if(al<.04)discard;}")
+once("int m=int(vM+.5);if(m==76)discard;float l=","int m=int(vM+.5);if(m==76||m==170)discard;float l=")
 # ---- engine hooks
 once("await loadFronts(this,map);this.alive();tick(\"Фасады и скейт-парк\");","await loadFronts(this,map);this.alive();tick(\"Фасады и скейт-парк\");\n  await Yards.load(this,map);this.alive();tick(\"Дворы и заборы\");")
 once("for(const c of N.cells)if(boxIn(P,c.b))o.push(c)}return o}","for(const c of N.cells)if(boxIn(P,c.b))o.push(c)}if(!f&&this.yard)Yards.cells(this,P,o,boxIn);return o}")
