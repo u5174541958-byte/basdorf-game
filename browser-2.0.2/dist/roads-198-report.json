@@ -1,0 +1,47 @@
+{
+  "base": "1.9.7 / 98e3711",
+  "patch_pixels": 33766,
+  "chunks": 22,
+  "profiles": [
+    {
+      "zone": 2,
+      "name": "Rosenstraße",
+      "id": "23304896",
+      "target_width_m": 5.5,
+      "length_m": 216.1,
+      "changed_pixels": 1235,
+      "detail": "Waldheimstraße–Rosengarten project width; preserve actual mapped sidewalk placement and junctions."
+    },
+    {
+      "zone": 2,
+      "name": "Rosenstraße",
+      "id": "36130753",
+      "target_width_m": 4.8,
+      "length_m": 585.7,
+      "changed_pixels": 15057,
+      "detail": "Fliederstraße toward Waldkorso: narrower asphalt, no new sidewalk. Section outside game not changed."
+    },
+    {
+      "zone": 3,
+      "name": "Waldheimstraße",
+      "length_m": 106,
+      "changed_pixels": 810,
+      "detail": "Visual gravel/rough shoulder on the left, existing raised path and lamps on right retained. 2023 photograph only establishes this local segment."
+    },
+    {
+      "zone": 1,
+      "name": "Prenzlauer Straße / L100",
+      "ids": [
+        "25272501",
+        "237274328",
+        "237274329",
+        "1063592603"
+      ],
+      "target_width_m": 2,
+      "length_m": 2035.5,
+      "changed_pixels": 16664,
+      "detail": "Existing paved shared-path edges only, both sides where supported by the previous map. Municipal design 2012; crossings and missing traces retained."
+    }
+  ],
+  "limitations": "Surface masks and visual road cross sections only. Terrain, collision meshes, original road junctions, zone 0 and rails unchanged. No current survey of all roads."
+}

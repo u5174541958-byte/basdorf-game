@@ -1,8 +1,28 @@
-# BASDORF Technical 2.0.2 RC
+# BASDORF Technical 2.0.2 — Web Preview + Unity RC
+
+**Актуальная браузерная редакция:** [browser-2.0.2/dist/index.html](browser-2.0.2/dist/index.html), исходники и ресурсы — [browser-2.0.2](browser-2.0.2). Это исходный снимок опубликованной веб-редакции на базе 1.9.28 Drive, с проверенными переносами технических исправлений 2.0.2. Она не является Unity WebGL-экспортом.
+
+### Запуск веб-версии локально (без Unity)
+Из корня репозитория:
+```bash
+python -m http.server 8000 --directory browser-2.0.2/dist
+```
+Открой http://localhost:8000/ в браузере с WebGL 2. Для разработки и проверки:
+```bash
+node browser-2.0.2/tools/test_technical202.cjs
+```
+[Отчёт о веб-переносе](browser-2.0.2/TECHNICAL-202.md) · [Числовые результаты](browser-2.0.2/dist/technical202-report.json).
+Действующий сайт: https://basdorf-technical-202-web.chivalrousapron129.chatgpt.site (доступ владельца). Для Claude и других разработчиков используйте эту ветку и локальный HTTP-сервер.
+
+**Не путать:** папка `browser/` в репозитории сохраняется для совместимости со старой редакцией 1.8 East RC. Не используйте её как версию 2.0.2. Unity-ветка и все старые ветки остаются без изменений.
+
+---
+
+## Unity Technical 2.0.2 RC
 
 Техническая ветка `codex/basdorf-technical-2.0.2` продолжает `codex/basdorf-technical-2.0.1` (коммит `2a5ab24132ae67b54ddfaa751666649ddcacbed5`), основанную на Unity East 1.8 RC (`262194858f1ce64704407c9ceada27feb2d62ed2`). Карта 2 × 2 км, четыре зоны, в масштабе 1 единица Unity = 1 метр. Unity **6000.0.62f1**, встроенный рендер, линейное цветовое пространство.
 
-Внешняя браузерная версия 1.9.28 и дополнительные пакеты моделей не входят в этот исходный коммит и не были автоматически объединены с ним. Ветка не заменяет старые релизы.
+Unity-часть не содержит автоматического импорта веб-редакции и её дополнительных моделей; в этой ветке веб-редакция хранится отдельно в browser-2.0.2.
 
 ## Технические изменения
 
@@ -63,6 +83,6 @@
 | `docs/generator`, `docs/zone`, `docs/audit`, `docs/web` | скрипты, которыми сделана и проверена карта, порядок для новых зон и код версии для браузера |
 | `docs/images` | снимки до и после |
 
-Готовая игра для браузера: папка [browser](browser).
+Архивная нативная веб-редакция: [browser](browser). Новая версия: [browser-2.0.2/dist](browser-2.0.2/dist).
 
 Документы: [PHOTO_LIST.csv](PHOTO_LIST.csv) (какие фото нужны), [SOURCE_CONFLICTS.csv](SOURCE_CONFLICTS.csv) (где источники расходятся), [CHANGELOG.md](CHANGELOG.md), [QA_REPORT.md](QA_REPORT.md), [SOURCES.md](SOURCES.md), [DEFECTS.csv](DEFECTS.csv), [BUILDING_INVENTORY.csv](BUILDING_INVENTORY.csv), [OBJECT_INVENTORY.csv](OBJECT_INVENTORY.csv), [REMOVED_BUILDINGS.csv](REMOVED_BUILDINGS.csv).

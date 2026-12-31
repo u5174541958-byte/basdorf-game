@@ -1,0 +1,79 @@
+{
+  "Zaun EL 105.2": {
+    "road_flags_before": 1,
+    "road_flags_after": 0,
+    "wall_proxies": 1,
+    "triangles": 26
+  },
+  "Zaun 78 459": {
+    "road_flags_before": 10,
+    "road_flags_after": 0,
+    "wall_proxies": 5,
+    "triangles": 82
+  },
+  "Holzbarriere W 244.6": {
+    "road_flags_before": 129,
+    "road_flags_after": 0,
+    "wall_proxies": 11,
+    "triangles": 420
+  },
+  "Holzbarriere W 212.6": {
+    "road_flags_before": 150,
+    "road_flags_after": 0,
+    "wall_proxies": 12,
+    "triangles": 456
+  },
+  "Holzbarriere W 188.8": {
+    "road_flags_before": 56,
+    "road_flags_after": 0,
+    "wall_proxies": 5,
+    "triangles": 204
+  },
+  "Holzbarriere W 9": {
+    "road_flags_before": 8,
+    "road_flags_after": 0,
+    "wall_proxies": 20,
+    "triangles": 744
+  },
+  "Holzbarriere X 9": {
+    "road_flags_before": 2,
+    "road_flags_after": 0,
+    "wall_proxies": 28,
+    "triangles": 1032
+  },
+  "Holzbarriere X 17": {
+    "road_flags_before": 4,
+    "road_flags_after": 0,
+    "wall_proxies": 24,
+    "triangles": 888
+  },
+  "lamp_grey": {
+    "near_instance": 1,
+    "cylinder": 1,
+    "offset_m": -0.4
+  },
+  "DEBBAL600000ckUj": {
+    "triangles_removed_near_far": 612
+  },
+  "DEBBAL010008ILDA": {
+    "original_triangles_replaced": 177,
+    "clipped_triangles_added": 78
+  },
+  "DEBBAL010007O0xp": {
+    "original_triangles_replaced": 316,
+    "clipped_triangles_added": 93
+  },
+  "Nebengebaeude 00000cluj": {
+    "original_triangles_replaced": 0,
+    "clipped_triangles_added": 0
+  },
+  "north_crossing": {
+    "triangles": 4,
+    "before_clearance_m": [
+      0.13,
+      0.16
+    ],
+    "after_clearance_m": 0.018,
+    "physics_roofs": 0
+  }
+}

@@ -1,0 +1,137 @@
+<?xml version='1.0' encoding='utf-8'?>
+<osm version="0.6" attribution="© OpenStreetMap contributors, ODbL"><node id="21508622" lat="52.7265947" lon="13.4399567" /><node id="246983012" lat="52.7206792" lon="13.4347174" /><node id="262443171" lat="52.7202485" lon="13.4349651" /><node id="262443265" lat="52.7222545" lon="13.4341436" /><node id="274562442" lat="52.7228202" lon="13.4342149" /><node id="274562446" lat="52.7257119" lon="13.4358655" /><node id="274562449" lat="52.7255928" lon="13.4354677" /><node id="274562453" lat="52.7261644" lon="13.4376195" /><node id="274991059" lat="52.7194085" lon="13.4354452" /><node id="275341832" lat="52.7261330" lon="13.4374683" /><node id="275342161" lat="52.7267975" lon="13.4404828" /><node id="275342786" lat="52.7274729" lon="13.4421869" /><node id="315382664" lat="52.7167311" lon="13.4369613" /><node id="315383027" lat="52.7177455" lon="13.4363979" /><node id="392793945" lat="52.7171651" lon="13.4367216" /><node id="411771385" lat="52.7195024" lon="13.4353914" /><node id="827981309" lat="52.7203628" lon="13.4348965" /><node id="827981436" lat="52.7198467" lon="13.4351975" /><node id="909515771" lat="52.7218115" lon="13.4342384" /><node id="909515789" lat="52.7220452" lon="13.4341765" /><node id="909515794" lat="52.7248770" lon="13.4348070" /><node id="909515840" lat="52.7232459" lon="13.4343404" /><node id="909515857" lat="52.7238334" lon="13.4345059" /><node id="909515877" lat="52.7253891" lon="13.4351037" /><node id="909515880" lat="52.7281738" lon="13.4438271" /><node id="909515912" lat="52.7279205" lon="13.4433521" /><node id="909515938" lat="52.7251997" lon="13.4349305" /><node id="909515947" lat="52.7213249" lon="13.4343970" /><node id="2131308629" lat="52.7226087" lon="13.4341539" /><node id="2204601706" lat="52.7210861" lon="13.4345019" /><node id="2204601729" lat="52.7214497" lon="13.4343541" /><node id="2307063792" lat="52.7250958" lon="13.4348822" /><node id="2307063802" lat="52.7254935" lon="13.4352535" /><node id="2307423209" lat="52.7284666" lon="13.4441661" /><node id="2452026519" lat="52.7192446" lon="13.4355412" /><node id="2452026520" lat="52.7197921" lon="13.4352281" /><node id="2452026524" lat="52.7208485" lon="13.4346267" /><node id="2614693094" lat="52.7230678" lon="13.4342873" /><node id="3509649765" lat="52.7266751" lon="13.4401803" /><node id="3509651014" lat="52.7263341" lon="13.4385468" /><node id="3509651015" lat="52.7265071" lon="13.4395306" /><node id="3509651016" lat="52.7278433" lon="13.4431537" /><node id="3509651017" lat="52.7280324" lon="13.4436065" /><node id="3510051703" lat="52.7252951" lon="13.4350108" /><node id="3510051704" lat="52.7259258" lon="13.4366493" /><node id="3510051705" lat="52.7265503" lon="13.4397582" /><node id="3941714018" lat="52.7224100" lon="13.4341348" /><node id="3941714019" lat="52.7254422" lon="13.4351702" /><node id="3941714020" lat="52.7255454" lon="13.4353535" /><node id="3941714021" lat="52.7280988" lon="13.4437210" /><node id="4366987529" lat="52.7160949" lon="13.4373277" /><node id="6912041149" lat="52.7262412" lon="13.4380308" /><node id="6982427642" lat="52.7278870" lon="13.4432661" /><node id="6982434496" lat="52.7172083" lon="13.4366958" /><node id="7271653785" lat="52.7221622" lon="13.4341559" /><node id="7452377406" lat="52.7257648" lon="13.4360612" /><node id="8133547903" lat="52.7259865" lon="13.4368618" /><node id="8741160193" lat="52.7258065" lon="13.4362153" /><node id="8995029553" lat="52.7247085" lon="13.4347584" /><node id="9518856129" lat="52.7262275" lon="13.4379612" /><node id="9518856234" lat="52.7260488" lon="13.4370970" /><node id="9518856239" lat="52.7254756" lon="13.4352245" /><node id="9518856244" lat="52.7253647" lon="13.4350796" /><way id="25272501"><nd ref="262443265" />
+  <nd ref="7271653785" />
+  <nd ref="909515789" />
+  <nd ref="909515771" />
+  <nd ref="2204601729" />
+  <nd ref="909515947" />
+  <nd ref="2204601706" />
+  <nd ref="2452026524" />
+  <tag k="cycleway:both" v="no" />
+  <tag k="highway" v="secondary" />
+  <tag k="lanes" v="2" />
+  <tag k="lit" v="yes" />
+  <tag k="maxspeed" v="50" />
+  <tag k="name" v="Prenzlauer Straße" />
+  <tag k="ref" v="L 100" />
+  <tag k="sidewalk" v="both" />
+  <tag k="sidewalk:both:bicycle" v="yes" />
+  <tag k="sidewalk:both:bicycle:signed" v="yes" />
+  <tag k="sidewalk:both:surface" v="paving_stones" />
+  <tag k="sidewalk:both:traffic_sign" v="DE:239,1022-10" />
+  <tag k="surface" v="asphalt" />
+ </way><way id="237274328"><nd ref="274991059" />
+  <nd ref="2452026519" />
+  <nd ref="315383027" />
+  <nd ref="6982434496" />
+  <nd ref="392793945" />
+  <nd ref="315382664" />
+  <nd ref="4366987529" />
+  <tag k="cycleway:both" v="no" />
+  <tag k="highway" v="secondary" />
+  <tag k="lanes" v="2" />
+  <tag k="lit" v="yes" />
+  <tag k="maxspeed" v="50" />
+  <tag k="name" v="Prenzlauer Straße" />
+  <tag k="ref" v="L 100" />
+  <tag k="sidewalk" v="both" />
+  <tag k="sidewalk:both:bicycle" v="yes" />
+  <tag k="sidewalk:both:bicycle:signed" v="yes" />
+  <tag k="sidewalk:both:surface" v="paving_stones" />
+  <tag k="sidewalk:both:traffic_sign" v="DE:239,1022-10" />
+  <tag k="surface" v="asphalt" />
+ </way><way id="237274329"><nd ref="2452026524" />
+  <nd ref="246983012" />
+  <nd ref="827981309" />
+  <nd ref="262443171" />
+  <nd ref="827981436" />
+  <nd ref="2452026520" />
+  <nd ref="411771385" />
+  <nd ref="274991059" />
+  <tag k="cycleway:both" v="no" />
+  <tag k="highway" v="secondary" />
+  <tag k="lanes" v="2" />
+  <tag k="lit" v="yes" />
+  <tag k="maxspeed" v="50" />
+  <tag k="name" v="Prenzlauer Straße" />
+  <tag k="ref" v="L 100" />
+  <tag k="sidewalk" v="both" />
+  <tag k="sidewalk:both:bicycle" v="yes" />
+  <tag k="sidewalk:both:bicycle:signed" v="yes" />
+  <tag k="sidewalk:both:surface" v="paving_stones" />
+  <tag k="sidewalk:both:traffic_sign" v="DE:239,1022-10" />
+  <tag k="surface" v="asphalt" />
+ </way><way id="1063592602"><nd ref="2307423209" />
+  <nd ref="909515880" />
+  <nd ref="3941714021" />
+  <nd ref="3509651017" />
+  <nd ref="909515912" />
+  <nd ref="6982427642" />
+  <nd ref="3509651016" />
+  <nd ref="275342786" />
+  <nd ref="275342161" />
+  <nd ref="3509649765" />
+  <nd ref="21508622" />
+  <tag k="cycleway:both" v="no" />
+  <tag k="highway" v="secondary" />
+  <tag k="lanes" v="2" />
+  <tag k="lit" v="yes" />
+  <tag k="maxspeed" v="50" />
+  <tag k="maxspeed:type" v="DE:urban" />
+  <tag k="name" v="Prenzlauer Straße" />
+  <tag k="ref" v="L 100" />
+  <tag k="sidewalk" v="both" />
+  <tag k="sidewalk:both:bicycle" v="yes" />
+  <tag k="sidewalk:both:bicycle:signed" v="yes" />
+  <tag k="sidewalk:both:surface" v="paving_stones" />
+  <tag k="sidewalk:both:traffic_sign" v="DE:239,1022-10" />
+  <tag k="smoothness" v="excellent" />
+  <tag k="surface" v="asphalt" />
+ </way><way id="1063592603"><nd ref="21508622" />
+  <nd ref="3510051705" />
+  <nd ref="3509651015" />
+  <nd ref="3509651014" />
+  <nd ref="6912041149" />
+  <nd ref="9518856129" />
+  <nd ref="274562453" />
+  <nd ref="275341832" />
+  <nd ref="9518856234" />
+  <nd ref="8133547903" />
+  <nd ref="3510051704" />
+  <nd ref="8741160193" />
+  <nd ref="7452377406" />
+  <nd ref="274562446" />
+  <nd ref="274562449" />
+  <nd ref="3941714020" />
+  <nd ref="2307063802" />
+  <nd ref="9518856239" />
+  <nd ref="3941714019" />
+  <nd ref="909515877" />
+  <nd ref="9518856244" />
+  <nd ref="3510051703" />
+  <nd ref="909515938" />
+  <nd ref="2307063792" />
+  <nd ref="909515794" />
+  <nd ref="8995029553" />
+  <nd ref="909515857" />
+  <nd ref="909515840" />
+  <nd ref="2614693094" />
+  <nd ref="274562442" />
+  <nd ref="2131308629" />
+  <nd ref="3941714018" />
+  <nd ref="262443265" />
+  <tag k="cycleway:both" v="no" />
+  <tag k="highway" v="secondary" />
+  <tag k="lanes" v="2" />
+  <tag k="lit" v="yes" />
+  <tag k="maxspeed" v="50" />
+  <tag k="maxspeed:type" v="DE:urban" />
+  <tag k="name" v="Prenzlauer Straße" />
+  <tag k="ref" v="L 100" />
+  <tag k="sidewalk" v="both" />
+  <tag k="sidewalk:both:bicycle" v="yes" />
+  <tag k="sidewalk:both:bicycle:signed" v="yes" />
+  <tag k="sidewalk:both:surface" v="paving_stones" />
+  <tag k="sidewalk:both:traffic_sign" v="DE:239,1022-10" />
+  <tag k="surface" v="asphalt" />
+ </way></osm>

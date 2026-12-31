@@ -1,0 +1,7 @@
+# BASDORF Technical 2.0.2 — Web Preview
+
+This standalone browser adaptation is based on the user's published BASDORF 1.9.28 Drive site (source commit 32772f5f89bbea4d8ff25b4c1108739eda504830). The Unity 2.0.2 repairs were used as a geometric reference, not as a Unity WebGL export. Its map, render engine, car, character, interiors and existing site features are retained.
+
+`dist/technical202.js` applies guarded corrections to exact original BDC chunks; underlying source files are preserved. Eight fence/barrier meshes and their 106 wall proxies are moved together, one lamp and cylinder are moved, repeated and overlapping window triangles are disabled on near and far meshes, and two generated foundation surfaces are clipped. Four painted crossing triangles are grounded. The remaining Unity-specific collider ownership repairs and the annex clipping are not claimed to be ported. `dist/technical202-report.json` records numerical results from the source-data comparisons. Road flags (360 → 0 across eight fence objects) use the Unity audit's source terrain/carriageway criterion, not a browser playthrough.
+
+`node tools/test_technical202.cjs` decodes all 512 chunk files, exercises every patch against the actual data, verifies index/vertex/physics records and parses inline scripts. Cloud preview browser lacks WebGL 2; rendered gameplay and frame rate were not verified in that environment. A WebGL 2-capable browser is required.

@@ -1,0 +1,2 @@
+#driveOpen{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(68px + env(safe-area-inset-top));z-index:4;background:#152328db;border:1px solid #ffffff3b;border-radius:12px;padding:12px 15px;min-height:48px;color:#f1f8fa;font-weight:650;font-size:13px}
+body.inConsole .hud,body.inConsole #driveOpen,#driveOpen[hidden],#tracks{display:none!important}
