@@ -383,6 +383,7 @@ public static partial class CityBuilder {
   }
   var solid=w.SolidMesh(o,pivot,false);if(solid){keep(solid);go.AddComponent<MeshCollider>().sharedMesh=solid;}
   for(int i=0;i<o.cylN;i++)Post(go,pivot,(o.cyl+i)*5,Vector3.one);
+  RoadRepair.Fence(w,zone,o,go);
  }
  /// <summary>Upright capsule with the measured radius, lower and upper edge.</summary>
  static CapsuleCollider Post(GameObject go,Vector3 origin,int k,Vector3 scale){
@@ -560,6 +561,7 @@ public static partial class CityBuilder {
      }
     }
     FitLampPost(g,m);
+    RoadRepair.Lamp(w,zone,m,m.first+i,g);
     made++;
    }
   }
