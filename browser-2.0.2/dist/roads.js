@@ -117,7 +117,7 @@ const OBJ={
   for(const[x,z,a]of o[6]){T.at(x,Y(x,z)+H-.01,z,Math.sin(a*RAD),Math.cos(a*RAD));T.cyl(0,0,.03,-.1,1.92,far?5:9,MET,GALV,.03,1);plate(T,'605r',0,.85,.05,far,null);plate(T,'222',0,1.66,.055,far,null)}},
  // ---- narrowing: planted bulge with a kerb and a small striped marker
  ck(T,o,far,s){const S=o[4],q=T.pass,H=.1,R=rnd(s+1);for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],K=R5/1.7,W=(x,z,y)=>[x,y+H-.012,z];T.q4(W(a[0],a[1],a[4]),W(b[0],b[1],b[4]),W(b[2],b[3],b[5]),W(a[2],a[3],a[5]),[0,1,0],GRS,[104,124,66],[a[0]*K,a[1]*K,b[0]*K,b[1]*K,b[2]*K,b[3]*K,a[2]*K,a[3]*K].map(v=>v%30000),255)}
-  const L=S.map(v=>[v[2],v[3],v[5]]),m=S.length>>1,d=[L[m][0]-L[m-1][0],L[m][1]-L[m-1][1]];if(d[1]*(S[m][0]-S[m][2])-d[0]*(S[m][1]-S[m][3])<0)L.reverse();kerb(T,L,.12,L.map(()=>H),far,[184,182,174]);
+  const L=S.map(v=>[v[2],v[3],v[5]]),m=S.length>>1,d=[L[m][0]-L[m-1][0],L[m][1]-L[m-1][1]];if(d[1]*(S[m][0]-S[m][2])-d[0]*(S[m][1]-S[m][3])<0)L.reverse();kerb(T,L,.12,L.map(()=>H),far,[146,144,137]);
   const e=o[5];if(e){T.at(e[0],Y(e[0],e[1])+H-.02,e[1],Math.sin(e[2]*RAD),Math.cos(e[2]*RAD));T.box(-.03,.03,-.1,1.05,-.03,.03,PLS,WEI,'b');plate(T,'605r',0,.72,.04,far,'605l',.62)}}
 };
 // row of kerb stones: P = front edge at road level [x,z,y], the outside lies to the right; tp = height of the top above it, bk = strip of small setts behind
@@ -126,7 +126,7 @@ function kerb(T,P,w,tp,far,c,bk){const K=R5/2.4,ring=P.length>3&&hy(P[0][0]-P[P.
    if(bk){const s=[V(t,w,-.004),V(u,w,-.004),V(u,w+.32,M(bk[i-1],bk[i],u)),V(t,w+.32,M(bk[i-1],bk[i],t))],Q=R5/1.35;T.q4(...s,[0,1,0],SET,[150,145,135],[t*l*Q,0,u*l*Q,0,u*l*Q,.32*Q,t*l*Q,.32*Q],255)}else T.q4(D,C,down(C,h1),down(D,h0),[nx,0,nz],CON,sh(k,.92),[0,.2*K,L,.2*K,L,0,0,0],[245,245,175,175]);
    if(i===1&&!j)T.q4(A,D,down(D,h0),down(A,h0),[-(b[0]-a[0])/l,0,-(b[1]-a[1])/l],CON,sh(k,.85),[0,.2*K,w*K,.2*K,w*K,0,0,0],[240,240,170,170]);if(i===P.length-1&&j===n-1)T.q4(B,C,down(C,h1),down(B,h1),[(b[0]-a[0])/l,0,(b[1]-a[1])/l],CON,sh(k,.85),[0,.2*K,w*K,.2*K,w*K,0,0,0],[240,240,170,170])}}}
 // ---- paint and other flat things of a tile
-const TINT={w:[221,220,213],z:[232,231,226],g:[186,184,176]},KERB=[[178,172,160],[232,230,222],[160,154,148]];
+const TINT={w:[221,220,213],z:[232,231,226],g:[186,184,176]},KERB=[[140,136,128],[208,206,198],[124,120,114]];
 // band between two lines of points [x,z,y]; K = texture scale in metres, 0 = 0..1 across and along
 function band(T,A,B,m,c,dy=.009,ao=255,K=0){let L=0,S=0;for(let i=1;i<A.length;i++)S+=hy(A[i][0]-A[i-1][0],A[i][1]-A[i-1][1]);S=S||1;for(let i=1;i<A.length;i++){const a=A[i-1],b=A[i],d=B[i],e=B[i-1],l=hy(b[0]-a[0],b[1]-a[1]),w=hy(e[0]-a[0],e[1]-a[1]),W=p=>[p[0],p[2]+dy,p[1]],u=K?[0,L*K,0,(L+l)*K,w*K,(L+l)*K,w*K,L*K].map(v=>v%32000):[0,L/S*32767,0,(L+l)/S*32767,32767,(L+l)/S*32767,32767,L/S*32767];T.q4(W(a),W(b),W(d),W(e),[0,1,0],m,c,u,ao);L+=l}}
 function ribbon(T,P,w,m,c,dy=.009,ao=255,K=0){const A=[],B=[];for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=hy(b[0]-a[0],b[1]-a[1])||1,x=(b[1]-a[1])/l*w/2,z=-(b[0]-a[0])/l*w/2,p=P[i];A.push([p[0]-x,p[1]-z,p[2]]);B.push([p[0]+x,p[1]+z,p[2]])}band(T,A,B,m,c,dy,ao,K)}

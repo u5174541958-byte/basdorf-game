@@ -137,20 +137,50 @@ def atstop(q):
     if abs(q[0]-327.5)<9 and abs(q[1]-304.6)<9:
         t,o=_B.loc(q);return .3<t<len(_B.A)-1.3 and -1.6<o*_bs<3.2
     return False
+def slopes(s,H,k,ring,back=False):
+    """lowest profile that rises no faster than k: lowered stretches get their ramps on the neighbouring high stones"""
+    H=H.copy();n=len(H);R_=range(2) if ring else range(1)
+    for _ in R_:
+        for q in range(1,n):H[q]=min(H[q],H[q-1]+k*(s[q]-s[q-1]))
+        if ring:H[0]=min(H[0],H[-1]+k*(s[1]-s[0]))
+        for q in range(n-2,-1,-1):H[q]=min(H[q],H[q+1]+k*(s[q+1]-s[q]))
+        if ring:H[-1]=min(H[-1],H[0]+k*(s[1]-s[0]))
+    return H
+from scipy.ndimage import median_filter,maximum_filter1d,minimum_filter1d
+nramp=0
 for P,c,W_ in cls:
+    closed=np.hypot(*(P[0]-P[-1]))<.8
+    if closed and c[0]>0 and c[-1]>0 and (c==0).any():                   # start the ring where there is no kerb
+        z=int(np.flatnonzero(c==0)[0]);P=np.r_[P[z:],P[:z]];c=np.r_[c[z:],c[:z]];W_=W_[z:]+W_[:z];closed=False
+    for g,i,j in runs(c,lambda v:v>0):
+        if not g or j-i<2:continue
+        ring=closed and i==0 and j==len(c)-1;Q=P[i:j+1];cc=c[i:j+1].copy();s=np.r_[0,np.cumsum(np.hypot(*np.diff(Q,axis=0).T))]
+        # stretches shorter than a stone take the class beside them
+        for v,x,y in list(runs(cc)):
+            if y-x<2 and (x>0 or y<len(cc)-1):cc[x:y+1]=cc[x-1] if x>0 else cc[y+1]
+        if not ring and s[-1]<5.5:continue                   # single stones in the middle of a surface are no kerb
+        # where the ground of the map steps up behind the edge a strip of setts closes the step
+        n_=outn(Q);d_=np.array([gnd(*(p_+q_*.45))-gnd(*(p_-q_*.35)) for p_,q_ in zip(Q,n_)]);d_=median_filter(d_,5,mode='wrap' if ring else 'nearest');stp=maximum_filter1d((d_>.036).astype(float),5);stp=minimum_filter1d(maximum_filter1d(stp,9),9)
+        H=np.array([.085 if v==11 else KH[v%10] for v in cc]);AT=np.array([atstop(q) for q in Q])
+        # free ends sink into the ground, class changes become ramps of about a metre, bus stops are reached at their height
+        if not ring:H=np.minimum(H,np.minimum(-.022+.10*s,-.022+.10*(s[-1]-s)))
+        H=slopes(s,H,.062,ring)
+        if AT.any():
+            d=np.min(np.abs(s[:,None]-s[AT][None,:]),axis=1);H=np.maximum(H,.165-.075*np.maximum(0,d-.3))
+        nramp+=int((np.abs(np.diff(H))>.012).sum())
+        n=outn(Q);T_=tangents(Q);O_=np.where(stp>0,.12,.06);O_=gaussian_filter1d(O_,2.5,mode='wrap' if ring else 'nearest')
+        if (np.c_[T_[:,1],-T_[:,0]]*n).sum()<0:Q=Q[::-1];n=n[::-1];H=H[::-1];O_=O_[::-1];stp=stp[::-1];AT=AT[::-1];cc=cc[::-1]
+        V=Q-n*O_[:,None];w=.15 if (cc%10==1).any() else .11
+        key=[(int(a_>10),int(b_),bool(t_)) for a_,b_,t_ in zip(cc,stp,AT)]
+        for k_,x,y in runs(key):
+            if k_[2]:continue
+            x0=max(0,x-1);
+            if y-x0<1:continue
+            KB.append((None,w,np.c_[V[x0:y+1],H[x0:y+1]],2 if k_[0] else 0,1,k_[1]))
     for v,i,j in runs(c):
-        if not v or j-i<2:continue
-        old=v>10;k=v%10;a=max(0,i-1) if i and c[i-1] else i;Q=P[a:j+1]
-        if old and k==1:h=.085
-        else:h=KH[k]
-        # the raised kerbs of the bus stops take the place of the usual ones
-        m=np.array([atstop(q) for q in Q])
-        for g,x,y in runs(m.tolist()):
-            if g or y-x<2:continue
-            V=Q[max(0,x-(x>0)):y+1];n=outn(V);T_=tangents(V);V=V if (np.c_[T_[:,1],-T_[:,0]]*n).sum()>0 else V[::-1];n=outn(V);u=abs(V[len(V)//2])
-            stp=k==1 and w_step(V,n);V=V-n*(.12 if stp else .06);KB.append((h,.15 if k==1 else .10,rdp(V),2 if old else 0,1,1 if stp else 0))
-        OUT.append((k,old,Q,W_[i]))
-print('kerb',len(KB),'with strip',sum(k[5] for k in KB),'pieces',round(sum(np.hypot(*np.diff(k[2],axis=0).T).sum() for k in KB)),'m',sum(len(k[2]) for k in KB),'points')
+        if v and j-i>=2:a=max(0,i-1) if i and c[i-1] else i;OUT.append((v%10,v>10,P[a:j+1],W_[i]))
+print('kerb ramps',nramp)
+print('kerb',len(KB),'with strip',sum(k[5] for k in KB),'pieces',round(sum(np.hypot(*np.diff(np.asarray(k[2])[:,:2],axis=0).T).sum() for k in KB)),'m',sum(len(k[2]) for k in KB),'points')
 # ---- old village: gutter of small setts beside the kerb; strip of setts behind the kerb west of the main crossing
 gut=0
 for P,c,W_ in cls:

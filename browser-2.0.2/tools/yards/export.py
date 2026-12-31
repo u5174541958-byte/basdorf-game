@@ -29,7 +29,7 @@ def plot(z):
         if z.get(k):v=z[k];q[k]=[X(v[0]),Zc(v[1]),T4(v[2]),T4(v[3]),C(v[4]),C(v[5]),v[6]]
     if 'st' in z:v=z['st'];q['st']=[X(v[0]),Zc(v[1]),C(v[2]),T4(v[3]),T4(v[4]),C(v[5]),v[6],v[7]]
     if 'nd' in z:v=z['nd'];q['nd']=[X(v[0]),Zc(v[1]),T4(v[2]),T4(v[3]),C(v[4]),v[5]]
-    if 'pl' in z:v=z['pl'];q['pl']=[v['k'],X(v['x']),Zc(v['z']),C(v['y']),C(v['w']),C(v['d']),int(round(v['a']*10)),int(v['ab']),*v['c'],v['s'],C(B.A.POOL[z['n']]['h'] if v['ab'] else 0)]
+    if 'pl' in z:v=z['pl'];q['pl']=[v['k'],X(v['x']),Zc(v['z']),C(v['y']),C(v['w']),C(v['d']),int(round(v['a']*10)),int(v['ab']),*v['c'],v['s'],C(B.A.POOL[z['n']]['h'] if v['ab'] else 0),C(v.get('dr',.1))]
     return q
 P=[plot(z) for z in Z]
 # ---- what goes
@@ -38,7 +38,7 @@ OLD=json.load(open('oldf.json'));hide=collections.defaultdict(list);ends=collect
 for s in OLD:
     m=((s['e'][0][0]+s['e'][1][0])/2,(s['e'][0][1]+s['e'][1][1])/2)
     if s['ass'] and edge(*m,1.8):hide[s['k']]+=s['t'];ends[s['k']]+=[tuple(e) for e in s['e']];nh+=1
-OPEN={i for z in Z for i in z.get('open',[])};SP=[s for s in OLD if not s['ass']];OL=[]
+OPEN={i for z in Z for i in z.get('open',[])}|B.FDROP;SP=[s for s in OLD if not s['ass']];OL=[]
 for i in OPEN:s=SP[i];hide[s['k']]+=s['t'];ends[s['k']]+=[];OL.append(LineString(s['e']))
 from scipy.spatial import cKDTree
 np_=0

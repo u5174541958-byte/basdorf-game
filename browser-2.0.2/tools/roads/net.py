@@ -2,7 +2,7 @@
 import numpy as np,math,collections,sys,pickle
 sys.path.insert(0,'/home/claude/rd')
 from osm import pos,N,W,inn
-SD=np.load('/home/claude/rd/sd.npy');SV=np.load('/home/claude/rd/sv.npy');SL=np.load('/home/claude/rd/sl.npy')
+SD=np.load('/home/claude/fx/sd205.npy').copy();SV=np.load('/home/claude/fx/sv205.npy').copy();SL=np.load('/home/claude/fx/sl205.npy').copy()   # 2.0.5: no carriageway on private ground
 def smp(A,x,z):
     x=np.asarray(x,float);z=np.asarray(z,float);u=np.clip((x+523.2)/.6-.5,0,3410);v=np.clip((1523.4-z)/.6-.5,0,3410);i=v.astype(int);j=u.astype(int);f=u-j;g=v-i;return A[i,j]*(1-f)*(1-g)+A[i,j+1]*f*(1-g)+A[i+1,j]*(1-f)*g+A[i+1,j+1]*f*g
 sd=lambda x,z:smp(SD,x,z);sv=lambda x,z:smp(SV,x,z);sl=lambda x,z:smp(SL,x,z)

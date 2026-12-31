@@ -1,0 +1,25 @@
+# What the open street photos show, house by house (Mapillary: kartonage 3.10.2019, carlheinz 26.9.2021, cyton 26.5.2022 and others, CC BY-SA 4.0; looked at, no picture used).
+# F fence (design of the catalogue, colour, height cm), P posts, B base, G gate colour, W walls (material, colour), U upper gable, R roof (material, colour), D door/frames, X remarks
+N={}
+def n(i,**k):N.setdefault(i,{}).update(k)
+# ---- Bahnstrasse, south to north
+n(514,F=(59,None,190));n(520,F=(58,None,190),P='conc',G=(70,104,160));n(410,F=(58,None,165),B='conc');n(539,P='white')
+n(505,F=(0,(40,70,62),130),R=('tile',(120,116,112)),W=('pl',(226,224,218)),X='hedge behind the mesh')
+n(513,R=('tile',(118,114,110)),W=('pl',(228,226,220)),X='carport')
+for i in(418,419):n(i,F=(42,(228,226,216),112),P='brick',G=(228,226,216),W=('pl',(222,182,74)),R=('tile',(108,70,56)),D='white',X='solar panels, flower boxes, white rails at the steps')
+n(549,F=(41,(104,92,82),130),W=('wd',(126,80,46)),R=('tile',(56,82,74)))
+n(550,W=('pl',(214,200,172)),U=('wd',(140,58,40)),R=('tile',(84,62,54)))
+n(412,F=(58,None,180),P='granite red',W=('pl',(232,228,218)),R=('tile',(104,72,60)),X='porch with white columns, single thujas')
+n(25,F=(36,(44,42,40),110),P='brick',W=('pl',(226,222,210)),R=('tile',(70,70,74)))
+n(787,F=(21,(74,56,44),110),P='granite',B='conc',W=('pl',(216,202,164)),R=('tile',(56,46,42)),D='brown',X='hedge behind')
+n(498,G=(186,190,190),W=('pl',(230,228,222)),R=('tile',(140,72,54)))
+n(420,F=(1,(40,62,54),140),B='conc',W=('pl',(220,206,180)),U=('wd',(122,60,40)),R=('tile',(86,64,54)))
+n(479,F=(0,(36,70,60),140),W=('pl',(228,226,220)),R=('tile',(110,72,58)),X='drive of natural setts, carport')
+n(480,W=('pl',(230,230,226)),R=('tile',(110,110,112)),X='grey block paving, pergola');n(762,W=('pl',(232,232,228)),R=('tile',(74,76,80)))
+n(464,F=(58,None,170),P='granite',X='big spruces, drive of natural setts');n(563,X='wood edge')
+n(421,F=(21,(82,60,48),105),P='clinker yellow',B='clinker yellow');n(457,F=(59,None,190),X='dark metal fence in front of the hedge');n(471,F=(59,None,190))
+n(422,F=(39,(34,34,36),120),P='granite',W=('pl',(224,216,196)),R=('tile',(70,76,76)),X='hip roof, porch on wooden posts');n(465,F=(39,(34,34,36),120),P='granite')
+n(564,F=(23,(110,82,58),100),X='yellow brown hut with flat roof')
+n(461,F=(3,(62,66,72),180),W=('pl',(234,204,138)),R=('tile',(56,46,46)),X='skylights');n(458,W=('pl',(232,230,224)),R=('tile',(112,70,54)),X='red brown porch')
+n(800,F=(58,None,210));n(801,F=(53,(200,200,196),180),P='brick',G=(232,232,228));n(85,F=(4,(34,84,72),150));n(747,W=('pl',(170,84,66)))
+n(733,F=(26,(92,68,54),160),X='old weathered boards');n(712,F=(58,None,190),G=(120,84,56),W=('pl',(226,216,192)))

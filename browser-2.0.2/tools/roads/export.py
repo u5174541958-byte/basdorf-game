@@ -2,6 +2,27 @@
 from plan4 import *
 import subprocess,os
 OUTF=sys.argv[1] if len(sys.argv)>1 else 'roads.bin'
+# ---- 2.0.5: nothing of the street stands on private ground
+import pickle as _pk
+from shapely import prepare as _pr,contains_xy as _cx
+from shapely.geometry import LineString as _LS,Point as _PT
+_PV=_pk.load(open('/home/claude/fx/private.pkl','rb'))['PV'];_P2=_PV.buffer(-.2);_pr(_P2);_pr(_PV);_in=lambda x,z:bool(_cx(_P2,x,z));_n=collections.Counter()
+def _cut(P,buf=0.):
+    l=_LS(P)
+    if not l.intersects(_P2):return [P]
+    d=l.difference(_PV.buffer(buf) if buf else _PV);o=[list(map(tuple,g.coords)) for g in (d.geoms if hasattr(d,'geoms') else [d]) if g.geom_type=='LineString' and g.length>.5];_n['line m']+=l.length-sum(_LS(q).length for q in o);return o
+KB[:]=[(h,w,q,c,n,st) for h,w,P,c,n,st in KB for q in _cut(P,.12)];DE[:]=[(k,w,q,s_) for k,w,P,s_ in DE for q in _cut(P)]
+def _out(o):
+    "signs, cabinets and plates step out of a private plot when public ground without carriageway is close"
+    if not _in(o[1],o[2]):return True
+    _n['objects']+=1;p=_PT(o[1],o[2])
+    if o[0]=='ln':return False
+    b=_PV.boundary;q=b.interpolate(b.project(p));d=math.hypot(q.x-o[1],q.y-o[2])
+    if d>2.6 or d<1e-6:_n['objects gone']+=1;return False
+    e=1+.32/d;o[1]=round(o[1]+(q.x-o[1])*e,3);o[2]=round(o[2]+(q.y-o[2])*e,3);_n['objects moved']+=1;return not _in(o[1],o[2])
+O[:]=[o for o in O if _out(o)]
+CAP[:]=[q for q in CAP if not _in(q[1],q[2])];LEAF[:]=[q for q in LEAF if not _in(q[0],q[1])];WEED[:]=[q for q in WEED if not _in(q[0],q[1])];DRAIN[:]=[q for q in DRAIN if not _in(q[0],q[1])]
+print('taken off private ground',{k:round(v) for k,v in _n.items()})
 json.dump(sorted(NM),open('names.json','w'),ensure_ascii=False)
 subprocess.run(['python3','atlas.py'],check=True,stdout=subprocess.DEVNULL)
 CE=json.load(open('cells.json'));names=json.load(open('names.json'))
@@ -97,9 +118,13 @@ _GR=np.asarray(GR)
 def gndv(q):
     """heights of the drawn ground for many points"""
     u=np.clip((q[...,0]+520)*5-.5,0,10198.99);v=np.clip((1520-q[...,1])*5-.5,0,10198.99);j=u.astype(int);i=v.astype(int);f=u-j;g=v-i;return (_GR[i,j]*(1-f)+_GR[i,j+1]*f)*(1-g)+(_GR[i+1,j]*(1-f)+_GR[i+1,j+1]*f)*g
+ss_=lambda h:np.clip((np.asarray(h,float)+.012)/.022,0,1)            # 0 where a kerb end lies below the ground
 for h,w,P,c,n,st in KB:
-    P=np.asarray(P,float);V,_=resample(P,.6);tg=tangents(V);m=np.c_[tg[:,1],-tg[:,0]];G=lambda e:np.array([gy(*(p+q*e)) for p,q in zip(V,m)]);S1=lambda a,s_:gaussian_filter1d(a,s_,mode='nearest')
-    y0=S1(np.minimum(G(-.05),G(-.22)),1.6);bh=S1(np.maximum(G(w+.05),G(w+.2)),1.2);top=np.maximum(y0+h,bh+(.012 if h>.05 else .004));top=S1(top,1.);hm=np.max([gndv(V+m*e+tg*s_) for e in(.0,w/2,w) for s_ in(-.3,-.2,-.1,0,.1,.2,.3)],axis=0);nd=np.clip(hm+.005-top,0,.12);top=top+np.maximum(nd,S1(maximum_filter1d(nd,5,mode='nearest'),1.));bk=G(w+.36)+.008
+    P=np.asarray(P,float);V,_u=resample(P[:,:2],.6)
+    if P.shape[1]>2:_t=np.r_[0,np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))];h=np.interp(_u,_t,P[:,2])
+    else:h=np.full(len(V),float(h))
+    tg=tangents(V);m=np.c_[tg[:,1],-tg[:,0]];G=lambda e:np.array([gy(*(p+q*e)) for p,q in zip(V,m)]);S1=lambda a,s_:gaussian_filter1d(a,s_,mode='nearest')
+    y0=S1(np.minimum(G(-.05),G(-.22)),1.6);bh=S1(np.maximum(G(w+.05),G(w+.2)),1.2);_lo=ss_(h);top=np.maximum(y0+h,bh+.004+.008*(h>.05)-(1-_lo)*.05);top=S1(top,1.);hm=np.max([gndv(V+m*e+tg*s_) for e in(.0,w/2,w) for s_ in(-.3,-.2,-.1,0,.1,.2,.3)],axis=0);nd=np.clip(hm+.005-top,0,.12)*_lo;top=top+np.maximum(nd,S1(maximum_filter1d(nd,5,mode='nearest'),1.));bk=G(w+.36)+.008
     # as few points as the shape allows, heights belong to the kept points
     K_=[0];a=0
     while a<len(V)-1:
@@ -198,7 +223,7 @@ for k,l in _m['curbRuns'].items():
     g=[]
     for i,r in enumerate(l):
         c=((r[0]+r[6])/2,(r[2]+r[8])/2);nk[0]+=1
-        if _K.query(c)[0]<1.3 or atstop(np.array(c)) or inband(np.array(c)) or inwide(c):g.append(i);nk[1]+=1
+        if _K.query(c)[0]<1.3 or atstop(np.array(c)) or inband(np.array(c)) or inwide(c) or _in(*c):g.append(i);nk[1]+=1
     if g:curb[k]=g
 print('old kerb pieces',nk[0],'replaced',nk[1])
 hide={}
@@ -215,7 +240,7 @@ _k2=[(a[0]+(b[0]-a[0])*i/8,a[1]+(b[1]-a[1])*i/8) for h,w,P,c,n,st in KB for a,b 
 for k in _parts:
     p=Part(k);n4=p.get('gn');v=np.flatnonzero(n4[:,3]>1)
     if not len(v):continue
-    g=p.get('gp').astype(float);xz=np.c_[g[v,0]*.02+p.x,g[v,2]*.02+p.z];d,_=_K2.query(xz);ng[0]+=len(v);d=np.where([inwide(q) if abs(q[0]-112)<30 and abs(q[1]-1477)<25 else False for q in xz],0,d);v=v[d<1.8];ng[1]+=len(v);o=[];i=0;a=0
+    g=p.get('gp').astype(float);xz=np.c_[g[v,0]*.02+p.x,g[v,2]*.02+p.z];d,_=_K2.query(xz);ng[0]+=len(v);d=np.where([inwide(q) if abs(q[0]-112)<30 and abs(q[1]-1477)<25 else False for q in xz],0,d);d=np.where(_cx(_P2,xz[:,0],xz[:,1]),0,d);v=v[d<1.8];ng[1]+=len(v);o=[];i=0;a=0
     while i<len(v):
         j=i
         while j+1<len(v) and v[j+1]==v[j]+1:j+=1

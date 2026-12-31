@@ -79,7 +79,7 @@ class Pen{
 }
 // ---- fences. Every panel is built in a frame where u runs along the fence, v points to the street, y from the ground of its first end
 const STEEL=[104,108,108],CONCR=[168,166,160];
-const PM={brick:[BRI,[214,150,128]],clinker:[CLI,[206,140,112]],plaster:[PLA,[226,220,206]],white:[PLS,[226,227,226]],stone:[SET,[188,184,176]],conc:[CON,[176,174,166]]};
+const PM={brick:[BRI,[214,150,128]],clinker:[CLI,[206,140,112]],plaster:[PLA,[226,220,206]],white:[PLS,[226,227,226]],stone:[SET,[188,184,176]],conc:[CON,[176,174,166]],granite:[SET,[150,142,136]],field:[SET,[160,146,130]],split:[SET,[204,198,188]],sand:[SET,[198,178,146]],yellow:[CLI,[240,190,112]],gabion:[SET,[210,208,202]]};
 const ATL={white:[1040,930,1000,400],jaeger:[1040,1340,1000,330],boards:[8,1050,1000,520],slats:[8,1580,1000,440],hslat:[1040,715,496,205],iron:[1040,1690,560,330],rail:[1620,1690,420,330],arch:[1040,500,496,205],arcs:[1544,500,496,205],wire:[1544,715,496,205]};
 function card(T,L,dy,b,t,name,col,rep=2.5){ // far view: one picture per panel from the fence sheet of the town
  const[x,y,w,h]=ATL[name],S=2048,k=Math.min(1,L/rep),u0=(x+2)/S*32767,u1=(x+2+(w-4)*k)/S*32767,v0=(y+2)/S*32767,v1=(y+h-2)/S*32767,d=T.pass;T.pass=3;T.q4(T.w(0,t,0),T.w(L,dy+t,0),T.w(L,dy+b,0),T.w(0,b,0),T.nrm(0,0,1),PAN,col,[u0,v0,u1,v0,u1,v1,u0,v1],255);T.pass=d}
@@ -152,7 +152,7 @@ const FAM={
    if(S.tip==='spear'){T.cyl(u,0,.001,g+H-.002,g+H+.02,4,PLS,c,.018,0);T.cyl(u,0,.018,g+H+.02,g+H+.10,4,PLS,c,.001,0)}
    if(S.tip==='ball')T.ball(u,g+H+.018,0,.022,PLS,c,6);
    if(S.ring){const P=[];for(let j=0;j<=7;j++)P.push([u+.052*Math.cos(j*TAU/7)+(q/2),g+rl+.115+.075*Math.sin(j*TAU/7),0]);if(i<n-1)T.pipe(P,.006,3,PLS,c)}
-   if(S.scroll&&i%2===0){for(const s of[1,-1]){const P=[];for(let j=0;j<=6;j++){const t=j/6,a=t*TAU*.95;P.push([u+q/2*0+s*(.012+.05*(1-t*.55)*Math.sin(a+.2)*1.1)+s*.03,g+b+.32+t*.36+.02*Math.cos(a),0])}for(let j=1;j<P.length;j++)T.beam(P[j-1],P[j],.009,.009,PLS,c)}}}},
+   if(S.scroll&&i%2===0){for(const s of[1,-1]){const P=[];for(let j=0;j<=5;j++){const t=j/5,a=t*TAU*.95;P.push([u+s*(.012+.05*(1-t*.55)*Math.sin(a+.2)*1.1)+s*.03,g+b+.32+t*.36+.02*Math.cos(a),0])}T.pipe(P,.0055,3,PLS,c)}}}},
  ddr(T,S,L,dy,h,c,R,o){
   const b=.12;if(!o.leaf)slab(T,L,dy,-.16,.09,.12,CON,CONCR);if(o.far){card(T,L,dy,b,h,S.p==='sun'?'arcs':S.p==='diag'?'iron':'rail',c,L);return}
   const f=.022,A=(x,y)=>[.03+x*(L-.06),b+y*(h-b)+dy*x,0],B=(p,q,w=.02)=>T.beam(A(...p),A(...q),w,w,PLS,c);
@@ -369,13 +369,15 @@ function pool(T,p,far){
  const{k,x,z,w,d,a,ab,c,y,s:seed}=p,r=a*Math.PI/180;T.at(x,y,z,-Math.sin(r),Math.cos(r));const R=rnd(seed+6),water=[cl(c[0]*.62,40,170),cl(c[1]*.9,110,225),cl(c[2]*.95,130,235)],U=w/2,V=d/2;
  const oval=(ru,rv,n,y,sq)=>{const P=[];for(let i=0;i<n;i++){const t=i*TAU/n,c0=Math.cos(t),s0=Math.sin(t);P.push(sq?[Math.sign(c0)*Math.max(0,ru-rv)+rv*c0,y,rv*s0]:[ru*c0,y,rv*s0])}return P};
  if(k==='P'){const P=[];for(let i=0;i<14;i++){const t=i*TAU/14,q=.86+.2*R();P.push([U*q*Math.cos(t),.02,V*q*Math.sin(t)])}T.fan(P,[0,1,0],WAT,[52,74,62]);for(const q of P)T.ball(q[0]*1.06,.03,q[2]*1.06,.2+.12*R(),SET,[176,172,164],6,.6);return}
- if(k==='C'||k==='O'&&ab){const n=far?14:24,h=Math.min(1.22,Math.max(1.0,p.h||1.12)),P=oval(U,V,n,0,k==='O');const wc=[[222,226,228],[120,152,184],[178,196,206],[150,120,92]][seed%4];for(let i=0;i<n;i++){const A=P[i],B=P[(i+1)%n],e=[B[0]-A[0],B[2]-A[2]],l=hy(...e);T.face([[A[0],h,A[2]],[B[0],h,B[2]],[B[0],-.1,B[2]],[A[0],-.1,A[2]]],[e[1]/l,0,-e[0]/l],seed%4===3?WOO:PLS,sh(wc,.95+.05*(i%2)),l,h,false,[255,255,190,190],i*.3);T.beam([A[0],h+.01,A[2]],[B[0],h+.01,B[2]],.15,.04,PLS,[232,234,234]);if(!far&&i%2===0)T.beam([A[0]*1.01,-.1,A[2]*1.01],[A[0]*1.01,h,A[2]*1.01],.06,.09,PLS,[214,218,220])}T.fan(oval(U-.05,V-.05,n,h-.12,k==='O'),[0,1,0],WAT,water);
+ if(k==='C'||k==='O'&&ab){const n=far?14:24,h=Math.min(1.22,Math.max(1.0,p.h||1.12)),P=oval(U,V,n,0,k==='O');const wc=[[222,226,228],[120,152,184],[178,196,206],[150,120,92]][seed%4];for(let i=0;i<n;i++){const A=P[i],B=P[(i+1)%n],e=[B[0]-A[0],B[2]-A[2]],l=hy(...e);T.face([[A[0],h,A[2]],[B[0],h,B[2]],[B[0],-p.dr,B[2]],[A[0],-p.dr,A[2]]],[e[1]/l,0,-e[0]/l],seed%4===3?WOO:PLS,sh(wc,.95+.05*(i%2)),l,h,false,[255,255,190,190],i*.3);T.beam([A[0],h+.01,A[2]],[B[0],h+.01,B[2]],.15,.04,PLS,[232,234,234]);if(!far&&i%2===0)T.beam([A[0]*1.01,-p.dr,A[2]*1.01],[A[0]*1.01,h,A[2]*1.01],.06,.09,PLS,[214,218,220])}T.fan(oval(U-.05,V-.05,n,h-.12,k==='O'),[0,1,0],WAT,water);
   if(!far){for(const[e,g]of[[0,1],[.45,1]]){T.rod([U*0+e-.22,-.05,V+.55],[e-.22,h+.25,V+.02],.02,5,MET,[196,200,200]);T.rod([e-.22,h+.25,V+.02],[e-.22,h-.3,V-.2],.02,5,MET,[196,200,200])}for(let i=0;i<4;i++)T.box(-.22,.23,.18+i*.25,.21+i*.25,V+.44-i*.1,V+.54-i*.1,PLS,[230,232,232]);T.box(-U-.75,-U-.3,0,.42,-.2,.2,PLS,[70,76,82]);T.cyl(-U-.52,0,.17,.42,.72,8,PLS,[40,60,96],.13,1);T.pipe([[-U-.3,.2,0],[-U-.1,.24,.05],[-U,.3,.05]],.025,5,PLS,[60,70,80])}return}
  const sr=k==='V'||k==='O',P=sr?oval(U,V,far?14:22,0,true):[[-U,0,-V],[U,0,-V],[U,0,V],[-U,0,V]],g=.32,cc=[[206,200,186],[176,120,98],[196,196,192],[150,150,148]][seed%4];
  if(k==='T'){T.box(-U,U,.0,.09,-V,V,PLS,[[62,82,108],[112,118,122],[52,86,70]][seed%3],'b');if(!far){for(let i=0;i<8;i++)T.box(-U+(i+.5)*w/8-.015,-U+(i+.5)*w/8+.015,.09,.1,-V,V,PLS,[92,104,120],'b');for(let i=0;i<10;i++){const q=i%2?1:-1;T.ball(-U+(i>>1)*w/4.4+.15,.12,q*(V-.1),.11,SET,[180,176,168],6,.6)}}}
  else if(k!=='E'&&!sr)T.q4(T.w(-U,.03,V),T.w(U,.03,V),T.w(U,.03,-V),T.w(-U,.03,-V),[0,1,0],POO,[Math.round(w/12*255),Math.round(d/12*255),seed%3===0?150:200],[0,32767,32767,32767,32767,0,0,0],255);
  else if(k==='E'&&!far)T.q4(T.w(-U,.03,V),T.w(U,.03,V),T.w(U,.03,-V),T.w(-U,.03,-V),[0,1,0],POO,[Math.round(w/12*255),Math.round(d/12*255),200],[0,32767,32767,32767,32767,0,0,0],255);
  else T.fan(P.map(q=>[q[0],.03,q[2]]),[0,1,0],WAT,water);
+ // the ground falls away on one side: the basin shows its outer wall there
+ if(p.dr>.12){const q=sr?0:g;for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],e=[B[0]-A[0],B[2]-A[2]],l=hy(...e);if(l<.01)continue;const N=[e[1]/l,-e[0]/l],a=[A[0]+N[0]*g-e[0]/l*q,A[2]+N[1]*g-e[1]/l*q],b=[B[0]+N[0]*g+e[0]/l*q,B[2]+N[1]*g+e[1]/l*q];T.face([[a[0],.0,a[1]],[b[0],.0,b[1]],[b[0],-p.dr,b[1]],[a[0],-p.dr,a[1]]],[N[0],0,N[1]],CON,sh(cc,.9),l,p.dr,false,[255,255,200,200])}}
  // coping
  for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],e=[B[0]-A[0],B[2]-A[2]],l=hy(...e);if(l<.01)continue;const N=[e[1]/l,-e[0]/l],o=sr?0:g;if(far||sr||l<1){T.beam([A[0]+N[0]*g/2-e[0]/l*o,.02,A[2]+N[1]*g/2-e[1]/l*o],[B[0]+N[0]*g/2+e[0]/l*o,.02,B[2]+N[1]*g/2+e[1]/l*o],g,.09,CON,cc)}else{const n=Math.round((l+2*o)/.5);for(let j=0;j<n;j++){const t0=(j+.02)/n*(l+2*o)-o,t1=(j+.98)/n*(l+2*o)-o;T.beam([A[0]+N[0]*g/2+e[0]/l*t0,.02,A[2]+N[1]*g/2+e[1]/l*t0],[A[0]+N[0]*g/2+e[0]/l*t1,.02,A[2]+N[1]*g/2+e[1]/l*t1],g,.09,CON,sh(cc,.95+.03*(j*7%4)),j)}}}
  if(k==='E'){const n=far?2:4,m=far?5:8,q=w/n;for(let i=0;i<n;i++){const s=1-.05*(i%2)-.02*i,rv=(V+.22)*s,h=(1.0+.25*(seed%3===0))*s,u0=-U-.1+i*q*1.02,u1=u0+q*1.02,A=t=>[h*Math.sin(t)+.05,rv*Math.cos(t)];for(let j=0;j<m;j++){const a=j*Math.PI/m,b=(j+1)*Math.PI/m,[ya,va]=A(a),[yb,vb]=A(b);T.pane([u0,ya,va],[u1,ya,va],[u1,yb,vb],[u0,yb,vb],[212,226,230],88);for(const u of far?[u0]:[u0,u1])T.beam([u,ya,va],[u,yb,vb],.05,.04,PLS,[206,210,212])}for(const v of[rv,-rv])T.beam([u0,.06,v],[u1,.06,v],.06,.07,PLS,[206,210,212])}}
@@ -496,7 +498,7 @@ function decode(J){
   for(const k of['hn','la'])if(q[k]){const v=q[k];p[k]=[X(v[0]),Z(v[1]),v[2]/1e4,v[3]/1e4,v[4]/100,Y(v[5]),v[6]]}
   if(q.st){const v=q.st;p.st=[X(v[0]),Z(v[1]),Y(v[2]),v[3]/1e4,v[4]/1e4,v[5]/100,v[6],v[7]]}
   if(q.nd){const v=q.nd;p.nd=[X(v[0]),Z(v[1]),v[2]/1e4,v[3]/1e4,Y(v[4]),v[5]]}
-  if(q.pl){const v=q.pl;p.pl={k:v[0],x:X(v[1]),z:Z(v[2]),y:Y(v[3]),w:v[4]/100,d:v[5]/100,a:v[6]/10,ab:v[7],c:[v[8],v[9],v[10]],s:v[11],h:v[12]/100}}
+  if(q.pl){const v=q.pl;p.pl={k:v[0],x:X(v[1]),z:Z(v[2]),y:Y(v[3]),w:v[4]/100,d:v[5]/100,a:v[6]/10,ab:v[7],c:[v[8],v[9],v[10]],s:v[11],h:v[12]/100,dr:(v[13]||10)/100}}
   out.push(p)}
  return out}
 // ---- one plot as a mesh; far = plain version for the whole neighbourhood
@@ -530,7 +532,7 @@ function far(G,p){
 function drop(G,p){if(!p.ym)return;free(G,p.ym.own);G.yard.bytes-=p.ym.bytes;for(const c of p.ym.cells)loose(G,c);p.ym=null}
 function loose(G,c){if(!c.fine)return;free(G,c.fine.N.own);G.yard.bytes-=c.fine.bytes;G.yard.live.delete(c);c.fine=null}
 // full version of the plots around the camera, one plot at a time
-const NEAR=[0,36,46,60,76];
+const NEAR=[0,32,40,60,76];
 function tick(G,x,z){
  const Y=G.yard;if(!Y)return;const R=NEAR[(G.level|0)+1]||60;
  if(Y.at&&hy(Y.at[0]-x,Y.at[1]-z)<2.5&&!Y.more)return;

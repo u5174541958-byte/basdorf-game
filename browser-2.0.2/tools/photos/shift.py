@@ -1,0 +1,7 @@
+# how far along its way does a photo place lie wrong? landmarks (building, pixel of its middle in a 1700 px band)
+import sys,math,pickle,numpy as np;sys.argv=['x'];sys.path.insert(0,'/home/claude/rd');import kvs
+W,R,H,FP,HP=pickle.load(open('houses.pkl','rb'));F=850/math.tan(math.radians(46))
+LM=[('2009845097',908,415),('2009845097',186,1200),('2009845081',1158,65),('2009845081',355,290),('2009846329',1696,1490),('2009847001',1675,190),('2009846617',1769,1500),('2009846905',1645,1140),('2009845385',578,60),('2009845321',1075,240),('2029092313',908,1385),('2029092137',811,1150),('2029092073',1075,1300),('2029091657',555,1400),('2029091353',1809,285),('2029091353',1696,460),('2029090505',1590,1540),('2029090505',1673,1200),('2029091529',1286,1130),('1784541161',1059,1430),('1784541161',1204,1110),('1784541129',1204,1420),('1784541273',576,1430),('1784541385',1084,1300),('1953242585',2013,370),('1953242585',1919,560),('1953242505',378,400),('1060754694',1315,480),('1060752702',1969,310),('1060755206',1941,1290),('1060759318',1212,370),('1060932618',164,170)]
+for i,b,px in LM:
+    p=kvs.D[i];h=math.radians(float(p['heading']));f=np.array([math.sin(h),math.cos(h)]);r=np.array([math.cos(h),-math.sin(h)]);c=np.array(FP[b].centroid.coords[0]);d=c-np.array([p['x'],p['z']]);u,v=d@r,d@f;need=u*F/(px-850) if px!=850 else 0
+    print(i,p['sequenceId'],p['shotDate'][11:],'b',b,'side',round(u,1),'ahead by map',round(v,1),'by photo',round(need,1),'-> shift',round(v-need,1))

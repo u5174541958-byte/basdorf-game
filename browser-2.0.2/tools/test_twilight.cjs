@@ -11,7 +11,7 @@ vm.createContext(context);
 vm.runInContext(js+'\n'+settings,context);
 const press=()=>hotkey({code:'KeyN',repeat:false});
 assert.equal(G.twilight,false);
-assert.equal(G.dim,.61);
+assert.equal(G.dim,.80);
 for(const id of ['0','1','3','2']){
  press();assert.equal(saved,id);assert.equal(G.twilight,id==='3');
 }

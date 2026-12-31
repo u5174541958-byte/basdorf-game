@@ -76,5 +76,7 @@ a('Барбарис красный','hedge',(.8,1.1),1.5,[[255,120,110],[240,110
 a('Плющ по сетке','hedge',(1.2,1.6),1.5,[[150,200,140]],'b',.9,sp='ivy',d=.32,under=1)
 a('Самшит с шарами','hedge',(.6,.8),1.5,[[190,222,160]],'f',.7,sp='box',d=.5,balls=1)
 a('Свободная изгородь из роз и форзиции','hedge',(1.1,1.5),1.6,[[230,244,190],[255,230,190]],'f',.8,sp='free',d=1.1)
+import json as _j,os as _o
+if _o.path.exists('/home/claude/yd/obs.json'):F+=_j.load(open('/home/claude/yd/obs.json'))
 if __name__=='__main__':
     import collections;print(len(F),collections.Counter(q['f'] for q in F),'street',sum(q['u'] in'fb' for q in F),'colour versions',sum(len(q['c']) for q in F))
