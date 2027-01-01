@@ -19,6 +19,8 @@ public sealed class Controls {
  public void Load(){sens=PlayerPrefs.GetFloat("bf.sens",1);zoom=PlayerPrefs.GetFloat("bf.zoom",1);flip=PlayerPrefs.GetInt("bf.flip",0)==1;follow=PlayerPrefs.GetInt("bf.follow",1)==1;}
  public void Save(){PlayerPrefs.SetFloat("bf.sens",sens);PlayerPrefs.SetFloat("bf.zoom",zoom);PlayerPrefs.SetInt("bf.flip",flip?1:0);PlayerPrefs.SetInt("bf.follow",follow?1:0);PlayerPrefs.Save();}
  public bool Hit(Act a){bool h=hit[(int)a];hit[(int)a]=false;return h;}
+ /// <summary>For the check: as if the key had been pressed.</summary>
+ public void Force(Act a){hit[(int)a]=true;}
  void Key(KeyCode k,Act a){if(Input.GetKeyDown(k))hit[(int)a]=true;}
  static float Axis(KeyCode a,KeyCode b,KeyCode c,KeyCode d)=>(Input.GetKey(b)||Input.GetKey(d)?1:0)-(Input.GetKey(a)||Input.GetKey(c)?1:0);
  static bool Alt=>Input.GetKey(KeyCode.LeftAlt)||Input.GetKey(KeyCode.RightAlt)||Input.GetKey(KeyCode.LeftControl)&&!Input.GetKey(KeyCode.Space)||Input.GetKey(KeyCode.LeftWindows);

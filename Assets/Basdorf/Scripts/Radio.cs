@@ -11,9 +11,10 @@ public sealed class Radio : MonoBehaviour {
  public readonly List<Track> tracks=new List<Track>();public int now=-1;public bool on;public float volume=.6f;public string note="";
  AudioSource a;AudioLowPassFilter muffle;float level,cut=22000;int wait;public readonly float[] bars=new float[24];readonly float[] spectrum=new float[512];bool loading;
  public static string Folder=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),"BASDORF");
+ static readonly string[] Own={"Ночная трасса","Туман над полем","Последний поезд","Мокрый асфальт"};
  void Awake(){
   a=gameObject.AddComponent<AudioSource>();a.playOnAwake=false;a.loop=false;a.spatialBlend=0;a.volume=0;a.ignoreListenerPause=true;muffle=gameObject.AddComponent<AudioLowPassFilter>();muffle.cutoffFrequency=22000;
-  volume=PlayerPrefs.GetFloat("bf.music",.6f);foreach(var c in Resources.LoadAll<AudioClip>("Music")){var n=c.name.Split('_');tracks.Add(new Track{title=n.Length>1?n[1]:c.name,by=n.Length>2?n[2]:"BASDORF",clip=c,length=c.length,file=n[0]});}tracks.Sort((x,y)=>string.CompareOrdinal(x.file,y.file));Look();now=tracks.Count>0?Mathf.Clamp(PlayerPrefs.GetInt("bf.track",0),0,tracks.Count-1):-1;
+  volume=PlayerPrefs.GetFloat("bf.music",.6f);foreach(var c in Resources.LoadAll<AudioClip>("Music")){int i=int.TryParse(c.name,out int k)?k-1:-1;tracks.Add(new Track{title=i>=0&&i<Own.Length?Own[i]:c.name,by="Радио BASDORF",clip=c,length=c.length,file=c.name});}tracks.Sort((x,y)=>string.CompareOrdinal(x.file,y.file));Look();now=tracks.Count>0?Mathf.Clamp(PlayerPrefs.GetInt("bf.track",0),0,tracks.Count-1):-1;
  }
  /// <summary>Looks for the files of the user again.</summary>
  public void Look(){

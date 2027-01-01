@@ -5,7 +5,7 @@ Shader "Basdorf/Coach"{
   HLSLINCLUDE
    #pragma target 5.0
    #include "Basdorf.hlsl"
-   Texture2D tA,tB,tConsole;SamplerState sampler_tA;Texture2D<float> tEye;float4x4 _BfNow,_BfWas;float4 _BfOn,_BfOn2,_BfOn3;   // low, high, day, parking; left, right, brake, reverse; somebody inside, power, cabin
+   Texture2D tA,tB,tConsole,tCluster;SamplerState sampler_tA;Texture2D<float> tEye;float4x4 _BfNow,_BfWas;float4 _BfOn,_BfOn2,_BfOn3;float tA_Dial;   // low, high, day, parking; left, right, brake, reverse; somebody inside, power, cabin
    struct In{float3 p:POSITION;float4 n:NORMAL;float4 t:TANGENT;float4 c:COLOR;float2 u:TEXCOORD0;};
    struct V2F{float4 pos:SV_Position;float3 w:TEXCOORD0;float3 n:TEXCOORD1;float4 t:TEXCOORD2;float2 u:TEXCOORD3;nointerpolation float3 c:TEXCOORD4;};
    V2F Vert(In v){V2F o;o.w=mul(_BfNow,float4(v.p,1.)).xyz;o.n=mul((float3x3)_BfNow,v.n.xyz);o.t=float4(mul((float3x3)_BfNow,v.t.xyz),v.t.w);o.u=v.u;o.c=floor(v.c.xyz*255.+.5);o.pos=mul(VP,float4(o.w,1.));return o;}
@@ -14,7 +14,7 @@ Shader "Basdorf/Coach"{
    /// light of a lamp as it is seen from the camera: a lens is bright only inside of its beam
    float3 Shines(int id,bool right,float3 w,float3 n,float3 alb){
     float3 V=normalize(cam.xyz-w),F=_BfNow._m02_m12_m22,U=_BfNow._m01_m11_m21;float f=dot(V,F),u=dot(V,U),blink=right?_BfOn2.y:_BfOn2.x;float3 amber=float3(1.,.36,.02),white=float3(.90,.96,1.),red=float3(1.,.018,.008);float shape=.25+.75*saturate(Luma(alb)*1.6);
-    if(id==1)return _BfOn.x*white*(1.6+34.*smoothstep(.80,.985,f)*(.10+.90*smoothstep(.035,-.02,u)));
+    if(id==1)return _BfOn.x*white*(1.2+22.*smoothstep(.80,.985,f)*(.10+.90*smoothstep(.035,-.02,u)));
     if(id==2)return white*(_BfOn.y*(1.6+60.*smoothstep(.90,.995,f))+_BfOn.x*.25);
     if(id==3)return white*max(_BfOn.z,_BfOn.w*.35)*(2.+9.*smoothstep(-.1,.9,f));
     if(id==4)return blink>.5?amber*shape*16.:white*shape*(_BfOn.z*5.+_BfOn.w*2.);
@@ -23,6 +23,7 @@ Shader "Basdorf/Coach"{
     if(id==7)return amber*blink*15.*shape;if(id==8)return white*_BfOn2.w*8.*shape;if(id==9)return red*_BfOn2.z*14.;if(id==10)return float3(1.,.95,.85)*_BfOn.w*3.;
     return 0.;
    }
+   bool Box(float2 u,float a,float b,float c,float d){return u.x>a&&u.y>b&&u.x<c&&u.y<d;}
   ENDHLSL
   Pass{ // 0: into the buffer of surfaces
    ZWrite On
@@ -30,15 +31,25 @@ Shader "Basdorf/Coach"{
    HLSLPROGRAM
    #pragma vertex Vert
    #pragma fragment Frag
+   #include "Light.hlsl"
    Surface Frag(V2F i,bool face:SV_IsFrontFace){
     gl_FragCoord=i.pos;float4 a=tA.Sample(sampler_tA,i.u),b=tB.Sample(sampler_tA,i.u);int cl=(int)i.c.z,id=(int)i.c.x;if(cl==4&&a.a<.35)discard;
     float3 N=normalize(i.n),T=normalize(i.t.xyz),B=cross(N,T)*i.t.w;float2 q=b.xy*2.-1.;float3 n=normalize(T*q.x+B*q.y+N*sqrt(saturate(1.-dot(q,q))));if(dot(N,cam.xyz-i.w)<0.)n=-n;
     float ao=cl==4?1.:a.a,ro=max(b.z,.05),me=b.w,f0=.04;float3 alb=a.rgb,em=0.;
     if(cl==1){me=0.;ro=.06;f0=.045;ao=lerp(1.,ao,.6);alb*=.86;}
     if(cl==2){em=Shines(id,i.c.y>127.,i.w,n,alb);me*=.9;if(id==1||id==2){ro=.04;me=0.;alb=.03;f0=.06;}}
-    if(cl==3){em=Screen(alb*alb*1.5)*_BfOn3.y;me=0.;ro=.5;}
-    if(cl==5){em=_BfOn3.x>.5?Screen(tConsole.Sample(sampler_LinearClamp,saturate(i.u)).rgb):0.;alb=.01;me=0.;ro=.12;}
-    if(cl==6){alb=.008;me=0.;ro=.12;}
+    if(cl==3){
+     float on=_BfOn3.y;float2 u=i.u;em=Screen(alb*alb*1.5)*on;me=0.;ro=.5;
+     if(tA_Dial>.5&&Box(u,.10,.30,.27,.53)){float m=saturate(Luma(alb)*26.-.12);
+      if(Box(u,.1264,.3240,.1590,.3580))em=Screen(float3(.03,.75,.16)*m*_BfOn2.x);else if(Box(u,.2180,.3240,.2500,.3580))em=Screen(float3(.03,.75,.16)*m*_BfOn2.y);
+      else if(Box(u,.1710,.3200,.2070,.3480))em=Screen((_BfOn.y>.5?float3(.06,.22,1.):float3(.03,.6,.12))*m*max(_BfOn.x,_BfOn.y)*on);
+      else if(Box(u,.1735,.4735,.2065,.5160)){em=Screen(tCluster.Sample(sampler_LinearClamp,float2(.5+(u.x-.1735)/.033*.125,(u.y-.4735)/.0425*.32)).rgb)*on;alb=.01;}}}
+    if(cl==5){em=_BfOn3.x>.5?Screen(tConsole.Sample(sampler_LinearClamp,saturate(i.u)).rgb):0.;alb=.01;me=0.;ro=.16;f0=.016;}
+    if(cl==6){em=Screen(tCluster.Sample(sampler_LinearClamp,float2(saturate(i.u.x)*.5,saturate(i.u.y))).rgb)*_BfOn3.y;alb=.008;me=0.;ro=.12;}
+    float3 o=i.w-_BfNow._m03_m13_m23,l=float3(dot(o,_BfNow._m00_m10_m20),dot(o,_BfNow._m01_m11_m21),dot(o,_BfNow._m02_m12_m22));
+    if(cl!=1&&cl!=2&&abs(l.x)<.74&&l.y>.20&&l.y<1.215&&l.z>-1.25&&l.z<.80){float3 up=normalize(n+float3(0.,.5,0.));float3 c=max(alb,.012)*(1.-me*.6);em+=c*(Ambient(up)*.55+_BfOn3.x*.30/clamp(tEye.Load(int3(0,0,0)).r,.1,8.))*ao;
+     float3 L=float3(0.,1.17,.16)-l;float d=length(L);float3 nl=float3(dot(n,_BfNow._m00_m10_m20),dot(n,_BfNow._m01_m11_m21),dot(n,_BfNow._m02_m12_m22));em+=c*float3(1.,.84,.62)*(_BfOn3.z*.55*(.25+.75*saturate(dot(nl,L/d)))/(d*d+.25));}
+    if(cl==10){alb=.88;me=1.;ro=.05;ao=1.;em=0.;}
     return Pack(em,alb,ao,n,ro,1.,me,f0,0.,KPLAIN,1.);
    }
    ENDHLSL

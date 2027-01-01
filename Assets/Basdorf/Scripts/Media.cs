@@ -27,7 +27,7 @@ public sealed class Media : IDisposable {
  /// <summary>Once per picture; paints only when something changed or a little time is over.</summary>
  public void Draw(float time,float w,float h,bool near){
   clock=time;int hh=Mathf.Clamp(Mathf.RoundToInt(1280*h/Mathf.Max(.01f,w)/8)*8,560,960);if(t==null||t.height!=hh){H=hh;if(t){t.Release();UnityEngine.Object.Destroy(t);}t=new RenderTexture(W,H,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){name="touch screen",hideFlags=HideFlags.HideAndDontSave,filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Clamp,antiAliasing=4,useMipMap=true,autoGenerateMips=false,anisoLevel=8};t.Create();shown=-9;}
-  Trace();if(clock-shown<(near?hold?.02f:.05f:.25f)&&clock>=shown)return;shown=clock;RenderTexture m=null;bool live=G.driving&&M.power!=Machine.Power.Off&&!off;if(live&&page==1)m=a.maps.DrawBoard(W-150,H-72,2);
+  Trace();if(clock-shown<(near?hold?.02f:.05f:.25f)&&clock>=shown)return;shown=clock;RenderTexture m=null;bool live=G.driving&&!off;if(live&&page==1)m=a.maps.DrawBoard(W-150,H-72,2);
   ink.Begin(t,true);if(!live)ink.Rect(0,0,W,H,C(0x020304));
   else{
    used=false;ink.Rect(0,0,W,H,Back);switch(page){case 0:Music();break;case 1:Map(m);break;case 2:Trip();break;case 3:Car();break;default:Setup();break;}Rail();Top();Foot();
@@ -35,7 +35,7 @@ public sealed class Media : IDisposable {
    for(int i=rings.Count-1;i>=0;i--){float k=(clock-rings[i].t)/.4f;if(k<0||k>1){rings.RemoveAt(i);continue;}ink.Ring(rings[i].x,rings[i].y,8+46*k,13+50*k,0,360,C(0xffffff,.45f*(1-k)));}
    if(light<.999f)ink.Rect(0,0,W,H,C(0x000000,1-light));
   }
-  ink.End();t.GenerateMips();Shader.SetGlobalTexture("tConsole",t);tap=false;last=p;
+  ink.End();t.GenerateMips();Shader.SetGlobalTexture("tConsole",t);tap=false;last=p;if(!M.make.simple||c==null)Cluster();
  }
  static readonly string[] Names={"Музыка","Карта","Поездка","Машина","Ещё"};
  void Rail(){
@@ -121,7 +121,7 @@ public sealed class Media : IDisposable {
   bool B(string n,string v,bool on,Color c){float u=x+i%3*(w+14),q=y+i/3*(h+12);i++;ink.Round(u,q,w,h,18,on?C(0x1a2e2b):Panel);if(on)ink.Round(u+14,q+h-14,w-28,4,2,c);ink.Text(n,u+20,q+h/2-15,19,Soft,-1,false,w-30);ink.Text(v,u+20,q+h/2+14,24,on?c:White,-1,true,w-30);return Tap(u,q,w,h);}
   if(B("Двигатель",M.On?"Работает":M.power==Machine.Power.Crank?"Запуск…":"Заглушён",M.On,Mint))M.Key();
   if(B("Режим",M.sport?"Sport":"Обычный",M.sport,Red))M.sport=!M.sport;
-  if(M.make.simple)B("Коробка","Автомат",false,Mint);else if(B("Коробка",M.auto?"Автомат":"Вручную",!M.auto,Mint)){M.auto=!M.auto;if(!M.auto)Tell("R вверх, Ctrl вниз");}
+  if(M.make.simple)B("Коробка","Автомат",false,Mint);else if(B("Коробка",M.auto?"Автомат":"Вручную",!M.auto,Mint)){M.auto=!M.auto;if(!M.auto)Tell("Передачи: колесо мыши или R и Z");}
   if(B("Фары",LampName(M.lamps),M.LowOn,Mint))M.NextLamps();if(B("Дальний свет",M.HighOn?"Включён":"Выключен",M.HighOn,Blue))M.ToggleHigh();if(B("Противотуманные",M.FogOn?"Включены":"Выключены",M.FogOn,Mint)){M.fog=!M.fog;if(M.fog&&!M.ParkOn)M.lamps=Machine.Lamps.Low;}
   if(B("Поворотник","Левый",M.blink==-1&&M.lit,Mint))M.Blink(-1);if(B("Аварийка",M.blink==2?"Включена":"Выключена",M.blink==2&&M.lit,Red))M.Blink(2);if(B("Поворотник","Правый",M.blink==1&&M.lit,Mint))M.Blink(1);
   if(B("Свет в салоне",M.cabin?"Включён":"Выключен",M.cabin,Amber))M.cabin=!M.cabin;B("Масло",M.oil.ToString("0")+" °C · "+M.Oil.ToString("0.0")+" бар",false,Mint);B("Охлаждение",M.water.ToString("0")+" °C",M.water>105,Red);
@@ -145,5 +145,12 @@ public sealed class Media : IDisposable {
   float b=(w-36)/4;ink.Text("Погода",x,y,20,Soft);for(int i=0;i<4;i++)if(Button(x+i*(b+12),y+24,b,62,Hour.Weather[i],a.weather==i,22))a.SetWeather(i);y+=118;ink.Text("Время суток",x,y,20,Soft);for(int i=0;i<4;i++)if(Button(x+i*(b+12),y+24,b,62,Hour.All[i].name,a.hour==i,22))a.SetHour(i);y+=116;
   if(y+58<H-80&&Button(x,y,w/2-6,58,"Погасить экран",false,22))off=true;
  }
- public void Dispose(){if(t){t.Release();UnityEngine.Object.Destroy(t);}}
+ // ---- round display between the instruments, number of the gear
+ RenderTexture c;void Cluster(){
+  if(!c){c=new RenderTexture(512,256,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){name="instruments",hideFlags=HideFlags.HideAndDontSave,filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Clamp,antiAliasing=4,useMipMap=true,autoGenerateMips=false};c.Create();}
+  ink.Begin(c,true);ink.Rect(0,0,512,256,Color.black);if(G.driving){const float x=128;ink.Text(a.ClockText,x,40,24,White,0,true);ink.Text(Degrees()+"°",x,66,17,Soft,0);ink.Rect(44,82,168,2,M.sport?Red:Mint);
+   void Row0(float y,string n,string v,Color q){ink.Text(n,30,y,17,Soft);ink.Text(v,226,y,19,q,1,true);}Row0(104,"Масло",M.oil.ToString("0")+"° "+M.Oil.ToString("0.0"),White);Row0(132,"Вода",M.water.ToString("0")+"°",M.water>105?Red:White);Row0(160,"Запас",M.Range.ToString("0")+" км",M.fuel<8?Amber:White);ink.Rect(44,178,168,2,Line);ink.Text(M.trip.ToString("0.0")+" км",x,200,20,White,0,true);ink.Text(M.sport?"SPORT":M.auto?"AUTO":"MANUAL",x,226,15,M.sport?Red:Mint,0,true);}
+  string g=!M.On?"P":M.gear<0?"R":M.gear==0?"P":M.gear.ToString();ink.Text(g,288,43,66,White,0,true);ink.End();c.GenerateMips();Shader.SetGlobalTexture("tCluster",c);
+ }
+ public void Dispose(){if(c){c.Release();UnityEngine.Object.Destroy(c);}if(t){t.Release();UnityEngine.Object.Destroy(t);}}
 }

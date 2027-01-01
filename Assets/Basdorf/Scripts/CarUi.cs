@@ -75,7 +75,7 @@ public sealed class CarUi : IDisposable {
  float k=1;int Px(float v)=>Mathf.RoundToInt(v*k);
  void Word(string t,float x,float y,float size,Color c,int align=-1,bool strong=false,float max=1e9f)=>ink.Text(t,x*k,y*k,Px(size),c,align,strong,max*k);
  void Strip(float s){
-  k=s;float W=Screen.width/s;ink.Begin(strip);ink.Clear();ink.Fade(0,0,W*k,High*k,C(0x050a0b,0),C(0x050a0b,.86f));if(rows[row].Count==0){ink.End();return;}var t0=rows[row][Mathf.Clamp(at[row],0,rows[row].Count-1)];
+  k=s;float W=(wide>0?wide:Screen.width)/s;ink.Begin(strip);ink.Clear();ink.Fade(0,0,W*k,High*k,C(0x050a0b,0),C(0x050a0b,.86f));if(rows[row].Count==0){ink.End();return;}var t0=rows[row][Mathf.Clamp(at[row],0,rows[row].Count-1)];
   float ty=rows[1].Count==0?High-226:High-318;Word(t0.name,W/2,ty+12,31,White,0,true,W-200);string line=t0.state+"   ";string act="Enter: "+t0.act;float a1=ink.Width(line,Px(18))/k,a2=ink.Width(act,Px(18))/k;Word(line,W/2-(a1+a2)/2,ty+46,18,Soft);Word(act,W/2-(a1+a2)/2+a1,ty+46,18,Mint);
   for(int r=0;r<2;r++){
    if(rows[r].Count==0)continue;float x=Left(r,W),y=RowY(r);bool act1=r==row;
@@ -127,5 +127,7 @@ public sealed class CarUi : IDisposable {
   // fuel: little arc at the bottom
   float f=Mathf.Clamp01((float)(m.fuel/m.make.tank));ink.Ring(cx*k,cy*k,(r-7)*k,(r-2)*k,212,148,C(0x22302f));ink.Ring(cx*k,cy*k,(r-7)*k,(r-2)*k,212,Mathf.Lerp(212,148,f),f<.12f?Amber:C(0x8fa6a2));ink.End();
  }
+ /// <summary>For the check: both as pictures.</summary>
+ public void Shot(int r){wide=1920;Open(r);at[r]=r==0?1:4;Make(ref strip,1920,330,"switches");Strip(1);wide=0;open=false;Make(ref gauge,512,512,"gauge");rpm=(float)M.rpm;Gauge(2);gaugeAt=-9;}float wide;
  public void Dispose(){foreach(var t in new[]{strip,gauge})if(t){t.Release();UnityEngine.Object.Destroy(t);}}
 }

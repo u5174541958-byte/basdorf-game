@@ -192,7 +192,7 @@ public sealed class Game {
  void Show(string m,V3 p,Turn q,double f=0,double len=1,bool glass=false)=>actors.Add(new Actor{m=m,p=p,q=q,f=f,len=len,glass=glass});
  public void Pose(bool free=false){
   actors.Clear();int me=now;own[now].c=c;for(int i=0;i<own.Count;i++)if(i!=me){c=own[i].c;mech=own[i].mech;rig=own[i].rig;Body(false);}c=own[me].c;mech=own[me].mech;rig=own[me].rig;
-  bool inside=driving&&view==3&&!free;Body(true);var q=CarTurn;if(driving)Driver(q,inside);if(!driving&&(view!=3||free))Figure();
+  bool inside=driving&&view==3&&!free;Body(true);var q=CarTurn;if(driving&&!(inside&&!M.simple))Driver(q,inside);if(!driving&&(view!=3||free))Figure();
   var l=q.Of((rig.Low(-1)+rig.Low(1))*.5+new V3(0,.02,.12));lampP=new V3(c.x+l.x,c.y+l.y,c.z+l.z);lampF=q.Of(new V3(0,0,1));brakeLight=mech.brake>0&&driving?1:mech.ParkOn?.4:0;
  }
  /// <summary>What a hand of the instruments shows.</summary>

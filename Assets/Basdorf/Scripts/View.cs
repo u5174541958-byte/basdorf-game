@@ -229,7 +229,7 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
   var zp=gpu0;cmd.SetGlobalVector(iZ,new Vector4(zp.m22,zp.m23,0,0));Vector3 rx=new Vector3(VW.m00,VW.m01,VW.m02)*(ty*aspect),ru=new Vector3(VW.m10,VW.m11,VW.m12)*ty,rf=fwd-rx*jx-ru*jy;cmd.SetGlobalVector(iRayR,rx);cmd.SetGlobalVector(iRayU,ru);cmd.SetGlobalVector(iRayF,rf);
   var hz=Air.Haze(o);cmd.SetGlobalVector(iAir,new Vector4(o.fog,o.low,0,q.clouds&&o.cloud>.02f&&o.up>1?1:0));cmd.SetGlobalVector(iAirC,hz);cmd.SetGlobalVector(iAirS,o.key);cmd.SetGlobalVector(iFogGrid,new Vector4(.6f,Mathf.Log(240/.6f,2),64,0));cmd.SetGlobalVector(iFx,new Vector4(0,0,0,0));
   cmd.SetGlobalVector(iDisc,o.disc);cmd.SetGlobalVector(iMoon,new Vector4(o.moon.x,o.moon.y,o.moon.z,o.moon.y>-.02f?.75f*Mathf.Lerp(.35f,1,o.dark):0));cmd.SetGlobalVector(iStars,new Vector4(.16f*Mathf.Clamp01((-o.up-5)/6),o.time/24*6.283f,0,0));
-  Beams(eye);var lp=V(game.lampP);coach?.Tick(game);var hq=game.CarTurn;var hr=V(hq.Of(new V3(1,0,0)));var hu=V(hq.Of(new V3(0,1,0)));cmd.SetGlobalVector(iHeadR,new Vector4(hr.x,hr.y,hr.z,(float)game.rig.Low(1).x));cmd.SetGlobalVector(iHeadU,new Vector4(hu.x,hu.y,hu.z,game.mech.HighOn?1:0));cmd.SetGlobalVector(iLamp,new Vector4(lp.x,lp.y,lp.z,lampOn));var lf=V(game.lampF);cmd.SetGlobalVector(iLampD,new Vector4(lf.x,lf.y,lf.z,(float)game.brakeLight));cmd.SetGlobalVector(iOpt,new Vector4(q.bump,q.mix,q.taps,q.shadows));
+  Beams(eye);Own(game,eye);var lp=V(game.lampP);coach?.Tick(game);var hq=game.CarTurn;var hr=V(hq.Of(new V3(1,0,0)));var hu=V(hq.Of(new V3(0,1,0)));cmd.SetGlobalVector(iHeadR,new Vector4(hr.x,hr.y,hr.z,(float)game.rig.Low(1).x));cmd.SetGlobalVector(iHeadU,new Vector4(hu.x,hu.y,hu.z,game.mech.HighOn?1:0));cmd.SetGlobalVector(iLamp,new Vector4(lp.x,lp.y,lp.z,lampOn));var lf=V(game.lampF);cmd.SetGlobalVector(iLampD,new Vector4(lf.x,lf.y,lf.z,(float)game.brakeLight));cmd.SetGlobalVector(iOpt,new Vector4(q.bump,q.mix,q.taps,q.shadows));
   for(int i=0;i<10;i++)sig[i]=new Vector4(signals.on[i*4],signals.on[i*4+1],signals.on[i*4+2],signals.on[i*4+3]);cmd.SetGlobalVectorArray(iSig,sig);cmd.SetGlobalBuffer(iThings,things);cmd.SetGlobalVector(iTurn,new Vector4(0,0,0,1));cmd.SetGlobalFloat(iFirst,0);cmd.SetGlobalTexture(iEye,eyes[ping]);
   for(int i=0;i<3;i++)cmd.SetGlobalTexture(iShadow[i],shadow[i]);mCards.SetFloat(iReach,q.tree);cmd.SetGlobalFloat(iLawn,q.grassR);
   if(adapt){for(int i=0;i<2;i++){cmd.SetRenderTarget(eyes[i]);cmd.ClearRenderTarget(false,true,new Color(Mathf.Lerp(.8f,2.4f,o.dark),0,0,0));}}
@@ -298,9 +298,33 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
   int n=0;if(life!=null){order.Clear();for(int i=0;i<life.beams.Count;i++){var p=V(life.beams[i].p+life.beams[i].f*9);order.Add(((p-eye).sqrMagnitude/(float)life.beams[i].k,i));}order.Sort((a,b)=>a.d.CompareTo(b.d));n=Mathf.Min(q.level>1?8:q.level>0?5:2,order.Count);for(int i=0;i<n;i++){var b=life.beams[order[i].i];var f=V(b.f).normalized;var p=V(b.p);beamP[i]=new Vector4(p.x,p.y,p.z,(float)b.k);beamD[i]=new Vector4(f.x,f.y,f.z,b.k<1.5?1:0);}}
   cmd.SetGlobalVectorArray(iBeamP,beamP);cmd.SetGlobalVectorArray(iBeamD,beamD);cmd.SetGlobalFloat(iBeamN,n);
  }
+ readonly Vector4[] smallP=new Vector4[10],smallD=new Vector4[10],smallC=new Vector4[10];static readonly int iSmallP=Id("_BfSmallP"),iSmallD=Id("_BfSmallD"),iSmallC=Id("_BfSmallC"),iSmallN=Id("_BfSmallN");readonly List<(V3 p,float r,float g,float b,float size)> shine=new List<(V3,float,float,float,float)>();
+ /// <summary>Lamps of the cars of the player: a lens dazzles only who stands in its beam; indicators and brake lights colour the road.</summary>
+ void Own(Game game,Vector3 eye){
+  shine.Clear();int n=0;for(int i=0;i<game.own.Count;i++){
+   var o=game.own[i];var m=o.mech;var c=game.CarOf(i);var q=Turn.Y(c.yaw)*Turn.X(c.pit)*Turn.Z(c.rol);if((new Vector3((float)c.x,(float)c.y,(float)c.z)-eye).sqrMagnitude>90000)continue;bool sit=game.driving&&i==game.now;
+   foreach(var l in o.rig.lamps){
+    var r=q.Of(l.at);var at=new V3(c.x+r.x,c.y+.012+r.y,c.z+r.z);var d=V(q.Of(l.dir)).normalized;var v=(eye-V(at)).normalized;float f=Vector3.Dot(v,d),up=Vector3.Dot(v,V(q.Of(new V3(0,1,0))));float cr=1,cg=.95f,cb=.86f,k=0,size=.5f,light=0;bool mine=l.side<0?m.Left:m.Right;
+    switch(l.kind){
+     case "low":if(m.LowOn){k=(Mathf.SmoothStep(0,1,(f-.62f)/.36f)*(up<.03f?.85f:.16f)+.03f*Mathf.Clamp01(f*3));size=1.15f;if(!m.make.simple){cr=.86f;cg=.93f;cb=1;}}break;
+     case "high":if(m.HighOn){k=Mathf.SmoothStep(0,1,(f-.8f)/.18f)*1.4f;size=2;cr=.88f;cg=.94f;cb=1;}break;
+     case "day":if(m.DayOn||m.ParkOn){k=Mathf.Clamp01(f*1.6f)*(m.DayOn?.35f:.15f);size=.22f;cr=.88f;cg=.94f;cb=1;}break;
+     case "blinkf":case "blinkr":case "blinks":if(mine){k=.55f*Mathf.Clamp01(f*1.8f+.25f);size=.75f;light=l.kind=="blinks"?.5f:1;cr=1;cg=.36f;cb=.02f;}break;
+     case "tail":k=(m.ParkOn?.16f:0)+(sit&&m.brake>0?.5f:0);k*=Mathf.Clamp01(f*1.6f+.1f);size=.8f;light=sit&&m.brake>0?1.3f:0;cr=1;cg=.02f;cb=.01f;break;
+     case "brake":if(sit&&m.brake>0){light=1.1f;cr=1;cg=.02f;cb=.01f;}break;
+     case "stop":if(sit&&m.brake>0){k=.35f*Mathf.Clamp01(f*1.6f);size=.6f;cr=1;cg=.02f;cb=.01f;}break;
+     case "back":if(m.reverse>0){k=.4f*Mathf.Clamp01(f*1.6f);size=.6f;light=.9f;}break;
+     case "plate":if(m.ParkOn)light=.05f;break;
+    }
+    if(k>.01f)shine.Add((at,cr*k,cg*k,cb*k,size));if(light>0&&n<10&&q0>0){smallP[n]=new Vector4((float)at.x,(float)at.y,(float)at.z,light>.2f?9:1.5f);smallD[n]=d;smallC[n]=new Vector4(cr,cg,cb,0)*(light*(cr>.99f&&cg<.1f?.42f:1.05f));n++;}
+   }
+  }
+  cmd.SetGlobalVectorArray(iSmallP,smallP);cmd.SetGlobalVectorArray(iSmallD,smallD);cmd.SetGlobalVectorArray(iSmallC,smallC);cmd.SetGlobalFloat(iSmallN,n);
+ }
+ int q0=>q.level;
  void Glints(int h,float fov){
-  if(life==null||life.glints.Count==0)return;int n=life.glints.Count;if(n>spark.Length)Array.Resize(ref spark,Mathf.NextPowerOfTwo(n));uint B(float v)=>(uint)Mathf.RoundToInt(Mathf.Sqrt(Mathf.Clamp01(v))*255);
-  for(int i=0;i<n;i++){var g=life.glints[i];spark[i]=new Spark{p=new Vector4((float)g.p.x,(float)g.p.y,(float)g.p.z,g.size),a=B(g.r)|B(g.g)<<8|B(g.b)<<16,b=255u<<16};}
+  if(life==null)return;int all=life.glints.Count,n=all+shine.Count;if(n==0)return;if(n>spark.Length)Array.Resize(ref spark,Mathf.NextPowerOfTwo(n));uint B(float v)=>(uint)Mathf.RoundToInt(Mathf.Sqrt(Mathf.Clamp01(v))*255);
+  for(int i=0;i<n;i++){var g=i<all?life.glints[i]:shine[i-all];spark[i]=new Spark{p=new Vector4((float)g.p.x,(float)g.p.y,(float)g.p.z,g.size),a=B(g.r)|B(g.g)<<8|B(g.b)<<16,b=255u<<16};}
   if(glint==null||glint.count<n){glint?.Release();glint=new ComputeBuffer(Mathf.NextPowerOfTwo(Mathf.Max(128,n)),24);}glint.SetData(spark,0,0,n);cmd.SetGlobalVector(iV,new Vector4(h/(2*Mathf.Tan(fov/2)),Mathf.Max(1.6f,h/480f),Mathf.Max(.45f,hour.dark),h*.55f));mpb.Clear();mpb.SetBuffer(iSparks,glint);mpb.SetFloat(iFirst2,0);cmd.DrawProcedural(Matrix4x4.identity,mHalo,0,MeshTopology.Triangles,n*6,1,mpb);draws++;
  }
 

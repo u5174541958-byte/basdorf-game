@@ -131,6 +131,8 @@ for n,m in M.items():
         for i,lo,hi,v in m.pieces():
             c=(lo+hi)/2;add('body',n,i,GLASS if lo[2]>.80 and hi[2]>.9 and not (c[1]<-1.4) else COVER,15)
         continue
+    if k==PAINT and 'door' in n:                                        # glass of the door mirrors has the colour of the car in the model
+        t=m.P[m.L];c=t.mean(1);q=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);q/=np.maximum(1e-12,np.linalg.norm(q,axis=1))[:,None];g=(abs(c[:,0])>.79)&(c[:,2]>.755)&(c[:,1]<-.2)&(c[:,1]>-.85)&(q[:,1]>.80);print(n,'mirror',g.sum());add('body',n,a[g],10,mat(n));a=a[~g]
     add('body',n,a,k,mat(n))
 # ---- write: one vertex list, one index list, groups by part, class, material
 VV=[];II=[];TT=[];nv=0;ni=0
@@ -151,6 +153,7 @@ for part,l in parts.items():
 V=np.concatenate(VV);I=np.concatenate(II).astype('<u4');print('vertices',len(V),'triangles',len(I)//3,'groups',len(TT))
 sw=G(SW);x=sw[0];rig+=['body;porsche_body','spoiler;porsche_spoiler;porsche_lift','eye;%.4f;1.045;-.265;13'%x,'look;.03;1.05;.28','seat;%.4f;.43;-.235;-.30;-1.50;-.42'%x]
 pk=Pak();pk.add('porsche.v',V.tobytes(),(len(V),32,0,0));pk.add('porsche.i',I.tobytes());pk.add('porsche.t','\n'.join(TT).encode());pk.add('porsche.rig','\n'.join(rig).encode());open('/tmp/porsche.rig','w').write('\n'.join(rig)+'\n'+'\n'.join(TT));print('geometry',pk.write(OUT+'car_911_0.bpk')//1000,'KB')
+if os.environ.get('GEO'):sys.exit()
 # ---- pictures: a = colour + openness (or how solid), b = normal, roughness, metal
 files={f.lower():f for f in os.listdir(T)}
 def pic(b,k,s,mode):

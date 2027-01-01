@@ -33,3 +33,6 @@
 
 __pycache__/
 *.pyc
+
+# 3D model whose licence has not been checked yet
+/Assets/StreamingAssets/basdorf/car_911_*

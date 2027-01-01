@@ -33,7 +33,7 @@ using UnityEngine.Rendering;
  }
  static void First(){
   if(EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling){EditorApplication.delayCall+=First;return;}
-  foreach(var n in new[]{"LeafSurface.hlsl","CardSurface.hlsl","SkySurface.hlsl","CubeSurface.hlsl","GlowSurface.hlsl","OutSurface.hlsl","Sky.shader","Screen.shader","GroundSurface.hlsl"}){var old="Assets/Basdorf/Resources/Shaders/"+n;if(File.Exists(old))AssetDatabase.DeleteAsset(old);}       // drawn differently since 2.1.0
+  foreach(var n in new[]{"LeafSurface.hlsl","CardSurface.hlsl","SkySurface.hlsl","CubeSurface.hlsl","GlowSurface.hlsl","OutSurface.hlsl","Sky.shader","Screen.shader","GroundSurface.hlsl"}){var old="Assets/Basdorf/Resources/Shaders/"+n;if(File.Exists(old))AssetDatabase.DeleteAsset(old);}       // drawn differently since 2.2.0
   if(File.Exists("Assets/StreamingAssets/basdorf/tex_0.bpk"))AssetDatabase.DeleteAsset("Assets/StreamingAssets/basdorf/tex_0.bpk");          // its pictures are in walls_*.bpk now
   bool changed=false;void Set(bool wrong,Action f){if(!wrong)return;f();changed=true;}
   Set(PlayerSettings.colorSpace!=ColorSpace.Linear,()=>PlayerSettings.colorSpace=ColorSpace.Linear);Set(PlayerSettings.companyName!="BASDORF",()=>PlayerSettings.companyName="BASDORF");Set(PlayerSettings.productName!="BASDORF",()=>PlayerSettings.productName="BASDORF");Set(PlayerSettings.bundleVersion!=Version,()=>PlayerSettings.bundleVersion=Version);
@@ -45,7 +45,7 @@ using UnityEngine.Rendering;
   if(EditorBuildSettings.scenes.Length!=1||EditorBuildSettings.scenes[0].path!=Scene){EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(Scene,true)};changed=true;}
   if(string.IsNullOrEmpty(EditorSceneManager.GetActiveScene().path))EditorSceneManager.OpenScene(Scene);if(changed){AssetDatabase.SaveAssets();Debug.Log("BASDORF: проект настроен. Нажми Play или выбери в меню BASDORF пункт «Играть».");}
  }
- public const string Version="2.1.0";
+ public const string Version="2.2.0";
  [MenuItem("BASDORF/Играть",priority=0)] static void Play(){if(EditorApplication.isPlaying)return;if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()){EditorSceneManager.OpenScene(Scene);EditorApplication.isPlaying=true;}}
  [MenuItem("BASDORF/Собрать игру для Windows",priority=20)] static void Windows(){Build(BuildOptions.None,Game,true);}
  [MenuItem("BASDORF/Открыть папку с игрой",priority=21)] static void Open(){var d=Path.GetFullPath("Builds/Windows");if(!Directory.Exists(d))EditorUtility.DisplayDialog("BASDORF","Сначала собери игру: меню BASDORF, «Собрать игру для Windows».","Хорошо");else EditorUtility.RevealInFinder(Path.Combine(d,"BASDORF.exe"));}

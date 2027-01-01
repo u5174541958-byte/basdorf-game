@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 public sealed class Coach : IDisposable {
  sealed class Group {public int cl,mi,sub;}readonly Dictionary<string,List<Group>> parts=new Dictionary<string,List<Group>>();readonly Mesh mesh;readonly Material m;readonly Texture2D[] a=new Texture2D[16],b=new Texture2D[16];readonly Queue<(Texture2D[] to,int i,Pak.Entry e,Task<byte[]> t,bool srgb)> wait=new Queue<(Texture2D[],int,Pak.Entry,Task<byte[]>,bool)>();
  readonly Dictionary<string,Matrix4x4> was=new Dictionary<string,Matrix4x4>(),now=new Dictionary<string,Matrix4x4>();readonly MaterialPropertyBlock p=new MaterialPropertyBlock();
- static readonly int iNow=Shader.PropertyToID("_BfNow"),iWas=Shader.PropertyToID("_BfWas"),iA=Shader.PropertyToID("tA"),iB=Shader.PropertyToID("tB"),iOn=Shader.PropertyToID("_BfOn"),iOn2=Shader.PropertyToID("_BfOn2"),iOn3=Shader.PropertyToID("_BfOn3");
+ static readonly int iNow=Shader.PropertyToID("_BfNow"),iWas=Shader.PropertyToID("_BfWas"),iA=Shader.PropertyToID("tA"),iB=Shader.PropertyToID("tB"),iOn=Shader.PropertyToID("_BfOn"),iOn2=Shader.PropertyToID("_BfOn2"),iOn3=Shader.PropertyToID("_BfOn3"),iDial=Shader.PropertyToID("tA_Dial");
  public static Coach Open()=>Pak.Has("porsche.v")?new Coach():null;
  Coach(){
   var e=Pak.Find("porsche.v");var v=Pak.Read(e);var i=Pak.RawInts("porsche.i");mesh=new Mesh{name="car",hideFlags=HideFlags.HideAndDontSave,indexFormat=IndexFormat.UInt32};
@@ -27,7 +27,7 @@ public sealed class Coach : IDisposable {
  public void Draw(CommandBuffer c,List<Game.Actor> A,int pass){
   if(wait.Count>0)return;foreach(var o in A){
    if(!parts.TryGetValue(o.m,out var l))continue;var w=Matrix4x4.TRS(new Vector3((float)o.p.x,(float)o.p.y,(float)o.p.z),new Quaternion((float)o.q.x,(float)o.q.y,(float)o.q.z,(float)o.q.w),Vector3.one);now[o.m]=w;if(!was.TryGetValue(o.m,out var old)||(old.GetColumn(3)-w.GetColumn(3)).sqrMagnitude>9)old=w;
-   foreach(var g in l){if(g.cl>=7!=(pass==1)||pass==2&&g.cl==4)continue;p.Clear();p.SetMatrix(iNow,w);p.SetMatrix(iWas,old);if(a[g.mi])p.SetTexture(iA,a[g.mi]);if(b[g.mi])p.SetTexture(iB,b[g.mi]);c.DrawMesh(mesh,Matrix4x4.identity,m,g.sub,pass,p);}
+   foreach(var g in l){if((g.cl>=7&&g.cl<=9)!=(pass==1)||pass==2&&g.cl==4)continue;p.Clear();p.SetMatrix(iNow,w);p.SetMatrix(iWas,old);p.SetFloat(iDial,g.cl==3&&o.m=="porsche_body"?1:0);if(a[g.mi])p.SetTexture(iA,a[g.mi]);if(b[g.mi])p.SetTexture(iB,b[g.mi]);c.DrawMesh(mesh,Matrix4x4.identity,m,g.sub,pass,p);}
   }
  }
  public void Dispose(){if(mesh)UnityEngine.Object.Destroy(mesh);if(m)UnityEngine.Object.Destroy(m);foreach(var t in a)if(t)UnityEngine.Object.Destroy(t);foreach(var t in b)if(t)UnityEngine.Object.Destroy(t);}
