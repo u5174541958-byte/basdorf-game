@@ -24,16 +24,16 @@ public sealed class Shops : IDisposable {
   for(int i=0;i<3;i++){double x=h.doors[i][0]-a,z=h.doors[i][1]-b,d=Math.Sqrt(x*x+z*z);h.fire[i]=d<1.73?1:d<3.3?Math.Min(1,h.fire[i]+4*dt):Math.Max(0,h.fire[i]-1.73*dt);}
   float S(double t)=>(float)(t*t*(3-2*t));foreach(var m in new[]{h.solid,h.glass}){m.SetFloat(iOpen,S(h.open));m.SetVector(iFire,new Vector4(S(h.fire[0]),S(h.fire[1]),S(h.fire[2]),0));}
  }
- /// <summary>p: the walker, or the camera when nobody walks. Doors open for him.</summary>
- public void Draw(CommandBuffer cmd,Vector3 eye,Vector3 p,float dt){
+ /// <summary>p: the walker, or the camera when nobody walks. Doors open for him. pass 0: everything solid, 1: panes.</summary>
+ public void Draw(CommandBuffer cmd,Vector3 eye,Vector3 p,float dt,int pass){
   ShopPlan.ReweLocal(eye.x,eye.z,out var u,out var v);bool inside=u>=-85&&u<=83&&v>=-99&&v<=84&&eye.y<=42;
-  if(inside||u>=-137&&u<=110&&v>=-110&&v<=114&&eye.y<=72){ShopPlan.ReweLocal(p.x,p.z,out var a,out var b);Move(rewe,a,b,dt);Put(cmd,rewe,inside,true);}
+  if(inside||u>=-137&&u<=110&&v>=-110&&v<=114&&eye.y<=72){if(pass==0){ShopPlan.ReweLocal(p.x,p.z,out var a,out var b);Move(rewe,a,b,dt);}Put(cmd,rewe,inside,true,pass);}
   ShopPlan.DmLocal(eye.x,eye.z,out u,out v);inside=u>=-88&&u<=49&&v>=-70&&v<=86&&eye.y<=42;
-  if(inside||Math.Abs(u)<=180&&Math.Abs(v)<=180&&eye.y<=100){ShopPlan.DmLocal(p.x,p.z,out var a,out var b);Move(dm,a,b,dt);Put(cmd,dm,inside,u>-32&&u<33&&v>-20&&v<55&&eye.y<14);}
+  if(inside||Math.Abs(u)<=180&&Math.Abs(v)<=180&&eye.y<=100){if(pass==0){ShopPlan.DmLocal(p.x,p.z,out var a,out var b);Move(dm,a,b,dt);}Put(cmd,dm,inside,u>-32&&u<33&&v>-20&&v<55&&eye.y<14,pass);}
  }
- static void Put(CommandBuffer cmd,Hall h,bool inside,bool goods){
-  void D(int s,Material m){if(h.mesh.GetSubMesh(s).indexCount>0)cmd.DrawMesh(h.mesh,Matrix4x4.identity,m,s,0);}
-  if(inside){D(0,h.solid);if(goods)D(1,h.solid);}D(2,h.solid);if(inside)D(3,h.glass);
+ static void Put(CommandBuffer cmd,Hall h,bool inside,bool goods,int pass){
+  void D(int s,Material m){if(h.mesh.GetSubMesh(s).indexCount>0)cmd.DrawMesh(h.mesh,Matrix4x4.identity,m,s,pass);}
+  if(pass==1){if(inside)D(3,h.glass);return;}if(inside){D(0,h.solid);if(goods)D(1,h.solid);}D(2,h.solid);
  }
  public void Dispose(){foreach(var h in new[]{rewe,dm}){UnityEngine.Object.Destroy(h.mesh);UnityEngine.Object.Destroy(h.solid);UnityEngine.Object.Destroy(h.glass);}}
 }

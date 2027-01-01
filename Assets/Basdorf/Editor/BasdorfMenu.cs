@@ -21,12 +21,20 @@ using UnityEngine.Rendering;
  static double next;
  static void Listen(){
   if(EditorApplication.timeSinceStartup<next||EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||EditorApplication.isUpdating)return;next=EditorApplication.timeSinceStartup+.7;
-  const string go="Check/go.txt",todo="Check/todo.txt";if(File.Exists(go)){File.Delete(todo);File.Move(go,todo);File.WriteAllText("Check/state.txt","import\n");AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);return;}
+  const string go="Check/go.txt",todo="Check/todo.txt";if(File.Exists(go)){File.Delete(todo);File.Move(go,todo);File.WriteAllText("Check/state.txt","import\n");Unpack();AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);return;}
   if(!File.Exists(todo))return;var l=new System.Collections.Generic.List<string>(File.ReadAllLines(todo));if(EditorUtility.scriptCompilationFailed){File.Delete(todo);File.WriteAllText("Check/state.txt","scripts do not compile\n");return;}if(l.Count==0){File.Delete(todo);File.WriteAllText("Check/state.txt","ready\n");return;}
   var w=l[0].Trim();if((w=="windows"||w=="run"||w=="window")&&System.Diagnostics.Process.GetProcessesByName("BASDORF").Length>0){File.WriteAllText("Check/state.txt","waits until the game is closed\n");return;}l.RemoveAt(0);File.WriteAllLines(todo,l);File.WriteAllText("Check/state.txt",w+"\n");if(w=="test")Test();else if(w=="shaders")Shaders();else if(w=="windows")Build(BuildOptions.None,Game,false);else if(w=="pack")Pack();else if(w=="run")Run(false);else if(w=="window")Run(true);
  }
+ /// <summary>Check/new.zip: changed files of the project in one archive.</summary>
+ static void Unpack(){
+  const string z="Check/new.zip";if(!File.Exists(z))return;var root=Path.GetFullPath(".")+Path.DirectorySeparatorChar;
+  using(var q=System.IO.Compression.ZipFile.OpenRead(z))foreach(var e in q.Entries){if(e.FullName.EndsWith("/"))continue;var to=Path.GetFullPath(Path.Combine(root,e.FullName));if(!to.StartsWith(root+"Assets")&&!to.StartsWith(root+"Check"))continue;Directory.CreateDirectory(Path.GetDirectoryName(to));using(var r=e.Open())using(var w=new FileStream(to,FileMode.Create))r.CopyTo(w);}
+  File.Delete(z);
+ }
  static void First(){
   if(EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling){EditorApplication.delayCall+=First;return;}
+  foreach(var n in new[]{"LeafSurface.hlsl","CardSurface.hlsl","SkySurface.hlsl","CubeSurface.hlsl","GlowSurface.hlsl","OutSurface.hlsl","Sky.shader","Screen.shader","GroundSurface.hlsl"}){var old="Assets/Basdorf/Resources/Shaders/"+n;if(File.Exists(old))AssetDatabase.DeleteAsset(old);}       // drawn differently since 2.1.0
+  if(File.Exists("Assets/StreamingAssets/basdorf/tex_0.bpk"))AssetDatabase.DeleteAsset("Assets/StreamingAssets/basdorf/tex_0.bpk");          // its pictures are in walls_*.bpk now
   bool changed=false;void Set(bool wrong,Action f){if(!wrong)return;f();changed=true;}
   Set(PlayerSettings.colorSpace!=ColorSpace.Linear,()=>PlayerSettings.colorSpace=ColorSpace.Linear);Set(PlayerSettings.companyName!="BASDORF",()=>PlayerSettings.companyName="BASDORF");Set(PlayerSettings.productName!="BASDORF",()=>PlayerSettings.productName="BASDORF");Set(PlayerSettings.bundleVersion!=Version,()=>PlayerSettings.bundleVersion=Version);
   Set(PlayerSettings.fullScreenMode!=FullScreenMode.FullScreenWindow,()=>PlayerSettings.fullScreenMode=FullScreenMode.FullScreenWindow);Set(!PlayerSettings.resizableWindow,()=>PlayerSettings.resizableWindow=true);Set(!PlayerSettings.defaultIsNativeResolution,()=>PlayerSettings.defaultIsNativeResolution=true);Set(!PlayerSettings.enableFrameTimingStats,()=>PlayerSettings.enableFrameTimingStats=true);
@@ -37,13 +45,14 @@ using UnityEngine.Rendering;
   if(EditorBuildSettings.scenes.Length!=1||EditorBuildSettings.scenes[0].path!=Scene){EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(Scene,true)};changed=true;}
   if(string.IsNullOrEmpty(EditorSceneManager.GetActiveScene().path))EditorSceneManager.OpenScene(Scene);if(changed){AssetDatabase.SaveAssets();Debug.Log("BASDORF: проект настроен. Нажми Play или выбери в меню BASDORF пункт «Играть».");}
  }
- public const string Version="2.0.7";
+ public const string Version="2.1.0";
  [MenuItem("BASDORF/Играть",priority=0)] static void Play(){if(EditorApplication.isPlaying)return;if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()){EditorSceneManager.OpenScene(Scene);EditorApplication.isPlaying=true;}}
  [MenuItem("BASDORF/Собрать игру для Windows",priority=20)] static void Windows(){Build(BuildOptions.None,Game,true);}
  [MenuItem("BASDORF/Открыть папку с игрой",priority=21)] static void Open(){var d=Path.GetFullPath("Builds/Windows");if(!Directory.Exists(d))EditorUtility.DisplayDialog("BASDORF","Сначала собери игру: меню BASDORF, «Собрать игру для Windows».","Хорошо");else EditorUtility.RevealInFinder(Path.Combine(d,"BASDORF.exe"));}
  [MenuItem("BASDORF/Проверка/Картинки, скорость, езда",priority=40)] static void Test(){Directory.CreateDirectory("Check");if(File.Exists("Check/job.txt"))File.Copy("Check/job.txt","Check/check.txt",true);else File.WriteAllText("Check/check.txt","quality 3\nplaces\nplace 0\nspeed 4\ndrive -179 314 725 14\n");Play();}
  [MenuItem("BASDORF/Проверка/Шейдеры",priority=41)] static void Shaders(){
   var w=new System.Text.StringBuilder();int bad=0;foreach(var g in AssetDatabase.FindAssets("t:Shader",new[]{"Assets/Basdorf"})){var p=AssetDatabase.GUIDToAssetPath(g);AssetDatabase.ImportAsset(p,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);var s=AssetDatabase.LoadAssetAtPath<Shader>(p);var m=new Material(s);for(int i=0;i<m.passCount;i++){ShaderUtil.CompilePass(m,i,true);}UnityEngine.Object.DestroyImmediate(m);int n=ShaderUtil.GetShaderMessageCount(s);w.AppendLine(p+": "+(s.isSupported?"ok":"NOT SUPPORTED")+", messages "+n);foreach(var x in ShaderUtil.GetShaderMessages(s)){w.AppendLine("  "+x.severity+" "+x.platform+" "+x.file+":"+x.line+" "+x.message+" "+(x.messageDetails??"").Split('\n')[0]);if(x.severity==UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error)bad++;}}
+  foreach(var g in AssetDatabase.FindAssets("t:ComputeShader",new[]{"Assets/Basdorf"})){var p=AssetDatabase.GUIDToAssetPath(g);AssetDatabase.ImportAsset(p,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);var s=AssetDatabase.LoadAssetAtPath<ComputeShader>(p);var l=ShaderUtil.GetComputeShaderMessages(s);w.AppendLine(p+": messages "+l.Length);foreach(var x in l){w.AppendLine("  "+x.severity+" "+x.platform+" "+x.file+":"+x.line+" "+x.message);if(x.severity==UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error)bad++;}}
   Directory.CreateDirectory("Check");File.WriteAllText("Check/shaders.txt",w+"errors "+bad+"\n");Debug.Log("BASDORF: шейдеры проверены, ошибок "+bad);
  }
  /// <summary>Settings and .meta files of the project in one archive, for the repository.</summary>

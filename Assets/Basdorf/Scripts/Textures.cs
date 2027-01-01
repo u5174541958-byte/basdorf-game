@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>Pictures of materials, signs, shop shelves and leaves. Unpacked in the background, uploaded in small steps.</summary>
 public sealed class Textures : IDisposable {
- static readonly (string name,int n)[] List={("tA",20),("tN",20),("tX",8),("tCar",16),("tFront",8),("tStreet",21),("tAvatar",0),("tDetail",0),("tG",0),("tTrail",0),("tRoad",0),("tL",0),("tLN",0),("tI",0),("tJ",0),("tQ",0),
+ static readonly (string name,int n)[] List={("tA",20),("tN",20),("tX",8),("tCar",16),("tFront",8),("tStreet",21),("tAvatar",0),("tDetail",0),("tG",0),("tTrail",0),("tRoad",0),("tQ",0),("tLeafA",16),("tLeafB",16),("tBarkA",7),("tBarkB",7),("tGroundA",17),("tGroundB",17),("tPave",0),("tRoofA",4),("tRoofB",4),
   ("rewe.products",0),("rewe.food",0),("rewe.labels",0),("rewe.shade",0),("rewe.forecourt",0),("dm.products",0),("dm.labels",0),("dm.shade",0),("map",0)};
  readonly Dictionary<string,Texture> by=new Dictionary<string,Texture>();
  public Texture this[string name]=>by[name];public Texture2D Map=>(Texture2D)by["map"];

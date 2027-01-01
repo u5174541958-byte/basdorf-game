@@ -45,11 +45,6 @@ def dxt(im,levels):
     for l in range(levels):
         w=im.size[0]>>l;q=im if l==0 else im.resize((w,w),Image.BOX);a=np.asarray(q.convert('RGBA'));o.append(etcpak.compress_bc1(a.tobytes(),w,w))
     return b''.join(o)
-def mips(a,levels):
-    o=[a]
-    for l in range(1,levels):
-        b=o[-1].astype(np.uint16);o.append(((b[0::2,0::2]+b[1::2,0::2]+b[0::2,1::2]+b[1::2,1::2]+2)>>2).astype(np.uint8))
-    return o
 def part(pk,ix,iz):
     f=RAW+f'part_{ix}_{iz}.bin';m,a=load(f);px,pz,y=m['x'],m['z'],m['y'];K=f'{ix}_{iz}.';st=collections.Counter()
     add=lambda n,d,meta=(0,0,0,0),codec=1:(pk.add(K+n,d,meta,codec),st.update({n:len(pk.D[-2])}))

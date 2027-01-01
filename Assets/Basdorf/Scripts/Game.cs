@@ -48,7 +48,8 @@ public sealed class Game {
  public const double TAU=Math.PI*2,L=3.175,Rear=-1.587,Front=1.588,WheelR=.344,Wide=1.94;
  public sealed class Walker {public double x,y,z,vx,vy,vz,yaw,ph,sp,air,soon,late;public bool gr=true;}
  public sealed class Car {public double x,y,z,yaw,vx,vz,r,st,spin,pit,rol,ax,ay,v,thr,brk;public double[] w=new double[4];}
- public struct Actor {public string m;public V3 p;public Turn q;public double len,f;public bool glass;}
+ /// <summary>One moving piece: model, place, turn. key: the same piece in the next picture; dyed: paint r g b (linear).</summary>
+ public struct Actor {public string m;public V3 p;public Turn q;public double len,f;public bool glass,dyed;public int key,lod;public float r,g,b;}
  public struct Shot {public V3 p,f,focus;public double fov;}
  /// <summary>What the player wants this moment.</summary>
  public sealed class Wish {public double x,y,gas,brake;public bool run,hand;}

@@ -11,8 +11,13 @@ public sealed class Solid {
  public sealed class Shape {
   public byte t;                                  // 0 wall, 1 post, 2 floor, 3 roof
   public bool carOnly;public double x0,z0,x1,z1,x2,z2,y0,y1,ya,yb,r,gx,gz,e,l;public double[] p;
-  public int tag,a,b,c,d;
+  public int tag,a,b,c,d;public bool placed;
  }
+ // ---- what moves: taken out of its cells and put into new ones
+ public void Take(Shape s){if(!s.placed)return;s.placed=false;for(int i=s.a;i<=s.b;i++)for(int j=s.c;j<=s.d;j++)L[I(i,j)]?.Remove(s);}
+ void Lay(Shape s,double x0,double z0,double x1,double z1){s.a=K(x0);s.b=K(x1);s.c=K(z0);s.d=K(z1);s.placed=true;for(int i=s.a;i<=s.b;i++)for(int j=s.c;j<=s.d;j++){int k=I(i,j);(L[k]??(L[k]=new List<Shape>())).Add(s);}}
+ public void Place(Shape s,double x0,double z0,double x1,double z1,double y0,double y1){Take(s);s.t=0;s.x0=x0;s.z0=z0;s.x1=x1;s.z1=z1;s.y0=y0;s.y1=s.ya=s.yb=y1;Lay(s,Math.Min(x0,x1),Math.Min(z0,z1),Math.Max(x0,x1),Math.Max(z0,z1));}
+ public void Post(Shape s,double x,double z,double r,double y0,double y1){Take(s);s.t=1;s.x0=x;s.z0=z;s.r=r;s.y0=y0;s.y1=y1;Lay(s,x-r,z-r,x+r,z+r);}
  const double C=5.12;const int N=480;readonly List<Shape>[] L=new List<Shape>[N*N];int tag;
  // ---- ground: 1.2 m grid of heights, 0.6 m grid of surfaces
  const int HW=2048,KW=4096;readonly float[] H=new float[HW*HW];readonly sbyte[] HF=new sbyte[HW*HW];readonly byte[] HK=new byte[HW*HW];

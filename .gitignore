@@ -25,8 +25,11 @@
 # tools/unity: raw data of the export, build of the movement test
 /tools/unity/work/
 !/tools/unity/test/test.csproj
+!/tools/unity/test/life/life.csproj
 /tools/unity/test/bin/
 /tools/unity/test/obj/
+/tools/unity/test/life/bin/
+/tools/unity/test/life/obj/
 
 __pycache__/
 *.pyc

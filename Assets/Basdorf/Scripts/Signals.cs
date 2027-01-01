@@ -15,7 +15,7 @@ public sealed class Signals {
   if(hold4&&t<39)hold4=false;if(w4&&t>=40.5&&t<41.5){w4=false;hold4=true;}Ped(10,hold4&&t>=41&&t<51);Set(12,w4);
   // push button crossing at Tannenstrasse
   g+=dt;if(p==0&&w6&&g>14){p=1;pt=0;}if(p!=0)pt+=dt;double u=pt;string C="g";bool w=false;if(p!=0){if(u<2)C="g";else if(u<5)C="y";else if(u<23)C="r";else if(u<24)C="ry";else{p=0;g=0;w6=false;}w=u>=6.5&&u<16.5;if(u>=6.5&&u<7)w6=false;}Car(13,C);Ped(16,w);Set(18,w6);
-  for(int i=19;i<23;i++)Set(i,false);
+                                               // 19 to 22 belong to the level crossings, see Life
   // whoever stands at a button on foot has pressed it after a moment
   int at=0;if(!q.driving)for(int i=0;i+2<push.Length;i+=3)if(Math.Abs(q.p.x-push[i])<1.25&&Math.Abs(q.p.z-push[i+1])<1.25)at=(int)push[i+2];near=at!=0?near+dt:0;if(near>.55){if(at==4&&!hold4)w4=true;if(at==6&&p==0)w6=true;}
   // speed display: shows the car that comes towards it

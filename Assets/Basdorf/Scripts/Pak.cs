@@ -13,7 +13,8 @@ public static class Pak {
  public static void Open(string folder){
   lock(all){
    all.Clear();
-   foreach(var f in Directory.GetFiles(folder,"*.bpk"))using(var s=new FileStream(f,FileMode.Open,FileAccess.Read,FileShare.Read))using(var r=new BinaryReader(s)){
+   var files=Directory.GetFiles(folder,"*.bpk");Array.Sort(files,StringComparer.Ordinal);      // a later file replaces blocks of an earlier one
+   foreach(var f in files)using(var s=new FileStream(f,FileMode.Open,FileAccess.Read,FileShare.Read))using(var r=new BinaryReader(s)){
     if(Encoding.ASCII.GetString(r.ReadBytes(4))!="BPK1")throw new InvalidDataException(f+": no data pack");
     r.ReadInt32();int n=r.ReadInt32();
     for(int i=0;i<n;i++){

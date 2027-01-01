@@ -1,6 +1,8 @@
-# Карта браузерной редакции для Unity
+# Карта и картинки для Unity
 
-`export.sh` делает всё по порядку, примерно за пять минут. Нужны Chrome, Python 3 и пакеты `playwright numpy Pillow etcpak`.
+**Осторожно.** Исправления карты из 2.1.0 есть только в готовых файлах `Assets/StreamingAssets/basdorf/part_*.bpk`. `export.sh` строит участки заново из браузерной редакции 2.0.7, и эти исправления пропадут. Запускай только отдельные шаги, которые нужны.
+
+`export.sh` делает всё по порядку. Нужны Chrome, Python 3 и пакеты `playwright numpy scipy numba opencv-python Pillow etcpak contourpy`.
 
 | Шаг | Программа | Результат |
 |---|---|---|
@@ -10,7 +12,15 @@
 | 4 | `export/misc.py`, `export/clear.py` | залы магазинов, фонари, платформы, места без травы |
 | 5 | `pack/parts.py` | `Assets/StreamingAssets/basdorf/part_*.bpk` |
 | 6 | `pack/textures.py`, `pack/misc.py` | `tex_*.bpk`, `base.bpk` |
-| 7 | `shaders/mkunity.py` | `Assets/Basdorf/Resources/Shaders` |
+| 7 | `shaders/mkunity.py` | `TownSurface`, `ReweSurface`, `DmSurface`, `CutRule` в `Assets/Basdorf/Resources/Shaders` |
+| 8 | `plants/runbake.py`, `trees.py`, `pack.py`, `foliage.py` | ветки из сканов листьев, деревья и кусты, `plants*.bpk` (все модели игры), `town.bpk` |
+| 9 | `photo/ground.py`, `photo/walls.py` | `ground_*.bpk`, `walls_*.bpk`: покрытия, стены, крыши. Сканы скачиваются сами в `work/photo` |
+| 10 | `life/cut_booms.py`, `life/tracks.py`, `life/free_tracks.py`, `life/clear.py`, затем снова шаг 5 | стоячие шлагбаумы и поезда вырезаны из карты, пути, места без травы |
+| 11 | `life/solidpts.py`, `life/pack.py` | `life.bpk`: пути, шлагбаумы, полосы движения |
+| 12 | `pack/thin.py` | убирает из файлов картинки, которые заменены более поздними |
+| 13 | `pack/surfaces.py`, `pack/touchups.py` | `surface.bpk`: ровные края покрытий без обрывков асфальта, вид поверхности под ними, надпись BSC и валуны. Берёт готовые `part_*.bpk`, поэтому исправления карты сохраняются |
+
+Файлы открываются по алфавиту. Если один блок есть в двух файлах, действует более поздний.
 
 Пути задаются в `paths.py` или переменными `BASDORF_DIST`, `BASDORF_WORK`, `CHROME`.
 
@@ -30,12 +40,19 @@
 | `sg ci tr po`, `hh hf hk`, `kd eg` | стены, столбы, крыши и полы для столкновений, высоты, вид поверхности |
 | `pb pr pm pa` | цвет земли, цвет крыш, границы покрытий, лес и свет |
 
+Остальные блоки: `models.*` все модели (вершины, индексы, таблица), `tA tN tRoof` стены и крыши, `tGround` покрытия, `tPave` направление плитки и расстояния до края красного клинкера и беговой дорожки, `tLeaf tBark` листья и кора, `life.track` пути через 2 м, `life.boom` шлагбаумы, `life.way life.place life.next life.stop life.node` сеть улиц.
+
+## Поезд и машины
+
+`life/streets.npz` хранит оси улиц OpenStreetMap и края проезжей части игры. `roads.py` ведёт по ним полосы так, чтобы до любого забора, столба и припаркованной машины оставался метр, `graph.py` соединяет их на перекрёстках, `pack.py` ставит стоп-линии. Поезд, тележки и шлагбаумы строит `train.py`, кузова машин делит `cars.py`. Если на карте появились новые предметы у дороги, повтори шаг 11.
+
 ## Шейдеры
 
 `grad.py` переписывает производные так, чтобы их можно было считать внутри ветвлений (этого требует компилятор Direct3D), `glsl2hlsl.py` переводит GLSL в HLSL, `mkunity.py` добавляет вершинные части и проходы Unity. `dxcheck.py` собирает всё компилятором dxc без Unity.
 
 ## Проверки
 
+- `test/life`: поезд и движение без картинки, считает ошибки.
 - `test`: ходьба, машина и столкновения на C# против браузерной редакции. `trace.txt` пишет `export/trace.py`.
 - `export/ref.py`: снимки браузерной редакции с заданной точки, чтобы сравнить с Unity.
 - В самой Unity: папка `Check` рядом с `Assets`. В `job.txt` лежит список заданий, меню BASDORF, «Проверка» выполняет его. Результат: `log.txt`, картинки, `result.zip`.
@@ -49,6 +66,6 @@
 | `run`, `window` | запускает собранную игру без окна или как обычно и даёт ей `job.txt`, результат в `Builds/Windows/Check` |
 | `pack` | складывает настройки и файлы `.meta` в `project.zip` |
 
-Задания `job.txt`: `quality 0..3`, `hour 0..3`, `place N`, `places`, `at имя x z поворот вверх`, `eye имя x y z поворот вверх`, `car имя x z поворот вид`, `body имя x z поворот`, `hud`, `menu N`, `map`, `speed секунды`, `render ширина высота`, `drive x z x z`, `forget quality hour place …` (забыть сохранённые настройки). Меню, карту и надписи поверх игры видно только в окне.
+Задания `job.txt`: `quality 0..3`, `hour 0..3`, `place N`, `places`, `at имя x z поворот вверх`, `eye имя x y z поворот вверх`, `car имя x z поворот вид`, `body имя x z поворот`, `hud`, `menu N`, `map`, `speed секунды`, `render ширина высота`, `parts ширина высота` (время каждого шага), `time час пасмурно дождь туман`, `train путь метры` (поезд стоит в этом месте), `flow секунды` (машины едут перед снимком), `live`, `why x z` (почему не растёт трава), `drive x z x z`, `forget quality hour place …` (забыть сохранённые настройки). Меню, карту и надписи поверх игры видно только в окне.
 
 Значок игры рисует `icon.py`. Файл `.github/workflows/unity.yml` относится к старой Unity-версии 2.0.2.

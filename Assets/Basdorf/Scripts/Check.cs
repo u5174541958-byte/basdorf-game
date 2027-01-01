@@ -27,6 +27,15 @@ public sealed class Check : MonoBehaviour {
   foreach(var line in job.Split('\n')){
    var q=line.Trim().Split(' ');if(q.Length<1||q[0]==""||q[0][0]=='#')continue;
    if(q[0]=="quality"){a.SetQuality(int.Parse(q[1]));yield return null;}
+   else if(q[0]=="why"){var tx=new StringBuilder("grass around "+q[1]+" "+q[2]+", north up, 1 m:\n");for(int j=8;j>=-8;j--){for(int i=-12;i<=12;i++)tx.Append(a.view.Why(F(q[1])+i,F(q[2])+j));tx.Append('\n');}L(tx.ToString());}
+   else if(q[0]=="train"){a.frozen=true;a.life.Hold(int.Parse(q[1]),F(q[2]),q.Length>3);}      // train: track, place of the nose, has it been at the platform
+   else if(q[0]=="flow"){a.frozen=true;flow=F(q[1]);}          // seconds the traffic runs before every picture
+   else if(q[0]=="live"){a.frozen=false;flow=0;}
+   else if(q[0]=="rows")rows=int.Parse(q[1]);                  // pictures in a row before one is saved
+   else if(q[0]=="raw")raw=q[1]=="1";                             // light before the film curve, half size, 16 bit floats
+   else if(q[0]=="layers")layers=q[1]=="1";                       // save what the picture is made of, too
+   else if(q[0]=="parts")yield return Parts(int.Parse(q[1]),int.Parse(q[2]));
+   else if(q[0]=="time"){a.view.SetHour(Hour.Any(F(q[1]),q.Length>2?F(q[2]):0,q.Length>3?F(q[3]):0,q.Length>4?F(q[4]):0));yield return null;}        // hour of the day, overcast, rain, fog
    else if(q[0]=="hour"){a.SetHour(int.Parse(q[1]));yield return null;}
    else if(q[0]=="place"){int i=int.Parse(q[1]);yield return Visit(Places.All[i]);yield return Shoot("place"+i.ToString("00")+(q.Length>2?q[2]:""));}
    else if(q[0]=="places"){for(int i=0;i<Places.All.Length;i++){yield return Visit(Places.All[i]);yield return Shoot("place"+i.ToString("00"));}}
@@ -58,15 +67,28 @@ public sealed class Check : MonoBehaviour {
 #endif
  }
  IEnumerator Wait(float s){float t=Time.realtimeSinceStartup+s;while(Time.realtimeSinceStartup<t)yield return null;}
- IEnumerator Visit(Places.Place p){var w=Stopwatch.StartNew();a.Run(a.Go(p,false));yield return null;while(a.veil&&a.state!=App.State.Failed)yield return null;a.state=App.State.Play;double ms=w.Elapsed.TotalMilliseconds;float end=Time.realtimeSinceStartup+6;while(Time.realtimeSinceStartup<end&&!(a.world.Ready(p.x,p.z,a.view.q.near-10)&&a.world.FineReady(p.x,p.z,a.view.q.yards-10)))yield return null;yield return Wait(.25f);L(p.name+": "+ms.ToString("0")+" ms until walking, "+w.Elapsed.TotalSeconds.ToString("0.0")+" s until everything is there, draws "+a.view.draws+", things "+a.view.instances+", y "+a.game.p.y.ToString("0.00"));}
+ float flow;
+ IEnumerator Visit(Places.Place p){yield return Visit0(p);if(flow>0){var s=a.CurrentShot;a.life.Flow(flow,a.game,a.signals,s.p,s.f,a.view.hour.dark>.25f,(x,z)=>a.world.Ready(x,z,1));L("cars "+a.life.autos.Count+", gates "+a.life.gates[0].down.ToString("0.00")+" "+a.life.gates[1].down.ToString("0.00"));yield return null;yield return null;}}
+ IEnumerator Visit0(Places.Place p){var w=Stopwatch.StartNew();a.Run(a.Go(p,false));yield return null;while(a.veil&&a.state!=App.State.Failed)yield return null;a.state=App.State.Play;double ms=w.Elapsed.TotalMilliseconds;float end=Time.realtimeSinceStartup+6;while(Time.realtimeSinceStartup<end&&!(a.world.Ready(p.x,p.z,a.view.q.near-10)&&a.world.FineReady(p.x,p.z,a.view.q.yards-10)))yield return null;yield return Wait(.25f);L(p.name+": "+ms.ToString("0")+" ms until walking, "+w.Elapsed.TotalSeconds.ToString("0.0")+" s until everything is there, draws "+a.view.draws+", things "+a.view.instances+", y "+a.game.p.y.ToString("0.00"));}
+ /// <summary>One view many times in a row, so that the mean over time, the light from wall to wall and the brightness have settled.</summary>
  IEnumerator Shoot(string name){
-  yield return null;int W=1600,H=900;var rt=new RenderTexture(W,H,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);rt.Create();var g=a.game;var s=a.CurrentShot;var c=a.view.Frame(s,a.Clock,.016f,W,H,g,a.signals,rt,true,g.driving||a.flying?(Vector3?)null:new Vector3((float)g.p.x,(float)g.p.y,(float)g.p.z));Graphics.ExecuteCommandBuffer(c);
-  var old=RenderTexture.active;RenderTexture.active=rt;var t=new Texture2D(W,H,TextureFormat.RGB24,false);t.ReadPixels(new Rect(0,0,W,H),0,0);t.Apply();RenderTexture.active=old;File.WriteAllBytes(Path.Combine(Folder,name+".jpg"),t.EncodeToJPG(88));var p=t.GetPixels32();long sum=0;int dark=0;for(int i=0;i<p.Length;i+=97){int v=p[i].r+p[i].g+p[i].b;sum+=v;if(v<12)dark++;}L("picture "+name+": mean "+(sum*97/3/p.Length)+", black "+(dark*9700L/p.Length)+" %");Destroy(t);rt.Release();Destroy(rt);
+  yield return null;int W=1600,H=900;var rt=new RenderTexture(W,H,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);rt.Create();var g=a.game;var s=a.CurrentShot;var who=g.driving||a.flying?(Vector3?)null:new Vector3((float)g.p.x,(float)g.p.y,(float)g.p.z);a.view.Refresh();
+  for(int i=0;i<rows;i++)Graphics.ExecuteCommandBuffer(a.view.Frame(s,a.Clock+i*.016f,.016f,W,H,g,a.signals,rt,true,who));
+  var old=RenderTexture.active;RenderTexture.active=rt;var t=new Texture2D(W,H,TextureFormat.RGB24,false);t.ReadPixels(new Rect(0,0,W,H),0,0);t.Apply();RenderTexture.active=old;File.WriteAllBytes(Path.Combine(Folder,name+".jpg"),t.EncodeToJPG(90));var p=t.GetPixels32();long sum=0;int dark=0;for(int i=0;i<p.Length;i+=97){int v=p[i].r+p[i].g+p[i].b;sum+=v;if(v<12)dark++;}L("picture "+name+": mean "+(sum*97/3/p.Length)+", black "+(dark*9700L/p.Length)+" %, "+a.view.Say());Destroy(t);rt.Release();Destroy(rt);
+  if(raw){var q=new RenderTexture(800,450,0,RenderTextureFormat.ARGBHalf);q.Create();Graphics.Blit(a.view.Light,q);RenderTexture.active=q;var f=new Texture2D(800,450,TextureFormat.RGBAHalf,false);f.ReadPixels(new Rect(0,0,800,450),0,0);f.Apply();RenderTexture.active=null;File.WriteAllBytes(Path.Combine(Folder,name+".half"),f.GetRawTextureData());Destroy(f);q.Release();Destroy(q);}
+  if(layers)foreach(var (n,b,k) in a.view.Layers()){if(!b)continue;var q=new RenderTexture(b.width,b.height,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);q.Create();a.view.Show(b,q,k);Save(q,name+"-"+n);q.Release();Destroy(q);}
  }
+ int rows=28;bool layers,raw;
  void Save(RenderTexture r,string name){var old=RenderTexture.active;RenderTexture.active=r;var t=new Texture2D(r.width,r.height,TextureFormat.RGB24,false);t.ReadPixels(new Rect(0,0,r.width,r.height),0,0);t.Apply();RenderTexture.active=old;File.WriteAllBytes(Path.Combine(Folder,name+".jpg"),t.EncodeToJPG(90));Destroy(t);}
  IEnumerator Screenshot(string name){yield return new WaitForEndOfFrame();var t=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes(Path.Combine(Folder,name+".jpg"),t.EncodeToJPG(88));Destroy(t);}
  /// <summary>Time of a picture with everything in view, without waiting for the screen.</summary>
  IEnumerator Speed(float s){int v=QualitySettings.vSyncCount,f=Application.targetFrameRate;QualitySettings.vSyncCount=0;Application.targetFrameRate=-1;yield return Wait(.5f);var l=new List<float>();float end=Time.realtimeSinceStartup+s;double cpu=0;int n=0;while(Time.realtimeSinceStartup<end){yield return null;l.Add(Time.unscaledDeltaTime*1000);FrameTimingManager.CaptureFrameTimings();var ft=new FrameTiming[1];if(FrameTimingManager.GetLatestTimings(1,ft)==1&&ft[0].gpuFrameTime>0){cpu+=ft[0].gpuFrameTime;n++;}a.game.TurnBy(.01,0);}QualitySettings.vSyncCount=v;Application.targetFrameRate=f;l.Sort();L("speed, quality "+a.quality+", "+Hour.All[a.hour].name+", "+Screen.width+"x"+Screen.height+": "+(1000/l.Average()).ToString("0")+" pictures/s, middle "+l[l.Count/2].ToString("0.0")+" ms, slowest 1 % "+l[l.Count*99/100].ToString("0.0")+" ms, longest "+l[l.Count-1].ToString("0.0")+" ms"+(n>0?", graphics card "+(cpu/n).ToString("0.0")+" ms":"")+", draws "+a.view.draws);}
+ /// <summary>Time that the graphics card needs for the steps of a picture.</summary>
+ IEnumerator Parts(int W,int H){
+  yield return null;var rt=new RenderTexture(W,H,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);rt.Create();var sum=new Dictionary<string,(double t,int n)>();var order=new List<string>();a.view.measure=true;
+  for(int i=0;i<60;i++){Graphics.ExecuteCommandBuffer(a.view.Frame(a.CurrentShot,a.Clock+i*.016f,.016f,W,H,a.game,a.signals,rt,true,null));yield return null;if(i<16)continue;foreach(var (n,t) in a.view.Times()){if(!sum.TryGetValue(n,out var o))order.Add(n);sum[n]=(o.t+t,o.n+1);}}
+  a.view.measure=false;rt.Release();Destroy(rt);double all=0;var w=new StringBuilder();foreach(var n in order){double t=sum[n].t/Math.Max(1,sum[n].n);all+=t;w.Append(", "+n+" "+t.ToString("0.00"));}L("steps "+W+"x"+H+", quality "+a.quality+": together "+all.ToString("0.0")+" ms"+w);
+ }
  /// <summary>Time of a picture of a given size without a window: processor and graphics card one after the other, so a real picture is faster.</summary>
  IEnumerator Render(int W,int H){
   yield return null;var rt=new RenderTexture(W,H,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);rt.Create();var t=new Texture2D(1,1,TextureFormat.RGB24,false);var g=a.game;double cpu=0,all=0;int n=0;var shot=a.CurrentShot;var w=new Stopwatch();

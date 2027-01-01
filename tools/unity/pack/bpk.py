@@ -43,3 +43,9 @@ def planes4(a):
 def grid(a):
     """2D prediction from the left, upper and upper left neighbour (bytes)"""
     a=a.astype(np.int32);p=np.zeros_like(a);p[:,1:]+=a[:,:-1];p[1:,:]+=a[:-1,:];p[1:,1:]-=a[:-1,:-1];return ((a-p)&255).astype(np.uint8).tobytes()
+def mips(a,levels):
+    """smaller and smaller copies of a picture of bytes"""
+    o=[a]
+    for l in range(1,levels):
+        b=o[-1].astype(np.uint16);o.append(((b[0::2,0::2]+b[1::2,0::2]+b[0::2,1::2]+b[1::2,1::2]+2)>>2).astype(np.uint8))
+    return o

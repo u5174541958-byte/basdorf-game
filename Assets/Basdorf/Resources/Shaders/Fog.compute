@@ -1,0 +1,25 @@
+// The air in front of the camera in small boxes: sun through trees and between houses, light of lamps in mist.
+#pragma kernel Fill
+#pragma kernel Add
+#pragma target 5.0
+#include "Light.hlsl"
+RWTexture3D<float4> oFog;Texture3D<float4> tFogOld,tFogNew;float4 _Grid;float4 _Mist;   // size of the grid, 1 = last picture is usable; drifting patches, strength of the lamps
+float SliceZ(float k){return _BfFogGrid.x*exp2(k*_BfFogGrid.y);}
+float3 RayOf(float2 uv){float2 q=uv*2.-1.;return _BfRayF.xyz+_BfRayR.xyz*q.x+_BfRayU.xyz*q.y;}
+float Puff(float3 p){p=p*.07+float3(cam.w*.05,0.,cam.w*.03);return .5+.25*(sin(p.x*1.7+sin(p.z*1.3))+sin(p.z*1.9+p.y*3.+sin(p.x*.9+2.)));}
+[numthreads(8,8,1)] void Fill(uint3 id:SV_DispatchThreadID){
+ float n=frac(Dither(id.xy)+id.z*.6180339);float2 uv=(id.xy+.5)/_Grid.xy;float k=(id.z+n)/_Grid.z;float3 r=RayOf(uv),v=normalize(r),w=cam.xyz+r*SliceZ(k);
+ float d=_BfAir.x*exp(-max(w.y,-20.)*_BfAir.y)*lerp(1.,Puff(w)*2.,_Mist.x);float s=SunFast(w)*CloudShade(w);float c=dot(v,sun.xyz);
+ float3 L=_BfAirS*s*(Glow(c,.62)*.8+Glow(c,.1)*.2)+_BfAirC*(.55+.45*s)+(_BfSky.x>.001?LampAir(w,v,.45)*_Mist.y:0.)+(lamp.w>.5?Beam(w,v,r)*.35:0.);
+ float4 f=float4(L*d,d);
+ if(_Grid.w>.5){float3 wm=cam.xyz+RayOf(uv)*SliceZ((id.z+.5)/_Grid.z);float4 q=mul(_BfVPOld,float4(wm,1.));float2 u=q.xy/max(q.w,1e-4);
+ #if UNITY_UV_STARTS_AT_TOP
+  u.y=-u.y;
+ #endif
+  u=u*.5+.5;float z=log2(max(q.w,_BfFogGrid.x)/_BfFogGrid.x)/_BfFogGrid.y;if(all(u>0.)&&all(u<1.)&&z<1.&&q.w>0.)f=lerp(tFogOld.SampleLevel(sampler_LinearClamp,float3(u,z),0),f,.08);}
+ oFog[id]=f;
+}
+[numthreads(8,8,1)] void Add(uint3 id:SV_DispatchThreadID){
+ float3 S=0.;float T=1.,last=0.,l=length(RayOf((id.xy+.5)/_Grid.xy));int D=(int)_Grid.z;
+ [loop]for(int k=0;k<D;k++){float z=SliceZ((k+1.)/D),e=(z-last)*l;last=z;float4 f=tFogNew.Load(int4(id.xy,k,0));float t=exp(-f.a*e);S+=T*f.rgb*(1.-t)/max(f.a,1e-7);T*=t;oFog[uint3(id.xy,k)]=float4(S,T);}
+}

@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>Keyboard, mouse and gamepad. Wishes go to Game.wish, single commands are asked for with Hit().</summary>
 public sealed class Controls {
- public enum Act {Use,Bring,Lights,View,Jump,Map,Pause,Hour,Fly,Fps,Screen,Picture,Goals,Count}
+ public enum Act {Use,Bring,Lights,View,Jump,Map,Pause,Hour,Weather,Fly,Fps,Screen,Picture,Goals,Count}
  public float sens=1,zoom=1;public bool flip,follow=true,locked;readonly bool[] hit=new bool[(int)Act.Count];
  double lx,ly,soft=60;bool padRun;uint padWas;float padBack;public bool pad;
  [StructLayout(LayoutKind.Sequential)] struct Pad {public uint packet;public ushort buttons;public byte lt,rt;public short lx,ly,rx,ry;}
@@ -23,7 +23,7 @@ public sealed class Controls {
  Vector2 Stick(short x,short y,float power){float a=x/32767f,b=y/32767f,l=Mathf.Sqrt(a*a+b*b);if(l<.16f)return Vector2.zero;float m=Mathf.Pow(Mathf.Min(1,(l-.16f)/.8f),power);return new Vector2(a/l*m,b/l*m);}
  /// <summary>Once per picture. play: the game runs and takes movement; fly: free camera.</summary>
  public void Poll(Game g,float dt,bool play,bool fly){
-  Array.Clear(hit,0,hit.Length);if(!Alt){Key(KeyCode.F,Act.Use);Key(KeyCode.R,Act.Bring);Key(KeyCode.L,Act.Lights);Key(KeyCode.C,Act.View);Key(KeyCode.Space,Act.Jump);Key(KeyCode.M,Act.Map);Key(KeyCode.N,Act.Hour);Key(KeyCode.I,Act.Goals);}Key(KeyCode.Escape,Act.Pause);Key(KeyCode.F2,Act.Fly);Key(KeyCode.F3,Act.Fps);Key(KeyCode.F11,Act.Screen);Key(KeyCode.F12,Act.Picture);
+  Array.Clear(hit,0,hit.Length);if(!Alt){Key(KeyCode.F,Act.Use);Key(KeyCode.R,Act.Bring);Key(KeyCode.L,Act.Lights);Key(KeyCode.G,Act.Weather);Key(KeyCode.C,Act.View);Key(KeyCode.Space,Act.Jump);Key(KeyCode.M,Act.Map);Key(KeyCode.N,Act.Hour);Key(KeyCode.I,Act.Goals);}Key(KeyCode.Escape,Act.Pause);Key(KeyCode.F2,Act.Fly);Key(KeyCode.F3,Act.Fps);Key(KeyCode.F11,Act.Screen);Key(KeyCode.F12,Act.Picture);
   var w=g.wish;float x=Axis(KeyCode.A,KeyCode.D,KeyCode.LeftArrow,KeyCode.RightArrow),y=Axis(KeyCode.S,KeyCode.W,KeyCode.DownArrow,KeyCode.UpArrow);bool run=Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift),hand=Input.GetKey(KeyCode.Space)&&g.driving;double gas=0,brake=0;
   if(play&&(Input.GetKey(KeyCode.Q)||Input.GetKey(KeyCode.E))&&!fly){soft=30;lx+=((Input.GetKey(KeyCode.E)?1:0)-(Input.GetKey(KeyCode.Q)?1:0))*1.9*dt*sens;g.idle=0;}
   // gamepad (XInput)
