@@ -1,4 +1,4 @@
-# builds the web edition 2.0.6 in the working copy: yards and roads as before, then the audit patch
+# builds the web edition 2.0.7 in the working copy: yards and roads as before, then the audit patch
 set -e
 D=${OUT:-/home/claude/w206/browser-2.0.2/dist}
 cp /home/claude/rd/roads.bin /home/claude/rd/road-signs.webp /home/claude/rd/js/roads.js $D/
@@ -16,3 +16,4 @@ python3 /home/claude/vg/patch_plants.py $D/
 cp /home/claude/ct/controls.js /home/claude/ct/lanes.bin $D/
 python3 /home/claude/ct/patch_controls.py $D/
 python3 /home/claude/rl/patch206.py $D/
+python3 /home/claude/ct/patch207.py $D/

@@ -22,7 +22,7 @@
 | `dist/yards.bin` | новые заборы, открытые въезды, просветы у новых гаражей |
 | `dist/index.html` | вызовы модулей, меню, «Об игре» |
 
-Правки `index.html` вносятся по порядку: `yards/patch203.py`, `roads/patch204.py`, `audit/patch205.py`, `light/patch_lite.py`, `photos/patch_real.py`, `light/patch_day.py`, `plants/patch_plants.py`, `controls/patch_controls.py`, `photos/patch206.py`. Всё вместе запускает `audit/run206.sh`. Каждая замена проверяет, что нужная строка найдена ровно столько раз, сколько ожидается.
+Правки `index.html` вносятся по порядку: `yards/patch203.py`, `roads/patch204.py`, `audit/patch205.py`, `light/patch_lite.py`, `photos/patch_real.py`, `light/patch_day.py`, `plants/patch_plants.py`, `controls/patch_controls.py`, `photos/patch206.py`, `controls/patch207.py`. Всё вместе запускает `audit/run207.sh`. Каждая замена проверяет, что нужная строка найдена ровно столько раз, сколько ожидается.
 
 `fix.bin` и `real.bin` привязаны к числу вершин в частях карты. Если часть изменилась, её правки пропускаются, а в консоли появляется предупреждение. Список скрытых треугольников шести домов (`hide.pkl`) такой проверки не имеет: после изменения частей карты его надо собрать заново через `houses/rehide.py`.
 
