@@ -193,17 +193,18 @@ public sealed class Game {
  public void Pose(bool free=false){
   actors.Clear();int me=now;own[now].c=c;for(int i=0;i<own.Count;i++)if(i!=me){c=own[i].c;mech=own[i].mech;rig=own[i].rig;Body(false);}c=own[me].c;mech=own[me].mech;rig=own[me].rig;
   bool inside=driving&&view==3&&!free;Body(true);var q=CarTurn;if(driving)Driver(q,inside);if(!driving&&(view!=3||free))Figure();
-  var l=q.Of((rig.Low(-1)+rig.Low(1))*.5+new V3(0,.02,.12));lampP=new V3(c.x+l.x,c.y+l.y,c.z+l.z);lampF=q.Of(new V3(0,-.10,.995));brakeLight=mech.brake>0&&driving?1:mech.ParkOn?.4:0;
+  var l=q.Of((rig.Low(-1)+rig.Low(1))*.5+new V3(0,.02,.12));lampP=new V3(c.x+l.x,c.y+l.y,c.z+l.z);lampF=q.Of(new V3(0,0,1));brakeLight=mech.brake>0&&driving?1:mech.ParkOn?.4:0;
  }
  /// <summary>What a hand of the instruments shows.</summary>
  double Value(string what){var t=DateTime.Now.TimeOfDay;double h=clock>=0?clock:t.TotalHours;switch(what){case "speed":return Math.Abs(c.v)*3.6;case "rpm":return mech.rpm;case "oil":return mech.On?mech.oil:0;case "press":return mech.Oil;case "water":return mech.On?mech.water:0;case "fuel":return mech.On?mech.fuel/M.tank:0;case "volts":return mech.On?mech.volts:0;case "clockh":return h%12;case "clockm":return h*60%60;case "clocks":return h*3600%60;}return 0;}
- public double clock=-1;
+ public double clock=-1;bool wing;double rise;
  void Body(bool mine){
   var q=CarTurn;var at=new V3(c.x,c.y+.012,c.z);Show(rig.body,at,q,2);if(rig.glass!=null)Show(rig.glass,at,q,0,1,true);
   double t=-Clamp(c.st*rig.steerRatio,-rig.steerMost,rig.steerMost);if(rig.steering!=null)Show(rig.steering,Cabin(q,rig.steerAt),q*SteerAxis(t));
-  foreach(var h in rig.hands)Show(h.m,Cabin(q,h.at),q*Turn.Axis(h.axis.x,h.axis.y,h.axis.z,h.from+(h.to-h.from)*Clamp((Value(h.what)-h.lo)/(h.hi-h.lo),0,1)));
+  foreach(var h in rig.hands)Show(h.m,Cabin(q,h.at),q*Turn.Axis(h.axis.x,h.axis.y,h.axis.z,h.At(Value(h.what))));
   if(rig.screen!=null)Show(rig.screen,Cabin(q,rig.screenAt),q*rig.screenTurn);
-  var b=Turn.Y(c.yaw)*Turn.X(c.pit)*Turn.Z(c.rol);for(int i=0;i<4;i++){var o=b.Of(rig.wheelAt[i]);double g=c.w[i],y=Clamp(g+(i<2?M.WheelF:M.WheelR),c.y+o.y-.09,c.y+o.y+.09);Show(rig.wheel[i],new V3(c.x+o.x,y,c.z+o.z),b*Turn.Y(i<2?c.st:0)*Turn.X(c.spin));}
+  var b=Turn.Y(c.yaw)*Turn.X(c.pit)*Turn.Z(c.rol);for(int i=0;i<4;i++){var o=b.Of(rig.wheelAt[i]);double g=c.w[i],y=Clamp(g+(i<2?M.WheelF:M.WheelR),c.y+o.y-.09,c.y+o.y+.09);Show(rig.wheel[i],new V3(c.x+o.x,y,c.z+o.z),b*Turn.Y(i<2?c.st:0)*Turn.X(c.spin));if(rig.hub[i]!=null)Show(rig.hub[i],new V3(c.x+o.x,y,c.z+o.z),b*Turn.Y(i<2?c.st:0));}
+  if(rig.spoiler!=null){double v=Math.Abs(c.v);if(v>33||mech.sport&&v>20)wing=true;else if(v<(mech.sport?12:22))wing=false;rise=Mv(rise,wing?1:0,.008);double k=1-rise;var o=new V3(0,.90,-1.893);var r=Turn.X(-.38*k);var a=o+new V3(0,-.035*k,.05*k)-r.Of(o);Show(rig.spoiler,Cabin(q,a),q*r);if(rise>.25)Show(rig.lift,at,q);}
  }
  void Driver(Turn q,bool inside){
   double t=time,breathe=.003*Math.Sin(t*1.95),lean=Clamp(-c.ax*.005,-.05,.05);void Add(string m,V3 a,Turn r,double len=1)=>Show(m,Cabin(q,a),q*r,0,len);

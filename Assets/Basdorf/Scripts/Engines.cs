@@ -18,7 +18,7 @@ public sealed class Boxer {
   // three pulses for each turn, from the left and the right row by turns
   if(Math.Floor(after)!=Math.Floor(before)&&gain>.001f){
    int c=(int)(Math.Floor(after)%6);float part=(float)((after-Math.Floor(after))/Math.Max(1e-9,step*3));float rough=rpm<1100?.16f:.05f+.05f*(1-load);now[c]=own[c]*(1+rough*Noise());float idle=Math.Max(0,1-(rpm-700)/1100);
-   float p=(.20f+.80f*load+.16f*idle)*now[c]*(.72f+.28f*Math.Min(1,rpm/5200))*6.2f;if((c&1)==0)xa=p;else xb=p;click=1;env=1;in1+=.25f*load;_=part;
+   float p=(.34f+.66f*load+.60f*idle)*now[c]*(.72f+.28f*Math.Min(1,rpm/5200))*6.2f;if((c&1)==0)xa=p;else xb=p;click=1;env=1;in1+=.25f*load;_=part;
   }
   if(turn>=2)turn-=2;
   if(pops>.01f&&Noise()>1-.0011f*pops){float p=(4+9*(Noise()*.5f+.5f))*pops;if(Noise()>0)xa+=p;else xb+=p;crackle=1;}

@@ -42,6 +42,8 @@ public sealed class Check : MonoBehaviour {
    else if(q[0]=="at"){yield return Visit(new Places.Place{name="at",x=F(q[2]),z=F(q[3]),yaw=F(q[4]),up=F(q[5]),eye=true});yield return Shoot(q[1]);}              // at name x z yaw up
    else if(q[0]=="eye"){yield return Visit(new Places.Place{name="eye",x=F(q[2]),z=F(q[4]),yaw=F(q[5]),up=F(q[6]),eye=true});a.fly=new Vector3(F(q[2]),F(q[3]),F(q[4]));a.flying=true;yield return Shoot(q[1]);a.flying=false;}     // eye name x y z yaw up
    else if(q[0]=="car"){yield return Visit(new Places.Place{name="car",x=F(q[2]),z=F(q[3]),yaw=F(q[4]),car=new double[]{F(q[2]),F(q[3]),F(q[4])},eye=false});a.game.driving=true;a.game.view=int.Parse(q[5]);a.game.NewPlace();a.game.pit=12*Math.PI/180;yield return Wait(1.2f);yield return Shoot(q[1]);if(!Application.isBatchMode)yield return Screenshot(q[1]+"window");a.game.driving=false;a.game.view=0;}     // car name x z yaw view
+   else if(q[0]=="take"){a.game.driving=false;a.game.Take(int.Parse(q[1]));L("car "+a.game.mech.make.name);}
+   else if(q[0]=="lights"){var m=a.game.mech;m.power=Machine.Power.Run;m.rpm=F(q[1]);m.lamps=q[2]=="1"?Machine.Lamps.Low:Machine.Lamps.Off;m.high=q[3]=="1";m.blink=int.Parse(q[4]);m.lit=m.blink!=0;a.media.Draw(a.Clock+9,(float)a.game.rig.screenW,(float)a.game.rig.screenH,true);}
    else if(q[0]=="body"){yield return Visit(new Places.Place{name="body",x=F(q[2]),z=F(q[3]),yaw=F(q[4]),eye=false});a.game.view=0;a.game.NewPlace();yield return Wait(1);yield return Shoot(q[1]);}
    else if(q[0]=="menu"){a.hud.page=int.Parse(q[1]);a.Pause();yield return Wait(.4f);yield return Screenshot("menu"+q[1]);a.hud.page=0;a.state=App.State.Play;}
    else if(q[0]=="map"){

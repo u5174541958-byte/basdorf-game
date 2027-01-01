@@ -34,7 +34,7 @@ public sealed class Sound : MonoBehaviour {
   for(int a=0;a<n;a++){
    e+=(engine-e)*k;r+=(rpm-r)*k;l+=(load-l)*k;w+=(wind-w)*k*.3f;s+=(skid-s)*k;i+=(inside-i)*k;float o=0,z=Noise(),L=0,R=0;
    six+=(gSix-six)*k;open+=(gOpen-open)*k0;pop+=(gPop-pop)*k*2;crank+=(gCrank-crank)*k*1.5f;hoot+=(gHoot-hoot)*k*6;road+=(gRoad-road)*k0;
-   if(six>.01f&&(e>.0005f||pop>.01f)){if(cracks!=gCracks){cracks=gCracks;crack=1;}crack*=1-(float)(28/rate);boxer.Next(r,l,open*.8f+.2f*l,i,Math.Min(1,pop*.8f+crack*(.35f+.65f*open)),e,out var bl,out var br);float q=.50f*six;L+=bl*q;R+=br*q;}
+   if(six>.01f&&(e>.0005f||pop>.01f)){if(cracks!=gCracks){cracks=gCracks;crack=1;}crack*=1-(float)(28/rate);boxer.Next(r,l,open*.8f+.2f*l,i,Math.Min(1,pop*.8f+crack*(.35f+.65f*open)),e,out var bl,out var br);float q=1.55f*six;L+=bl*q;R+=br*q;}
    if(crank>.003f){        // starter: small motor that runs slower against each compression
     double w=1+.16*Math.Sin(cr2);cr1+=T*295*w;cr2+=T*(r/60*(gSix>.5f?3:4));cr3+=T*1180*w;if(cr2>1e5)cr2-=1e5-1e5%(2*Math.PI);float sq=(float)(Math.Sin(cr1)+.5*Math.Sin(2*cr1)+.35*Math.Sin(3*cr1)+.22*Math.Sin(cr3)),pu=(float)Math.Max(0,Math.Sin(cr2));o+=crank*(sq*(.030f+.030f*pu)+n1*.10f*pu)*(1-.35f*i);n1+=(z-n1)*.08f;}
    if(hoot>.002f){h1+=T*418;h2+=T*526;double a0=0;for(int q=1;q<=9;q++)a0+=(Math.Sin(h1*q)+Math.Sin(h2*q+.7*q))/(.55+q*.45)*(q==4||q==5?1.5:1);o+=(float)a0*hoot*.055f*(1-.45f*i);}

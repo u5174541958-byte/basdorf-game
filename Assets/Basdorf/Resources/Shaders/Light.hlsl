@@ -60,7 +60,14 @@ void Shine(float3 N,float3 V,float3 L,float3 dif,float3 f0,float ro,float size,i
  float e=.5*ro+2.*lh*lh*ro;float q=1.-nl,r=1.-nv;float q5=q*q*q*q*q,r5=r*r*r*r*r;float burley=(1.+(e-1.)*q5)*(1.+(e-1.)*r5)*lerp(1.,1./1.51,ro);
  d+=c*nl*burley*dif*(1.-F);s+=c*nl*PI*min(Ggx(nh,a2)*k*k,900.)*Smith(nl,nv,a2)*F;
 }
-float3 Beam(float3 w,float3 n,out float3 L){L=float3(0.,1.,0.);if(lamp.w<.5)return 0.;L=lamp.xyz-w;float d=length(L);L/=d;float c=dot(-L,lampD.xyz);return float3(1.,.93,.80)*smoothstep(.86,.97,c)*26./(1.+d*d*.16)*(1.-smoothstep(14.,42.,d));}
+float4 _BfHeadR,_BfHeadU;                            // to the right, half the distance of the lamps; up, 1 = main beam
+float Pattern(float h,float v){
+ float a=-.010+clamp(h*.268,0.,.026),d=a-v,low=smoothstep(-.004,.004,d)*(exp(-pow((h-.03)/.13,2.)-max(d,0.)/.022)+.34*exp(-pow(h/.60,2.)-max(d,0.)/.09)+.12*exp(-pow(h/.85,2.)-max(d,0.)/.32))+.003;
+ return low+_BfHeadU.w*(1.5*exp(-(h*h+v*v*1.6)/.0060)+.35*exp(-(h*h+v*v*2.)/.05));}
+float3 Beam(float3 w,float3 n,out float3 L){
+ L=float3(0.,1.,0.);if(lamp.w<.5)return 0.;float s=0.;float3 m=0.;
+ [unroll]for(int i=0;i<2;i++){float3 r=w-(lamp.xyz+_BfHeadR.xyz*_BfHeadR.w*(i*2.-1.));float z=dot(r,lampD.xyz),d2=dot(r,r);if(z<.05||d2>16000.)continue;float k=Pattern(dot(r,_BfHeadR.xyz)/z,dot(r,_BfHeadU.xyz)/z)*900./(d2+2.)*(1.-smoothstep(70.,126.,sqrt(d2)));s+=k;m-=r/sqrt(d2)*k;}
+ if(s>0.)L=normalize(m);return float3(.95,.97,1.)*s;}
 // lamps of cars and trains: the nearest ones
 float4 _BfBeamP[8],_BfBeamD[8];float _BfBeamN;
 void Beams(float3 w,float3 n,float3 V,float3 dif,float3 F0,float ro,inout float3 D,inout float3 S){
