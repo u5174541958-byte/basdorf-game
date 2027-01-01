@@ -163,6 +163,6 @@ for k,v in m.get('environment',{}).items():m['environment'][k]=[r for r in v if 
 m['build']='BASDORF 1.7 Landmarks'
 p.write_text(s[:i]+json.dumps(m,separators=(',',':'),ensure_ascii=False)+s[i+n:])
 for k,rs in enumerate(csvrows):
- with open(f'Assets/Data/Zones/0_{k}/landmarks.csv','w') as f:csv.writer(f,lineterminator='\n').writerows(rs)
+ with open(f'Data/Zones/0_{k}/landmarks.csv','w') as f:csv.writer(f,lineterminator='\n').writerows(rs)
 Path('Northern/QA/landmarks.json').write_text(json.dumps(report,indent=2))
 print('parts',list(rows),'triangles',sum(len(r) for r in csvrows),'parking lines',count,'skate asphalt area',round(park.area,1))

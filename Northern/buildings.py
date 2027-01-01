@@ -81,7 +81,7 @@ for o in G:
   xyz=sp[v].astype(int)+np.rint(np.array([ox,0,oz+1228.8])*200).astype(int);t=tuple(map(int,xyz));m=int(sn[v,3]);col=np.rint(np.clip(median*1.17+12,49,224)).astype(int).tolist()
   keys[t+(m,)]=[int(v),m-17,*col];patch[int(v)]=[m-17,*col];vertex_owners[int(v)]=k
  _,u,v=near(o);cams.append([k,round(float(u),3),round(float(v),3),x,z,o['height']])
-Path('Assets/Data/Zones/0_1/buildings01.csv').write_text(''.join(','.join(map(str,[v,*r]))+'\n' for v,r in sorted(patch.items())))
+Path('Data/Zones/0_1/buildings01.csv').write_text(''.join(','.join(map(str,[v,*r]))+'\n' for v,r in sorted(patch.items())))
 (Q/('roof_review_all.json' if ALL else 'group01.json')).write_text(json.dumps(dict(cameras=cams,roofRGB=colors),indent=1))
 p,s,i,n,m=chunk_manifest();edits={};matched=[set(),set()]
 for key,r in m['chunks'].items():

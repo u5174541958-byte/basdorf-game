@@ -36,7 +36,7 @@ for k in (0,1):
  stats['native_objects']+=len(j['objs']);stats['native_instances']+=len(g('id'))//11
  stats['native_ground_triangles']+=len(g('gi'))//3
  h=(g('hg').reshape(1025,1025).astype('f')-30000)/1000;heights.append(h)
- a=np.fromfile(ROOT/f'Assets/Data/Zones/0_{k}/surface.bytes','u1').reshape(2048,2048)&15;surfs.append(a)
+ a=np.fromfile(ROOT/f'Data/Zones/0_{k}/surface.bytes','u1').reshape(2048,2048)&15;surfs.append(a)
  for o in j['objs']:
   x,y,z=o[6];objects.append((x,z+z0,o[1]))
   if o[1]!='building' or o[4]<0:continue

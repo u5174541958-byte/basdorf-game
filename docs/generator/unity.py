@@ -2,7 +2,7 @@
 import sys,os,io,json,struct,shutil,base64,threading,http.server,functools,numpy as np,cv2
 from PIL import Image
 from base import ROOT,DATA,poi
-P=sys.argv[1].rstrip('/')+'/Assets/Data/';T=P+'Textures/';Z=P+'Zones/'+(sys.argv[2] if len(sys.argv)>2 else '0_0')+'/';os.makedirs(T,exist_ok=True);os.makedirs(Z,exist_ok=True);WEB=ROOT+'web/';E=614.4
+P=sys.argv[1].rstrip('/')+'/Data/';T=P+'Textures/';Z=P+'Zones/'+(sys.argv[2] if len(sys.argv)>2 else '0_0')+'/';os.makedirs(T,exist_ok=True);os.makedirs(Z,exist_ok=True);WEB=ROOT+'web/';E=614.4
 shutil.copy(WEB+'world.bin',Z+'world.bytes')
 r=open(WEB+'map/tex.bin','rb').read();n=struct.unpack('<I',r[:4])[0];J=json.loads(r[4:4+n])
 def web(k):o,l,_=J[k];return np.array(Image.open(io.BytesIO(r[4+n+o:4+n+o+l])))

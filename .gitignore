@@ -1,24 +1,32 @@
+# Unity
 /[Ll]ibrary/
 /[Tt]emp/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 /[Bb]uilds/
-/obj/
+/[Oo]bj/
 *.csproj
 *.sln
+*.slnx
 .vs/
-!/Tests/logic/logic.csproj
-/Tests/logic/bin/
-/Tests/logic/obj/
-/Audit/
+.idea/
+
+# Checks of the game (menu BASDORF, "Проверка")
+/Check/
+
+# Made by the old Unity edition 2.0.2, for everyone who comes from one of its branches
 /Assets/Generated/
 /Assets/Generated.meta
 /Assets/Scenes/
 /Assets/Scenes.meta
-
+/Audit/
 /Backups/
-/Build-Windows.log
-/Build-Web.log
+
+# tools/unity: raw data of the export, build of the movement test
+/tools/unity/work/
+!/tools/unity/test/test.csproj
+/tools/unity/test/bin/
+/tools/unity/test/obj/
 
 __pycache__/
 *.pyc

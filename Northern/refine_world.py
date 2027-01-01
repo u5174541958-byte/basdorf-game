@@ -25,7 +25,7 @@ def raster_line(im,points,k,width):
  for x,y in (q[0],q[-1]):d.ellipse((x-w/2,y-w/2,x+w/2,y+w/2),fill=255)
 def sdf(a):return ndimage.distance_transform_edt(a)-ndimage.distance_transform_edt(~a)
 def read_zone(k):
- j,g=world(k);d=ROOT/f'Assets/Data/Zones/0_{k}'
+ j,g=world(k);d=ROOT/f'Data/Zones/0_{k}'
  im=lambda n:np.asarray(Image.open(d/n).convert('RGB')).copy()
  return j,g,np.fromfile(d/'surface.bytes','u1').reshape(N,N)&15,im('classes_1.png'),im('classes_2.png'),np.asarray(Image.open(d/'ground_colour.jpg').resize((N,N),Image.Resampling.BILINEAR)).copy()
 

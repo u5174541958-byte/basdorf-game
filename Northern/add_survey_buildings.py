@@ -44,6 +44,6 @@ for k in approved:
   walls.append([a,b,c,d,float(min(lo[i:i+2])),A1[1],B1[1]])
  rows.setdefault(f'{ix},{iz}',[]).append(dict(id=k,tri=tris,walls=walls,roofs=roofs))
  report.append(dict(id=k,x=x,z=z,footprint=pts.tolist(),source='https://www.openstreetmap.org/way/'+k,grade='B footprint, B height/roof tone, D facade neutral',roofRGB=rc,roofCoverage=float(good.mean()),roofP90=float(np.percentile(err,90)),roadClearance=road))
-with open('Assets/Data/Zones/0_1/survey_buildings.csv','w') as f:csv.writer(f,lineterminator='\n').writerows(csvrows)
+with open('Data/Zones/0_1/survey_buildings.csv','w') as f:csv.writer(f,lineterminator='\n').writerows(csvrows)
 (Q/'survey_buildings.json').write_text(json.dumps(report,indent=2))
 p,s,i,n,m=chunk_manifest();m['surveyBuildings']=rows;m['build']='BASDORF 1.6 Buildings';p.write_text(s[:i]+json.dumps(m,separators=(',',':'),ensure_ascii=False)+s[i+n:])

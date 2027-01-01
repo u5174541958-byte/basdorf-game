@@ -1,0 +1,18 @@
+/// <summary>Places that the menu can bring the player to.</summary>
+public static class Places {
+ /// <summary>hour: -1 keep, otherwise number in Hour.All. eye: start as a view from the eyes, up: degrees the view points upwards. car: place and heading of the car.</summary>
+ public sealed class Place {public string group,name;public double x,z,yaw,up;public double[] car;public int hour=-1;public bool eye=true;}
+ static Place P(string g,string n,double x,double z,double yaw,double up,double[] car,int hour=-1,bool eye=true)=>new Place{group=g,name=n,x=x,z=z,yaw=yaw,up=up,car=car,hour=hour,eye=eye};
+ static double[] C(double x,double z,double a)=>new[]{x,z,a};static readonly double[] Lot=C(218.4,-335.1,-103.247);
+ static Place Rewe(string n,double u,double v,double yaw){ShopPlan.ReweWorld(u,v,out var x,out var z);return P("Магазины",n,x,z,yaw,0,Lot);}
+ static Place Dm(string n,double u,double v,double yaw){ShopPlan.DmWorld(u,v,out var x,out var z);return P("Магазины",n,x,z,yaw,0,Lot);}
+ static Place Wood(string n,double x,double z,double yaw){double a=yaw*System.Math.PI/180;return P("Лесные тропы",n,x,z,yaw,0,C(x-10*System.Math.Sin(a),z-10*System.Math.Cos(a),yaw),-1,false);}
+ public static readonly Place[] All={
+  P("Город","Парковка REWE",216.66,-337.83,-17.82,0,Lot,-1,false),P("Город","Вокзал",-166,296,-35,3,C(-160,283,20)),P("Город","Скейт-парк",-106.6,759.3,-90,0,C(-142,697,18),-1,false),P("Город","Rosenstraße",725,14.18,155,0,null,-1,false),P("Город","Parkstraße",1344.4,1052.4,151,0,null,-1,false),
+  P("Дороги","Светофор",71.3,276.9,-38.7,2,C(70.2,258.6,-16.7)),P("Дороги","Зебра",107.5,104.5,-78,1,C(104.5,83.9,-8.5)),P("Дороги","Переезд",-105.3,792,-41.5,2,C(-104.7,775.8,-19.3)),P("Дороги","Остановка",138.3,1482.4,74.8,2,C(122,1481.2,73.5)),
+  P("Частный сектор","Заборы",157.3,379.6,-19.6,-1,C(160,372,-19.6)),P("Частный сектор","Двор с бассейном",599.4,239.1,-60,-3,C(597.3,219.5,74.3)),P("Частный сектор","Живые изгороди",66.6,-113.6,171.3,-1,C(65.4,-105.7,171.3)),P("Частный сектор","Дворы на севере",-143,1254,-116,6,C(-142,1236,10)),
+  P("Дома как на фото","Buchenstraße",-5.6,-404,-3,1,C(-4.6,-424,-3),0),P("Дома как на фото","Erlenstraße",22,122.2,76,1,C(2,116.6,76),0),P("Дома как на фото","Waldheimstraße",262,361,-59,2,C(280,351.5,-62),0),P("Дома как на фото","Старый цех",540,440,-34,2,C(551,425,-34),0),P("Дома как на фото","Mühlenbecker Damm",-334.5,17,-58,1,C(-329,33,17),0),P("Дома как на фото","Стена с граффити",-271,246,120,0,C(-277,240,17),0),P("Дома как на фото","Rüsternstraße",13,17,80,1,C(23,19,80),0),P("Дома как на фото","Nelkenstraße",497,-205,257,1,C(506,-203,257),0),P("Дома как на фото","Трамваи у депо",-261.5,28,48,1,C(-268,20,40),0),P("Дома как на фото","Вилла № 24",-145.8,1225,-109,9,C(-145.6,1211,10)),P("Дома как на фото","Пожарная часть",-98.8,1391,-31,7,C(-110,1378,32)),
+  Rewe("Вход в REWE",1.0,-9.98,-12.84),Rewe("Зал REWE",-1.32,14.64,130.16),Rewe("Abholservice",-31.15,-5.875,-12.84),Rewe("Склад REWE",-31.6,25.8,-94),Dm("Вход в dm",-6.55,-9.15,77.16),Dm("Зал dm",-6.43,3.05,99.6),Dm("Склад dm",0,39.37,28),
+  P("Вечер и ночь","Закат у виллы",-145.8,1225,-109,9,C(-145.6,1211,10),1),P("Вечер и ночь","Сумерки у Netto",-147.7,672.6,198,6,C(-142,697,18),2),P("Вечер и ночь","Сумерки у REWE",174.02,-312.63,91,6,Lot,2),P("Вечер и ночь","Вечерняя аллея",91.64,198.8,-11,6,C(113,114,80),2),P("Вечер и ночь","Рынок ночью",176.5,102.5,48,3,C(113,114,80),3),P("Вечер и ночь","Вывески",60,376,34,4,C(70.2,258.6,-16.7),3),P("Вечер и ночь","Гирлянды",51.1,125.2,18,4,C(28,120.5,76),3),P("Вечер и ночь","Фонари",152.6,390.7,-19,3,C(158.4,373.9,-19),3),
+  Wood("Зона 0",-394.5,-87.3,216),Wood("Зона 1",253.5,792.3,318),Wood("Зона 2",922.5,318.3,150),Wood("Зона 3",572.1,762.9,246)};
+}

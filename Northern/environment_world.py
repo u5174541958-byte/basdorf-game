@@ -52,7 +52,7 @@ def shade_existing(g,j,k):
   if len(rows):p.extend((float(x),float(z+Z)) for x,_,z,*_ in rows)
  return cKDTree(np.asarray(p)) if p else None
 def zone(k):
- j,g=world(k);Z=2*E*k;surf=np.fromfile(ROOT/f'Assets/Data/Zones/0_{k}/surface.bytes','u1').reshape(N,N)&15
+ j,g=world(k);Z=2*E*k;surf=np.fromfile(ROOT/f'Data/Zones/0_{k}/surface.bytes','u1').reshape(N,N)&15
  # Include 1.4 provisional path links in protection (all physical surfaces).
  for link in manifest.get('pathLinks',[]):
   im=Image.new('L',(N,N));D=ImageDraw.Draw(im);D.line([(pix(x,z,k)[1],pix(x,z,k)[0]) for x,z in link['points']],fill=255,width=6)

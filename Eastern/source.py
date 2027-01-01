@@ -9,7 +9,7 @@ import numpy as np,cv2,shapely as sh
 from PIL import Image
 cache=Path(os.environ.get('BASDORF_CACHE',root.parent/'geo-cache'))
 qa=root/'Eastern/QA'
-zones=root/'Assets/Data/Zones'
+zones=root/'Data/Zones'
 E=614.4;D=1228.8
 inputs=[cache/f'work1000_{z}' for z in [0,1000]]
 def read(p):return json.loads(p.read_text())

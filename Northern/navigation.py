@@ -14,7 +14,7 @@ PALETTE=np.array([
     (117,131,119), (39,58,50), (63,73,69), (99,105,109),
 ], dtype=np.uint8)
 def world(zone):
-    folder=ROOT/'Assets/Data/Zones'/f'0_{zone}'
+    folder=ROOT/'Data/Zones'/f'0_{zone}'
     if zone==0: packed=(folder/'world.bytes').read_bytes()
     else: packed=b''.join((ROOT/'Northern/Binary'/f'north{i}.bin').read_bytes() for i in range(4))
     r=gzip.decompress(packed); n=struct.unpack_from('<I',r,4)[0]; j=json.loads(r[8:8+n]); start=(8+n+3)&~3
@@ -35,7 +35,7 @@ def rail_mask(zone):
     return np.asarray(im.filter(ImageFilter.MaxFilter(5)))>0
 
 def tile(zone):
-    d=ROOT/'Assets/Data/Zones'/f'0_{zone}'
+    d=ROOT/'Data/Zones'/f'0_{zone}'
     a=np.fromfile(d/'surface.bytes',dtype='u1').reshape(SIZE,SIZE)&15
     if a.max()>7:raise ValueError('unknown surface code')
     rgb=PALETTE[a].copy()

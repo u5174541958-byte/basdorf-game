@@ -13,6 +13,10 @@
 | Окна, двери, вывески, знаки, листва | нарисованы для проекта | проект | атласы текстур |
 | Шрифт DejaVu Sans | DejaVu | свободная, `font-license.txt` | интерфейс и вывески |
 | Шрифт Liberation Sans | Red Hat | SIL OFL 1.1 | буквы на двух вывесках |
+| Шрифт Inter | The Inter Project Authors | SIL OFL 1.1, `Assets/Basdorf/Resources/Fonts/Inter-OFL.txt` | меню, карта и дисплей машины в Unity |
+| Шрифт DINish | участники DINish | SIL OFL 1.1 | дорожные знаки и указатели |
+| Кирпичная кладка `brick-cc0.jpg` | MartinThoma, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Red-brick-wall-texture-clean.jpg) | CC0 | стены кирпичных домов |
+| Уличные снимки Mapillary | участники Mapillary | CC BY-SA 4.0 | только визуальный ориентир для фасадов, вывесок, заборов и знаков; снимков и их частей в проекте нет |
 | Уличные снимки KartaView, 2018–2025 | участники KartaView | CC BY-SA 4.0 | только визуальный ориентир для бордюров, покрытия, фонарей и дорожек; снимков и их частей в проекте нет |
 | Снимки Google Maps и Street View от пользователя | Google, Durch die Stadt GmbH | защищены | только визуальный ориентир |
 
@@ -23,3 +27,5 @@
 Привязка: ETRS89 / UTM 33, поворот 1,243° (сближение меридианов). Высота в игре = высота над уровнем моря (NHN) минус 62,0 м.
 
 Подпись об источниках в игре: пауза → «Об игре».
+
+**Лицензия не записана.** Модель Mercedes взята из пакета Unity, который дал автор игры (`browser-2.0.2/tools/import_mercedes.py`), фигуру игрока собирает `build_avatar.py`, но откуда картинка `avatar.png`, не указано. Перед публикацией игры это нужно выяснить.

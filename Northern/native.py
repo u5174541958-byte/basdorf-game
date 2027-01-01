@@ -10,7 +10,7 @@ base.__dict__.update(dict(math=math,random=random,os=os,json=json,sys=sys,collec
 sys.modules['base']=base
 from pack import *
 import export,chunks
-old=root/'Assets/Data/Zones/0_0';new=root/'Assets/Data/Zones/0_1'
+old=root/'Data/Zones/0_0';new=root/'Data/Zones/0_1'
 J,A=chunks.read(old/'world.bytes')
 Z=1228.8;E=614.4
 assert (x0,z0)==(0,1000), 'Use a separate native adapter for a different parent seam'

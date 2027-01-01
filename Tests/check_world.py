@@ -209,7 +209,7 @@ def check_seams(zones):
 
 
 def main():
-    data = ROOT / "Assets/Data"
+    data = ROOT / "Data"
     paths = sorted(p for p in (data/"Zones").iterdir() if p.is_dir() and ZONE_RE.fullmatch(p.name))
     require(any(p.name == "0_0" for p in paths), "start zone missing")
     zones = {}
