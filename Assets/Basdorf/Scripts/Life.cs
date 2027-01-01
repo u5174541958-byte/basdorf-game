@@ -46,7 +46,7 @@ public sealed class Life {
    // somebody on the track: brake, sound the horn, never drive over him
    double reach=t.v*t.v/4+26;bool block=false;double free=1e9;double gx=g.driving?g.c.x:g.p.x,gz=g.driving?g.c.z:g.p.z;
    void Look(double x,double z,double wide){if(Hyp(x-On(T,t.s).x,z-On(T,t.s).z)>reach+12)return;if(Ahead(T,t.s,x,z,reach,out var al,out var si)&&Math.Abs(si)<wide&&al>-.5){block=true;free=Math.Min(free,al);}}
-   if(!g.driving)Look(g.p.x,g.p.z,1.9);foreach(double k in new[]{-1.6,0,1.6})Look(g.c.x+Math.Sin(g.c.yaw)*k,g.c.z+Math.Cos(g.c.yaw)*k,2.5);
+   if(!g.driving)Look(g.p.x,g.p.z,1.9);for(int i=0;i<g.own.Count;i++){var C=g.CarOf(i);foreach(double k in new[]{-1.6,0,1.6})Look(C.x+Math.Sin(C.yaw)*k,C.z+Math.Cos(C.yaw)*k,2.5);}
    if(block){aim=Math.Min(aim,Math.Sqrt(Math.Max(0,2*2.0*(free-5))));if(t.call<=0&&t.v>2)t.call=2.2;t.brake=1;}else t.brake=Math.Max(0,t.brake-dt*.5);
    a=Clamp((aim-t.v)/Math.Max(dt,1e-3),block?-3.2:-1.1,Go);t.v=Math.Max(0,t.v+a*dt);t.s+=t.v*dt;
    if(block&&free<3.2&&t.v>.3){       // too late to stop: out of the way
@@ -101,7 +101,7 @@ public sealed class Life {
  void Streets(double dt,Game g,Signals sg,V3 eye,V3 look,Func<double,double,bool> ready){
   double gx=g.driving?g.c.x:g.p.x,gz=g.driving?g.c.z:g.p.z;things.Clear();
   foreach(var c in autos)things.Add(new Thing{x=c.x,z=c.z,s=Math.Sin(c.yaw),c=Math.Cos(c.yaw),v=c.v,l=Kinds[c.kind].L/2,w=Kinds[c.kind].W/2,id=c.id,main=vmax[c.path]>13||kind[c.path]==1,legit=c.legit});
-  things.Add(new Thing{x=g.c.x,z=g.c.z,s=Math.Sin(g.c.yaw),c=Math.Cos(g.c.yaw),v=Math.Abs(g.c.v),l=2.6,w=.95,id=1,main=true});if(!g.driving)things.Add(new Thing{x=g.p.x,z=g.p.z,s=0,c=1,v=0,l=.35,w=.35,id=2});
+  for(int i=0;i<g.own.Count;i++){var C=g.CarOf(i);things.Add(new Thing{x=C.x,z=C.z,s=Math.Sin(C.yaw),c=Math.Cos(C.yaw),v=i==g.now?Math.Abs(C.v):0,l=2.6,w=.95,id=i==g.now?1:-3-i,main=i==g.now});}if(!g.driving)things.Add(new Thing{x=g.p.x,z=g.p.z,s=0,c=1,v=0,l=.35,w=.35,id=2});
   honk=Math.Max(0,honk-dt*3);
   for(int i=autos.Count-1;i>=0;i--){
    var c=autos[i];var K=Kinds[c.kind];double far=Hyp(c.x-gx,c.z-gz),away=(c.x-eye.x)*look.x+(c.z-eye.z)*look.z;bool seen=away>0&&far<210;
