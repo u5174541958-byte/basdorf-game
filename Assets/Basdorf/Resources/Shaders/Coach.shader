@@ -14,13 +14,13 @@ Shader "Basdorf/Coach"{
    /// light of a lamp as it is seen from the camera: a lens is bright only inside of its beam
    float3 Shines(int id,bool right,float3 w,float3 n,float3 alb){
     float3 V=normalize(cam.xyz-w),F=_BfNow._m02_m12_m22,U=_BfNow._m01_m11_m21;float f=dot(V,F),u=dot(V,U),blink=right?_BfOn2.y:_BfOn2.x;float3 amber=float3(1.,.36,.02),white=float3(.90,.96,1.),red=float3(1.,.018,.008);float shape=.25+.75*saturate(Luma(alb)*1.6);
-    if(id==1)return _BfOn.x*white*(1.2+22.*smoothstep(.80,.985,f)*(.10+.90*smoothstep(.035,-.02,u)));
-    if(id==2)return white*(_BfOn.y*(1.6+60.*smoothstep(.90,.995,f))+_BfOn.x*.25);
-    if(id==3)return white*max(_BfOn.z,_BfOn.w*.35)*(2.+9.*smoothstep(-.1,.9,f));
-    if(id==4)return blink>.5?amber*shape*16.:white*shape*(_BfOn.z*5.+_BfOn.w*2.);
-    if(id==5)return amber*blink*9.*shape;
-    if(id==6){float r=saturate(alb.r*1.3-(alb.g+alb.b)*.7);return red*r*(_BfOn.w*2.6+_BfOn2.z*11.);}
-    if(id==7)return amber*blink*15.*shape;if(id==8)return white*_BfOn2.w*8.*shape;if(id==9)return red*_BfOn2.z*14.;if(id==10)return float3(1.,.95,.85)*_BfOn.w*3.;
+    if(id==1)return _BfOn.x*white*(.8+9.*smoothstep(.80,.985,f)*(.10+.90*smoothstep(.035,-.02,u)));
+    if(id==2)return white*(_BfOn.y*(1.+22.*smoothstep(.90,.995,f))+_BfOn.x*.12);
+    if(id==3)return white*max(_BfOn.z,_BfOn.w*.35)*(.9+3.5*smoothstep(-.1,.9,f));
+    if(id==4)return blink>.5?amber*shape*6.:white*shape*(_BfOn.z*1.9+_BfOn.w*.8);
+    if(id==5)return amber*blink*3.5*shape;
+    if(id==6){float r=saturate(alb.r*1.3-(alb.g+alb.b)*.7);return red*r*(_BfOn.w*.9+_BfOn2.z*4.2);}
+    if(id==7)return amber*blink*6.*shape;if(id==8)return white*_BfOn2.w*3.*shape;if(id==9)return red*_BfOn2.z*5.;if(id==10)return float3(1.,.95,.85)*_BfOn.w*1.2;
     return 0.;
    }
    bool Box(float2 u,float a,float b,float c,float d){return u.x>a&&u.y>b&&u.x<c&&u.y<d;}

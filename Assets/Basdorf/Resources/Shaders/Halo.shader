@@ -27,7 +27,7 @@ Shader "Basdorf/Halo"{
    }
    float4 Frag(V2F i):SV_Target{
     float r=dot(i.q,i.q);if(r>1.)discard;float a=1.-r,h=.030/(r+.030)*a*a,core=exp(-r*95.)*1.7;float3 vC=i.c;float2 vK=i.k;
-    float3 c=lerp(vC*a*1.25,vC*(h*.95+.075*a*a*a)*vK.y+lerp(vC,(float3)(dot(vC,(float3)(.34))),.45)*core,vK.x);c=max(Through(c,i.w,i.pos.xy*_BfSize.zw)-Through(0.,i.w,i.pos.xy*_BfSize.zw),0.);return float4(c*(1.+.6*vK.y)*2.2,1.);
+    float3 c=lerp(vC*a*1.25,vC*(h*.95+.075*a*a*a)*vK.y+lerp(vC,(float3)(dot(vC,(float3)(.34))),.45)*core,vK.x);c=max(Through(c,i.w,i.pos.xy*_BfSize.zw)-Through(0.,i.w,i.pos.xy*_BfSize.zw),0.);return float4(c*(1.+.6*vK.y)*.85,1.);
    }
    ENDHLSL
   }

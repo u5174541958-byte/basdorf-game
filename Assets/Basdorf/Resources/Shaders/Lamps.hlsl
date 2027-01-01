@@ -9,7 +9,7 @@ bool LampAt(float3 p,int slot,out float3 L,out float3 c){
  L=float3(0.,1.,0.);c=0.;float4 src=City(slot);int kind=(int)src.w;L=src.xyz-p;float r2=dot(L,L);
  if(kind==32){
   float4 e=City(slot+1);if(r2>=e.x*e.x)return false;L/=sqrt(r2+.002);float f=1.-r2/(e.x*e.x);f*=f;if(e.w>=0.)f*=smoothstep(-.16,.03,dot(p.xz-src.xz,float2(cos(e.w),sin(e.w))));
-  float3 t=float3(GMod(floor(e.y/65536.),256.),GMod(floor(e.y/256.),256.),GMod(e.y,256.))/255.;c=t*t*e.z*f/(r2+.55);return true;
+  float3 t=float3(GMod(floor(e.y/65536.),256.),GMod(floor(e.y/256.),256.),GMod(e.y,256.))/255.;c=t*t*e.z*f*.5/(r2+1.1);return true;
  }
  float reach=kind==5||kind==7?24.:kind<7||kind==18?17.:kind<=9||kind==19?6.:kind==12||kind==14?15.:10.;if(r2>=reach*reach)return false;
  float r=sqrt(r2+.004);L/=r;float fall=1.-r2/(reach*reach);fall*=fall;
@@ -27,7 +27,7 @@ bool LampAt(float3 p,int slot,out float3 L,out float3 c){
   power=kind==16?19.:kind==17?19.5:5.2;col=kind==16?float3(1.,.82,.52):kind==17?float3(1.,.727,.352):float3(1.,.457,.114);
  }
  if(kind==18){power=136.;col=src.x>-145.?float3(1.,.562,.207):float3(1.,.835,.564);}
- if(kind<8)power*=1.85;c=col*fall*power/(r2+(kind<8?5.:2.6));return true;
+ power*=.5;c=col*fall*power/(r2+(kind<8?10.:4.));return true;          // about ten lux on the road below a street lamp
 }
 void Lamps(float3 w,float3 n,float3 V,float3 dif,float3 f0,float ro,float ao,inout float3 d,inout float3 s){
  int2 l=LampList(w);float k=_BfSky.x*lerp(.28,1.,ao);if(l.y<1)return;

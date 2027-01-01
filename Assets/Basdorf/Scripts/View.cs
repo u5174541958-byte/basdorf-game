@@ -271,7 +271,7 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
   for(int i=0;i<glow.Length;i++){var from=i==0?mean[now]:glow[i-1];cmd.SetGlobalTexture(iIn,from);cmd.SetGlobalVector(iK,new Vector4(1f/glow[i].width,1f/glow[i].height,.5f/from.width*(i==0?1:1),.5f/from.height));cmd.SetGlobalVector(iLens,new Vector4(i==0?1:0,1.2f,0,0));Full(cmd,mLens,1,glow[i]);if(i==0){cmd.CopyTexture(glow[0],0,0,0,0,Mathf.Min(glow[0].width,half.width),Mathf.Min(glow[0].height,half.height),half,0,0,0,0);cmd.GenerateMips(half);}}
   cmd.SetGlobalTexture(iIn,half);cmd.SetGlobalTexture(iOld,eyes[ping]);cmd.SetGlobalVector(iK,new Vector4(o.Want,Mathf.Lerp(.30f,.9f,o.dark),o.Open,adapt||age<2?1:1-Mathf.Exp(-dt*1.6f)));ping^=1;Full(cmd,mLens,3,eyes[ping]);cmd.SetGlobalTexture(iEye,eyes[ping]);
   for(int i=glow.Length-1;i>0;i--){var from=glow[i];cmd.SetGlobalTexture(iIn,from);cmd.SetGlobalVector(iK,new Vector4(1f/glow[i-1].width,1f/glow[i-1].height,1f/from.width,1f/from.height));cmd.SetGlobalVector(iLens,new Vector4(.92f,0,0,0));cmd.SetRenderTarget(glow[i-1]);cmd.DrawProcedural(Matrix4x4.identity,mLens,2,MeshTopology.Triangles,3,1);}
-  cmd.SetGlobalTexture(iIn,mean[now]);cmd.SetGlobalTexture(iGlow,glow[0]);cmd.SetGlobalVector(iK,new Vector4(1f/w,1f/h,0,0));cmd.SetGlobalVector(iLens,new Vector4(0,0,q.level>0?.55f:.2f,.28f));cmd.SetGlobalVector(iGrade,new Vector4(1.15f,1.30f,.20f,Mathf.Lerp(.022f,.05f,o.dark)));cmd.SetGlobalVector(iTint,Vector4.one);cmd.SetGlobalFloat(iLinear,toLinear?1:0);cmd.Blit(mean[now],target,mLens,4);
+  cmd.SetGlobalTexture(iIn,mean[now]);cmd.SetGlobalTexture(iGlow,glow[0]);cmd.SetGlobalVector(iK,new Vector4(1f/w,1f/h,0,0));cmd.SetGlobalVector(iLens,new Vector4(0,0,q.level>0?.55f:.2f,.28f));cmd.SetGlobalVector(iGrade,new Vector4(1.15f,1.30f,.20f,Mathf.Lerp(.022f,.034f,o.dark)));cmd.SetGlobalVector(iTint,Vector4.one);cmd.SetGlobalFloat(iLinear,toLinear?1:0);cmd.Blit(mean[now],target,mLens,4);
   Mark(null);vpOld=vp0;eyeOld=eye;age++;adapt=false;return cmd;
  }
  readonly Vector4[] sig=new Vector4[10];
@@ -316,7 +316,7 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
      case "back":if(m.reverse>0){k=.4f*Mathf.Clamp01(f*1.6f);size=.6f;light=.9f;}break;
      case "plate":if(m.ParkOn)light=.05f;break;
     }
-    if(k>.01f)shine.Add((at,cr*k,cg*k,cb*k,size));if(light>0&&n<10&&q0>0){smallP[n]=new Vector4((float)at.x,(float)at.y,(float)at.z,light>.2f?9:1.5f);smallD[n]=d;smallC[n]=new Vector4(cr,cg,cb,0)*(light*(cr>.99f&&cg<.1f?.42f:1.05f));n++;}
+    if(k>.01f)shine.Add((at,cr*k*.55f,cg*k*.55f,cb*k*.55f,size));if(light>0&&n<10&&q0>0){smallP[n]=new Vector4((float)at.x,(float)at.y,(float)at.z,light>.2f?9:1.5f);smallD[n]=d;smallC[n]=new Vector4(cr,cg,cb,0)*(light*(cr>.99f&&cg<.1f?.20f:.46f));n++;}
    }
   }
   cmd.SetGlobalVectorArray(iSmallP,smallP);cmd.SetGlobalVectorArray(iSmallD,smallD);cmd.SetGlobalVectorArray(iSmallC,smallC);cmd.SetGlobalFloat(iSmallN,n);

@@ -62,11 +62,11 @@ void Shine(float3 N,float3 V,float3 L,float3 dif,float3 f0,float ro,float size,i
 }
 float4 _BfHeadR,_BfHeadU;                            // to the right, half the distance of the lamps; up, 1 = main beam
 float Pattern(float h,float v){
- float a=-.010+clamp(h*.268,0.,.026),d=a-v,low=smoothstep(-.004,.004,d)*(exp(-pow((h-.03)/.13,2.)-max(d,0.)/.022)+.34*exp(-pow(h/.60,2.)-max(d,0.)/.09)+.12*exp(-pow(h/.85,2.)-max(d,0.)/.32))+.0006;
+ float a=-.010+clamp(h*.268,0.,.026),d=a-v,low=smoothstep(-.004,.004,d)*(exp(-pow((h-.03)/.13,2.)-max(d,0.)/.022)+.38*exp(-pow(h/.60,2.)-max(d,0.)/.09)+.17*exp(-pow(h/.85,2.)-max(d,0.)/.30))+.0004;
  return low+_BfHeadU.w*(1.5*exp(-(h*h+v*v*1.6)/.0060)+.35*exp(-(h*h+v*v*2.)/.05));}
 float3 Beam(float3 w,float3 n,out float3 L){
  L=float3(0.,1.,0.);if(lamp.w<.5)return 0.;float s=0.;float3 m=0.;
- [unroll]for(int i=0;i<2;i++){float3 r=w-(lamp.xyz+_BfHeadR.xyz*_BfHeadR.w*(i*2.-1.));float z=dot(r,lampD.xyz),d2=dot(r,r);if(z<.05||d2>16000.)continue;float k=Pattern(dot(r,_BfHeadR.xyz)/z,dot(r,_BfHeadU.xyz)/z)*430./(d2+2.)*(1.-smoothstep(70.,126.,sqrt(d2)))*smoothstep(.12,.55,z/sqrt(d2));s+=k;m-=r/sqrt(d2)*k;}
+ [unroll]for(int i=0;i<2;i++){float3 r=w-(lamp.xyz+_BfHeadR.xyz*_BfHeadR.w*(i*2.-1.));float z=dot(r,lampD.xyz),d2=dot(r,r);if(z<.05||d2>16000.)continue;float k=Pattern(dot(r,_BfHeadR.xyz)/z,dot(r,_BfHeadU.xyz)/z)*230./(d2+6.)*(1.-smoothstep(70.,126.,sqrt(d2)))*smoothstep(.12,.55,z/sqrt(d2));s+=k;m-=r/sqrt(d2)*k;}
  if(s>0.)L=normalize(m);return float3(.95,.97,1.)*s;}
 // indicators, brake lights, reversing lights of the car of the player: place and reach, direction, colour
 float4 _BfSmallP[10],_BfSmallD[10],_BfSmallC[10];float _BfSmallN;
@@ -79,7 +79,7 @@ void Beams(float3 w,float3 n,float3 V,float3 dif,float3 F0,float ro,inout float3
  [loop] for(int i=0;i<(int)(_BfBeamN+.5);i++){
   float3 L=_BfBeamP[i].xyz-w;float k=_BfBeamP[i].w,d2=dot(L,L),far=42.*sqrt(k);if(d2>far*far)continue;float d=sqrt(d2);L/=max(d,.05);float c=dot(-L,_BfBeamD[i].xyz);if(c<.80)continue;
   float up=-L.y,low=_BfBeamD[i].w>.5?lerp(.05,1.,smoothstep(.030,-.025,up)):1.;      // dipped lights leave everything above them dark
-  Shine(n,V,L,dif,F0,ro,.02,D,S,float3(1.,.95,.86)*(low*smoothstep(.80,.975,c)*8.5*k/(1.+d2*.055/k)*(1.-smoothstep(far*.35,far,d))));
+  Shine(n,V,L,dif,F0,ro,.02,D,S,float3(1.,.95,.86)*(low*smoothstep(.80,.975,c)*2.9*k/(1.+d2*.055/k)*(1.-smoothstep(far*.35,far,d))));
  }
 }
 float Glow(float c,float g){return (1.-g*g)/pow(max(1.+g*g-2.*g*c,1e-3),1.5)*.25;}
