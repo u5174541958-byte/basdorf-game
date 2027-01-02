@@ -26,6 +26,10 @@
 /tools/unity/work/
 !/tools/unity/test/test.csproj
 !/tools/unity/test/life/life.csproj
+!/tools/unity/test/sound/sound.csproj
+/tools/unity/test/sound/bin/
+/tools/unity/test/sound/obj/
+/tools/unity/test/sound/ced/
 /tools/unity/test/bin/
 /tools/unity/test/obj/
 /tools/unity/test/life/bin/

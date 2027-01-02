@@ -7,7 +7,18 @@
 - Главная версия: Unity 6000.0.62f1, папки `Assets`, `Packages`, `ProjectSettings`. Папки `browser*`, `Data`, `Eastern`, `Northern` относятся к старой веб-версии, их не трогать.
 - Самая новая ветка: `claude/basdorf-unity-2.8.0`. Ветка `main` старая.
 - Новая работа: новая ветка `gpt/basdorf-unity-X.Y.Z` от самой новой. Номер версии меняется в `Assets/Basdorf/Editor/BasdorfMenu.cs` и `ProjectSettings/ProjectSettings.asset`. Описание в `CHANGELOG.md` и `README.md`. В `main` не сливать, PR и релиз не делать, пока автор не попросит.
-- На ПК автора проект лежит на рабочем столе: `BASDORF-Unity`. Это не git: изменения переносить в клон и пушить оттуда. В клоне нет файлов из раздела «Чего не должно быть в репозитории», они есть только на ПК, их не удалять и не перезаписывать.
+- **Место работы: папка `BASDORF-Unity` на рабочем столе ПК автора.** Там всё сразу: код, модели, радио, голоса, Unity и готовая игра. Правь файлы прямо в ней. Файлов из раздела «Чего не должно быть в репозитории» на GitHub нет, папка на ПК для них единственное место: не удалять, не перезаписывать, `git clean` не запускать.
+- Папка ещё не связана с git. Сделать один раз, файлы на диске при этом не меняются:
+  ```
+  git init
+  git remote add origin https://github.com/u5174541958-byte/basdorf-game.git
+  git sparse-checkout set --cone Assets Packages ProjectSettings tools
+  git fetch --depth 1 origin claude/basdorf-unity-2.8.0
+  git reset FETCH_HEAD
+  git checkout -- .gitignore .gitattributes tools
+  git checkout -b gpt/basdorf-unity-X.Y.Z
+  ```
+  Перед каждым `git add` проверить `git status`: там не должно быть `car_911_*`, `car_scooter*`, `Radio/ZoomerClub`, `Voice` и сотен удалённых файлов. Нет git или входа в GitHub: работай без него и скажи автору.
 
 ## Claude и GPT работают по очереди
 
