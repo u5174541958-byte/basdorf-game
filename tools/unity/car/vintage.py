@@ -89,7 +89,7 @@ def sign(p,cx,cy,z,pts,mat,col):
     p.new()
 turns=Piece();lights=[]
 for s,x in((-1,-433.7),(1,-333.9)):
-    box(turns,x,952.5,23,15.5,3,686.5,682.9,.5,64,(9,10,11));sign(turns,x,952.5,682.7,arrow(s,.5),64,(13,40,22));l=Piece();sign(l,x,952.5,682.4,arrow(s),77,(60,255,105));lights.append(l)
+    box(turns,x,952.5,23,15.5,3,684.5,679.6,.5,64,(9,10,11));sign(turns,x,952.5,679.4,arrow(s,.5),64,(13,40,22));l=Piece();sign(l,x,952.5,679.1,arrow(s),77,(60,255,105));lights.append(l)
 parts={'merc_turns':turns,'merc_turnl':lights[0],'merc_turnr':lights[1],'merc_unit':u,**{'merc_k%d'%i:q for i,q in enumerate(keys)},'merc_knob':k}
 # ---- into the pack
 b=open(IN,'rb').read();N=struct.unpack_from('<I',b,8)[0];E=[]
