@@ -64,10 +64,13 @@ float4 _BfHeadR,_BfHeadU;                            // to the right, half the d
 float Pattern(float h,float v){
  float a=-.010+clamp(h*.268,0.,.026),d=a-v,low=smoothstep(-.004,.004,d)*(exp(-pow((h-.03)/.13,2.)-max(d,0.)/.022)+.38*exp(-pow(h/.60,2.)-max(d,0.)/.09)+.17*exp(-pow(h/.85,2.)-max(d,0.)/.30))+.0004;
  return low+_BfHeadU.w*(1.5*exp(-(h*h+v*v*1.6)/.0060)+.35*exp(-(h*h+v*v*2.)/.05));}
+// own headlamps: what stands in the way
+Texture2D<float> _BfLampMap;float4x4 _BfLampM;float _BfLampS;
+float LampShade(float3 w){if(_BfLampS<.5)return 1.;float4 q=mul(_BfLampM,float4(w,1.));if(q.w<.5)return 1.;float3 p=q.xyz/q.w;if(any(abs(p.xy-.5)>.497))return 1.;float r=.0008+.0016/q.w,s=0.,a=frac(sin(dot(w.xz,float2(12.9898,78.233)))*437.5)*6.283;[unroll]for(int i=0;i<6;i++)s+=_BfLampMap.SampleCmpLevelZero(sampler_LinearClampCompare,p.xy+Vogel(i,6,a)*float2(r,r*2.),p.z*1.005);return s/6.;}
 float3 Beam(float3 w,float3 n,out float3 L){
  L=float3(0.,1.,0.);if(lamp.w<.02)return 0.;float s=0.;float3 m=0.;
  [unroll]for(int i=0;i<2;i++){float3 r=w-(lamp.xyz+_BfHeadR.xyz*_BfHeadR.w*(i*2.-1.));float z=dot(r,lampD.xyz),d2=dot(r,r);if(z<.05||d2>16000.)continue;float k=Pattern(dot(r,_BfHeadR.xyz)/z,dot(r,_BfHeadU.xyz)/z)*230./(d2+6.)*(1.-smoothstep(70.,126.,sqrt(d2)))*smoothstep(.12,.55,z/sqrt(d2));s+=k;m-=r/sqrt(d2)*k;}
- if(s>0.)L=normalize(m);return float3(.95,.97,1.)*s*lamp.w;}
+ if(s>0.)L=normalize(m);return float3(.95,.97,1.)*s*lamp.w*(s>.00002?LampShade(w+n*.03):1.);}
 // indicators, brake lights, reversing lights of the car of the player: place and reach, direction, colour
 float4 _BfSmallP[10],_BfSmallD[10],_BfSmallC[10];float _BfSmallN;
 void Small(float3 w,float3 n,float3 V,float3 dif,float3 F0,float ro,inout float3 D,inout float3 S){

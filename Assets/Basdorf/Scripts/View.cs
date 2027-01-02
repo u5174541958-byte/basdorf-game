@@ -34,7 +34,7 @@ public sealed class View : IDisposable {
  public string Say(){var t=new Texture2D(1,1,TextureFormat.RFloat,false);var o=RenderTexture.active;RenderTexture.active=eyes[ping];t.ReadPixels(new Rect(0,0,1,1),0,0);RenderTexture.active=o;float e=t.GetPixel(0,0).r;UnityEngine.Object.Destroy(t);return "sun "+hour.up.ToString("0.0")+", eye "+e.ToString("0.00")+", tufts "+string.Join(" ",blades);}
  readonly Material mSolid,mFar,mDecal,mDecalFar,mCut,mPane,mThing,mGlass,mGround,mGroundFar,mLeaf,mGrass,mCards,mShadow,mHalo,mLight,mNear,mLens,mMoving,mFarCube,mGroundCube,mRain;
  readonly CommandBuffer cmd=new CommandBuffer{name="BASDORF"};readonly MaterialPropertyBlock mpb=new MaterialPropertyBlock();
- readonly RenderTexture[] shadow=new RenderTexture[3],g=new RenderTexture[4],mean=new RenderTexture[2],halfZ=new RenderTexture[2],near=new RenderTexture[4],glow=new RenderTexture[6],eyes=new RenderTexture[2];RenderTexture depth,lit,half,move,mirror,town,black;int shadowSize,shadowCount=-1;readonly Matrix4x4[] sm=new Matrix4x4[3];
+ readonly RenderTexture[] shadow=new RenderTexture[4],g=new RenderTexture[4],mean=new RenderTexture[2],halfZ=new RenderTexture[2],near=new RenderTexture[4],glow=new RenderTexture[6],eyes=new RenderTexture[2];RenderTexture depth,lit,half,move,mirror,town,black;int shadowSize,shadowCount=-1;readonly Matrix4x4[] sm=new Matrix4x4[3];
  int tick,number,age,ping,face,faces,W0,H0;Matrix4x4 vpOld;Vector3 eyeOld;readonly ComputeBuffer sparks;readonly int[] haloTiles;bool adapt=true;
  static int Id(string s)=>Shader.PropertyToID(s);
  static readonly int iVP=Id("_BfVP"),iVP0=Id("_BfVP0"),iVPOld=Id("_BfVPOld"),iSM=Id("_BfSM"),iL=Id("_BfL"),iCam=Id("_BfCam"),iSun=Id("_BfSun"),iSunC=Id("_BfSunC"),iSplit=Id("_BfSplit"),iPar=Id("_BfPar"),iLamp=Id("_BfLamp"),iLampD=Id("_BfLampD"),iOpt=Id("_BfOpt"),iSig=Id("_BfSig"),iThings=Id("_BfThings"),iFirst=Id("_BfFirst"),iTurn=Id("_BfTurn"),
@@ -87,7 +87,7 @@ public sealed class View : IDisposable {
  // ---- things that stand in the town many times: one list per model and level of detail
  sealed class Bucket {public Models.Model m;public int lod,n,first;public World.Thing[] a=new World.Thing[16];}
  sealed class Batch {public readonly List<Bucket> list=new List<Bucket>();public readonly Bucket[] by=new Bucket[8*256];public void Clear(){foreach(var b in list)b.n=0;list.Clear();}}
- readonly Batch main=new Batch();readonly Batch[] cast={new Batch(),new Batch(),new Batch()};
+ readonly Batch main=new Batch();readonly Batch[] cast={new Batch(),new Batch(),new Batch(),new Batch()};
  static void Emit(Batch B,Models.Model m,int lod,in World.Thing t,float fade){
   if(lod>=m.sub.Length)return;int k=m.id*8+lod;var b=B.by[k]??(B.by[k]=new Bucket{m=m,lod=lod});if(b.n==0)B.list.Add(b);if(b.n==b.a.Length)Array.Resize(ref b.a,b.n*2);b.a[b.n]=t;b.a[b.n++].S.w=fade;
  }
@@ -174,16 +174,23 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
   }
   tick++;
  }
+ // ---- shadows of the own headlamps: one more map, seen from between the lamps
+ bool lampOk;string ownCar="";Make ownMake;Matrix4x4 lampM;static readonly int iLampMap=Id("_BfLampMap"),iLampM=Id("_BfLampM"),iLampS=Id("_BfLampS");
+ void PlanLamp(Game g){
+  lampOk=false;if(parent!=null||q.level<2||lampOn<.02f||g.mech.make.two||q.shadows==0)return;if(!shadow[3])shadow[3]=Deep("lamp shadow",1408,704);ownMake=g.mech.make;ownCar=ownMake.id+"_";var d=V(g.lampF).normalized;var W=Look(V(g.lampP)-d*.04f,d);var O=Matrix4x4.Perspective(46,2.35f,.30f,70);
+  lampM=Bias()*GL.GetGPUProjectionMatrix(O,false)*W;casts.Add(new Cast{i=3,gpu=GL.GetGPUProjectionMatrix(O,true)*W,P=Cut(O*W)});lampOk=true;
+ }
+ static bool Driver(string m)=>m.StartsWith("p_")||m=="forearm"||m.StartsWith("hand_");
  void DrawShadows(Vector3 focus,List<Game.Actor> actors){
   foreach(var c in casts){
-   cmd.SetRenderTarget(shadow[c.i]);cmd.ClearRenderTarget(true,false,Color.clear);cmd.SetGlobalMatrix(iL,c.gpu);var P=c.P;Find(P,focus,1e9f);bool two=c.i==0||c.i==1&&q.shadows>2;
+   cmd.SetRenderTarget(shadow[c.i]);cmd.ClearRenderTarget(true,false,Color.clear);cmd.SetGlobalMatrix(iL,c.gpu);var P=c.P;Find(P,focus,1e9f);bool two=c.i==0||c.i==3||c.i==1&&q.shadows>2;
    foreach(var p in seen){
     Layer(P,p,p.near,p.box,p.has,World.TSolid,mShadow,0,focus,0);if(two)Layer(P,p,p.near,p.box,p.has,World.TFine,mShadow,0,focus,0);
     if(p.fineState==2)Layer(P,p,p.fine,p.boxFine,p.hasFine,World.FSolid,mShadow,0,focus,0);else Layer(P,p,p.near,p.box,p.has,World.YSolid,mShadow,0,focus,0);
-    if(c.i<2){Layer(P,p,p.near,p.box,p.has,World.TCut,mShadow,1,focus,0);if(p.fineState==2)Layer(P,p,p.fine,p.boxFine,p.hasFine,World.FCut,mShadow,1,focus,0);else Layer(P,p,p.near,p.box,p.has,World.YCut,mShadow,1,focus,0);}
+    if(c.i<2||c.i==3){Layer(P,p,p.near,p.box,p.has,World.TCut,mShadow,1,focus,0);if(p.fineState==2)Layer(P,p,p.fine,p.boxFine,p.hasFine,World.FCut,mShadow,1,focus,0);else Layer(P,p,p.near,p.box,p.has,World.YCut,mShadow,1,focus,0);}
    }
-   foreach(var p in back)if(p.farTown){cmd.DrawMesh(p.farTown,p.far_,mShadow,0,0);draws++;}
-   DrawBatch(cast[c.i],false,mShadow,2);DrawBatch(cast[c.i],true,mShadow,3);foreach(var k in coach)k.Draw(cmd,actors,2);if(c.i==0)DrawActors(actors,false,mShadow,2);else if(c.i==1){away.Clear();foreach(var a in actors){float x=(float)a.p.x-focus.x,z=(float)a.p.z-focus.z;away.Add(x*x+z*z>500);}DrawActors(actors,false,mShadow,2,away);}
+   if(c.i!=3)foreach(var p in back)if(p.farTown){cmd.DrawMesh(p.farTown,p.far_,mShadow,0,0);draws++;}
+   DrawBatch(cast[c.i],false,mShadow,2);DrawBatch(cast[c.i],true,mShadow,3);foreach(var k in coach)if(c.i!=3||k.make!=ownMake)k.Draw(cmd,actors,2);if(c.i==3){away.Clear();foreach(var a in actors)away.Add(!a.m.StartsWith(ownCar)&&!Driver(a.m));DrawActors(actors,false,mShadow,2,away);}else if(c.i==0)DrawActors(actors,false,mShadow,2);else if(c.i==1){away.Clear();foreach(var a in actors){float x=(float)a.p.x-focus.x,z=(float)a.p.z-focus.z;away.Add(x*x+z*z>500);}DrawActors(actors,false,mShadow,2,away);}
   }
  }
 
@@ -223,7 +230,7 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
   float jx=(Halton(number%16+1,2)-.5f)*2/w,jy=(Halton(number%16+1,3)-.5f)*2/h;var PJ=PR;PJ.m02-=jx;PJ.m12-=jy;var gpu=GL.GetGPUProjectionMatrix(PJ,true)*VW;var vp0=gpu0*VW;if((eye-eyeOld).sqrMagnitude>400)age=0;if(age==0)vpOld=vp0;
   Mark("sky");if(parent==null)air.Sky(o,q.clouds,dt);
   // things first: one buffer for the shadow maps and the picture
-  pooled=0;PlanShadows(focus,fwd,sun);foreach(var c in casts){Find(c.P,focus,1e9f);Collect(cast[c.i],c.P,focus,true,c.i);Put(cast[c.i]);}
+  pooled=0;PlanShadows(focus,fwd,sun);PlanLamp(game);foreach(var c in casts){Find(c.P,focus,1e9f);Collect(cast[c.i],c.P,focus,true,c.i);Put(cast[c.i]);}
   var P=Cut(vp);Find(P,eye,q.far);Collect(main,P,eye,false);Put(main);PutActors(A);Send();
   // numbers for all shaders
   cmd.SetGlobalMatrix(iVP0,vp0);cmd.SetGlobalMatrix(iVPOld,vpOld);if(q.shadows==0)sm[0]=sm[1]=sm[2]=vp;else for(int i=q.shadows;i<3;i++)sm[i]=sm[q.shadows-1];cmd.SetGlobalMatrixArray(iSM,sm);
@@ -234,7 +241,7 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
   cmd.SetGlobalVector(iDisc,o.disc);cmd.SetGlobalVector(iMoon,new Vector4(o.moon.x,o.moon.y,o.moon.z,o.moon.y>-.02f?.75f*Mathf.Lerp(.35f,1,o.dark):0));cmd.SetGlobalVector(iStars,new Vector4(.16f*Mathf.Clamp01((-o.up-5)/6),o.time/24*6.283f,0,0));
   Beams(eye);Own(game,eye);var lp=V(game.lampP);if(parent==null)foreach(var k in coach)k.Tick(game);{var z=game.own[0].mech;{var pc=Ink.Hex(Machine.Paints[z.paint].c).linear;cmd.SetGlobalVector(iPaintM,new Vector4(pc.r,pc.g,pc.b,z.paint>0?1:0));}cmd.SetGlobalVector(iOldCar,new Vector4(z.LowOn?1:0,z.brake>0&&game.driving&&game.now==0?1:z.ParkOn?.4f:0,0,0));}var hq=game.CarTurn;var hr=V(hq.Of(new V3(1,0,0)));var hu=V(hq.Of(new V3(0,1,0)));cmd.SetGlobalVector(iHeadR,new Vector4(hr.x,hr.y,hr.z,(float)game.rig.Low(1).x));cmd.SetGlobalVector(iHeadU,new Vector4(hu.x,hu.y,hu.z,game.mech.HighOn?1:0));cmd.SetGlobalVector(iLamp,new Vector4(lp.x,lp.y,lp.z,lampOn));var lf=V(game.lampF);cmd.SetGlobalVector(iLampD,new Vector4(lf.x,lf.y,lf.z,(float)game.brakeLight));cmd.SetGlobalVector(iOpt,new Vector4(q.bump,q.mix,q.taps,q.shadows));
   for(int i=0;i<10;i++)sig[i]=new Vector4(signals.on[i*4],signals.on[i*4+1],signals.on[i*4+2],signals.on[i*4+3]);cmd.SetGlobalVectorArray(iSig,sig);cmd.SetGlobalBuffer(iThings,things);cmd.SetGlobalVector(iTurn,new Vector4(0,0,0,1));cmd.SetGlobalFloat(iFirst,0);cmd.SetGlobalTexture(iEye,eyes[ping]);
-  for(int i=0;i<3;i++)cmd.SetGlobalTexture(iShadow[i],shadow[i]);mCards.SetFloat(iReach,q.tree);cmd.SetGlobalFloat(iLawn,q.grassR);
+  for(int i=0;i<3;i++)cmd.SetGlobalTexture(iShadow[i],shadow[i]);cmd.SetGlobalTexture(iLampMap,shadow[3]?shadow[3]:shadow[0]);cmd.SetGlobalMatrix(iLampM,lampM);cmd.SetGlobalFloat(iLampS,lampOk?1:0);Damage(game.own[0].mech.dents);{int b=A.FindIndex(x=>x.m=="mercedes_body");if(b>=0)cmd.SetGlobalMatrix(iMercI,Matrix4x4.TRS(V(A[b].p),new Quaternion((float)A[b].q.x,(float)A[b].q.y,(float)A[b].q.z,(float)A[b].q.w),Vector3.one).inverse);}mCards.SetFloat(iReach,q.tree);cmd.SetGlobalFloat(iLawn,q.grassR);
   if(adapt){for(int i=0;i<2;i++){cmd.SetRenderTarget(eyes[i]);cmd.ClearRenderTarget(false,true,new Color(Mathf.Lerp(.8f,2.4f,o.dark),0,0,0));}}
   Mark("shadows");DrawShadows(focus,A);Mark("town cube");if(q.town)DrawTown(eye);Mark("houses");Find(P,eye,q.far);cmd.SetGlobalMatrix(iVP,gpu);
   // what every pixel is made of: houses, fences, street furniture
@@ -290,6 +297,9 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
   }
  }
 
+ public static readonly int iDent=Id("_BfDent"),iDentD=Id("_BfDentD"),iDentN=Id("_BfDentN"),iMercI=Id("_BfMercI");readonly Vector4[] dp=new Vector4[10],dd=new Vector4[10];
+ public static int Fill(List<Machine.Dint> l,Vector4[] a,Vector4[] b){for(int i=0;i<l.Count;i++){var q=l[i];a[i]=new Vector4((float)q.p.x,(float)q.p.y,(float)q.p.z,(float)q.r);b[i]=new Vector4((float)q.d.x,(float)q.d.y,(float)q.d.z,(float)q.s);}return l.Count;}
+ void Damage(List<Machine.Dint> l){int n=Fill(l,dp,dd);cmd.SetGlobalVectorArray(iDent,dp);cmd.SetGlobalVectorArray(iDentD,dd);cmd.SetGlobalFloat(iDentN,n);}
  // ---- windows of the own cars: drops, wipers, breath
  public Tyres tyres;readonly Material mWet;readonly MaterialPropertyBlock wb=new MaterialPropertyBlock();static readonly int iCar=Id("_BfCar"),iWA=Id("_BfWetA"),iWB=Id("_BfWetB"),iWC=Id("_BfWetC"),iWD=Id("_BfWetD"),iBack=Id("tBack"),iSoft=Id("tSoft");
  void Windows(Game g,Vector3 eye,float time,Texture back){

@@ -19,7 +19,7 @@ Shader "Basdorf/Town"{
    struct V2F{float4 pos:SV_Position;float3 w:TEXCOORD0;float3 n:TEXCOORD1;float2 u:TEXCOORD2;nointerpolation float m:TEXCOORD3;float4 c:TEXCOORD4;nointerpolation float4 t:TEXCOORD5;};
    V2F Vert(Corner v,uint id:SV_InstanceID){
     V2F o;float3 n=Normal8(v.n);o.m=Number8(v.n);o.t=float4(1.,1.,1.,0.);
-    if(_BfThing>.5){Thing q=_BfThings[(uint)(_BfFirst+.5)+id];o.w=Turn(Yaw(v.p*q.S.xyz,q.P.w))+q.P.xyz;o.n=Turn(Yaw(n/q.S.xyz,q.P.w));o.t=q.T;}
+    if(_BfThing>.5){Thing q=_BfThings[(uint)(_BfFirst+.5)+id];if(_BfDentN>.5&&q.T.w>1.5&&q.T.w<2.5)v.p=Dent(v.p);o.w=Turn(Yaw(v.p*q.S.xyz,q.P.w))+q.P.xyz;o.n=Turn(Yaw(n/q.S.xyz,q.P.w));o.t=q.T;}
     else{o.w=ServicePane(Town(v.p));o.n=n;}
     o.u=SignUV(o.m,v.u);o.c=v.c;o.pos=mul(VP,float4(o.w+(cam.xyz-o.w)*uPull,1.));return o;
    }

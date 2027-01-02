@@ -12,13 +12,13 @@ public sealed class Radio : MonoBehaviour {
  public sealed class Item {public string title,file;public AudioClip clip;public bool own;public float length;}
  public sealed class Station {public string id,name,tag;public Texture logo;public bool own;public readonly List<Item> items=new List<Item>(),queue=new List<Item>();public double pos;public Item Now=>queue.Count>0?queue[0]:null;}      // the first of the queue is on the air
  public readonly List<Station> stations=new List<Station>();public int at=-1;public bool on=true;public float volume=.6f,sign;public string note="",car="";public readonly float[] bars=new float[24];
- readonly AudioSource[] s=new AudioSource[2];readonly float[] gain=new float[2];readonly Item[] has=new Item[2];int cur;AudioSource fx;AudioLowPassFilter muffle;AudioClip hiss,tick;readonly float[] spectrum=new float[512];
+ readonly AudioSource[] s=new AudioSource[2];readonly float[] gain=new float[2];readonly Item[] has=new Item[2];int cur;AudioSource fx,voice;float duck=1;AudioLowPassFilter muffle;AudioClip hiss,tick;readonly float[] spectrum=new float[512];
  float level,cut=22000,rise=1,wait,young;bool quick,sleeping;Item fetching;readonly System.Random rnd=new System.Random();
  public static string Folder=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),"BASDORF");
  static readonly string[] Pieces={"Ночная трасса","Туман над полем","Последний поезд","Мокрый асфальт"};
  public Station Q=>at>=0&&at<stations.Count?stations[at]:null;public Item Now=>Q?.Now;public float Place=>(float)(Q?.pos??0);public float Length=>Now?.length??0;public bool Playing=>on&&s[cur].isPlaying;
  void Awake(){
-  for(int i=0;i<3;i++){var a=gameObject.AddComponent<AudioSource>();a.playOnAwake=false;a.loop=false;a.spatialBlend=0;a.ignoreListenerPause=true;a.priority=i;if(i<2){a.volume=0;s[i]=a;}else fx=a;}muffle=gameObject.AddComponent<AudioLowPassFilter>();muffle.cutoffFrequency=22000;hiss=Hiss();tick=Click();volume=PlayerPrefs.GetFloat("bf.music",.6f);
+  for(int i=0;i<3;i++){var a=gameObject.AddComponent<AudioSource>();a.playOnAwake=false;a.loop=false;a.spatialBlend=0;a.ignoreListenerPause=true;a.priority=i;if(i<2){a.volume=0;s[i]=a;}else fx=a;}{var g0=new GameObject("voice");g0.transform.SetParent(transform);voice=g0.AddComponent<AudioSource>();voice.playOnAwake=false;voice.spatialBlend=0;voice.priority=0;}muffle=gameObject.AddComponent<AudioLowPassFilter>();muffle.cutoffFrequency=22000;hiss=Hiss();tick=Click();volume=PlayerPrefs.GetFloat("bf.music",.6f);
   var list=Resources.Load<TextAsset>("Radio/stations");if(list)foreach(var l in list.text.Split('\n')){var q=l.Trim().Split(';');if(q.Length<3||q[0]=="")continue;var n=new Station{id=q[0],name=q[1],tag=q[2],logo=Resources.Load<Texture2D>("Radio/"+q[0]+"/logo")};foreach(var c in Resources.LoadAll<AudioClip>("Radio/"+q[0]))n.items.Add(new Item{title=Title(c.name),file=c.name,clip=c,length=c.length});if(n.items.Count>0)stations.Add(n);}
   var b=new Station{id="BASDORF",name="Радио BASDORF",tag="Музыка, написанная для игры"};foreach(var c in Resources.LoadAll<AudioClip>("Music")){int i=int.TryParse(c.name,out int k)?k-1:-1;b.items.Add(new Item{title=i>=0&&i<Pieces.Length?Pieces[i]:c.name,file=c.name,clip=c,length=c.length});}if(b.items.Count>0)stations.Add(b);
   Look();at=stations.Count>0?0:-1;
@@ -42,7 +42,13 @@ public sealed class Radio : MonoBehaviour {
  // ---- program: every round each piece once, in a new order, never the same twice in a row
  void Fill(Station q){var l=new List<Item>(q.items);for(int i=l.Count-1;i>0;i--){int k=rnd.Next(i+1);var t=l[i];l[i]=l[k];l[k]=t;}if(q.queue.Count>0&&l.Count>1&&l[0]==q.queue[q.queue.Count-1]){int k=rnd.Next(1,l.Count);l[0]=l[k];l[k]=q.queue[q.queue.Count-1];}q.queue.AddRange(l);}
  void Air(Station q){q.queue.Clear();if(q.items.Count==0)return;Fill(q);var last=PlayerPrefs.GetString("bf.air."+q.id,"");if(q.items.Count>1&&q.queue[0].file==last){int k=rnd.Next(1,q.queue.Count);var t=q.queue[0];q.queue[0]=q.queue[k];q.queue[k]=t;}Save("bf.air."+q.id,q.Now.file);q.pos=Math.Max(0,q.Now.length-90)*rnd.NextDouble();}       // not the one of the last time, and somewhere in the middle
- void Forward(Station q){if(q.queue.Count<2)Fill(q);q.queue.RemoveAt(0);q.pos=0;Save("bf.air."+q.id,q.Now.file);}
+ /// <summary>What fits right now: names of clips in Resources/Voice that start with host_.</summary>
+ public Func<List<string>> mood;string lastTalk="";
+ void Talk(Station q){if(q.id!="BASDORF"||mood==null)return;var l=mood();l.RemoveAll(n=>n==lastTalk);if(l.Count==0)return;var k=l[rnd.Next(l.Count)];var c=Resources.Load<AudioClip>("Voice/host_"+k);if(!c)return;lastTalk=k;q.queue.Insert(0,new Item{title="Ведущая Ирина",file="talk",clip=c,length=c.length});}
+ /// <summary>The navigation speaks, the music steps back. false: there is no voice.</summary>
+ public bool Say(string clip){var c=Resources.Load<AudioClip>("Voice/nav_"+clip);if(!c)return false;voice.clip=c;voice.Play();return true;}
+ public bool Speaking=>voice.isPlaying;
+ void Forward(Station q){if(q.queue.Count<2)Fill(q);bool talk=q.queue[0].file=="talk";q.queue.RemoveAt(0);if(!talk)Talk(q);q.pos=0;Save("bf.air."+q.id,q.Now.file);}
  static float Over(Item i)=>i.length>60?2.5f:.3f;
  void Pass(Station q,double d){if(q.Now==null||q.Now.length<=0)return;q.pos+=d;if(q.pos>=q.Now.length-Over(q.Now))Forward(q);}
 
@@ -73,7 +79,7 @@ public sealed class Radio : MonoBehaviour {
  // ---- once per picture
  /// <summary>run: the game is not paused; id: the car somebody sits in, null outside; near: how loud it arrives, 0 to 1; clear: what the walls let through, hertz.</summary>
  public void Feed(bool run,string id,float near,float clear,float master,float dt){
-  if(id!=null&&id!=car)Enter(id);sign=Mathf.Max(0,sign-dt);var q=Q;bool hear=run&&on&&near>.002f&&q!=null;cut=Mathf.Lerp(cut,clear,1-Mathf.Exp(-dt*7));muffle.cutoffFrequency=cut;level=Mathf.MoveTowards(level,hear?near:0,dt*(hear?2.5f:5));fx.volume=volume*master*Mathf.Max(near,.3f);
+  if(id!=null&&id!=car)Enter(id);sign=Mathf.Max(0,sign-dt);var q=Q;bool hear=run&&on&&near>.002f&&q!=null;cut=Mathf.Lerp(cut,clear,1-Mathf.Exp(-dt*7));muffle.cutoffFrequency=cut;level=Mathf.MoveTowards(level,hear?near:0,dt*(hear?2.5f:5));fx.volume=volume*master*Mathf.Max(near,.3f);voice.volume=Mathf.Clamp01(.35f+volume)*master*(near>.5f?1:0);duck=Mathf.MoveTowards(duck,voice.isPlaying?.30f:1,dt*(voice.isPlaying?4:1.6f));
   if(run)foreach(var o in stations)if(o!=q||!hear||sleeping||has[cur]!=q.Now)Pass(o,dt);
   if(hear){
    var it=q.Now;wait-=dt;if(sleeping){sleeping=false;if(has[cur]==it&&s[cur].clip){s[cur].UnPause();if(!s[cur].isPlaying)s[cur].Play();s[cur].time=(float)Math.Min(q.pos,it.length-.5);young=0;}}
@@ -84,7 +90,7 @@ public sealed class Radio : MonoBehaviour {
     var a=s[cur];young+=dt;if(a.isPlaying){float t=a.time;if(young<.6f&&Math.Abs(t-q.pos)>2){if(young>.25f){a.time=(float)q.pos;young=0;}}else q.pos=t;if(q.pos>=it.length-Over(it))Forward(q);}else if(young>.5f){if(q.pos>=it.length-3)Forward(q);else{a.Play();a.time=(float)Math.Min(q.pos,it.length-.5);young=0;}}
    }
   }else if(level<=0&&!sleeping){sleeping=true;foreach(var a in s)if(a.isPlaying)a.Pause();}
-  for(int i=0;i<2;i++){bool mine=i==cur&&(q==null||has[i]==q.Now||!quick);gain[i]=Mathf.MoveTowards(gain[i],mine?1:0,dt*(mine?rise:Mathf.Max(rise,.4f)));s[i].volume=Mathf.Sqrt(gain[i])*level*volume*master;if(i!=cur&&gain[i]<=0&&has[i]!=null&&!sleeping)Drop(i);}
+  for(int i=0;i<2;i++){bool mine=i==cur&&(q==null||has[i]==q.Now||!quick);gain[i]=Mathf.MoveTowards(gain[i],mine?1:0,dt*(mine?rise:Mathf.Max(rise,.4f)));s[i].volume=Mathf.Sqrt(gain[i])*level*volume*master*duck;if(i!=cur&&gain[i]<=0&&has[i]!=null&&!sleeping)Drop(i);}
   if(hear&&s[cur].isPlaying){s[cur].GetSpectrumData(spectrum,0,FFTWindow.BlackmanHarris);for(int i=0;i<bars.Length;i++){int lo=Mathf.Clamp((int)Mathf.Pow(2,i*8.6f/bars.Length),1,510),hi=Mathf.Clamp((int)Mathf.Pow(2,(i+1)*8.6f/bars.Length),lo+1,511);float m=0;for(int k=lo;k<hi;k++)m=Mathf.Max(m,spectrum[k]);float v=Mathf.Clamp01(Mathf.Pow(m/Mathf.Max(.02f,s[cur].volume)*(1+i*.35f),.45f)*.95f);bars[i]=v>bars[i]?Mathf.Lerp(bars[i],v,.6f):Mathf.Max(v,bars[i]-dt*1.9f);}}else for(int i=0;i<bars.Length;i++)bars[i]=Mathf.Max(0,bars[i]-dt*1.5f);
  }
  void Drop(int i){s[i].Stop();s[i].clip=null;var h=has[i];has[i]=null;if(h!=null&&h.own&&h.clip&&has[1-i]!=h){Destroy(h.clip);h.clip=null;}}

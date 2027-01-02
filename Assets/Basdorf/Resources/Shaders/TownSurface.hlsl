@@ -43,6 +43,8 @@ void Tiles(float3 N,float3 tint,float dist,float3 wx,float3 wy,inout float3 alb,
  alb=lerp(base,own,.55)*a.rgb*4.;n=normalize(N+(axis*(b.x*2.-1.)+up*(b.y*2.-1.))*1.25);ro=lerp(.78,b.z,.6);ao*=lerp(1.,b.w,.9);
 }
 #include "Mirror.hlsl"
+#include "Dents.hlsl"
+float4x4 _BfMercI;
 float4 _BfPaintM;
 float4 _BfOld;float carLamp(){return vT.w>2.5?(frac((vT.w-3.)*.5)>.25?1.:0.):(vT.w>1.5?_BfOld.x:0.);}
 float carBrake(){return vT.w>2.5?(vT.w>4.5?1.:vT.w>3.5?.4:0.):(vT.w>1.5?_BfOld.y:0.);}
@@ -138,6 +140,6 @@ if(dark>0.){if(m==64 && vW.x>185.&&vW.x<192. && vW.z< -320.&&vW.z> -328.&&vW.y>3
 float3 _gc1041em=em;
 if((m==104||m==106||m==107)&&vW.x>178.&&vW.x<317.&&vW.z> -417.&&vW.z< -271.){float2 r=vW.xz-float2(231.9,-323.94);float2 u=float2(dot(r,float2(.97499,.22225)),dot(r,float2(-.22225,.97499)));float2 v=float2(-u.y-81.1,u.x-13.69);float dm=min(10.46-abs(v.x),min(v.y+.27,45.54-v.y));float rw=min(min(u.x+41.32,29.67-u.x),min(u.y-5.09,39.29-u.y));float bay=min(min(u.x+3.3,9.43-u.x),min(u.y,6.-u.y));float fill=smoothstep(-2.6,.55,max(dm,max(rw,bay)))*(1.-smoothstep(3.,4.2,vW.y));float key=.56+.42*max(0.,dot(n,normalize(float3(.42,1.,-.51))))+.13*abs(dot(n,normalize(cam.xyz-vW)));float3 _gc1050em=em;em+=indoor((alb*key*float3(1.,.947,.89)+.024*key)*.8)*fill*.95;alb*=1.-fill*.95;}
 if(m==90){float3 k;if(Mirror(vW,cam.xyz,k)){em=indoor(k);alb=(float3)(.01);me=0.;ro=.10;f0=.02;}}
-if(m==100&&_BfPaintM.w>.5&&vT.w>1.5&&vT.w<2.5)alb=_BfPaintM.rgb;
+if(m==100&&vT.w>1.5&&vT.w<2.5){if(_BfPaintM.w>.5)alb=_BfPaintM.rgb;if(_BfDentN>.5){float k=Scratch(mul(_BfMercI,float4(vW,1.)).xyz);alb=lerp(alb,float3(.30,.30,.31),k);ro=lerp(ro,.55,k);}}
 G(alb,n,ro,f0,me,ao,em,m==100||m==102||m==68||m==69?3.:0.,1.,al);
 }

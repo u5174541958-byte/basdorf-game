@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 /// <summary>One kind of car: sizes in metres from the middle between the axles, engine, gearbox, tyres.</summary>
 public sealed class Make {
@@ -36,6 +37,12 @@ public sealed class Machine {
  /// <summary>New car: speed that is held and the highest one in metres per second, 0 none; open exhaust, wing kept up, colour of the lights in the cabin, heaters 0 to 3, air.</summary>
  public double cruise,limit;public bool loud,wing,air=true,inner,glassF,glassR,sync=true;public int glow=2,seatL,seatR,coolL,coolR,hands,fan=2;public float tempL=21,tempR=21;
  public static readonly (string name,uint c)[] Glow={("Выкл",0),("Белый",0xdfe9ff),("Синий",0x3f7dff),("Красный",0xff3b30),("Мятный",0x4fe8c0),("Фиолетовый",0xa35bff),("Янтарь",0xff9a3c)};
+ /// <summary>Dents: place, push and reach in metres of the car, how scratched.</summary>
+ public struct Dint {public V3 p,d;public double r,s;}public readonly List<Dint> dents=new List<Dint>();
+ public void Hit(V3 p,V3 d,double v){
+  double deep=Math.Min(.14,.012*(v-1.2)),r=.26+Math.Min(.34,v*.03);if(deep<=.004)return;for(int i=0;i<dents.Count;i++){var q=dents[i];if((q.p-p).Length>.34)continue;double l=Math.Min(.17,q.d.Length+deep*.6);q.d=d*l;q.r=Math.Max(q.r,r);q.s=Math.Min(1,q.s+.3);dents[i]=q;return;}
+  if(dents.Count>=10)dents.RemoveAt(0);dents.Add(new Dint{p=p,d=d*deep,r=r,s=Math.Min(1,.35+v*.06)});
+ }
  /// <summary>Windows: water on them, breath in front and elsewhere, 0 to 1. Wipers 0 off, 1 by themselves, 2 slow, 3 fast. Colour of the body, 0 as it came.</summary>
  public float wet,mist,mistR,wipeT,wipeHalf=.6f,wipeC=2;public int wipers=1,paint;public bool wiping;public static readonly string[] Wipers={"Выключены","Авто","Медленно","Быстро"};
  public static readonly (string name,uint c)[] Paints={("Заводской",0),("Белый",0xe9eae7),("Чёрный",0x0a0b0d),("Графит",0x33383d),("Серебро",0xaab0b6),("Красный",0xa30f18),("Синий",0x12358c),("Бирюзовый",0x1293a8),("Жёлтый",0xe3a800),("Зелёный",0x0e4630),("Оранжевый",0xd44a08),("Фиолетовый",0x462680)};

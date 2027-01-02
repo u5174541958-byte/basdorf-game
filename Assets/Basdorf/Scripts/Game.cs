@@ -215,7 +215,7 @@ public sealed class Game {
   double x0=c.x,z0=c.z,D=Hyp(c.vx,c.vz)*dt;int n=(int)Math.Max(1,Math.Ceiling(D/.22));
   for(int i=0;i<n;i++){
    c.x+=c.vx*dt/n;c.z+=c.vz*dt/n;double s=Math.Sin(c.yaw),o=Math.Cos(c.yaw),y=c.y;
-   for(int k=0;k<4;k++){double u=M.round[k],X=c.x+s*u,Z=c.z+o*u;if(!S.Push(ref X,ref Z,M.roundR,y+.18,y+M.high+.04,out var qx,out var qz,out _))continue;c.x=X-s*u;c.z=Z-o*u;double vn=c.vx*qx+c.vz*qz;if(vn<0){c.vx-=vn*qx*1.12;c.vz-=vn*qz*1.12;c.vx*=.985;c.vz*=.985;c.r+=-Clamp((u*s*qz-u*o*qx)*-vn*.10,-.6,.6);bump=Math.Min(1,-vn*.2);}}
+   for(int k=0;k<4;k++){double u=M.round[k],X=c.x+s*u,Z=c.z+o*u;if(!S.Push(ref X,ref Z,M.roundR,y+.18,y+M.high+.04,out var qx,out var qz,out _))continue;c.x=X-s*u;c.z=Z-o*u;double vn=c.vx*qx+c.vz*qz;if(vn<0){c.vx-=vn*qx*1.12;c.vz-=vn*qz*1.12;c.vx*=.985;c.vz*=.985;c.r+=-Clamp((u*s*qz-u*o*qx)*-vn*.10,-.6,.6);bump=Math.Min(1,-vn*.2);if(-vn>1.5&&driving)mech.Hit(new V3(Clamp(-(qx*o-qz*s)*M.roundR*1.15,-M.Wide/2+.03,M.Wide/2-.03),.60+.10*Math.Sin(time*7),Clamp(u-(qx*s+qz*o)*M.roundR*1.15,M.tail+.05,M.nose-.05)),new V3(qx*o-qz*s,.12,qx*s+qz*o),-vn);}}
   }
   if(!Inside(c.x,c.z,-2.8)){KeepIn(ref c.x,ref c.z,x0,z0,-2.8);c.vx*=.5;c.vz*=.5;}fx=Math.Sin(c.yaw);fz=Math.Cos(c.yaw);c.v=c.vx*fx+c.vz*fz;c.spin=(c.spin+c.v*dt/M.WheelR)%TAU;
   c.w[0]=Road(-half,Front);c.w[1]=Road(half,Front);c.w[2]=Road(-half,Rear);c.w[3]=Road(half,Rear);double ff=(c.w[0]+c.w[1])/2,kk=(c.w[2]+c.w[3])/2,ty=(ff+kk)/2,tp=Math.Atan2(kk-ff,L),tr=Math.Atan2((c.w[1]+c.w[3]-c.w[0]-c.w[2])/2,1.6),e=E(dt*13);
