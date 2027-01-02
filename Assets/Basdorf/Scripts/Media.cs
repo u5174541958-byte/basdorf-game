@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// The touch screen of the car: music, map, trip, car, settings. Everything is drawn and asked in one go, a finger is the mouse. Own design in the colours of the game.
 /// </summary>
-public sealed class Media : IDisposable {
+public sealed partial class Media : IDisposable {
  readonly App a;readonly Ink ink;public RenderTexture t;int W=1280,H=720;public int page;public float light=.85f;public bool off;
  Vector2 p=new Vector2(-1,-1),last;bool tap,hold,held,used;float clock,shown=-9,scroll,scrollTo,drag;int grab;string say="";float sayT;
  struct Ring0 {public float x,y,t;}readonly List<Ring0> rings=new List<Ring0>();readonly List<Vector2> trace=new List<Vector2>();float traceT;
@@ -27,26 +27,29 @@ public sealed class Media : IDisposable {
  /// <summary>Once per picture; paints only when something changed or a little time is over.</summary>
  public void Draw(float time,float w,float h,bool near){
   clock=time;int hh=Mathf.Clamp(Mathf.RoundToInt(1280*h/Mathf.Max(.01f,w)/8)*8,560,960);if(t==null||t.height!=hh){H=hh;if(t){t.Release();UnityEngine.Object.Destroy(t);}t=new RenderTexture(W,H,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){name="touch screen",hideFlags=HideFlags.HideAndDontSave,filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Clamp,antiAliasing=4,useMipMap=true,autoGenerateMips=false,anisoLevel=8};t.Create();shown=-9;}
-  Trace();if(clock-shown<(near?hold?.02f:.05f:.25f)&&clock>=shown)return;shown=clock;RenderTexture m=null;bool live=G.driving&&!off;if(live&&page==1)m=a.maps.DrawBoard(W-150,H-72,2);
+  Trace();if(clock-shown<(near?hold?.02f:.05f:.25f)&&clock>=shown)return;shown=clock;RenderTexture m=null;bool live=G.driving&&!off;bool old=M.make.simple;if(live&&!old)Watch();if(live&&page==1)m=old?a.maps.DrawBoard(OldW,OldH,.8f):a.maps.DrawBoard(W-150,H-72,2);
   ink.Begin(t,true);if(!live)ink.Rect(0,0,W,H,C(0x020304));
   else{
-   used=false;ink.Rect(0,0,W,H,Back);switch(page){case 0:Music();break;case 1:Map(m);break;case 2:Trip();break;case 3:Car();break;default:Setup();break;}Rail();Top();Foot();
+   used=false;if(old)Old(m);else{ink.Rect(0,0,W,H,Back);switch(page){case 0:Music();break;case 1:Map(m);break;case 2:Trip();break;case 3:Car();break;case 5:Climate();break;case 6:Around();break;case 7:Help();break;default:Setup();break;}Rail();Top();Foot();}
    if(!string.IsNullOrEmpty(say)&&clock-sayT<2.6f){float k=Mathf.Clamp01((2.6f-clock+sayT)*3),sw=ink.Width(say,25)+70;ink.Round((W+150-sw)/2,H-104,sw,62,31,C(0x24333a,k*.97f));ink.Text(say,(W+150)/2f,H-73,25,C(0xf1f6f3,k),0);}
    for(int i=rings.Count-1;i>=0;i--){float k=(clock-rings[i].t)/.4f;if(k<0||k>1){rings.RemoveAt(i);continue;}ink.Ring(rings[i].x,rings[i].y,8+46*k,13+50*k,0,360,C(0xffffff,.45f*(1-k)));}
    if(light<.999f)ink.Rect(0,0,W,H,C(0x000000,1-light));
   }
   ink.End();t.GenerateMips();Shader.SetGlobalTexture("tConsole",t);tap=false;last=p;if(M.make.two)Handlebar();else if(!M.make.simple||c==null)Cluster();
  }
- static readonly string[] Names={"Музыка","Карта","Поездка","Машина","Ещё"};
+ static readonly string[] Names={"Радио","Карта","Поездка","Машина","Ещё","Климат","Камеры","Помощь"};static readonly int[] Order={0,1,5,6,3,7,2,4};
  void Rail(){
-  ink.Rect(0,0,150,H,C(0x0c1215));ink.Rect(149,0,1,H,Line);float h=(H-20f)/5;
-  for(int i=0;i<5;i++){float y=10+i*h;bool on=page==i;if(on)ink.Round(12,y+4,126,h-8,20,C(0x1a2a2c));if(on)ink.Round(0,y+h/2-24,6,48,3,Mint);var c=on?Mint:Soft;Sign(i,75,y+h/2-14,c);ink.Text(Names[i],75,y+h/2+32,19,on?White:Soft,0,on);if(Tap(0,y,150,h)){page=i;scroll=scrollTo=0;a.maps.boardFree=false;}}
+  ink.Rect(0,0,150,H,C(0x0b1013));int n=Order.Length;float h=(H-20f)/n;
+  for(int j=0;j<n;j++){int i=Order[j];float y=10+j*h;bool on=page==i;if(on){ink.Round(12,y+4,126,h-8,18,C(0x1a2a2c));ink.Round(0,y+h/2-18,5,36,2.5f,Mint);}var c=on?Mint:Soft;Sign(i,75,y+h/2-12,c);ink.Text(Names[i],75,y+h/2+25,17,on?White:Soft,0,on);if(Tap(0,y,150,h)){page=i;before=-1;scroll=scrollTo=0;a.maps.boardFree=false;}}
  }
  void Sign(int i,float x,float y,Color c){
   if(i==0){ink.Line(x-9,y+14,x-9,y-17,4,c);ink.Line(x+15,y+9,x+15,y-22,4,c);ink.Line(x-11,y-17,x+17,y-22,6,c);ink.Disc(x-16,y+15,8,c);ink.Disc(x+8,y+10,8,c);}
   else if(i==1){ink.Ring(x,y-5,8,17,0,360,c);ink.Tri(x-14,y+3,x+14,y+3,x,y+24,c);}
   else if(i==2){ink.Ring(x,y+6,18,24,-120,120,c);ink.Line(x,y+6,x+11,y-7,5,c);ink.Disc(x,y+6,5,c);}
   else if(i==3){ink.Round(x-25,y-3,50,17,6,c);ink.Round(x-15,y-15,30,18,8,c);ink.Disc(x-14,y+14,7,C(0x0c1215));ink.Disc(x+14,y+14,7,C(0x0c1215));ink.Disc(x-14,y+14,5,c);ink.Disc(x+14,y+14,5,c);}
+  else if(i==5){for(int k=0;k<3;k++){float w=k*Mathf.PI/3;ink.Line(x-Mathf.Cos(w)*20,y-Mathf.Sin(w)*20,x+Mathf.Cos(w)*20,y+Mathf.Sin(w)*20,4,c);}ink.Ring(x,y,7,11,0,360,c);}
+  else if(i==6){ink.Round(x-22,y-12,44,28,7,c);ink.Round(x-9,y-18,18,10,4,c);ink.Disc(x,y+2,10,C(0x0b1013));ink.Disc(x,y+2,6,c);}
+  else if(i==7){ink.Ring(x,y,17,21,0,360,c);ink.Ring(x,y,6,9,0,360,c);ink.Line(x-18,y+2,x-8,y+2,4,c);ink.Line(x+18,y+2,x+8,y+2,4,c);ink.Line(x,y+18,x,y+8,4,c);}
   else for(int k=0;k<3;k++){float u=y-12+k*13;ink.Round(x-22,u-2,44,4,2,c);ink.Disc(x+(k==1?11:-9),u,7,c);}
  }
  void Top(){
@@ -58,28 +61,29 @@ public sealed class Media : IDisposable {
  void Arrow(ref float x,int s,Color c){float m=x-16;ink.Tri(m+s*16,36,m-s*2,23,m-s*2,49,c);ink.Rect(s>0?m-14:m+2,31,12,10,c);x-=48;}
  /// <summary>What plays, always at the lower edge, except on the music page.</summary>
  void Foot(){
-  if(page==0||page==1||R.Now==null||!R.on)return;float y=H-76,x=150;ink.Rect(x,y,W-x,76,C(0x0e1518));ink.Rect(x,y,W-x,1,Line);ink.Rect(x,y,(W-x)*(R.Length>0?R.Place/R.Length:0),3,Mint);Bars(x+30,y+54,8,5,34,8);ink.Text(R.Now.title,x+124,y+28,24,White,-1,true,620);ink.Text(R.Now.by,x+124,y+54,18,Soft,-1,false,620);Transport(W-120,y+38,.62f);
+  if(page==0||page==1||page==6||R.Now==null||!R.on)return;float y=H-76,x=150;ink.Rect(x,y,W-x,76,C(0x0e1518));ink.Rect(x,y,W-x,1,Line);ink.Rect(x,y,(W-x)*(R.Length>0?R.Place/R.Length:0),3,Mint);Bars(x+28,y+54,6,4,34,8);ink.Text(R.Q.name,x+124,y+28,24,White,-1,true,620);ink.Text(R.Now.title,x+124,y+54,18,Soft,-1,false,620);Transport(W-120,y+38,.62f);
  }
  void Bars(float x,float y,float w,float gap,float h,int n){for(int i=0;i<n;i++){float v=R.bars[i*R.bars.Length/n];ink.Round(x+i*(w+gap),y-Mathf.Max(5,v*h),w,Mathf.Max(5,v*h),w/2,C(0x73e9c5,.55f+.45f*v));}}
  void Transport(float x,float y,float k){
   float r=44*k;if(k>.9f){ink.Disc(x,y,r,R.on?Mint:Plate);}var c=k>.9f&&R.on?Dark:White;
   if(R.on){ink.Round(x-13*k,y-17*k,9*k,34*k,3*k,c);ink.Round(x+4*k,y-17*k,9*k,34*k,3*k,c);}else ink.Tri(x-12*k,y-19*k,x-12*k,y+19*k,x+21*k,y,c);
-  float s=96*k;for(int d=-1;d<=1;d+=2){float m=x+d*s;ink.Tri(m-d*16*k,y-17*k,m-d*16*k,y+17*k,m+d*10*k,y,White);ink.Round(m+(d>0?10*k:-16*k),y-17*k,6*k,34*k,2,White);if(Tap(m-40*k,y-44*k,80*k,88*k))R.Next(d);}if(Tap(x-r,y-r,2*r,2*r))R.Toggle();
+  float s=96*k;for(int d=-1;d<=1;d+=2){float m=x+d*s;ink.Tri(m-d*16*k,y-17*k,m-d*16*k,y+17*k,m+d*10*k,y,White);ink.Round(m+(d>0?10*k:-16*k),y-17*k,6*k,34*k,2,White);if(Tap(m-40*k,y-44*k,80*k,88*k))R.Turn(d);}if(Tap(x-r,y-r,2*r,2*r))R.Toggle();
  }
  static string Time(float s)=>((int)s/60)+":"+((int)s%60).ToString("00");
 
  // ---- music
  void Music(){
-  float x=180,y=100,s=Mathf.Min(330,H-390);var n=R.Now;Cover(x,y,s,n);float cx=x+s/2;ink.Text(n!=null?n.title:"Нет музыки",cx,y+s+36,29,White,0,true,s+30);ink.Text(n!=null?n.by:"Положи файлы в папку BASDORF",cx,y+s+70,21,Soft,0,false,s+30);
-  float k=Slide(1,x+6,y+s+108,s-12,R.Length>0?R.Place/R.Length:0,Mint);if(grab==1&&hold&&R.Length>0)R.Seek(k);ink.Text(Time(R.Place),x,y+s+138,17,Dim);ink.Text(Time(R.Length),x+s,y+s+138,17,Dim,1);Transport(cx,y+s+186,1);
+  float x=180,y=100,s=Mathf.Min(330,H-390);var q=R.Q;var n=R.Now;Cover(x,y,s,q);float cx=x+s/2;ink.Text(q!=null?q.name:"Нет станций",cx,y+s+36,29,White,0,true,s+30);ink.Text(n!=null?n.title:"",cx,y+s+70,21,Soft,0,false,s+30);
+  ink.Disc(cx-58,y+s+110,6,R.on?C(0xff5c4d):Dim);ink.Text(R.on?"В ЭФИРЕ":"ВЫКЛЮЧЕНО",cx+10,y+s+110,19,R.on?White:Dim,0,true);if(R.on){Bars(x+4,y+s+124,7,5,30,6);Bars(x+s-71,y+s+124,7,5,30,6);}Transport(cx,y+s+186,1);
   float v=Slide(2,x+40,H-36,s-80,R.volume,White);if(grab==2&&hold)R.SetVolume(v);ink.Tri(x+2,H-36,x+14,H-48,x+14,H-24,Soft);ink.Text(Mathf.RoundToInt(R.volume*100).ToString(),x+s,H-36,18,Soft,1);
-  // list
-  float lx=x+s+46,lw=W-lx-28,top=92,row=78,view=H-top-18,all=R.tracks.Count*row+150;List(lx,top,lw,view,all);int i=0;float ry=top-scroll;
-  foreach(var q in R.tracks){
-   if(ry>top-row&&ry<H){bool on=i==R.now;if(on)ink.Round(lx,ry+4,lw,row-8,16,C(0x1a2a2c));else if(In(lx,ry,lw,row)&&hold&&drag<8)ink.Round(lx,ry+4,lw,row-8,16,Panel);if(on&&R.on)Bars(lx+20,ry+52,6,4,26,4);else ink.Text((i+1).ToString(),lx+38,ry+row/2,21,Dim,0);ink.Text(q.title,lx+78,ry+28,24,on?Mint:White,-1,on,lw-180);ink.Text(q.by,lx+78,ry+54,18,Soft,-1,false,lw-180);ink.Text(q.length>0?Time(q.length):"",lx+lw-20,ry+row/2,19,Dim,1);if(Release(lx,Mathf.Max(top,ry),lw,row)){if(on)R.Toggle();else R.Play(i);}}
+  // stations
+  float lx=x+s+46,lw=W-lx-28,top=92,row=96,view=H-top-18,all=R.stations.Count*row+230;List(lx,top,lw,view,all);int i=0;float ry=top-scroll;
+  foreach(var o in R.stations){
+   if(ry>top-row&&ry<H){bool on=i==R.at;if(on)ink.Round(lx,ry+4,lw,row-8,18,C(0x1a2a2c));else if(In(lx,ry,lw,row)&&hold&&drag<8)ink.Round(lx,ry+4,lw,row-8,18,Panel);if(o.logo)ink.Medal(o.logo,lx+54,ry+row/2,34,White);else{ink.Disc(lx+54,ry+row/2,34,Plate);ink.Text(o.name.Substring(0,1).ToUpperInvariant(),lx+54,ry+row/2,30,White,0,true);}
+    ink.Text(o.name,lx+110,ry+34,26,on?Mint:White,-1,true,lw-220);ink.Text(o.Now!=null?o.Now.title:o.tag,lx+110,ry+65,19,Soft,-1,false,lw-220);if(on&&R.on)Bars(lx+lw-74,ry+64,7,5,34,5);if(Release(lx,Mathf.Max(top,ry),lw,row)){if(on)R.Toggle();else R.Tune(i);}}
    ry+=row;i++;
   }
-  ink.Rect(lx,ry+12,lw,1,Line);ink.Text("Своя музыка: папка «Музыка», BASDORF",lx+12,ry+44,19,Soft,-1,false,lw-20);if(ry+70<H){if(Button(lx,ry+70,lw/2-8,58,"Открыть папку",false,21)){R.OpenFolder();Tell("Папка открыта на рабочем столе");}if(Button(lx+lw/2+8,ry+70,lw/2-8,58,"Обновить список",false,21)){int b=R.tracks.Count;R.Look();Tell(R.tracks.Count>b?"Добавлено: "+(R.tracks.Count-b):"Новых файлов нет");}}
+  if(ry+14<H&&Button(lx,ry+14,lw,58,"Другая запись этой станции",false,21))R.Skip();ink.Text("Свои станции: папка «Музыка», BASDORF",lx+12,ry+104,19,Soft,-1,false,lw-20);if(ry+130<H){if(Button(lx,ry+130,lw/2-8,58,"Открыть папку",false,21)){R.OpenFolder();Tell("Папка открыта на рабочем столе");}if(Button(lx+lw/2+8,ry+130,lw/2-8,58,"Обновить список",false,21))Tell("Своих файлов: "+R.Look());}
   ink.Rect(lx-10,72,lw+38,20,Back);if(R.note!="")Tell(R.note);R.note="";
  }
  // a list that the finger pushes; a row is chosen when the finger leaves it without having pushed
@@ -88,8 +92,8 @@ public sealed class Media : IDisposable {
   scrollTo=Mathf.Clamp(scrollTo,0,Mathf.Max(0,all-h));scroll=Mathf.Lerp(scroll,scrollTo,.5f);if(Mathf.Abs(scroll-scrollTo)<.5f)scroll=scrollTo;if(all>h){float k=h/all;ink.Round(W-14,y+(h-h*k)*(scroll/(all-h)),5,h*k,2,Line);}
  }
  bool Release(float x,float y,float w,float h){if(!released||drag>8||!(last.x>=x&&last.x<x+w&&last.y>=y&&last.y<y+h))return false;released=was=false;return true;}
- void Cover(float x,float y,float s,Radio.Track n){
-  int h=n==null?0:Mathf.Abs(n.title.GetHashCode());Color A=Color.HSVToRGB((h%360)/360f,.62f,.52f),B=Color.HSVToRGB((h/360%360)/360f,.70f,.20f);ink.Round(x-3,y-3,s+6,s+6,25,C(0x1b252a));ink.Round(x,y,s,s,22,B);ink.Fade(x+20,y+1,s-40,s*.55f,A,B);
+ void Cover(float x,float y,float s,Radio.Station n){
+  if(n!=null&&n.logo){ink.Round(x-3,y-3,s+6,s+6,6,C(0x26302f));ink.Image(n.logo,x,y,s,s,0,0,1,1,White);return;}int h=n==null?0:Mathf.Abs(n.name.GetHashCode());Color A=Color.HSVToRGB((h%360)/360f,.62f,.52f),B=Color.HSVToRGB((h/360%360)/360f,.70f,.20f);ink.Round(x-3,y-3,s+6,s+6,25,C(0x1b252a));ink.Round(x,y,s,s,22,B);ink.Fade(x+20,y+1,s-40,s*.55f,A,B);
   for(int i=0;i<24;i++){float v=R.bars[i]*.9f+.05f,bw=(s-72)/24,hgt=Mathf.Max(4,v*s*.5f);ink.Round(x+36+i*bw,y+s*.62f-hgt*.62f,bw*.62f,hgt,3,C(0xffffff,.30f+.6f*v));}
  }
 
@@ -117,8 +121,8 @@ public sealed class Media : IDisposable {
 
  // ---- car
  void Car(){
-  float cx=340,cy=H/2f+6,s=Mathf.Min(1,(H-170)/540f);Plan(cx,cy,s);float x=530,w=(W-x-28-28)/3,h=(H-96-96-4*12)/5,y=92;int i=0;
-  bool B(string n,string v,bool on,Color c){float u=x+i%3*(w+14),q=y+i/3*(h+12);i++;ink.Round(u,q,w,h,18,on?C(0x1a2e2b):Panel);if(on)ink.Round(u+14,q+h-14,w-28,4,2,c);ink.Text(n,u+20,q+h/2-15,19,Soft,-1,false,w-30);ink.Text(v,u+20,q+h/2+14,24,on?c:White,-1,true,w-30);return Tap(u,q,w,h);}
+  float cx=340,cy=H/2f+6,s=Mathf.Min(1,(H-170)/540f);Plan(cx,cy,s);float x=530,w=(W-x-28-28)/3,h=(H-92-92-5*12)/6,y=88;int i=0;
+  bool B(string n,string v,bool on,Color c){float u=x+i%3*(w+14),q=y+i/3*(h+12);i++;ink.Round(u,q,w,h,18,on?C(0x1a2e2b):Panel);if(on)ink.Round(u+18,q+h-7,w-36,3,1.5f,c);ink.Text(n,u+20,q+h/2-15,19,Soft,-1,false,w-30);ink.Text(v,u+20,q+h/2+14,24,on?c:White,-1,true,w-30);return Tap(u,q,w,h);}
   if(B("Двигатель",M.On?"Работает":M.power==Machine.Power.Crank?"Запуск…":"Заглушён",M.On,Mint))M.Key();
   if(B("Режим",M.sport?"Sport":"Обычный",M.sport,Red))M.sport=!M.sport;
   if(M.make.simple)B("Коробка","Автомат",false,Mint);else if(B("Коробка",M.auto?"Автомат":"Вручную",!M.auto,Mint)){M.auto=!M.auto;if(!M.auto)Tell("Передачи: колесо мыши или R и Z");}
@@ -126,12 +130,13 @@ public sealed class Media : IDisposable {
   if(B("Поворотник","Левый",M.blink==-1&&M.lit,Mint))M.Blink(-1);if(B("Аварийка",M.blink==2?"Включена":"Выключена",M.blink==2&&M.lit,Red))M.Blink(2);if(B("Поворотник","Правый",M.blink==1&&M.lit,Mint))M.Blink(1);
   if(B("Свет в салоне",M.cabin?"Включён":"Выключен",M.cabin,Amber))M.cabin=!M.cabin;B("Масло",M.oil.ToString("0")+" °C · "+M.Oil.ToString("0.0")+" бар",false,Mint);B("Охлаждение",M.water.ToString("0")+" °C",M.water>105,Red);
   B("Топливо",M.fuel.ToString("0")+" л · "+M.Range.ToString("0")+" км",M.fuel<8,Amber);B("Сеть",M.volts.ToString("0.0")+" В",false,Mint);B("Пробег",M.km.ToString("0")+" км",false,Mint);
+  if(B("Выхлоп",M.loud?"Открыт":"Тихий",M.loud,Red))M.loud=!M.loud;if(B("Антикрыло",M.wing?"Поднято":"Само",M.wing,Mint))M.wing=!M.wing;var gl=Machine.Glow[M.glow];if(B("Подсветка салона",gl.name,M.glow>0,M.glow>0?C(gl.c):Mint))M.glow=(M.glow+1)%Machine.Glow.Length;
  }
  public static string LampName(Machine.Lamps l)=>l==Machine.Lamps.Auto?"Авто":l==Machine.Lamps.Off?"Выключены":l==Machine.Lamps.Park?"Габариты":"Ближний";
  /// <summary>The car from above with everything that burns right now.</summary>
- void Plan(float x,float y,float s){
+ void Plan(float x,float y,float s,bool beam=true){
   float w=84*s,l=(M.make.nose-M.make.tail>4.8?226:204)*s;void Glow(float ax,float ay,float bw,float len,Color c,float k){for(int i=0;i<6;i++){float q=(6-i)/6f;ink.Tri(ax-8*s,ay,ax-bw*q,ay-len*q,ax+bw*q,ay-len*q,new Color(c.r,c.g,c.b,k*.22f));ink.Tri(ax-8*s,ay,ax+8*s,ay,ax+bw*q,ay-len*q,new Color(c.r,c.g,c.b,k*.10f));}}
-  if(M.LowOn)for(int d=-1;d<=1;d+=2)Glow(x+d*56*s,y-l+22*s,M.HighOn?40*s:62*s,M.HighOn?190*s:120*s,C(0xdfeeff),.5f);
+  if(M.LowOn&&beam)for(int d=-1;d<=1;d+=2)Glow(x+d*56*s,y-l+22*s,M.HighOn?40*s:62*s,M.HighOn?190*s:120*s,C(0xdfeeff),.5f);
   ink.Round(x-w-3,y-l-3,2*w+6,2*l+6,66*s,Line);ink.Round(x-w,y-l,2*w,2*l,64*s,C(0x223038));ink.Round(x-w*.74f,y-l*.42f,w*1.48f,l*1.06f,40*s,C(0x0d1417));ink.Round(x-w*.62f,y-l*.20f,w*1.24f,l*.58f,26*s,C(0x223038));
   for(int d=-1;d<=1;d+=2){bool b=d<0?M.Left:M.Right;ink.Round(x+d*56*s-20*s,y-l+14*s,40*s,15*s,7*s,M.LowOn||M.DayOn?White:C(0x3a4b52));ink.Round(x+d*56*s-22*s,y+l-26*s,44*s,13*s,6*s,M.brake>0?Red:M.ParkOn?C(0xa33632):C(0x4a2826));if(b){ink.Round(x+d*w-9*s,y-l+34*s,18*s,26*s,7*s,Amber);ink.Round(x+d*w-9*s,y+l-62*s,18*s,26*s,7*s,Amber);}if(M.reverse>0)ink.Round(x+d*24*s-9*s,y+l-24*s,18*s,9*s,4*s,White);if(M.FogOn)ink.Disc(x+d*40*s,y-l+6*s,6*s,Amber);}
   if(M.cabin)ink.Round(x-w*.50f,y-l*.14f,w,l*.44f,22*s,C(0xffd9a0,.35f));ink.Text(M.make.name,x,y+l+34*s,20,Soft,0,false,330);

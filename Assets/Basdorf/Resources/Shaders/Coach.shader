@@ -5,7 +5,7 @@ Shader "Basdorf/Coach"{
   HLSLINCLUDE
    #pragma target 5.0
    #include "Basdorf.hlsl"
-   Texture2D tA,tB,tConsole,tCluster;SamplerState sampler_tA;Texture2D<float> tEye;float4x4 _BfNow,_BfWas;float4 _BfOn,_BfOn2,_BfOn3;float tA_Dial;   // low, high, day, parking; left, right, brake, reverse; somebody inside, power, cabin
+   Texture2D tA,tB,tConsole,tCluster;SamplerState sampler_tA;Texture2D<float> tEye;float4x4 _BfNow,_BfWas;float4 _BfOn,_BfOn2,_BfOn3,_BfCabin;float tA_Dial;   // low, high, day, parking; left, right, brake, reverse; somebody inside, power, cabin
    struct In{float3 p:POSITION;float4 n:NORMAL;float4 t:TANGENT;float4 c:COLOR;float2 u:TEXCOORD0;};
    struct V2F{float4 pos:SV_Position;float3 w:TEXCOORD0;float3 n:TEXCOORD1;float4 t:TEXCOORD2;float2 u:TEXCOORD3;nointerpolation float3 c:TEXCOORD4;};
    V2F Vert(In v){V2F o;o.w=mul(_BfNow,float4(v.p,1.)).xyz;o.n=mul((float3x3)_BfNow,v.n.xyz);o.t=float4(mul((float3x3)_BfNow,v.t.xyz),v.t.w);o.u=v.u;o.c=floor(v.c.xyz*255.+.5);o.pos=mul(VP,float4(o.w,1.));return o;}
@@ -48,7 +48,7 @@ Shader "Basdorf/Coach"{
     if(cl==6){em=Screen(tCluster.Sample(sampler_LinearClamp,float2(saturate(i.u.x)*.5,saturate(i.u.y))).rgb)*_BfOn3.y;alb=.008;me=0.;ro=.12;}
     float3 o=i.w-_BfNow._m03_m13_m23,l=float3(dot(o,_BfNow._m00_m10_m20),dot(o,_BfNow._m01_m11_m21),dot(o,_BfNow._m02_m12_m22));
     if(_BfOn3.w>.5&&cl!=1&&cl!=2&&abs(l.x)<.74&&l.y>.20&&l.y<1.215&&l.z>-1.25&&l.z<.80){float3 up=normalize(n+float3(0.,.5,0.));float3 c=max(alb,.012)*(1.-me*.6);em+=c*(Ambient(up)*.55+_BfOn3.x*.30/clamp(tEye.Load(int3(0,0,0)).r,.1,8.))*ao;
-     float3 L=float3(0.,1.17,.16)-l;float d=length(L);float3 nl=float3(dot(n,_BfNow._m00_m10_m20),dot(n,_BfNow._m01_m11_m21),dot(n,_BfNow._m02_m12_m22));em+=c*float3(1.,.84,.62)*(_BfOn3.z*.55*(.25+.75*saturate(dot(nl,L/d)))/(d*d+.25));}
+     float3 L=float3(0.,1.17,.16)-l;float d=length(L);float3 nl=float3(dot(n,_BfNow._m00_m10_m20),dot(n,_BfNow._m01_m11_m21),dot(n,_BfNow._m02_m12_m22));em+=c*_BfCabin.rgb*(.55*(.25+.75*saturate(dot(nl,L/d)))/(d*d+.25));}
     if(cl==10){alb=.88;me=1.;ro=.05;ao=1.;em=0.;}
     return Pack(em,alb,ao,n,ro,1.,me,f0,0.,KPLAIN,1.);
    }

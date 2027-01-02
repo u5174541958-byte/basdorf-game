@@ -31,6 +31,9 @@ public sealed class Machine {
  /// <summary>gear -1 back, 0 none, 1 and up; auto: the gearbox decides, else Up and Down; sport: later changes, firmer, louder.</summary>
  public int gear;public bool auto=true,sport;public double shift,pop;double held;
  public enum Lamps {Auto,Off,Park,Low}
+ /// <summary>New car: speed that is held and the highest one in metres per second, 0 none; open exhaust, wing kept up, colour of the lights in the cabin, heaters 0 to 3, air.</summary>
+ public double cruise,limit;public bool loud,wing,air=true,inner,glassF,glassR,sync=true;public int glow=2,seatL,seatR,coolL,coolR,hands,fan=2;public float tempL=21,tempR=21;
+ public static readonly (string name,uint c)[] Glow={("Выкл",0),("Белый",0xdfe9ff),("Синий",0x3f7dff),("Красный",0xff3b30),("Мятный",0x4fe8c0),("Фиолетовый",0xa35bff),("Янтарь",0xff9a3c)};
  public Lamps lamps;public bool high,fog,dusk,cabin;
  /// <summary>-1 left, 1 right, 2 all; lit: the lamps of the indicator burn at this moment.</summary>
  public int blink;public bool lit;public double beat;double swing,turned;public int ticks;

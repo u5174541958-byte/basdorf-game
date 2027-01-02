@@ -144,6 +144,7 @@ public sealed class Game {
  double pedal;       // a key knows only all or nothing: held, it goes down gently, with Shift at once
  void Drive(double dt){
   double sx=Clamp(wish.x,-1,1),sy=Clamp(wish.y+wish.gas-wish.brake,-1,1),hb=wish.hand?1:0,th=0,br=0;if(sy>0){if(c.v< -.6)br=sy;else th=sy;}else if(sy<0){if(c.v>.6)br=-sy;else th=sy;}if(M.two){if(!mech.On){if(th!=0&&mech.power==Machine.Power.Off)mech.Start();th=0;}Ride(dt,th,br,sx,hb);p.x=c.x;p.z=c.z;p.y=c.y;return;}if(!M.simple){double full=Math.Abs(th);if(full<1||wish.gas>0||wish.run)pedal=full;else pedal=Mv(pedal,1,dt*(pedal<.45?3.6:.62));th=Math.Sign(th)*pedal;}if(!mech.On){if(th!=0&&mech.power==Machine.Power.Off)mech.Start();th=0;}       // whoever steps on the gas starts the engine
+  if(mech.cruise>0){if(br>0||hb>0||c.v<3||!mech.On)mech.cruise=0;else th=Math.Max(th,Clamp((mech.cruise-c.v)*.45+.10,0,1));}if(mech.limit>0&&th>0&&c.v>0)th*=Clamp((mech.limit-c.v)*.9,0,1);       // cruise control, limiter
   CarStep(dt,th,br,sx,hb);p.x=c.x;p.z=c.z;p.y=c.y;
   if(!M.simple||!mech.On)return;
   // Mercedes: gearbox and engine speed only for the instruments and the sound
@@ -224,7 +225,7 @@ public sealed class Game {
   foreach(var h in rig.hands)Show(h.m,Cabin(q,h.at),q*Turn.Axis(h.axis.x,h.axis.y,h.axis.z,h.At(Value(h.what))));
   if(rig.screen!=null)Show(rig.screen,Cabin(q,rig.screenAt),q*rig.screenTurn);
   var b=Turn.Y(c.yaw)*Turn.X(c.pit)*Turn.Z(c.rol);for(int i=0;i<4;i++){var o=b.Of(rig.wheelAt[i]);double g=c.w[i],y=Clamp(g+(i<2?M.WheelF:M.WheelR),c.y+o.y-.09,c.y+o.y+.09);Show(rig.wheel[i],new V3(c.x+o.x,y,c.z+o.z),b*Turn.Y(i<2?c.st:0)*Turn.X(c.spin));if(rig.hub[i]!=null)Show(rig.hub[i],new V3(c.x+o.x,y,c.z+o.z),b*Turn.Y(i<2?c.st:0));}
-  if(rig.spoiler!=null){double v=Math.Abs(c.v);if(v>33||mech.sport&&v>20)wing=true;else if(v<(mech.sport?12:22))wing=false;rise=Mv(rise,wing?1:0,.008);double k=1-rise;var o=new V3(0,.90,-1.893);var r=Turn.X(-.38*k);var a=o+new V3(0,-.035*k,.05*k)-r.Of(o);Show(rig.spoiler,Cabin(q,a),q*r);if(rise>.25)Show(rig.lift,at,q);}
+  if(rig.spoiler!=null){double v=Math.Abs(c.v);if(v>33||mech.sport&&v>20||mech.wing)wing=true;else if(v<(mech.sport?12:22))wing=false;rise=Mv(rise,wing?1:0,.008);double k=1-rise;var o=new V3(0,.90,-1.893);var r=Turn.X(-.38*k);var a=o+new V3(0,-.035*k,.05*k)-r.Of(o);Show(rig.spoiler,Cabin(q,a),q*r);if(rise>.25)Show(rig.lift,at,q);}
  }
  void Driver(Turn q,bool inside){
   double t=time,breathe=.003*Math.Sin(t*1.95),lean=Clamp(-c.ax*.005,-.05,.05);void Add(string m,V3 a,Turn r,double len=1)=>Show(m,Cabin(q,a),q*r,0,len);
@@ -287,5 +288,10 @@ public sealed class Game {
  }
  /// <summary>The driver leans over to the touch screen.</summary>
  public Shot Lean(){var q=CarTurn;var n=(q*rig.screenTurn).Of(new V3(0,0,-1));var at=Cabin(q,rig.screenAt);var e=Cabin(q,rig.eye)-at;e=e*(1/e.Length);var w=n*.72+e*.28;w=w*(1/w.Length);double far=Math.Max(rig.screenH*1.02/Math.Tan(Rad(21)),rig.screenW*.60/Math.Tan(Rad(21))/1.5);return new Shot{p=at+w*far,f=w*-1,fov=Rad(42),focus=new V3(c.x,c.y+1,c.z)};}
+ /// <summary>Where the cameras of the car sit and look, in the car: 0 above, 1 behind, 2 in front, 3 left, 4 right.</summary>
+ public void Lens(int k,out V3 o,out V3 d,out double fov){
+  fov=Rad(74);if(k==0){o=new V3(0,5.3,-.25);d=new V3(0,-1,.05);}else if(k==1){o=new V3(0,.98,M.tail-.05);d=new V3(0,-.52,-1);}else if(k==2){o=new V3(0,.66,M.nose+.05);d=new V3(0,-.34,1);}else{double s=k==3?-1:1;o=new V3(s*(M.Wide/2+.14),1.0,.55);d=new V3(s*.75,-1,.12);fov=Rad(96);}d=d*(1/d.Length);
+ }
+ public Shot Eye(int k){Lens(k,out var o,out var d,out double fov);var q=k==0?Turn.Y(c.yaw):CarTurn;return new Shot{p=Cabin(q,o),f=q.Of(d),fov=fov,focus=new V3(c.x,c.y+.5,c.z)};}
  public void NewPlace(){cpSet=false;idle=9;way.Clear();tryT=0;}
 }

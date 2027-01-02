@@ -9,13 +9,13 @@ using UnityEngine;
 public sealed class CarUi : IDisposable {
  sealed class Tile {public string name,state,act,text;public bool on;public Color c=Mint;public int icon;public float w=Size;public Action press;}
  readonly App a;readonly Ink ink;public bool open;public int row;readonly int[] at=new int[2];public float show;float glide,drawn=-9,gaugeAt=-9,rpm,moved;Vector2 mouse;
- public RenderTexture strip,gauge;readonly List<Tile>[] rows={new List<Tile>(),new List<Tile>()};const float Size=92,Gap=10,High=330;
+ public RenderTexture strip,gauge;readonly List<Tile>[] rows={new List<Tile>(),new List<Tile>()};const float Size=62,Gap=8,High=190;
  static Color C(uint v,float k=1)=>Ink.Hex(v,k);
  static readonly Color White=C(0xf1f6f3),Soft=C(0xa9bcb6),Dim=C(0x6d8080),Mint=C(0x73e9c5),Amber=C(0xffb14a),Red=C(0xff5a52),Blue=C(0x7fc0ff),Dark=C(0x07110f),Plate=C(0x142022,.92f),Over=C(0x24383a,.96f);
  public CarUi(App a,Ink ink){this.a=a;this.ink=ink;}
  Game G=>a.game;Machine M=>a.game.mech;Radio R=>a.radio;
  public void Toggle(){if(open)Close();else Open();}
- public void Open(int r=0){open=true;row=r;moved=-1;Build();at[1]=Mathf.Clamp(3+Mathf.Max(0,R.now),0,rows[1].Count-1);}
+ public void Open(int r=0){open=true;row=r;moved=-1;Build();}
  public void Close(){open=false;}
 
  // ---- the switches
@@ -37,13 +37,11 @@ public sealed class CarUi : IDisposable {
   if(m.make.two)for(int i=0;i<3;i++){int z=i;Add(0,8,"Режим "+Machine.Modes[i],"До "+(i==0?15:i==1?25:30)+" км/ч",m.mode==i?"уже включён":"включить",m.mode==i,i==2?Red:Mint,()=>m.mode=z,i==0?"ECO":i==1?"D":"S");}
   else Add(0,8,"Режим",m.sport?"Sport: злее газ, позже передачи, громче выхлоп":"Обычный",m.sport?"обычный":"Sport",m.sport,Red,()=>m.sport=!m.sport);
   if(!m.make.simple&&!m.make.two)Add(0,9,"Коробка",m.auto?"Автомат":"Вручную: колесо мыши или R и Z",m.auto?"вручную":"автомат",!m.auto,Mint,()=>m.auto=!m.auto,m.GearText);
-  if(G.rig.screen!=null)Add(0,10,"Экран в машине","Музыка, карта, поездка, настройки","наклониться к экрану",a.touch,Mint,()=>{Close();a.Touch(true);});
+  if(G.rig.screen!=null)Add(0,10,"Экран в машине","Радио, карта, поездка, настройки","наклониться к экрану",a.touch,Mint,()=>{Close();a.Touch(true);});
   Add(0,11,"Вид",new[]{"Сзади","Сзади, дальше","Сзади, ближе","Из глаз водителя","На водителя"}[Mathf.Clamp(g.view,0,4)],"другой",false,Mint,()=>g.NextView());
   if(g.own.Count>1)Add(0,12,"Пересесть","В гараже "+g.own[(g.now+1)%g.own.Count].mech.make.name,"сменить машину",false,Mint,()=>a.Swap());
   // music
-  Add(1,R.on?14:13,R.on?"Музыка играет":"Музыка выключена",R.Now!=null?R.Now.title+" · "+R.Now.by:"Нет ни одного файла",R.on?"пауза":"включить",R.on,Mint,()=>R.Toggle());
-  Add(1,15,"Громкость музыки",Mathf.RoundToInt(R.volume*100)+" %","тише",false,Mint,()=>R.SetVolume(R.volume-.1f));Add(1,16,"Громкость музыки",Mathf.RoundToInt(R.volume*100)+" %","громче",false,Mint,()=>R.SetVolume(R.volume+.1f));
-  for(int i=0;i<R.tracks.Count;i++){int k=i;var q=R.tracks[i];bool on=i==R.now&&R.on;Add(1,17,q.title,q.by+(q.length>0?" · "+(int)q.length/60+":"+((int)q.length%60).ToString("00"):""),on?"пауза":"включить",on,Mint,()=>{if(k==R.now)R.Toggle();else R.Play(k);},q.title,206);}
+  if(R.Q!=null)Add(0,17,R.Q.name,R.on?(R.Q.Now!=null?R.Q.Now.title:"играет"):"выключено",R.on?"выключить":"включить",R.on,Mint,()=>R.Toggle(),R.Q.name,218);
  }
 
  // ---- once per picture
@@ -51,7 +49,7 @@ public sealed class CarUi : IDisposable {
  float Scale=>Mathf.Clamp(Screen.height/1080f,.66f,3);
  /// <summary>Left edge of the row, when everything of it is in the middle or glides past.</summary>
  float Left(int r,float W){float all=-Gap;foreach(var t in rows[r])all+=t.w+Gap;if(all<=W-80)return (W-all)/2;return 40-Mathf.Clamp(r==row?glide:0,0,all-W+80);}
- float RowY(int r)=>rows[0].Count>0&&rows[1].Count==0?High-140:r==0?High-232:High-130;
+ float RowY(int r)=>High-Size-34;
  public bool Under(Vector2 m){float s=Scale;var r=Place(s);return open&&m.y>r.y+70*s;}
  /// <summary>m: the mouse, y down. true: the click was for the panel.</summary>
  public bool Feed(Vector2 m,bool click,Controls c,float dt){
@@ -62,7 +60,7 @@ public sealed class CarUi : IDisposable {
   void Go(int i){at[row]=i;drawn=-9;}
   // a long row follows what is chosen
   float all=-Gap,mid=0;for(int i=0;i<rows[row].Count;i++){if(i==at[row])mid=all+Gap+rows[row][i].w/2;all+=rows[row][i].w+Gap;}if(all>W-80)glide=Mathf.Lerp(glide,Mathf.Clamp(mid-(W-80)/2,0,all-W+80),hitR==row?0:1-Mathf.Exp(-dt*10));
-  bool press=c.Hit(Controls.Act.Ok);if(click&&hitR>=0){press=true;used=true;row=hitR;at[row]=hitI;}if(click&&p.y>70)used=true;if(press&&rows[row].Count>0){rows[row][at[row]].press();drawn=-9;Build();at[row]=Mathf.Clamp(at[row],0,Mathf.Max(0,rows[row].Count-1));}
+  bool press=c.Hit(Controls.Act.Ok);if(click&&hitR>=0){press=true;used=true;row=hitR;at[row]=hitI;}if(click&&p.y>RowY(0)-20)used=true;if(press&&rows[row].Count>0){rows[row][at[row]].press();drawn=-9;Build();at[row]=Mathf.Clamp(at[row],0,Mathf.Max(0,rows[row].Count-1));}
   return used;
  }
  static RenderTexture Make(ref RenderTexture t,int w,int h,string n){if(t&&t.width==w&&t.height==h)return t;if(t){t.Release();UnityEngine.Object.Destroy(t);}t=new RenderTexture(w,h,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){name=n,hideFlags=HideFlags.HideAndDontSave,filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp,antiAliasing=4};t.Create();return t;}
@@ -76,21 +74,16 @@ public sealed class CarUi : IDisposable {
  float k=1;int Px(float v)=>Mathf.RoundToInt(v*k);
  void Word(string t,float x,float y,float size,Color c,int align=-1,bool strong=false,float max=1e9f)=>ink.Text(t,x*k,y*k,Px(size),c,align,strong,max*k);
  void Strip(float s){
-  k=s;float W=(wide>0?wide:Screen.width)/s;ink.Begin(strip);ink.Clear();ink.Fade(0,0,W*k,High*k,C(0x050a0b,0),C(0x050a0b,.86f));if(rows[row].Count==0){ink.End();return;}var t0=rows[row][Mathf.Clamp(at[row],0,rows[row].Count-1)];
-  float ty=rows[1].Count==0?High-226:High-318;Word(t0.name,W/2,ty+12,31,White,0,true,W-200);string line=t0.state+"   ";string act="Enter: "+t0.act;float a1=ink.Width(line,Px(18))/k,a2=ink.Width(act,Px(18))/k;Word(line,W/2-(a1+a2)/2,ty+46,18,Soft);Word(act,W/2-(a1+a2)/2+a1,ty+46,18,Mint);
-  for(int r=0;r<2;r++){
-   if(rows[r].Count==0)continue;float x=Left(r,W),y=RowY(r);bool act1=r==row;
-   for(int i=0;i<rows[r].Count;i++){
-    var t=rows[r][i];bool sel=act1&&i==at[r];if(x+t.w>-10&&x<W+10){
-     if(sel)ink.Round((x-4)*k,(y-4)*k,(t.w+8)*k,(Size+8)*k,22*k,Mint);ink.Round(x*k,y*k,t.w*k,Size*k,18*k,sel?C(0x1d3032):act1?Plate:C(0x142022,.66f));if(t.on)ink.Round((x+16)*k,(y+Size-11)*k,(t.w-32)*k,4*k,2*k,t.c);
-     var c=t.on?t.c:act1?White:Soft;if(t.icon==17){ink.Disc((x+34)*k,(y+Size/2)*k,19*k,t.on?C(0x21403a):C(0x22343a));Icon(t.on?14:17,x+34,y+Size/2,.62f,c);Word(t.name,x+64,y+Size/2-12,19,c,-1,true,t.w-76);Word(t.state,x+64,y+Size/2+14,15,Dim,-1,false,t.w-76);}
-     else if(t.w>150){Icon(t.icon,x+52,y+Size/2,1.1f,c);Word(t.text,x+98,y+Size/2-12,22,c,-1,true,t.w-108);Word(t.state,x+98,y+Size/2+15,16,Soft,-1,false,t.w-108);}
-     else if(t.text!=null)Word(t.text,x+t.w/2,y+Size/2-1,27,c,0,true);else Icon(t.icon,x+t.w/2,y+Size/2-2,1,c);
-    }
-    x+=t.w+Gap;
-   }
-  }
-  Word(rows[1].Count>0?"Стрелки или мышь: выбрать     Enter: нажать     Вверх и вниз: машина или музыка     W A S D: ехать дальше     Tab: закрыть":"Стрелки или мышь: выбрать     Enter: нажать     Tab: закрыть",W/2,High-18,15,Dim,0);ink.End();
+  k=s;float W=(wide>0?wide:Screen.width)/s;ink.Begin(strip);ink.Clear();if(rows[0].Count==0){ink.End();return;}at[0]=Mathf.Clamp(at[0],0,rows[0].Count-1);float all=-Gap;foreach(var t in rows[0])all+=t.w+Gap;float x=Left(0,W),y=RowY(0);
+  ink.Round((x-13)*k,(y-11)*k,(all+26)*k,(Size+22)*k,(Size+22)/2*k,C(0xffffff,.07f));ink.Round((x-12)*k,(y-10)*k,(all+24)*k,(Size+20)*k,(Size+20)/2*k,C(0x0a0f11,.84f));
+  for(int i=0;i<rows[0].Count;i++){
+   var t=rows[0][i];bool sel=i==at[0];if(x+t.w>-10&&x<W+10){
+    if(sel)ink.Round(x*k,y*k,t.w*k,Size*k,Size/2*k,C(0xffffff,.13f));var c=t.on?t.c:sel?White:Soft;float m=y+Size/2;
+    if(t.w>Size){var logo=t.icon==17?R.Q?.logo:null;if(logo)ink.Medal(logo,(x+Size/2)*k,m*k,24*k,t.on?Color.white:new Color(1,1,1,.55f));else{ink.Disc((x+Size/2)*k,m*k,24*k,C(0x1a2528));Icon(t.icon,x+Size/2,m-1,.60f,c);}Word(t.text,x+Size+4,m-10,18,t.on?White:c,-1,true,t.w-Size-18);Word(t.state,x+Size+4,m+12,14,Soft,-1,false,t.w-Size-18);}
+    else if(t.text!=null)Word(t.text,x+t.w/2,m-1,20,c,0,true);else Icon(t.icon,x+t.w/2,m-1,.68f,c);if(t.on&&t.w<=Size)ink.Disc((x+t.w/2)*k,(y+Size-5)*k,2.4f*k,t.c);
+    if(sel&&t.w<=Size){float n=ink.Width(t.name,Px(19),true)/k,z=ink.Width(t.state,Px(17))/k,b=n+z+54,u=Mathf.Clamp(x+t.w/2-b/2,12,W-b-12);ink.Round(u*k,(y-66)*k,b*k,44*k,22*k,C(0x0a0f11,.88f));Word(t.name,u+20,y-44,19,White,-1,true);Word(t.state,u+n+34,y-44,17,t.on?t.c:Soft);}
+   }x+=t.w+Gap;
+  }ink.End();
  }
  void Bulb(float x,float y,float q,Color c){ink.Ring(x*k,y*k,0,13*q*k,0,180,c);ink.Rect((x-5*q)*k,(y-13*q)*k,6*q*k,26*q*k,c);}
  /// <summary>Signs as a driver knows them; x, y the middle, about 50 units wide.</summary>
@@ -118,17 +111,14 @@ public sealed class CarUi : IDisposable {
  }
  // ---- the gauge in the corner: engine speed around it, speed and gear in it
  void Gauge(float s){
-  k=s;var m=M;const float cx=128,cy=128,r=112;ink.Begin(gauge);ink.Clear();ink.Disc(cx*k,cy*k,(r+12)*k,C(0x0a1213,.80f));bool two=m.make.two;float most=two?35:m.make.limit>7000?9000:7000,step=two?5:1000,lo=-128,hi=128;rpm+=((two?Mathf.Abs((float)G.c.v)*3.6f:(float)m.rpm)-rpm)*.5f;float A(float v)=>Mathf.Lerp(lo,hi,Mathf.Clamp01(v/most));
-  float red=two?(float)m.TopSpeed:(float)m.make.red;ink.Ring(cx*k,cy*k,(r-9)*k,r*k,lo,A(red),C(0x22302f));ink.Ring(cx*k,cy*k,(r-9)*k,r*k,A(red),hi,C(0x5a2422));if(rpm>(two?.3f:60)){ink.Ring(cx*k,cy*k,(r-9)*k,r*k,lo,A(Mathf.Min(rpm,red)),m.sport?Amber:Mint);if(rpm>red)ink.Ring(cx*k,cy*k,(r-9)*k,r*k,A(red),A(rpm),Red);}
-  for(int i=0;i<=most/step;i++){float w=A(i*step)*Mathf.Deg2Rad,sn=Mathf.Sin(w),cs=-Mathf.Cos(w);ink.Line((cx+sn*(r-16))*k,(cy+cs*(r-16))*k,(cx+sn*(r-11))*k,(cy+cs*(r-11))*k,2*k,C(0x7d908c));Word((two?i*5:i).ToString(),cx+sn*(r-27),cy+cs*(r-27),12,i*step>=red+(two?1:-10)?Red:Soft,0);}
-  {float w=A(rpm)*Mathf.Deg2Rad,sn=Mathf.Sin(w),cs=-Mathf.Cos(w);ink.Line((cx+sn*(r-19))*k,(cy+cs*(r-19))*k,(cx+sn*(r+2))*k,(cy+cs*(r+2))*k,4*k,White);}
-  Word(Mathf.RoundToInt(Mathf.Abs((float)G.c.v)*3.6f).ToString(),cx,cy+2,56,White,0,true);Word("км/ч",cx,cy+37,14,Soft,0);string g=m.GearText;float gw=Mathf.Max(38,ink.Width(g,Px(22),true)/k+20);ink.Round((cx-gw/2)*k,(cy-64)*k,gw*k,31*k,9*k,m.On?C(0x1f3331):C(0x1a2424));Word(g,cx,cy-48.5f,22,m.On?m.auto?White:Mint:Dim,0,true);
-  void Arrow(int d,bool lit){float x=cx+d*(gw/2+22),y=cy-48.5f;var c=lit?Mint:C(0x2b3b3a);ink.Tri((x+d*11)*k,y*k,(x-d*1)*k,(y-10)*k,(x-d*1)*k,(y+10)*k,c);ink.Rect((d>0?x-10:x)*k,(y-4.5f)*k,10*k,9*k,c);}
-  Arrow(-1,m.Left);Arrow(1,m.Right);float ix=cx-(m.sport?22:0);if(m.ParkOn)Icon(m.HighOn?2:m.FogOn?3:1,ix,cy+66,.62f,m.HighOn?Blue:m.LowOn?Mint:Soft);else Icon(1,ix,cy+66,.62f,C(0x2b3b3a));if(m.sport)Word("S",cx+22,cy+66,20,Red,0,true);
-  // fuel: little arc at the bottom
-  float f=Mathf.Clamp01((float)(m.fuel/m.make.tank));ink.Ring(cx*k,cy*k,(r-7)*k,(r-2)*k,212,148,C(0x22302f));ink.Ring(cx*k,cy*k,(r-7)*k,(r-2)*k,212,Mathf.Lerp(212,148,f),f<.12f?Amber:C(0x8fa6a2));ink.End();
+  k=s;var m=M;const float cx=128,cy=128,r=106;ink.Begin(gauge);ink.Clear();ink.Disc(cx*k,cy*k,120*k,C(0x060a0b,.46f));bool two=m.make.two;float most=two?35:m.make.limit>7000?9000:7000,lo=-132,hi=132;rpm+=((two?Mathf.Abs((float)G.c.v)*3.6f:(float)m.rpm)-rpm)*.5f;float A(float v)=>Mathf.Lerp(lo,hi,Mathf.Clamp01(v/most));float red=two?(float)m.TopSpeed:(float)m.make.red;
+  ink.Ring(cx*k,cy*k,(r-4)*k,r*k,lo,A(red)-1,C(0xffffff,.15f));ink.Ring(cx*k,cy*k,(r-4)*k,r*k,A(red)+1,hi,C(0xff5a52,.60f));if(rpm>(two?.3f:60)){float w=A(rpm);ink.Ring(cx*k,cy*k,(r-5)*k,(r+1)*k,lo,w,rpm>red+1?Red:m.sport?Amber:White);}
+  Word(Mathf.RoundToInt(Mathf.Abs((float)G.c.v)*3.6f).ToString(),cx,cy-3,66,White,0,true);Word("км/ч",cx,cy+38,13,Soft,0);Word(m.GearText,cx,cy-60,19,!m.On?Dim:m.auto?Soft:Mint,0,true);
+  for(int d=-1;d<=1;d+=2)if(d<0?m.Left:m.Right){float x=cx+d*58,y=cy-60;ink.Tri((x+d*12)*k,y*k,(x-d*2)*k,(y-10)*k,(x-d*2)*k,(y+10)*k,Mint);ink.Rect((d>0?x-11:x+1)*k,(y-4)*k,10*k,8*k,Mint);}
+  float ix=cx-(m.sport?17:0)-(m.cruise>0?17:0);if(m.ParkOn){Icon(m.HighOn?2:m.FogOn?3:1,ix,cy+68,.52f,m.HighOn?Blue:m.LowOn?Mint:Soft);ix+=34;}if(m.sport){Word("S",ix,cy+68,18,Red,0,true);ix+=34;}if(m.cruise>0)Word(Mathf.RoundToInt((float)m.cruise*3.6f).ToString(),ix,cy+68,17,Mint,0,true);
+  float f=Mathf.Clamp01((float)(m.fuel/m.make.tank));ink.Ring(cx*k,cy*k,(r-3)*k,r*k,206,154,C(0xffffff,.15f));ink.Ring(cx*k,cy*k,(r-3)*k,r*k,206,Mathf.Lerp(206,154,f),f<.12f?Amber:C(0xc3d1cd));ink.End();
  }
  /// <summary>For the check: both as pictures.</summary>
- public void Shot(int r){wide=1920;Open(r);at[r]=r==0?1:4;Make(ref strip,1920,330,"switches");Strip(1);wide=0;open=false;Make(ref gauge,512,512,"gauge");rpm=(float)M.rpm;Gauge(2);gaugeAt=-9;}float wide;
+ public void Shot(int r){wide=1920;Open(r);at[r]=r==0?1:4;Make(ref strip,1920,190,"switches");Strip(1);wide=0;open=false;Make(ref gauge,512,512,"gauge");rpm=(float)M.rpm;Gauge(2);gaugeAt=-9;}float wide;
  public void Dispose(){foreach(var t in new[]{strip,gauge})if(t){t.Release();UnityEngine.Object.Destroy(t);}}
 }

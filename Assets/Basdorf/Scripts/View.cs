@@ -7,6 +7,8 @@ using UnityEngine.Rendering;
 /// <summary>Everything that the picture quality decides.</summary>
 public sealed class Quality {
  public string name;public int level,shadows,shadowSize,mix,taps,grassR,bump;public float scale,s0,s1,s2,far,tree,grass,fine,near,yards,lights;public bool clouds,mist,walls,mirror,town;
+ /// <summary>Small pictures for the cameras of the car.</summary>
+ public static readonly Quality Camera=new Quality{name="Камера",level=1,scale=1,shadows=2,shadowSize=1024,s0=14,s1=60,s2=60,far=220,tree=.8f,grass=0,bump=1,mix=0,taps=1,fine=90,near=230,yards=60,grassR=0,lights=150};
  public static readonly Quality[] All={
   new Quality{name="Низкая",level=0,scale=.75f,shadows=2,shadowSize=1024,s0=24,s1=90,s2=90,far=420,tree=.65f,grass=0,bump=0,mix=0,taps=1,fine=130,near=230,yards=60,grassR=0,lights=150},
   new Quality{name="Средняя",level=1,scale=1,shadows=2,shadowSize=1536,s0=26,s1=120,s2=120,far=760,tree=.85f,grass=.9f,bump=1,mix=0,taps=1,fine=260,near=300,yards=90,grassR=14,lights=250,clouds=true,walls=true},
@@ -43,18 +45,19 @@ public sealed class View : IDisposable {
 
  static Material Mat(string name,params object[] v){var s=Resources.Load<Shader>("Shaders/"+name);if(s==null)throw new Exception("Шейдер "+name+" не найден");if(!s.isSupported)throw new Exception("Видеокарта не поддерживает шейдер "+name);var m=new Material(s){hideFlags=HideFlags.HideAndDontSave};for(int i=0;i<v.Length;i+=2)m.SetFloat((string)v[i],Convert.ToSingle(v[i+1]));return m;}
  const int SrcAlpha=(int)BlendMode.SrcAlpha,InvAlpha=(int)BlendMode.OneMinusSrcAlpha;
- public View(Textures t,Models m,World w,Solid s){
-  textures=t;models=m;world=w;solid=s;
+ readonly View parent;       // another eye in the same town: shares sky, cars and plates
+ public View(Textures t,Models m,World w,Solid s,View parent=null){
+  this.parent=parent;textures=t;models=m;world=w;solid=s;
   object[] over={"uCut_f",1,"_ZW",0,"_Src",SrcAlpha,"_Dst",InvAlpha,"_SrcA",0,"_DstA",1,"_OF",-1,"_OU",-3,"uPull",1.5e-4f};
   mSolid=Mat("Town");mFar=Mat("Town","_Cull",0,"uFar_f",1);mDecal=Mat("Town",over);mDecalFar=Mat("Town",over);mDecalFar.SetFloat("uFar_f",1);mCut=Mat("Town","uCut_f",1,"uHash_f",1,"_Cull",0);mPane=Mat("Town","uCut_f",1,"uHash_f",2,"_Cull",0,"_ZW",0,"_Dst",InvAlpha);
   mThing=Mat("Town","_BfThing",1);mGlass=Mat("Town","_BfThing",1,"_Cull",0,"_ZW",0,"_Dst",InvAlpha);mFarCube=Mat("Town","_Cull",0,"uFar_f",1,"_Dst",0);mGroundCube=Mat("Ground","_Cull",0,"uFar",1);
   mGround=Mat("Ground");mGroundFar=Mat("Ground","uFar",1);mLeaf=Mat("Leaf","_Cull",0);mGrass=Mat("Grass");mCards=Mat("Cards");mShadow=Mat("Shadow");mHalo=Mat("Halo");mLight=Mat("Deferred");mNear=Mat("Near");mLens=Mat("Lens");mMoving=Mat("Moving");mRain=Mat("Rain");
-  world.Bind();textures.Bind();air=new Air();shops=new Shops(Mat("Rewe","_Cull",0),Mat("Rewe","_Cull",0),Mat("Dm","_Cull",0),Mat("Dm","_Cull",0),textures);black=Flat("black",1,1,GraphicsFormat.R8G8B8A8_UNorm);var ra=RenderTexture.active;RenderTexture.active=black;GL.Clear(false,true,Color.clear);RenderTexture.active=ra;
-  Plates();
+  world.Bind();textures.Bind();air=parent!=null?parent.air:new Air();shops=new Shops(Mat("Rewe","_Cull",0),Mat("Rewe","_Cull",0),Mat("Dm","_Cull",0),Mat("Dm","_Cull",0),textures);black=Flat("black",1,1,GraphicsFormat.R8G8B8A8_UNorm);var ra=RenderTexture.active;RenderTexture.active=black;GL.Clear(false,true,Color.clear);RenderTexture.active=ra;
+  if(parent==null)Plates();
   // points of light
   var p=Pak.Floats("halo.p");var c=Pak.Read("halo.c");int n=p.Length/4;var d=new Spark[n];
   for(int i=0;i<n;i++){d[i].p=new Vector4(p[i],p[n+i],p[2*n+i],p[3*n+i]);d[i].a=(uint)(c[i]|c[n+i]<<8|c[2*n+i]<<16)|(uint)c[3*n+i]<<24;d[i].b=(uint)(c[4*n+i]|c[5*n+i]<<8|c[6*n+i]<<16)|(uint)c[7*n+i]<<24;}
-  coach=Coach.Open();sparks=new ComputeBuffer(n,24);sparks.SetData(d);haloTiles=Pak.RawInts("halo.t");
+  coach=parent!=null?parent.coach:Coach.Open();sparks=new ComputeBuffer(n,24);sparks.SetData(d);haloTiles=Pak.RawInts("halo.t");
   grass1=models.by["grass1"];grass2=models.by["grass2"];weed=models.by["weed1"];LoadDeck();
  }
  [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct Spark {public Vector4 p;public uint a,b;}
@@ -218,7 +221,7 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
   Vector3 eye=V(s.p),fwd=V(s.f).normalized,focus=V(s.focus),sun=o.light;float fov=(float)s.fov,aspect=(float)W/H;var A=game.actors;
   var VW=Look(eye,fwd);float ty=Mathf.Tan(fov/2),far=q.far*1.25f;var PR=Matrix4x4.Perspective(fov*Mathf.Rad2Deg,aspect,.1f,far);var vp=PR*VW;var gpu0=GL.GetGPUProjectionMatrix(PR,true);
   float jx=(Halton(number%16+1,2)-.5f)*2/w,jy=(Halton(number%16+1,3)-.5f)*2/h;var PJ=PR;PJ.m02-=jx;PJ.m12-=jy;var gpu=GL.GetGPUProjectionMatrix(PJ,true)*VW;var vp0=gpu0*VW;if((eye-eyeOld).sqrMagnitude>400)age=0;if(age==0)vpOld=vp0;
-  Mark("sky");air.Sky(o,q.clouds,dt);
+  Mark("sky");if(parent==null)air.Sky(o,q.clouds,dt);
   // things first: one buffer for the shadow maps and the picture
   pooled=0;PlanShadows(focus,fwd,sun);foreach(var c in casts){Find(c.P,focus,1e9f);Collect(cast[c.i],c.P,focus,true,c.i);Put(cast[c.i]);}
   var P=Cut(vp);Find(P,eye,q.far);Collect(main,P,eye,false);Put(main);PutActors(A);Send();
@@ -229,7 +232,7 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
   var zp=gpu0;cmd.SetGlobalVector(iZ,new Vector4(zp.m22,zp.m23,0,0));Vector3 rx=new Vector3(VW.m00,VW.m01,VW.m02)*(ty*aspect),ru=new Vector3(VW.m10,VW.m11,VW.m12)*ty,rf=fwd-rx*jx-ru*jy;cmd.SetGlobalVector(iRayR,rx);cmd.SetGlobalVector(iRayU,ru);cmd.SetGlobalVector(iRayF,rf);
   var hz=Air.Haze(o);cmd.SetGlobalVector(iAir,new Vector4(o.fog,o.low,0,q.clouds&&o.cloud>.02f&&o.up>1?1:0));cmd.SetGlobalVector(iAirC,hz);cmd.SetGlobalVector(iAirS,o.key);cmd.SetGlobalVector(iFogGrid,new Vector4(.6f,Mathf.Log(240/.6f,2),64,0));cmd.SetGlobalVector(iFx,new Vector4(0,0,0,0));
   cmd.SetGlobalVector(iDisc,o.disc);cmd.SetGlobalVector(iMoon,new Vector4(o.moon.x,o.moon.y,o.moon.z,o.moon.y>-.02f?.75f*Mathf.Lerp(.35f,1,o.dark):0));cmd.SetGlobalVector(iStars,new Vector4(.16f*Mathf.Clamp01((-o.up-5)/6),o.time/24*6.283f,0,0));
-  Beams(eye);Own(game,eye);var lp=V(game.lampP);foreach(var k in coach)k.Tick(game);{var z=game.own[0].mech;cmd.SetGlobalVector(iOldCar,new Vector4(z.LowOn?1:0,z.brake>0&&game.driving&&game.now==0?1:z.ParkOn?.4f:0,0,0));}var hq=game.CarTurn;var hr=V(hq.Of(new V3(1,0,0)));var hu=V(hq.Of(new V3(0,1,0)));cmd.SetGlobalVector(iHeadR,new Vector4(hr.x,hr.y,hr.z,(float)game.rig.Low(1).x));cmd.SetGlobalVector(iHeadU,new Vector4(hu.x,hu.y,hu.z,game.mech.HighOn?1:0));cmd.SetGlobalVector(iLamp,new Vector4(lp.x,lp.y,lp.z,lampOn));var lf=V(game.lampF);cmd.SetGlobalVector(iLampD,new Vector4(lf.x,lf.y,lf.z,(float)game.brakeLight));cmd.SetGlobalVector(iOpt,new Vector4(q.bump,q.mix,q.taps,q.shadows));
+  Beams(eye);Own(game,eye);var lp=V(game.lampP);if(parent==null)foreach(var k in coach)k.Tick(game);{var z=game.own[0].mech;cmd.SetGlobalVector(iOldCar,new Vector4(z.LowOn?1:0,z.brake>0&&game.driving&&game.now==0?1:z.ParkOn?.4f:0,0,0));}var hq=game.CarTurn;var hr=V(hq.Of(new V3(1,0,0)));var hu=V(hq.Of(new V3(0,1,0)));cmd.SetGlobalVector(iHeadR,new Vector4(hr.x,hr.y,hr.z,(float)game.rig.Low(1).x));cmd.SetGlobalVector(iHeadU,new Vector4(hu.x,hu.y,hu.z,game.mech.HighOn?1:0));cmd.SetGlobalVector(iLamp,new Vector4(lp.x,lp.y,lp.z,lampOn));var lf=V(game.lampF);cmd.SetGlobalVector(iLampD,new Vector4(lf.x,lf.y,lf.z,(float)game.brakeLight));cmd.SetGlobalVector(iOpt,new Vector4(q.bump,q.mix,q.taps,q.shadows));
   for(int i=0;i<10;i++)sig[i]=new Vector4(signals.on[i*4],signals.on[i*4+1],signals.on[i*4+2],signals.on[i*4+3]);cmd.SetGlobalVectorArray(iSig,sig);cmd.SetGlobalBuffer(iThings,things);cmd.SetGlobalVector(iTurn,new Vector4(0,0,0,1));cmd.SetGlobalFloat(iFirst,0);cmd.SetGlobalTexture(iEye,eyes[ping]);
   for(int i=0;i<3;i++)cmd.SetGlobalTexture(iShadow[i],shadow[i]);mCards.SetFloat(iReach,q.tree);cmd.SetGlobalFloat(iLawn,q.grassR);
   if(adapt){for(int i=0;i<2;i++){cmd.SetRenderTarget(eyes[i]);cmd.ClearRenderTarget(false,true,new Color(Mathf.Lerp(.8f,2.4f,o.dark),0,0,0));}}
@@ -368,6 +371,6 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
  static float Rn(ref uint s){unchecked{s=s*1664525u+1013904223u;}return (float)(s/4294967296.0);}
 
  public void Dispose(){
-  FreeTargets();Free(eyes);Free(ref black);Free(ref plateA);Free(ref plateB);air.Dispose();foreach(var k in coach)k.Dispose();cmd.Release();sparks.Release();grass?.Release();glint?.Release();foreach(var b in ring)b?.Release();shops.Dispose();foreach(var m in new[]{mSolid,mFar,mDecal,mDecalFar,mCut,mPane,mThing,mGlass,mGround,mGroundFar,mLeaf,mGrass,mCards,mShadow,mHalo,mLight,mNear,mLens,mMoving,mFarCube,mGroundCube,mRain})if(m)UnityEngine.Object.Destroy(m);
+  FreeTargets();Free(eyes);Free(ref black);Free(ref plateA);Free(ref plateB);if(parent==null){air.Dispose();foreach(var k in coach)k.Dispose();}cmd.Release();sparks.Release();grass?.Release();glint?.Release();foreach(var b in ring)b?.Release();shops.Dispose();foreach(var m in new[]{mSolid,mFar,mDecal,mDecalFar,mCut,mPane,mThing,mGlass,mGround,mGroundFar,mLeaf,mGrass,mCards,mShadow,mHalo,mLight,mNear,mLens,mMoving,mFarCube,mGroundCube,mRain})if(m)UnityEngine.Object.Destroy(m);
  }
 }
