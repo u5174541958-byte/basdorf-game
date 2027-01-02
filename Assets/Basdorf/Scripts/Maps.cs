@@ -89,6 +89,8 @@ public sealed class Maps : IDisposable {
  public void Center(Vector3 me){mid=new Vector2(me.x,me.z);zoom=Mathf.Max(4,zoom);Keep();}
  public bool Place(Vector2 at,int w,int h,float s,out Vector2 p){var v=View(w,h,s);p=new Vector2(v.cx+(at.x-w/2f)/v.k,v.cz-(at.y-h/2f)/v.k);return p.x>=limit[0]&&p.x<=limit[2]&&p.y>=limit[1]&&p.y<=limit[3];}
  // ---- map on the touch screen of a car
+ /// <summary>Names of streets near a place, the nearest first.</summary>
+ public List<(string n,float x,float z,float turn)> Names80(float x,float z,float far){var l=new List<(string n,float x,float z,float turn)>();foreach(var q in streets)if((q.x-x)*(q.x-x)+(q.z-z)*(q.z-z)<far*far)l.Add((q.n,q.x,q.z,q.turn));l.Sort((p,q)=>((p.x-x)*(p.x-x)+(p.z-z)*(p.z-z)).CompareTo((q.x-x)*(q.x-x)+(q.z-z)*(q.z-z)));return l;}
  public RenderTexture board;public float boardRange=140;public Vector2 boardAt;public bool boardFree;
  Sight Board(int w,int h,float s)=>new Sight{w=w,h=h,cx=boardFree?boardAt.x:(float)g.c.x,cz=boardFree?boardAt.y:(float)g.c.z,k=Mathf.Min(w,h)/2f/boardRange,s=s};
  public RenderTexture DrawBoard(int w,int h,float s){var v=Board(w,h,s);Make(ref board,w,h,"map of the car");ink.Begin(board);Plan(v,boardRange<420,new Vector3((float)g.c.x,(float)g.c.yaw,(float)g.c.z),false);Ground(v,Ink.Hex(0x06131b,.22f));Way(v,8*s);Names(v,boardRange<420);Things(v,(float)g.c.yaw);Ruler(v);ink.End();return board;}

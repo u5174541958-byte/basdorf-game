@@ -250,6 +250,8 @@ public sealed class Game {
  /// <summary>What a hand of the instruments shows.</summary>
  double Value(string what){var t=DateTime.Now.TimeOfDay;double h=clock>=0?clock:t.TotalHours;switch(what){case "speed":return Math.Abs(c.v)*3.6;case "rpm":return mech.rpm;case "oil":return mech.On?mech.oil:0;case "press":return mech.Oil;case "water":return mech.On?mech.water:0;case "fuel":return mech.On?mech.fuel/M.tank:0;case "volts":return mech.On?mech.volts:0;case "clockh":return h%12;case "clockm":return h*60%60;case "clocks":return h*3600%60;}return 0;}
  public double clock=-1;bool wing;double rise;
+ /// <summary>Unit of the old car: places of the keys in metres on its plate, how far each is pushed in, how far the knobs are turned.</summary>
+ public V3[] keys;public float[] push;public double knobL,knobR;
  /// <summary>Between standing in front of the seat and sitting on it: every piece on its way from one to the other.</summary>
  void Blend(Turn q,double e){
   int a=actors.Count;Figure();int b=actors.Count;Driver(q,false);int n=actors.Count;var used=new bool[n];string Same(string m)=>m=="hand_idle"?"hand_grip":m;
@@ -264,7 +266,7 @@ public sealed class Game {
   var q=CarTurn;var at=new V3(c.x,c.y+.012,c.z);Show(rig.body,at,q,2);if(rig.glass!=null)Show(rig.glass,at,q,0,1,true);Hang(q,at);
   double t=-Clamp(c.st*rig.steerRatio,-rig.steerMost,rig.steerMost);if(rig.steering!=null)Show(rig.steering,Cabin(q,rig.steerAt),q*SteerAxis(t));
   foreach(var h in rig.hands)Show(h.m,Cabin(q,h.at),q*Turn.Axis(h.axis.x,h.axis.y,h.axis.z,h.At(Value(h.what))));
-  if(rig.screen!=null)Show(rig.screen,Cabin(q,rig.screenAt),q*rig.screenTurn);
+  if(rig.screen!=null){var st=q*rig.screenTurn;var sa=Cabin(q,rig.screenAt);Show(rig.screen,sa,st);if(M.simple&&keys!=null&&(mine&&driving||Hyp(c.x-p.x,c.z-p.z)<9)){for(int i=0;i<keys.Length;i++)Show("merc_k"+i,sa+st.Of(new V3(keys[i].x,keys[i].y,push==null?0:push[i]*.0034)),st);for(int s=0;s<2;s++)Show("merc_knob",sa+st.Of(new V3(s==0?-.121:.121,-.066,0)),st*Turn.Z(-(s==0?knobL:knobR)));}}
   var b=Turn.Y(c.yaw)*Turn.X(c.pit)*Turn.Z(c.rol);for(int i=0;i<4;i++){var o=b.Of(rig.wheelAt[i]);double g=c.w[i],y=Clamp(g+(i<2?M.WheelF:M.WheelR),c.y+o.y-.09,c.y+o.y+.09);Show(rig.wheel[i],new V3(c.x+o.x,y,c.z+o.z),b*Turn.Y(i<2?c.st:0)*Turn.X(c.spin));if(rig.hub[i]!=null)Show(rig.hub[i],new V3(c.x+o.x,y,c.z+o.z),b*Turn.Y(i<2?c.st:0));}
   if(rig.spoiler!=null){double v=Math.Abs(c.v);if(v>33||mech.sport&&v>20||mech.wing)wing=true;else if(v<(mech.sport?12:22))wing=false;rise=Mv(rise,wing?1:0,.008);double k=1-rise;var o=new V3(0,.90,-1.893);var r=Turn.X(-.38*k);var a=o+new V3(0,-.035*k,.05*k)-r.Of(o);Show(rig.spoiler,Cabin(q,a),q*r);if(rise>.25)Show(rig.lift,at,q);}
  }
@@ -326,7 +328,7 @@ public sealed class Game {
  }
  /// <summary>Where a look from p along d meets the touch screen: 0..1 from its upper left corner.</summary>
  public bool OnScreen(V3 p,V3 d,out double u,out double v){
-  u=v=-1;if(rig.screen==null)return false;var q=CarTurn*rig.screenTurn;var o=Cabin(CarTurn,rig.screenAt);var back=new Turn(-q.x,-q.y,-q.z,q.w);var a=back.Of(p-o);var b=back.Of(d);if(Math.Abs(b.z)<1e-6)return false;double t=-a.z/b.z;if(t<=0||a.z>0)return false;u=(a.x+b.x*t)/rig.screenW+.5;v=.5-(a.y+b.y*t)/rig.screenH;return u>=0&&v>=0&&u<1&&v<1;
+  u=v=-1;if(rig.screen==null)return false;var q=CarTurn*rig.screenTurn;var o=Cabin(CarTurn,rig.screenAt);var back=new Turn(-q.x,-q.y,-q.z,q.w);var a=back.Of(p-o);var b=back.Of(d);if(Math.Abs(b.z)<1e-6)return false;double t=-a.z/b.z;if(t<=0||a.z>0)return false;u=(a.x+b.x*t)/rig.screenW+.5;v=.5-(a.y+b.y*t)/rig.screenH;return u>=0&&v>=0&&u<1&&v<(M.simple||M.two?1:1.6);
  }
  /// <summary>The driver leans over to the touch screen.</summary>
  public Shot Lean(){var q=CarTurn;var n=(q*rig.screenTurn).Of(new V3(0,0,-1));var at=Cabin(q,rig.screenAt);var e=Cabin(q,rig.eye)-at;e=e*(1/e.Length);var w=n*.72+e*.28;w=w*(1/w.Length);double far=Math.Max(rig.screenH*1.02/Math.Tan(Rad(21)),rig.screenW*.60/Math.Tan(Rad(21))/1.5);return new Shot{p=at+w*far,f=w*-1,fov=Rad(42),focus=new V3(c.x,c.y+1,c.z)};}

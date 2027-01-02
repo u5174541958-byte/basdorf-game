@@ -10,7 +10,7 @@ public sealed class Make {
  public double[] round={1.65,.55,-.65,-1.95};public double roundR=.93;
  /// <summary>Simple drive of the first edition (Mercedes) or engine, gearbox and tyres by calculation.</summary>
  public bool simple=true;
- public double mass=1760,drag=.42,grip=.92,soft=.62,brake=8.6,hand=4.6,quick=9,steer=33,lean=1,idle=700,red=6200,limit=6500,change=.45,start=1.05,tank=90,thirst=1.25;
+ public double mass=1760,drag=.42,grip=.92,soft=.62,brake=8.6,hand=4.6,quick=9,steer=33,lean=1,idle=650,red=6200,limit=6500,change=.45,start=1.15,tank=90,thirst=1.25;
  public double[] turns={1000,3750,5000,6500},force={300,455,420,330},gears={3.87,2.25,1.44,1};public double back=5.59,final=2.47;
  public int cylinders=8;public bool led;
  /// <summary>two: two wheels in a row with an electric motor. beam: how strong the headlamp is, 1 = a car.</summary>
@@ -22,7 +22,7 @@ public sealed class Make {
  /// <summary>911 Carrera S of 2015: 3.8 litres, 400 hp at 7400, 440 Nm at 5600, seven gears with two clutches, 20 inch wheels.</summary>
  public static readonly Make Porsche=new Make{
   id="porsche",name="Porsche 911 Carrera S",hinge=new[]{.86,.70},L=2.45,Rear=-1.225,Front=1.225,nose=2.22,tail=-2.27,Wide=1.808,WheelF=.340,WheelR=.3425,trackF=.769,trackR=.758,high=1.295,round=new[]{1.42,.48,-.48,-1.44},roundR=.87,simple=false,
-  mass=1490,drag=.425,grip=1.06,soft=.55,brake=11.6,hand=5.2,quick=13,steer=35,lean=.55,idle=750,red=7800,limit=7900,change=.11,start=.72,tank=64,thirst=1,
+  mass=1490,drag=.425,grip=1.06,soft=.55,brake=11.6,hand=5.2,quick=13,steer=35,lean=.55,idle=750,red=7800,limit=7900,change=.11,start=.80,tank=64,thirst=1,
   turns=new double[]{600,1000,2000,3000,4000,5000,5600,6500,7400,7900},force=new double[]{160,260,330,368,398,428,440,424,380,330},gears=new[]{3.91,2.29,1.65,1.30,1.08,.88,.62},back=3.55,final=3.44,cylinders=6,led=true};
  public double Torque(double rpm){if(rpm<=turns[0])return force[0]*Math.Max(0,rpm/turns[0]);for(int i=1;i<turns.Length;i++)if(rpm<turns[i])return force[i-1]+(force[i]-force[i-1])*(rpm-turns[i-1])/(turns[i]-turns[i-1]);return force[force.Length-1];}
 }
@@ -53,6 +53,8 @@ public sealed class Machine {
   if(make.simple){if(mist>.5f)glassF=true;else if(mist<.04f)glassF=false;if(mistR>.5f)glassR=true;else if(mistR<.04f)glassR=false;}bool on=power==Power.Run;float damp=rain>.05f&&sit?.011f+.022f*rain:-.012f,dry=on?fan*.0052f+(air?.010f:0):0;
   mist=Math.Max(0,Math.Min(.86f,mist+dt*(damp-dry-(on&&glassF?.17f:0))));mistR=Math.Max(0,Math.Min(.9f,mistR+dt*(damp-dry*.7f-(on&&glassR?.11f:0))));
  }
+ /// <summary>Seconds since the engine runs and since it stopped: screen and radio wake up with it and go dark with it.</summary>
+ public double wake,asleep=9;public static bool instant;
  public Lamps lamps;public bool high,fog,dusk,cabin;
  /// <summary>-1 left, 1 right, 2 all; lit: the lamps of the indicator burn at this moment.</summary>
  public int blink;public bool lit;public double beat;double swing,turned;public int ticks;
@@ -112,11 +114,11 @@ public sealed class Machine {
  }
  /// <summary>Everything that goes on by itself. driving: somebody sits inside; yawRate and steer end an indicator after the bend.</summary>
  public void Step(double dt,double v,double yawRate,double steer,bool driving,bool braking){
-  if(power==Power.Crank){crank+=dt;rpm+=((190+45*Math.Sin(crank*38))-rpm)*E(dt*18);if(crank>=make.start){power=Power.Run;rpm=Math.Max(rpm,500);flare=1;}}
+  if(power==Power.Crank){crank+=dt;rpm+=((230-46*Math.Sin(crank*2*Math.PI*230/60*make.cylinders/2))-rpm)*E(dt*26);if(crank>=make.start){power=Power.Run;rpm=Math.Max(rpm,500);flare=1;}}
   else if(power==Power.Off){rpm=Mv(rpm,0,dt*(rpm>500?2600:1100));after=Math.Max(0,after-dt);load=0;}
-  if(flare>0){flare=Math.Max(0,flare-dt*.9);if(Math.Abs(v)<.5)rpm+=(make.idle+1000*Math.Pow(Math.Sin(Math.PI*Math.Min(1,(1-flare)*1.25)),2)*(flare>.2?1:0)-rpm)*E(dt*9);}
+  if(flare>0){flare=Math.Max(0,flare-dt*.55);if(Math.Abs(v)<.5){double u=1-flare,b=u<.17?Math.Sin(u/.17*Math.PI/2):Math.Exp(-(u-.17)*5.4);rpm+=(make.idle+b*(make.simple?720:1080)-rpm)*E(dt*13);}}
   if(power!=Power.Crank&&power!=Power.Off&&!driving)rpm+=(make.idle-rpm)*E(dt*3);
-  brake=braking?1:0;reverse=gear<0&&On?1:0;
+  if(On)wake+=instant?dt+9:dt;else{if(wake>0){wake=0;asleep=0;}asleep+=dt;}brake=braking?1:0;reverse=gear<0&&On?1:0;
   if(blink!=0){beat+=dt*1.5;if(beat>=1)beat-=1;bool b=beat<.5;if(b!=lit){lit=b;ticks++;}
    if(Math.Abs(blink)==1){swing+=yawRate*dt*blink;if(swing>.55)turned=1;if(turned>0&&steer*blink<.02)Blink(blink);}}
   else{lit=false;beat=0;}

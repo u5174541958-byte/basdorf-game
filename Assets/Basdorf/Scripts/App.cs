@@ -38,7 +38,7 @@ public sealed class App : MonoBehaviour {
   progress=.46f;message="Строим город";yield return null;models=new Models();yield return null;solid=new Solid();solid.LoadPads();solid.Shop=ShopPlan.Floor;world=new World(solid,models);while(!world.LoadFar(14)){progress=.48f+.27f*world.ready/Mathf.Max(1,world.FarCount);yield return null;}
   progress=.76f;yield return null;view=new View(textures,models,world,solid);view.SetQuality(Quality.All[quality]);view.SetHour(Hour.Any(clockTime,grey,rain,fogged));view.scale=sharp;life=view.life=new Life(solid);life.want=Traffic[quality];
   var st=Pak.RawFloats("start");var L=Pak.RawFloats("limits");var lim=new double[L.Length/4][];for(int i=0;i<lim.Length;i++)lim[i]=new double[]{L[i*4],L[i*4+1],L[i*4+2],L[i*4+3]};
-  game=new Game(solid,lim,new double[]{st[0],st[1],st[2]},new double[]{st[3],st[4],st[5]});signals=new Signals(Pak.RawFloats("push"),Pak.RawFloats("radar"));route=new Route(Pak.Read("nav"));lanes=Pak.Read("lanes");maps=new Maps(textures,ink,game,route);media=new Media(this,ink);ui=new CarUi(this,ink);wave=new RadioUi(this,ink);radio.mood=Mood;game.mech.power=Machine.Power.Off;game.mech.rpm=0;if(Pak.Has("porsche.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Porsche),rig=Rig.Read(Pak.Text("porsche.rig"))});if(Pak.Has("scooter.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Scooter){lamps=Machine.Lamps.Auto},rig=Rig.Read(Pak.Text("scooter.rig"))});
+  game=new Game(solid,lim,new double[]{st[0],st[1],st[2]},new double[]{st[3],st[4],st[5]});signals=new Signals(Pak.RawFloats("push"),Pak.RawFloats("radar"));route=new Route(Pak.Read("nav"));lanes=Pak.Read("lanes");maps=new Maps(textures,ink,game,route);media=new Media(this,ink);game.push=media.push;game.keys=Array.ConvertAll(Media.Keys80,q=>new V3(q.x/1000,q.y/1000,0));ui=new CarUi(this,ink);wave=new RadioUi(this,ink);radio.mood=Mood;game.mech.power=Machine.Power.Off;game.mech.rpm=0;if(Pak.Has("porsche.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Porsche),rig=Rig.Read(Pak.Text("porsche.rig"))});if(Pak.Has("scooter.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Scooter){lamps=Machine.Lamps.Auto},rig=Rig.Read(Pak.Text("scooter.rig"))});
   var a=Place();double x=a!=null?a[0]>.5?a[5]:a[1]:st[0],z=a!=null?a[0]>.5?a[6]:a[3]:st[1];if(!game.Inside(x,z,1)){a=null;x=st[0];z=st[1];}yield return Near(x,z,.78f,1);game.Reset();started=a!=null&&game.Recall(a);Garage();ready=true;media.Draw(0,1.6f,.9f,false);state=State.Menu;progress=1;
  }
  /// <summary>Waits until the surroundings of a place are there.</summary>
@@ -116,14 +116,14 @@ public sealed class App : MonoBehaviour {
   if(state!=State.Loading&&controls.Hit(Controls.Act.Hour)){SetHour((hour+1)%4);Say(Hour.All[hour].name,2);}
   if(state!=State.Loading&&controls.Hit(Controls.Act.Weather)){SetWeather((weather+1)%4);Say(Hour.Weather[weather],2);}Sky(dt);
   if(play){if(controls.Hit(Controls.Act.Goals)){Pause();hud.page=1;play=false;}}
-  if(play&&controls.Hit(Controls.Act.Fly)){Hands();Fly();}if(play&&!flying)Commands();Fingers(play,dt);wave.Feed(play&&!flying&&game.driving,controls,raw);slow=Mathf.MoveTowards(slow,play&&(wave.open||ui.open&&game.driving&&Math.Abs(game.c.v)>3)?.4f:1,dt*4);dt*=slow;
+  if(play&&controls.Hit(Controls.Act.Fly)){Hands();Fly();}if(play&&!flying)Commands();Fingers(play,dt);if(play&&!flying&&game.driving&&!Alive&&controls.radio&&tip<=0)Say("Радио включится вместе с двигателем",2);wave.Feed(play&&!flying&&game.driving&&Alive,controls,raw);slow=Mathf.MoveTowards(slow,play&&(wave.open||ui.open&&game.driving&&Math.Abs(game.c.v)>3)?.4f:1,dt*4);dt*=slow;
   var eye=flying?fly:new Vector3((float)(game.driving?game.c.x:game.p.x),0,(float)(game.driving?game.c.z:game.p.z));if(state!=State.Loading||veil==false)world.Tick(eye.x,eye.z,view.q.near,view.q.yards,3.5f);
   if(play&&flying)FlyStep(dt);
   else if(play){hold=world.Ready(eye.x,eye.z,game.driving?26:12)?0:hold+dt;game.rim=Math.Max(0,game.rim-dt);game.outT=Math.Max(0,game.outT-dt);int n=Mathf.Max(1,Mathf.CeilToInt(dt*60-.2f));if(hold==0)for(int i=0;i<n;i++)game.Step(dt/n);}
   game.time=time;game.clock=clockTime;signals.Step(play?dt:0,game);route.Step(dt,game.driving?game.c.x:game.p.x,game.driving?game.c.z:game.p.z,game.driving?game.c.yaw:game.yaw,game.driving);if(play&&(saved+=dt)>4)Keep();
   if(!frozen)life.Step(play&&hold==0?dt:0,game,signals,shot.p,shot.f,view.hour.dark>.25f||view.hour.rain>.3f,(x,z)=>world.Ready(x,z,1));game.Pose(flying);life.Show(game.actors,shot.p);sound.Feed(game,life,view.hour,play,dt);Listen(play||state==State.Map,raw);if(play)Weather(dt);Guide();if(game.slam){game.slam=false;sound.Door();}if(game.latch){game.latch=false;radio.Tick();}if(game.seated){game.seated=false;drove=game.now;if(PlayerPrefs.GetInt("bf.drove2",0)==0)Save(()=>{PlayerPrefs.SetInt("bf.drove2",1);keysLeft=14;});}if(state!=State.Loading||shot.fov==0)shot=game.Camera(play?dt:.0001);Glide(raw);if(play||!touch)lean=Mathf.MoveTowards(lean,touch?1:0,raw*3.2f);if(lean>.001f&&game.driving&&game.view==3)shot=Bend(shot,game.Lean(),lean*lean*(3-2*lean));if(flying)shot=new Game.Shot{p=new V3(fly.x,fly.y,fly.z),f=Dir(),fov=60*Math.PI/180,focus=new V3(fly.x,fly.y,fly.z)};
   int dim=view.hour.dark>.3f||rain>.6f||fogged>.5f?1:0;if(dim!=dusk&&state!=State.Loading){bool one=dusk<0;dusk=dim;foreach(var o in game.own)o.mech.dusk=dim==1;if(one)Night(900);}       // the switch for the lamps stands on "auto": on in the dark, in rain and fog, and off again
-  view.lampOn=game.mech.LowOn?(float)game.mech.make.beam:0;if(game.driving||game.Dist<14)media.Draw(time,(float)game.rig.screenW,(float)game.rig.screenH,game.view>=3);if((small-=dt)<=0&&play){small=.03f;int k=Mathf.RoundToInt(226*Mathf.Clamp(Screen.height/1080f,.66f,3));maps.Mini(k,k,k/226f,Me,flying);}
+  view.lampOn=game.mech.LowOn?(float)game.mech.make.beam:0;if(game.driving||game.Dist<14){media.Draw(time,(float)game.rig.screenW,(float)game.rig.screenH,game.view>=3);game.knobL=media.knobL;game.knobR=media.knobR;}if((small-=dt)<=0&&play){small=.03f;int k=Mathf.RoundToInt(226*Mathf.Clamp(Screen.height/1080f,.66f,3));maps.Mini(k,k,k/226f,Me,flying);}
  }
  void LateUpdate(){
   if(!ready||state==State.Failed)return;if(media.Camera)Cameras();Mirrors();try{var c=view.Frame(shot,time,Mathf.Min(Time.unscaledDeltaTime,.066f),Screen.width,Screen.height,game,signals,BuiltinRenderTextureType.CameraTarget,QualitySettings.activeColorSpace==ColorSpace.Linear,game.driving||flying?(Vector3?)null:new Vector3((float)game.p.x,(float)game.p.y,(float)game.p.z));if(!added){cam.AddCommandBuffer(CameraEvent.AfterEverything,c);added=true;}}catch(Exception x){Fail(x);}
@@ -146,7 +146,7 @@ public sealed class App : MonoBehaviour {
  // ---- the navigation speaks in the new car, in the old one there is only the gong
  string told="";float hush;
  void Guide(){
-  hush-=Time.unscaledDeltaTime;bool car=game.driving&&!game.mech.make.two,voice=car&&!game.mech.make.simple;bool has=route.goal!=null&&route.way.Count>0;string s=!has?"":route.status=="Ты на месте"?"end":route.status=="Развернись"?"u":"way";
+  hush-=Time.unscaledDeltaTime;bool car=game.driving&&!game.mech.make.two&&game.mech.wake>2.3,voice=car&&!game.mech.make.simple;bool has=route.goal!=null&&route.way.Count>0;string s=!has?"":route.status=="Ты на месте"?"end":route.status=="Развернись"?"u":"way";
   if(s!=told){var was=told;told=s;if(car&&s=="end"){if(!(voice&&radio.Say("end")))radio.Chime();}else if(voice&&s=="u"&&hush<=0){radio.Say("u");hush=14;}else if(voice&&was==""&&s=="way"&&hush<=0){radio.Say("go");hush=3;}}
   if(chimed==route.chime)return;chimed=route.chime;if(!car||s!="way")return;double m=route.turnIn,b=route.turnBy;string k=Math.Abs(b)<.95?b>0?"sr":"sl":b>0?"r":"l";if(m>=38)k+=m>120?"150":m>72?"100":"50";if(!(voice&&radio.Say(k)))radio.Chime();
  }
@@ -168,7 +168,7 @@ public sealed class App : MonoBehaviour {
   if(controls.Hit(Controls.Act.Bring)&&!g.driving)Bring();if(controls.Hit(Controls.Act.Lights)&&(g.driving||g.Dist<14))m.ToggleLow();if(controls.Hit(Controls.Act.View)){if(touch)Touch(false);g.NextView();}if(controls.Hit(Controls.Act.Jump))g.Jump();
   if(controls.Hit(Controls.Act.Panel)){if(touch)Touch(false);ui.Toggle();}if(!g.driving)return;
   if(controls.Hit(Controls.Act.Engine))m.Key();if(controls.Hit(Controls.Act.High))m.ToggleHigh();if(controls.Hit(Controls.Act.Left))m.Blink(-1);if(controls.Hit(Controls.Act.Right))m.Blink(1);if(controls.Hit(Controls.Act.Hazard))m.Blink(2);
-  if(m.make.two){int d=controls.Hit(Controls.Act.Up)?1:controls.Hit(Controls.Act.Down)?-1:0;if(d!=0){m.Mode(d);Say("Режим "+Machine.Modes[m.mode]+", до "+m.TopSpeed.ToString("0")+" км/ч",2);}}if(controls.Hit(Controls.Act.Up)&&m.Manual)m.Up();if(controls.Hit(Controls.Act.Down)&&m.Manual)m.Down(g.c.v);if(controls.Hit(Controls.Act.Touch))Touch(!touch);if(controls.Hit(Controls.Act.Track))radio.Turn(1);
+  if(m.make.two){int d=controls.Hit(Controls.Act.Up)?1:controls.Hit(Controls.Act.Down)?-1:0;if(d!=0){m.Mode(d);Say("Режим "+Machine.Modes[m.mode]+", до "+m.TopSpeed.ToString("0")+" км/ч",2);}}if(controls.Hit(Controls.Act.Up)&&m.Manual)m.Up();if(controls.Hit(Controls.Act.Down)&&m.Manual)m.Down(g.c.v);if(controls.Hit(Controls.Act.Touch))Touch(!touch);if(controls.Hit(Controls.Act.Track)&&Alive)radio.Turn(1);
  }
  // the picture does not jump from the street onto the seat
  Game.Shot old;float glide;bool satOld;
@@ -183,16 +183,18 @@ public sealed class App : MonoBehaviour {
  public void Call(int i){var g=game;if(g.driving||g.step>0||i<0||i>=g.own.Count)return;if(g.DistTo(i)<=3.6){g.Take(i);if(g.now==i)Sit();return;}ui.Close();double d=g.Bring(lanes,(x,z,r)=>world.Ready(x,z,r),i);if(d>=0){drove=i;g.own[i].mech.after=Math.Max(g.own[i].mech.after,60);}Say(d<0?"Рядом нет свободной улицы. Подойди ближе к дороге":g.own[i].mech.make.name+" ждёт на улице, "+Math.Round(d)+" м",4);}
  public void Swap(){var g=game;if(Math.Abs(g.c.v)>=1){Say("Сначала остановись",2);return;}if(g.Swap((g.now+1)%g.own.Count)){Hands();drove=g.now;sound.Door();Say(g.mech.make.name,2);}else Say("Здесь мало места для другой машины",2);}
  // ---- hands: on the wheel, on the switches, on the touch screen
- public bool touch;bool aim,loose;float lean,slow=1;int viewWas;
+ float tabT;public bool touch;bool aim,loose;float lean,slow=1;int viewWas;
  /// <summary>Everything back to driving.</summary>
  public void Hands(){ui?.Close();Touch(false);}
  /// <summary>The radio: clear on the seat, through the glass when the camera follows, only the basses from outside for a minute after he got out. The starter takes its current away.</summary>
+ /// <summary>The on-board computer runs: it starts a moment after the engine and goes out with it.</summary>
+ public bool Alive=>game.mech.wake>(game.mech.make.two?.3:1.2);bool woke;
  float gone=99;void Listen(bool live,float dt){
-  string id=null;float near=0,clear=620;if(game.driving&&!flying){var m=game.mech;bool seat=game.view>=3||m.make.two;id=m.make.id;near=m.power==Machine.Power.Crank&&!m.make.two?0:seat?1:.85f;clear=seat?22000:10000;}
-  else if(!flying){int k=game.own.FindIndex(o=>o.mech.make.id==radio.car);double d=k<0?99:game.DistTo(k);gone+=dt;if(k>=0&&!game.own[k].mech.make.two)near=(float)(.45/(1+d*d/11))*Mathf.Clamp01((60-gone)/6);}if(game.driving)gone=0;
+  string id=null;float near=0,clear=620;bool up=game.driving&&Alive;if(up&&!woke&&radio.on&&radio.Q!=null)radio.sign=4.5f;woke=up;if(up&&!flying){var m=game.mech;bool seat=game.view>=3||m.make.two;id=m.make.id;near=seat?1:.85f;clear=seat?22000:10000;}
+  else if(!flying&&!game.driving){int k=game.own.FindIndex(o=>o.mech.make.id==radio.car&&o.mech.On);double d=k<0?99:game.DistTo(k);gone+=dt;if(k>=0&&!game.own[k].mech.make.two)near=(float)(.45/(1+d*d/11))*Mathf.Clamp01((60-gone)/6);}if(game.driving)gone=0;
   radio.Feed(live,id,near,clear,volume,dt);
  }
- public void Touch(bool on){if(on==touch||on&&(!game.driving||flying||game.rig.screen==null))return;touch=on;if(on){ui.Close();viewWas=game.view;if(game.view!=3){game.view=3;game.yaw=game.c.yaw;game.pit=12*Math.PI/180;game.NewPlace();lean=0;}}else if(viewWas!=3&&game.driving){game.view=viewWas;game.NewPlace();lean=0;}}
+ public void Touch(bool on){if(on==touch||on&&(!game.driving||flying||game.rig.screen==null))return;touch=on;if(on){if(!game.mech.On)Say("Экран включится вместе с двигателем",2.5f);ui.Close();viewWas=game.view;if(game.view!=3){game.view=3;game.yaw=game.c.yaw;game.pit=12*Math.PI/180;game.NewPlace();lean=0;}}else if(viewWas!=3&&game.driving){game.view=viewWas;game.NewPlace();lean=0;}}
  /// <summary>Lamps of parked cars stay on for a while, where the player comes to a place in the dark.</summary>
  void Night(double s){foreach(var o in game.own)o.mech.after=Math.Max(o.mech.after,s);}
  static Game.Shot Bend(Game.Shot a,Game.Shot b,double k){var f=a.f*(1-k)+b.f*k;return new Game.Shot{p=a.p*(1-k)+b.p*k,f=f*(1/f.Length),fov=a.fov+(b.fov-a.fov)*k,focus=a.focus};}
@@ -201,7 +203,7 @@ public sealed class App : MonoBehaviour {
  }
  void Fingers(bool play,float dt){
   aim=false;if(test!=null)return;if(!play||flying){if(ui.open)ui.Close();ui.Feed(Vector2.zero,false,controls,dt);controls.panel=controls.touch=loose=false;media.Point(-1,-1,false,false);return;}
-  var m=new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y);bool click=Input.GetMouseButtonDown(0),down=Input.GetMouseButton(0),used=ui.Feed(m,click,controls,dt);controls.panel=ui.open;controls.touch=touch;if(controls.Free!=loose){loose=controls.Free;controls.Lock(!loose);}
+  var m=new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y);bool click=Input.GetMouseButtonDown(0),down=Input.GetMouseButton(0),used=ui.Feed(m,click,controls,dt);if(ui.open&&Input.GetKey(KeyCode.Tab))tabT+=dt;else{if(ui.open&&tabT>.4f)ui.LetGo();tabT=0;}controls.panel=ui.open;controls.touch=touch;if(controls.Free!=loose){loose=controls.Free;controls.Lock(!loose);}
   float u=-1,v=-1;bool on=false;if(game.driving&&game.view==3){if(loose)on=!used&&!ui.Under(m)&&Finger(m,out u,out v);else if(Finger(new Vector2(Screen.width/2f,Screen.height/2f),out _,out _)){aim=true;if(click)Touch(true);}}
   media.Point(on?u:-1,v,on&&click,on&&down);
  }
