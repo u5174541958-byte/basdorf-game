@@ -1,0 +1,1 @@
+using System;public struct V3{public double x,y,z;public V3(double a,double b,double c){x=a;y=b;z=c;}public double Length=>Math.Sqrt(x*x+y*y+z*z);public static V3 operator-(V3 a,V3 b)=>new V3(a.x-b.x,a.y-b.y,a.z-b.z);public static V3 operator+(V3 a,V3 b)=>new V3(a.x+b.x,a.y+b.y,a.z+b.z);public static V3 operator*(V3 a,double k)=>new V3(a.x*k,a.y*k,a.z*k);}
