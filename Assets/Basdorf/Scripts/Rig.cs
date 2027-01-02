@@ -19,7 +19,7 @@ public sealed class Rig {
   var r=new Rig{body="mercedes_body",glass="mercedes_glass",steering="mercedes_steering",steerAt=new V3(-.38559295,.91620387,.36484775),steerAxis=new V3(-.00045975,-.27486761,.96148197),screen="merc_unit",screenAt=new V3(.048,.902,.596),screenTurn=Turn.Y(.105)*Turn.X(.19),screenW=.300,screenH=.200};
   string[] n={"mercedes_fl","mercedes_fr","mercedes_bl","mercedes_br"};V3[] w={new V3(-.7994144,.34215643,1.58708995),new V3(.79941469,.34215643,1.58823835),new V3(-.80816949,.34162649,-1.58776381),new V3(.80816902,.34162652,-1.58571646)};for(int i=0;i<4;i++){r.wheel[i]=n[i];r.wheelAt[i]=w[i];}
   r.hands.Add(new Hand{m="mercedes_speedneedle",what="speed",at=new V3(-.383796375,.97584725,.6847775),axis=new V3(0,0,1),lo=0,hi=257,to=-265*Math.PI/180});r.hands.Add(new Hand{m="mercedes_rpmneedle",what="rpm",at=new V3(-.289400125,.9832195,.6849625),axis=new V3(0,0,1),lo=0,hi=7000,to=-265*Math.PI/180});
-  foreach(int s in new[]{-1,1}){r.Add("low",s,s*.66,.685,2.36,0,-.02,1);r.Add("blinkf",s,s*.84,.66,2.24,s*.5,0,.87);r.Add("blinkr",s,s*.74,.76,-2.46,s*.3,0,-.95);r.Add("brake",s,s*.60,.76,-2.50,0,0,-1);r.Add("back",s,s*.45,.74,-2.52,0,0,-1);}
+  foreach(int s in new[]{-1,1}){r.Add("low",s,s*.66,.685,2.36,0,-.02,1);r.Add("blinkf",s,s*.858,.676,2.19,s*.62,0,.78);r.Add("blinkr",s,s*.79,.742,-2.745,s*.35,0,-.94);r.Add("brake",s,s*.60,.76,-2.80,0,0,-1);r.Add("back",s,s*.45,.74,-2.80,0,0,-1);}
   return r;
  }
  void Add(string kind,int side,double x,double y,double z,double a,double b,double c)=>lamps.Add(new Lamp{kind=kind,side=side,at=new V3(x,y,z),dir=new V3(a,b,c)});

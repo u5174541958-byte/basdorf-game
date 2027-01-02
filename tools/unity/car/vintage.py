@@ -80,7 +80,17 @@ def finish(p,soft=42):
         for j in range(3):
             s=sum((e[k] for k in key[(G[i],*np.round(T[i,j],3))] if N[k]@N[i]>cs),np.zeros(3));s/=np.linalg.norm(s);V.append([*T[i,j]/1000,*s,M[i],*C[i],*U[i,j]])
     return np.array(V)
-parts={'merc_unit':u,**{'merc_k%d'%i:q for i,q in enumerate(keys)},'merc_knob':k}
+# ---- arrows of the indicators between the dials, in the place of the car itself: dark glass, and lit from behind
+def arrow(s,grow=0):w,h,t=8.2+grow,5.6+grow,2.3+grow*.7;return [(s*w,0),(s*.6,h),(s*.6,t),(-s*w,t),(-s*w,-t),(s*.6,-t),(s*.6,-h)]
+def sign(p,cx,cy,z,pts,mat,col):
+    V=[(cx+a,cy+b,z) for a,b in pts];T=[[V[0],V[1],V[6]],[V[2],V[3],V[4]],[V[2],V[4],V[5]]]
+    for q in T:
+        e=np.cross(np.subtract(q[1],q[0]),np.subtract(q[2],q[0]));p.add([q],mat,col,turn=e[2]>0)
+    p.new()
+turns=Piece();lights=[]
+for s,x in((-1,-433.7),(1,-333.9)):
+    box(turns,x,952.5,23,15.5,3,686.5,682.9,.5,64,(9,10,11));sign(turns,x,952.5,682.7,arrow(s,.5),64,(13,40,22));l=Piece();sign(l,x,952.5,682.4,arrow(s),77,(60,255,105));lights.append(l)
+parts={'merc_turns':turns,'merc_turnl':lights[0],'merc_turnr':lights[1],'merc_unit':u,**{'merc_k%d'%i:q for i,q in enumerate(keys)},'merc_knob':k}
 # ---- into the pack
 b=open(IN,'rb').read();N=struct.unpack_from('<I',b,8)[0];E=[]
 for i in range(N):o=12+i*60;raw,pk,at,c=struct.unpack_from('<IIqI',b,o+24);E.append([b[o:o+24],b[o+44:o+60],raw,c,b[at:at+pk]])
