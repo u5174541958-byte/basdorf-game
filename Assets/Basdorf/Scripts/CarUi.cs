@@ -96,7 +96,7 @@ public sealed class CarUi : IDisposable {
  }
  void Music(Tile t,bool sel,float f){
   Base(t,sel,f,0,1,out _);float y=t.y+t.h/2;bool live=M.On&&R.on;var logo=R.Q?.logo;ink.Disc((t.x+46)*k,y*k,33*k,C(0xffffff,.10f));if(logo)ink.Medal(logo,(t.x+46)*k,y*k,31*k,live?Color.white:new Color(1,1,1,.38f));else Icon(17,t.x+46,y-1,.62f,live?Mint:Dim);
-  float w=t.w-92-92;Word(t.name,t.x+90,y-22,18,t.dull?Soft:White,-1,true,w);Word(t.state,t.x+90,y+2,13.5f,Soft,-1,false,w);for(int i=0;i<14;i++){float v=live?R.bars[i*24/14]:0,b=Mathf.Max(3,v*17);ink.Round((t.x+90+i*7)*k,(y+32-b)*k,4*k,b*k,2*k,live?C(0x73e9c5,.45f+.55f*v):C(0xffffff,.14f));}
+  float w=t.w-92-92;Word(t.name,t.x+90,y-22,18,t.dull?Soft:White,-1,true,w);Word(t.state.Split('·')[0].Trim(),t.x+90,y+2,13.5f,Soft,-1,false,w);for(int i=0;i<14;i++){float v=live?R.bars[i*24/14]:0,b=Mathf.Max(3,v*17);ink.Round((t.x+90+i*7)*k,(y+32-b)*k,4*k,b*k,2*k,live?C(0x73e9c5,.45f+.55f*v):C(0xffffff,.14f));}
   for(int d=-1;d<=1;d+=2){float m=t.x+t.w-(d<0?66:26);ink.Disc(m*k,y*k,18*k,C(0xffffff,t.dull?.05f:.12f));var c=t.dull?Dim:White;ink.Tri((m-d*6)*k,(y-8)*k,(m-d*6)*k,(y+8)*k,(m+d*5)*k,y*k,c);ink.Rect((m+(d>0?5:-7))*k,(y-8)*k,2.4f*k,16*k,c);}
  }
  void Bulb(float x,float y,float q,Color c){ink.Ring(x*k,y*k,0,13*q*k,0,180,c);ink.Rect((x-5*q)*k,(y-13*q)*k,6*q*k,26*q*k,c);}

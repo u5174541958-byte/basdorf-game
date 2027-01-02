@@ -94,8 +94,8 @@ old=[l for l in T if l.split(';')[0] in parts]
 if old:       # made before: cut the tail off again, these pieces were added last
     a=min(int(l.split(';')[1].split(':')[0]) for l in old);v=I[a:].min();I=I[:a];P=P[:v];R=R[:,:v];T=[l for l in T if l not in old]
 for name,p in parts.items():
-    V=finish(p);Q,inv=np.unique(np.round(V,6),axis=0,return_inverse=True);inv=inv.reshape(-1,3);n=len(Q);r=np.zeros((12,n),np.uint8);r[:3]=(np.clip(np.round(Q[:,3:6]*127),-127,127).astype(np.int8).view(np.uint8)^128).T;r[3]=Q[:,6];q=np.clip(np.round(Q[:,10:12]*32767),0,32767).astype(np.int16).view(np.uint16);r[4],r[5],r[6],r[7]=q[:,0]&255,q[:,0]>>8,q[:,1]&255,q[:,1]>>8;r[8:11]=Q[:,7:10].T;r[11]=255
-    pos=Q[:,:3];g=pos[inv];f=np.cross(g[:,1]-g[:,0],g[:,2]-g[:,0]);m=Q[inv[:,0],3:6];flip=(f*m).sum(1)>0;inv[flip]=inv[flip][:,[0,2,1]]
+    V=finish(p);Q,inv=np.unique(np.round(V,6),axis=0,return_inverse=True);inv=inv.reshape(-1,3);n=len(Q);r=np.zeros((12,n),np.uint8);r[:3]=(np.clip(np.round(Q[:,3:6]*127),-127,127).astype(np.int8).view(np.uint8)).T;r[3]=Q[:,6];q=np.clip(np.round(Q[:,10:12]*32767),0,32767).astype(np.int16).view(np.uint16);r[4],r[5],r[6],r[7]=q[:,0]&255,q[:,0]>>8,q[:,1]&255,q[:,1]>>8;r[8:11]=Q[:,7:10].T;r[11]=255
+    pos=Q[:,:3];g=pos[inv];f=np.cross(g[:,1]-g[:,0],g[:,2]-g[:,0]);m=Q[inv[:,0],3:6];flip=(f*m).sum(1)<0;inv[flip]=inv[flip][:,[0,2,1]]
     T.append('%s;%d:%d;400.0;%.3f;%.3f;%.3f;0;0;0;0;0'%(name,len(I),inv.size,math.hypot(abs(pos[:,0]).max(),abs(pos[:,2]).max()),pos[:,1].max(),abs(pos[:,0]).max()));I=np.concatenate([I,(inv.ravel()+len(P)).astype('<i4')]);P=np.concatenate([P,pos.astype('<f4')]);R=np.concatenate([R,r],1);print(name,len(inv),'triangles',n,'corners',pos.min(0).round(3),pos.max(0).round(3))
 put('models.p',split(P.T.ravel().astype('<f4')),len(P));put('models.r',R.tobytes(),len(P));put('models.i',split(I.astype('<i4')),len(I));put('models.t','\n'.join(T).encode(),0)
 at=12+60*len(E);h=b[:12];t=b'';D=[]
