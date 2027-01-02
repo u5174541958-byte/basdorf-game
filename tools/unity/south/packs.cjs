@@ -4,9 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
 
-function open(directory) {
+function open(directory, includeSouth = false) {
     const entries = new Map();
-    for (const name of fs.readdirSync(directory).filter(name => name.endsWith(".bpk") && name !== "z_south.bpk").sort()) {
+    for (const name of fs.readdirSync(directory).filter(name => name.endsWith(".bpk") && (includeSouth || name !== "z_south.bpk")).sort()) {
         const file = path.join(directory, name);
         const fd = fs.openSync(file, "r");
         try {
@@ -203,7 +203,9 @@ function mesh(vertices, byLayer, ground = false) {
     function byte(column) {
         let last = 0;
         for (let i = 0; i < length; i++) {
-            const value = sorted[i][column] || 0;
+            // Quantise before taking differences. Rounding each difference accumulates
+            // error and can flip a nearly vertical normal from 127 to -128.
+            const value = Math.round(sorted[i][column] || 0);
             data[offset + i] = value - last;
             last = value;
         }

@@ -1,24 +1,24 @@
-# Южный участок BASDORF
+# Дороги и южный участок BASDORF 2.10.0
 
-Обновляй только отдельный пакет z_south.bpk. Файлы part_*.bpk нужны импорту для стыка со старым рельефом.
+Сборщик записывает один дополнительный пакет z_south.bpk. Исходные part_*.bpk нужны для чтения рельефа и покрытий старых кварталов. Не перестраивай их. Новая сетка ориентирована на истинный север, поворот от координат EPSG:25833 равен 1,243°. Обратное преобразование используется для выборки высот и цвета.
 
-## Исходные данные
+## Данные в Check/south-source/network
 
-Помести следующие файлы в папку Check/south-source внутри проекта.
+- Для каждого номера 33393, 33394 и 33395 скачай три архива ряда 5840. Примеры для среднего листа — [DGM1](https://data.geobasis-bb.de/geobasis/daten/dgm/tif/dgm_33394-5840.zip), [bDOM](https://data.geobasis-bb.de/geobasis/daten/bdom/tif/bdom_33394-5840.zip) и [LoD2](https://data.geobasis-bb.de/geobasis/daten/3d_gebaeude/lod2_gml/lod2_33394-5840.zip). В имени архива LoD2 замени первое подчёркивание дефисом, например lod2-33394-5840.zip. Архивы не распаковывай.
+- Сохрани [выгрузку OpenStreetMap](https://api.openstreetmap.org/api/0.6/map.json?bbox=13.4258,52.7000,13.4615,52.7280) в osm.json и [границы ALKIS](https://inspire.brandenburg.de/services/cp_alkis_wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=cp:CadastralParcel&SRSNAME=EPSG:25833&BBOX=393700,5840100,396000,5841050,EPSG:25833) в parcels.gml.
+- [Образец запроса DOP20](https://isk.geobasis-bb.de/mapproxy/dop20c/service/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=bebb_dop20c&STYLES=&CRS=EPSG:25833&BBOX=393720,5840200,394480,5840920&WIDTH=3800&HEIGHT=3600&FORMAT=image/png). Сохрани три PNG по 3800 × 3600 в EPSG:25833. Нижняя и верхняя границы равны 5840200 и 5840920, западная граница равна 393720, 394480 и 395240 соответственно. Восточная граница на 760 м дальше. Имена файлов dop-393720.png, dop-394480.png и dop-395240.png.
 
-- DGM1 GeoTIFF в архиве dgm_33394-5840.zip и CityGML LoD2 в архиве lod2-33394-5840.zip. [Рельеф LGB](https://data.geobasis-bb.de/geobasis/daten/dgm/tif/dgm_33394-5840.zip) · [Здания LGB](https://data.geobasis-bb.de/geobasis/daten/3d_gebaeude/lod2_gml/lod2_33394-5840.zip)
-- Дорожная сеть OpenStreetMap в osm.json. [Запрос карты](https://api.openstreetmap.org/api/0.6/map.json?bbox=13.4277,52.6990,13.4456,52.7090)
-- Участки ALKIS в parcels.gml. Тип cp:CadastralParcel, система EPSG:25833, охват 394025,5840200,394900,5841050. [Сервис LGB](https://inspire.brandenburg.de/services/cp_alkis_wfs)
-- Ортофото south-aerial.png, DOP20 в EPSG:25833. Охват 394241.87168965,5840416.08492515,394856.27168965,5840876.88492515, размер 2048 × 1536. [Запрос снимка](https://isk.geobasis-bb.de/mapproxy/dop20c/service/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=bebb_dop20c&STYLES=&CRS=EPSG:25833&BBOX=394241.87168965,5840416.08492515,394856.27168965,5840876.88492515&WIDTH=2048&HEIGHT=1536&FORMAT=image/png)
+## Сборка и контроль
 
-## Построение
+Нужны Node.js 20 или новее и tar. Из корня Unity-проекта выполни команды по порядку.
 
-Нужны Node.js 20 или новее и tar. Из корня Unity-проекта:
+    node --max-old-space-size=6200 tools/unity/south/build.cjs Check/south-source/network Assets/StreamingAssets/basdorf Check/south-source/network/z_south.bpk
+    node tools/unity/south/verify.cjs Check/south-source/network Assets/StreamingAssets/basdorf
 
-    node tools/unity/south/build.cjs Check/south-source Assets/StreamingAssets/basdorf Check/south-source/z_south.bpk
+В папке исходников должен быть только один файл с расширением bpk. После успешной проверки скопируй z_south.bpk в Assets/StreamingAssets/basdorf.
 
-Скопируй проверенный пакет в Assets/StreamingAssets/basdorf. Импортёр записывает список дворов и нерешённые случаи в Check/south-source/south-audit.json.
+В south-audit.json перечислены дворы, в network-audit.json — проверенные стыки, участки без покрытия и результаты проверки путей. Программа читает сжатый пакет обратно. Она проверяет ограды и подходы по отчёту, читает из пакета секции оград на границе прежней карты и проверяет, свободны ли дороги и тропинки. Также она сверяет высоты, бордюры, нормали поверхности, 4 пути поезда, покрытие вдоль осей и доступность именованных улиц в сетке навигатора. Длина выборки включает тропинки, проезды и пересечения, это не пробег машины. Зарегистрированная улица с тупиком остаётся тупиком. Частные въезды и пешеходные дорожки не добавляются в навигатор машины.
 
-Высоты и контуры взяты из геоданных. Ширина улицы берётся из OpenStreetMap, если указана, иначе назначается по типу улицы. Одноэтажные частные дома отбираются по назначению, этажности или высоте стены и крыши. Для дворов используются границы ALKIS, выход к соседней улице и дорожка к наружной стене. Точное положение калиток, дверей и отдельных дворовых предметов требует сверки с фотографиями.
+Пример задания Unity лежит в tools/unity/south/check.txt. Команда pass проверяет свободный радиус вдоль отрезка с шагом до 20 см, survey делает снимок с тротуара, drive учитывает ширину полосы и останавливает тест при застревании. По Mühlenbecker Damm машина едет дважды в разное время для проверки встречного движения. На ПК с ограниченным запасом памяти для теста можно заменить quality 2 на quality 0. Пересечение всех стыков не гарантирует свободу от препятствий в любой точке карты.
 
-Проверка из Check/job.txt может проехать до Esso командой drive 194 -516 220.43 -936.28. Команда fuel проверяет блокировку заправки при работающем двигателе и заполнение бака после выключения.
+Съёмка и данные кадастра относятся к разным датам. По высоте и цвету кроны можно оценить положение деревьев, но порода и точка ствола приблизительны. Положение части калиток и окон, ширина дорог без указанной ширины и часть фасадов требуют проверки на местности. Изменения в данных OSM или LGB могут менять результат повторной сборки.

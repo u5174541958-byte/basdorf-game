@@ -90,7 +90,7 @@ void Main(){
  float4 n1=nz(p*3.1,3.1),n2=nz(p.yx*.62+31.,.62),n3=nz(p*17.,17.);float e=max(.03,(abs(dx.x)+abs(dy.x)+abs(dx.y)+abs(dy.y))*.5);float r=(n1.r-.5)*.34+(n3.g-.5)*.16;
  // shares: street, setts, paving, loose, grown over
  float a=smoothstep(-e,e,d1.r+(n3.r-.5)*.03),c=smoothstep(-e,e,ds)*(1.-a),v=smoothstep(-e*1.5,e*1.5,d1.g+r*.30)*(1.-a)*(1.-c),l=smoothstep(-.10-e*2.,.10+e*2.,d1.b+r*1.3)*(1.-a)*(1.-c)*(1.-v);
- float outer=max(abs(p.x-500.)-1000.,max(-500.-p.y,p.y-1500.));
+ float outer=max(abs(p.x-500.)-1000.,max(-500.-p.y,p.y-(_BfSouthArea.z>_BfSouthArea.x?1525.:1500.)));
  if(_BfSouthArea.z>_BfSouthArea.x){
   float south=max(max(_BfSouthArea.x-p.x,p.x-_BfSouthArea.z),max(_BfSouthArea.y-p.y,p.y-_BfSouthArea.w));
   outer=min(outer,south);

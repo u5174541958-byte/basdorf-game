@@ -28,8 +28,8 @@ public sealed class Maps : IDisposable {
  void Ground(in Sight v,Color tint){
   ink.Rect(0,0,v.w,v.h,Ink.Hex(0x1a2423));Area(v,picture,town[0],town[1],town[2],town[3],X0,Z0,Size,Size);
   if(southPicture){
-   var r=g.limits[g.limits.Length-1];Area(v,picture,(float)r[0],south[3],(float)r[2],town[1],X0,Z0,Size,Size);
-   Area(v,southPicture,(float)r[0],(float)r[1],(float)r[2],south[3],south[0],south[1],south[2]-south[0],south[3]-south[1]);
+   var r=g.limits[g.limits.Length-1];float join=Math.Min(south[3],(float)r[3]);Area(v,picture,(float)r[0],join,(float)r[2],town[1],X0,Z0,Size,Size);
+   Area(v,southPicture,(float)r[0],(float)r[1],(float)r[2],join,south[0],south[1],south[2]-south[0],south[3]-south[1]);
   }
   if(tint.a>0)ink.Rect(0,0,v.w,v.h,tint);
  }

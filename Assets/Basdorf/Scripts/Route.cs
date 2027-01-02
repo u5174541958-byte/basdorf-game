@@ -19,7 +19,10 @@ public sealed class Route {
   dist[s]=0;Push(s,H(s));int visits=0;
   while(heap.Count>0&&visits<300000){
    int i=Pop();if(done[i])continue;done[i]=true;visits++;if(i==t){var o=new List<double[]>();for(int k=t;k>=0;k=parent[k]){o.Add(World(k));if(k==s)break;}o.Reverse();return o;}
-   int c=i%W,r=i/W;for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){if(dx==0&&dy==0)continue;int a=c+dx,b=r+dy,j=b*W+a;if(a<0||a>=W||b<0||b>=rows||done[j]||!At(j))continue;if(dx!=0&&dy!=0&&!At(i+dx)&&!At(i+dy*W))continue;float cost=(float)(dist[i]+(dx!=0&&dy!=0?Math.Sqrt(2):1));if(cost+1e-5<dist[j]){dist[j]=cost;parent[j]=i;Push(j,cost+H(j));}}
+   int c=i%W,r=i/W;for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){if(dx==0&&dy==0)continue;int a=c+dx,b=r+dy,j=b*W+a;if(a<0||a>=W||b<0||b>=rows||done[j]||!At(j))continue;if(dx!=0&&dy!=0&&!At(i+dx)&&!At(i+dy*W))continue;// Prefer the interior of a street to shaving a corner along its kerb.
+    double step=dx!=0&&dy!=0?Math.Sqrt(2):1;
+    if(!At(j-1)||!At(j+1)||!At(j-W)||!At(j+W))step*=1.28;
+    float cost=(float)(dist[i]+step);if(cost+1e-5<dist[j]){dist[j]=cost;parent[j]=i;Push(j,cost+H(j));}}
   }
   return null;
  }

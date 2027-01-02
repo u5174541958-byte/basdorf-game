@@ -1,6 +1,6 @@
 "use strict";
 
-const { local } = require("./geodata.cjs");
+const { local, ANGLE } = require("./geodata.cjs");
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -144,16 +144,29 @@ function strip(a, b, width) {
     return [[a[0] + dx, a[1] + dz], [a[0] - dx, a[1] - dz], [b[0] - dx, b[1] - dz], [b[0] + dx, b[1] + dz]];
 }
 
-function buildingShape(geometry, building) {
+function buildingShape(geometry, building, ortho, wiesen) {
     const seed = [...building.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0);
     const station = building.id === "DEBBAL600000clWx";
     const walls = [[185, 172, 153], [204, 198, 180], [188, 169, 147], [173, 165, 153]];
     const roofs = [[105, 71, 61], [109, 101, 94], [91, 83, 80], [133, 86, 70]];
+    // Sample the interior of the surveyed footprint, suppress dark shadows and green crowns.
+    const fp = building.faces.find(f=>f.kind==="GroundSurface").outer.map(p=>[p[0],p[2]]);
+    const mid = center(fp), samples=[];
+    for(const q of fp)for(const d of [.20,.45,.68]){
+        const p=lerp(mid,q,d);
+        if(!contains(p,fp))continue;
+        const c=ortho(...p);
+        if(Math.max(...c)>45 && c[1]<=Math.max(c[0],c[2])*1.1)samples.push(c);
+    }
+    const cover=samples.length<3?roofs[seed%roofs.length]:[0,1,2].map(i=>{
+        const values=samples.map(c=>c[i]).sort((a,b)=>a-b);
+        return Math.round(values[Math.floor(values.length*.55)]*.85+15);
+    });
     for (const face of building.faces) {
         if (face.kind === "GroundSurface" || face.holes.length) continue;
         const roof = face.kind === "RoofSurface";
-        const color = station ? roof ? [187, 185, 174] : [193, 184, 164] : roof ? roofs[seed % roofs.length] : walls[seed % walls.length];
-        geometry.face(face.outer, color, station ? 190 : roof ? 190 : 0, roof);
+        const color = station ? roof ? [187, 185, 174] : [193, 184, 164] : roof ? cover : wiesen ? [213,209,199] : walls[seed % walls.length];
+        geometry.face(face.outer, color, station || wiesen || roof ? 190 : 0, roof);
         if (roof) continue;
         const n = normal(face.outer);
         if (Math.abs(n[1]) > 0.1) continue;
@@ -164,9 +177,56 @@ function buildingShape(geometry, building) {
     }
 }
 
-function yard(geometry, ring, gate, house, ground, addPath, used, owns, occupied) {
+// When a garage blocks a straight path, find a walk entirely inside this parcel.
+// No crossing a neighbour's land. A half-metre lattice is used only for the blocked cases.
+function around(house,ring,gates,clear){
+    const x0=Math.min(...ring.map(p=>p[0])),z0=Math.min(...ring.map(p=>p[1]));
+    const cells=new Map(), queue=[];
+    function point(i,j){return [x0+i*.5,z0+j*.5];}
+    function enter(i,j,parent,gate){
+        const id=i+","+j;
+        if(cells.has(id))return;
+        const p=point(i,j);
+        cells.set(id,null);
+        if(!contains(p,ring)||!clear(p))return;
+        const item={i,j,p,parent,gate};
+        cells.set(id,item);
+        queue.push(item);
+    }
+    for(const gate of gates)for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++)
+        enter(Math.round(2*(gate.near[0]-x0))+di,Math.round(2*(gate.near[1]-z0))+dj,null,gate);
+    function visible(a,b){
+        const steps=Math.ceil(dist(a,b)/.16);
+        for(let i=1;i<steps;i++){
+            const p=lerp(a,b,i/steps);
+            if(!clear(p)||!contains(p,ring))return false;
+        }
+        return true;
+    }
+    for(let k=0;k<queue.length;k++){
+        let cell=queue[k];
+        const {p,i,j,gate}=cell;
+        for(const [a,b] of segments(house)){
+            const end=project(p,a,b);
+            if(dist(p,end)>.8 || !visible(p,end))continue;
+            const walk=[end];
+            while(cell){
+                if(!visible(cell.p,walk.at(-1)))return null;
+                if(!visible(cell.parent?.p??gate.near,walk.at(-1)))walk.push(cell.p);
+                cell=cell.parent;
+            }
+            if(visible(gate.near,walk.at(-1)))return {...gate,walk:walk.reverse()};
+        }
+        for(const [u,v] of [[-1,0],[1,0],[0,-1],[0,1]])enter(i+u,j+v,cell,gate);
+    }
+    return null;
+}
+
+function yard(geometry, ring, gate, house, ground, addPath, used, owns, occupied, blocked, chosen) {
     const outward = area(ring) > 0 ? 1 : -1;
-    const wood = [124, 112, 94], metal = [79, 84, 78];
+    const [x,z]=center(house), birken=x>120&&x<195&&z< -630&&z> -840;
+    const wood = birken ? x<140-(z+648)*.155 ? [101,69,55] : [75,79,73] : [124,112,94];
+    const metal = [79, 84, 78];
     const gateHalf = 0.66;
     for (const [a, b] of segments(ring)) {
         const length = dist(a, b);
@@ -174,8 +234,14 @@ function yard(geometry, ring, gate, house, ground, addPath, used, owns, occupied
         const key = [a, b].map(p => p.map(n => Math.round(n * 10)).join(",")).sort().join("/");
         if (used.has(key)) continue;
         used.add(key);
-        const gateOffset = dist(a, gate.near), gap = gate.a === a;
-        const portions = gap ? [[0, gateOffset - gateHalf], [gateOffset + gateHalf, length]] : [[0, length]];
+        const gaps=[...new Set(chosen.filter(g=>g.a===a).map(g=>dist(a,g.near)))].sort((a,b)=>a-b);
+        const portions=[];
+        let cursor=0;
+        for(const offset of gaps){
+            if(offset-gateHalf>cursor)portions.push([cursor,offset-gateHalf]);
+            cursor=offset+gateHalf;
+        }
+        if(length>cursor)portions.push([cursor,length]);
         const dx = (b[1] - a[1]) / length * 0.10 * outward;
         const dz = (a[0] - b[0]) / length * 0.10 * outward;
         const point = t => {
@@ -188,14 +254,14 @@ function yard(geometry, ring, gate, house, ground, addPath, used, owns, occupied
                 const from = point(start + (end - start) * i / steps);
                 const to = point(start + (end - start) * (i + 1) / steps);
                 if (dist(from, to) < 0.15 || !owns(from) || !owns(to)) continue;
-                if ([0, 0.25, 0.5, 0.75, 1].some(t => occupied(lerp(from, to, t)))) continue;
+                if ([0, 0.25, 0.5, 0.75, 1].some(t => blocked(lerp(from, to, t)))) continue;
                 const y = ([x, z]) => ground(x, z);
                 const ya = y(from), yb = y(to);
                 for (const h of [0.29, 0.88]) {
                     geometry.box(strip(from, to, 0.022), (x, z) => y(project([x, z], from, to)) + h,
                         (x, z) => y(project([x, z], from, to)) + h + 0.055, wood);
                 }
-                const posts = Math.max(2, Math.ceil(dist(from, to) / 0.29));
+                const posts = Math.max(2, Math.ceil(dist(from,to)/(birken ? .15 : .29)));
                 for (let j = 0; j < posts; j++) {
                     const p = lerp(from, to, j / posts), height = y(p), wide = j === 0;
                     geometry.box(rectangle(p, wide ? 0.051 : 0.024, wide ? 0.051 : 0.024), height + (wide ? 0 : 0.18), height + (wide ? 1.10 : 1.01),
@@ -204,6 +270,14 @@ function yard(geometry, ring, gate, house, ground, addPath, used, owns, occupied
                 geometry.wall(from, to, Math.min(ya, yb) - 0.015, ya + 1.04, yb + 1.04);
             }
         }
+    }
+    if(gate.walk){
+        let start=gate.near;
+        for(const end of gate.walk){
+            if(dist(start,end)>.01)addPath(start,end);
+            start=end;
+        }
+        return true;
     }
     const doorstep = segments(house).map(([a, b]) => project(gate.near, a, b)).sort((a, b) => dist(a, gate.near) - dist(b, gate.near))[0];
     const d = dist(gate.near, doorstep);
@@ -215,7 +289,7 @@ function yard(geometry, ring, gate, house, ground, addPath, used, owns, occupied
     addPath(gate.near, doorstep);
     const b = lerp(gate.near, doorstep, 0.19);
     const bin = [b[0] + (doorstep[1] - gate.near[1]) / d, b[1] - (doorstep[0] - gate.near[0]) / d];
-    if (contains(bin, ring) && owns(bin) && !occupied(bin)) {
+    if (contains(bin, ring) && owns(bin) && !blocked(bin) && rectangle(bin,.36,.36).every(p=>contains(p,ring)&&!blocked(p))) {
         const y = ground(...bin);
         geometry.box(rectangle(bin, 0.26, 0.28), y + 0.05, y + 1.02, [75, 85, 72]);
         geometry.box(rectangle(bin, 0.28, 0.30), y + 1.02, y + 1.09, [48, 62, 52]);
@@ -290,7 +364,7 @@ function station(geometry, ground) {
         const s = [p[0] + dx * 0.004, p[1] + dz * 0.004], t = [q[0] + dx * 0.004, q[1] + dz * 0.004];
         letters(geometry, ...(direction === 1 ? [s, t] : [t, s]), bottom + 0.18, 0.072, cream);
     }
-    const angle = 0.103;
+    const angle = 0.103 + ANGLE;
     const [nw, ne, se, sw] = site.canopy;
     for (const n of [0.19, 0.39, 0.59, 0.79]) {
         const west = lerp(nw, sw, n), east = lerp(ne, se, n);
@@ -328,13 +402,17 @@ function station(geometry, ground) {
     geometry.post(sign, 0.26, y, y + 5.8);
 
     // Glass and fascia in front of the surveyed shop walls.
-    const a = local(394601.5, 5840548.5), b = local(394599.5, 5840561.9);
+    const a = [227.94,-938.99], b = [225.78,-924.04];
     const floor = ground(...a);
     for (let i = 0; i < 7; i++) {
         const p = lerp(a, b, (i + 0.08) / 7), q = lerp(a, b, (i + 0.95) / 7);
         geometry.box(strip(p, q, 0.052), floor + (i === 3 ? 0.04 : 0.44), floor + 2.48, [62, 77, 80]);
     }
-    geometry.box(strip(a, b, 0.085), floor + 2.49, floor + 2.97, [223, 153, 43]);
+    geometry.box(strip(a, b, 0.10), floor + 2.49, floor + 3.13, [223, 153, 43]);
+    for(let i=0;i<8;i++){
+        const p=lerp(a,b,i/7);
+        geometry.box(rectangle(p,.085,.064,angle),floor,floor+2.52,[63,65,66]);
+    }
 }
 
-module.exports = { Geometry, buildingShape, yard, station, site, center, dist, contains, signedDistance, project, segments, strip, area };
+module.exports = { around, normal, lerp, Geometry, buildingShape, yard, station, site, center, dist, contains, signedDistance, project, segments, strip, area };

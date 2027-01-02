@@ -9,8 +9,18 @@ function paeth(a, b, c) {
     return x <= y && x <= z ? a : y <= z ? b : c;
 }
 
-function open(directory, west, south, east, north) {
-    const png = fs.readFileSync(path.join(directory, "south-aerial.png"));
+const { utmAt } = require("./geodata.cjs");
+
+function open(directory) {
+    const photos = [393720,394480,395240].map(e => readPhoto(directory,e,5840200,e+760,5840920));
+    return (x,z) => {
+        const [e,n] = utmAt(x,z);
+        if (e<393720 || e>=396000 || n<5840200 || n>=5840920) throw Error("Outside orthophoto: "+[x,z]);
+        return photos[Math.floor((e-393720)/760)](e,n);
+    };
+}
+function readPhoto(directory, west, south, east, north) {
+    const png = fs.readFileSync(path.join(directory, "dop-"+west+".png"));
     if (!png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) throw new Error("Missing LGB orthophoto PNG");
     const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
     const channels = png[25] === 2 ? 3 : 4;

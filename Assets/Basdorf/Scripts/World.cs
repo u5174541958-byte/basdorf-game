@@ -58,7 +58,7 @@ public sealed class World : IDisposable {
  }
  public void Bind(){
   Shader.SetGlobalTexture("tB",ground);Shader.SetGlobalTexture("tR",roofs);Shader.SetGlobalTexture("t1",surface);Shader.SetGlobalTexture("t2",light);
-  var south=Vector4.zero;if(Pak.Has("south.bounds")){var b=Pak.RawFloats("south.bounds");south=new Vector4(b[0],b[1],b[2],-500);}
+  var south=Vector4.zero;if(Pak.Has("south.bounds")){var b=Pak.RawFloats("south.bounds");south=new Vector4(b[0],b[1],b[2],-490);}
   Shader.SetGlobalVector("_BfSouthArea",south);
  }
  static Texture2D Window(string name,int tile,TextureFormat f,int mips){var t=new Texture2D(tile*16,tile*16,f,mips,true){name=name,wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=8,hideFlags=HideFlags.HideAndDontSave};t.Apply(false,true);return t;}
@@ -88,9 +88,23 @@ public sealed class World : IDisposable {
  static uint Pack(float r,float g,float b){uint U(float v)=>(uint)Mathf.Clamp(Mathf.RoundToInt(v*127.5f),0,255);return U(r)|U(g)<<8|U(b)<<16|0xff000000u;}
 
  // ---- full versions around the player
+ // Additional rails on original tiles. Insert into the opaque range without replacing any old mesh.
+ static void Spur(string k,Load q){
+  if(!Pak.Has(k+"rv"))return;
+  var vertices=Pak.Town(k+"rv");var indices=Pak.Indices(k+"ri");int n=q.v.Length;
+  Array.Resize(ref q.v,n+vertices.Length);Array.Copy(vertices,0,q.v,n,vertices.Length);
+  int end=q.t[18]+q.t[19],count=indices.Length;var combined=new int[q.i.Length+count];
+  Array.Copy(q.i,combined,end);
+  for(int i=0;i<count;i++)combined[end+i]=n+indices[i];
+  Array.Copy(q.i,end,combined,end+count,q.i.Length-end);q.i=combined;
+  q.t[19]+=count;
+  for(int i=38;i<q.t.Length;i+=20)q.t[i]+=count;
+  var b=Pak.RawFloats(k+"rb");
+  for(int i=54;i<57;i++){q.b[i]=Math.Min(q.b[i],b[i]);q.b[i+3]=Math.Max(q.b[i+3],b[i+3]);}
+ }
  Load ReadNear(Part p){
   string k=p.key;var q=new Load{v=Pak.Town(k+"nv"),i=Pak.Indices(k+"ni"),t=Pak.RawInts(k+"nt"),b=Pak.RawFloats(k+"nb"),g=Pak.Ground(k+"gv"),gi=Pak.Indices(k+"gi"),gt=Pak.RawInts(k+"gt"),gb=Pak.RawFloats(k+"gb"),pb=Pak.Read(k+"pb"),pr=Pak.Read(k+"pr")};
-  var L=new List<Thing>();var G=new List<Group>();
+  Spur(k,q);var L=new List<Thing>();var G=new List<Group>();
   foreach(var w in new[]{"t","o"}){
    var d=Pak.Floats(k+w+"d");int n=d.Length/10,f0=L.Count;var g=Pak.RawInts(k+w+"g");var b=Pak.RawFloats(k+w+"b");
    for(int i=0;i<n;i++)L.Add(new Thing{P=new Vector4(d[i]+p.at.x,d[n+i]+p.at.y,d[2*n+i]+p.at.z,d[3*n+i]),S=new Vector4(d[4*n+i],d[5*n+i],d[6*n+i],1),T=new Vector4(d[7*n+i],d[8*n+i],d[9*n+i],0)});

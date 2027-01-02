@@ -8,16 +8,19 @@ const model = require("./models.cjs");
 const aerial = require("./aerial.cjs");
 
 const TILE = 153.6, STEP = 1.2, GRID = 129, SURFACE = 256;
-const X0 = -1, X1 = 2, Z0 = -7, Z1 = -5;
+const X0 = -4, X1 = 9, Z0 = -8, Z1 = -5;
 const WEST = X0 * TILE, EAST = (X1 + 1) * TILE, NORTH = -614.4, SOUTH = Z0 * TILE;
-const limits = [WEST + 3, -1055, EAST - 5, -500];
+// The car requires 2.8 m of clearance on both sides of each world rectangle.
+const limits = [-605, -1216, 1500, -490];
+const network = require("./network.cjs");
 const [cache, existing, output] = process.argv.slice(2);
 if (!cache || !existing || !output) throw new Error("Usage: node build.cjs <geodata cache> <existing pack folder> <output.bpk>");
 
 const lookup = pack.open(existing);
 const absolute = geo.readHeights(cache);
-const ortho = aerial.open(cache, WEST, SOUTH, EAST, NORTH);
+const ortho = aerial.open(cache);
 const osm = geo.readOsm(cache);
+const rail = require("./railway.cjs").railway(osm,lookup,absolute,NORTH,SOUTH);
 const dictionary = new Map(), tiles = [];
 const seams = new Map();
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -43,7 +46,10 @@ for (let ix = X0; ix <= X1; ix++) {
         });
     }
     const kind = pack.gridUnpack(lookup(key + "kd").data, SURFACE).subarray(SURFACE * (SURFACE - 1));
-    seams.set(ix, { edge, kind });
+    // The backs of three parcels continue into the existing row. Read its
+    // elevations without altering or regenerating any part_* geometry.
+    const y = Int32Array.from(hf, (_, i) => hh.a + hh.data[i] + (hh.data[i + GRID * GRID] << 8));
+    seams.set(ix, { edge, kind, north: { ix, iz: -4, y, f: hf, k: hk } });
     for (let iz = Z0; iz <= Z1; iz++) {
         const x = (ix + 0.5) * TILE, z = (iz + 0.5) * TILE;
         const id = tileKey(ix, iz), tile = { ix, iz, x, z, id, mesh: new model.Geometry(x, z) };
@@ -62,7 +68,7 @@ function seamAt(x) {
 
 function sampleHeight(x, z) {
     const u = clamp((NORTH - z) / 22, 0, 1), blend = u * u * (3 - u * 2);
-    return seamAt(x) * (1 - blend) + absolute(x, z) * blend;
+    return rail.grade(x,z,seamAt(x) * (1 - blend) + absolute(x, z) * blend);
 }
 
 function buildHeights(tile) {
@@ -82,6 +88,9 @@ for (const tile of tiles) buildHeights(tile);
 
 function ground(x, z) {
     const tile = at([clamp(x, WEST + 1e-7, EAST - 1e-7), clamp(z, SOUTH + 1e-7, NORTH - 1e-7)]);
+    return terrainHeight(tile,x,z);
+}
+function terrainHeight(tile,x,z) {
     const u = clamp((x - tile.ix * TILE) / STEP, 0, 128), v = clamp(((tile.iz + 1) * TILE - z) / STEP, 0, 128);
     const i = Math.min(127, Math.floor(u)), j = Math.min(127, Math.floor(v));
     const s = u - i, t = v - j, first = j * GRID + i;
@@ -96,28 +105,14 @@ function ground(x, z) {
     return (interpolate(tile.y) - (interpolate(tile.f, true) < 0 ? interpolate(tile.k) : 0)) * 0.001;
 }
 
-const kinds = { asphalt: 1, concrete: 1, paving_stones: 3, sett: 2, cobblestone: 2, compacted: 4, gravel: 4, dirt: 4, ground: 4 };
-const defaults = { primary: 7.5, secondary: 7.65, tertiary: 6, residential: 5.3, unclassified: 5.1, living_street: 4.7,
-    service: 3.2, cycleway: 2, footway: 1.55, path: 1.1, track: 2.7 };
-function roadSegments() {
-    const roads = [];
-    for (const { id, tags, points } of osm) {
-        const type = tags.highway, wide = defaults[type];
-        if (!wide || tags.tunnel === "yes" || tags.area === "yes" || tags.construction) continue;
-        const value = Number.parseFloat(tags.width);
-        const width = Number.isFinite(value) && value >= 0.6 && value <= 15 ? value : wide;
-        const kind = kinds[tags.surface] || (["track", "path"].includes(type) ? 4 : type === "footway" ? 3 : 1);
-        for (let i = 1; i < points.length; i++) {
-            const a = points[i - 1], b = points[i], length = model.dist(a, b);
-            if (length < 0.08) continue;
-            roads.push({ a, b, length, width, kind, id, drive: wide >= 3, main: tags.name === "Prenzlauer Straße" && type === "secondary" });
-        }
-    }
-    return roads;
-}
-
-const roads = roadSegments();
+const allRoads = network.segments(osm);
+const roads = allRoads.filter(r=>Math.min(r.a[1],r.b[1])<NORTH+100);
+const streetsDetail=require("./streets.cjs");
+streetsDetail.driveways(roads);
 const paved = [...roads];
+rail.draw(at,paved);
+const wiesen = require("./wiesenpark.cjs");
+wiesen.paths(paved);
 const homes = [];
 const buildings = [];
 for (const building of geo.readBuildings(cache)) {
@@ -126,7 +121,9 @@ for (const building of geo.readBuildings(cache)) {
     const place = model.center(outline);
     const tile = at(place);
     if (!tile || !outline.every(valid)) continue;
-    model.buildingShape(tile.mesh, building);
+    model.buildingShape(tile.mesh, building, ortho, wiesen.isBlock(building));
+    if(wiesen.isBlock(building)) wiesen.facade(tile.mesh,building);
+    else streetsDetail.windows(tile.mesh,building);
     buildings.push({ outline, place, building });
     const floor = Math.min(...surface.outer.map(p => p[1]));
     const walls = building.faces.filter(f => f.kind === "WallSurface").flatMap(f => f.outer);
@@ -146,11 +143,17 @@ model.station(stationTile.mesh, ground);
 stationTile.shell = stationTile.shell.concat(stationTile.mesh.opaque.slice(stationStart));
 
 const parcels = geo.readParcels(cache);
+// Keep entrances on the mapped street side. Only the lot perimeter needs
+// this overlap, which stays within the loading radius of the home tile.
+const yardBounds = ([x,z]) => x >= WEST+.02 && x < EAST-.02 && z >= SOUTH+.02 && z < NORTH+10;
+const yardGround = (x,z) => z < NORTH ? ground(x,z) :
+    terrainHeight(seams.get(Math.floor(x/TILE)).north,x,z);
 const used = new Set(), yardSummary = [], parcelHomes = new Map();
 for (const home of homes) {
     const candidate = parcels.flatMap(p => p.outer.map(ring => ({ p, ring }))).filter(({ p, ring }) =>
         model.contains(home.place, ring) && !p.holes.some(hole => model.contains(home.place, hole)) &&
-        home.outline.filter(point => model.signedDistance(point, ring) >= -0.75).length >= home.outline.length * 0.72)
+        home.outline.every(point => model.signedDistance(point,ring)>=-2.5) &&
+        home.outline.every(point => model.contains(model.lerp(home.place,point,.63),ring)))
         .sort((a, b) => Math.abs(model.area(a.ring)) - Math.abs(model.area(b.ring)))[0];
     if (!candidate) {
         yardSummary.push({ id: home.building.id, reason: "No cadastral parcel fits footprint" });
@@ -166,19 +169,53 @@ for (const [parcel, group] of parcelHomes) {
         for (const { home } of group) yardSummary.push({ id: home.building.id, parcel, reason: "Parcel exceeds modeled area or joins a larger plot" });
         continue;
     }
-    const eligible = roads.filter(r => distance2(group[0].home.place, r.a, r.b) < 70);
+    // The survey splits the attached Eichenstraße house into three solids.
+    // The two low rear sections share walls with the street-facing section.
+    // Do not lay two fictitious paths through its interior.
+    if(parcel==="CadastralParcel_12160200700360______"){
+        const frontage=buildings.find(b=>b.building.id==="DEBBAL600000cmxW");
+        if(frontage && model.contains(frontage.place,ring)){
+            for(const member of group){
+                const {home}=member;
+                const shared=home.outline.filter(p=>Math.abs(model.signedDistance(p,frontage.outline))<.035);
+                if(shared.length>=2 && model.dist(shared[0],shared[1])>2){
+                    member.home={...home,shared:frontage.building.id,outline:frontage.outline};
+                }
+            }
+        }
+    }
+    const eligible = roads.filter(r => distance2(group[0].home.place, r.a, r.b) < 80);
     function nearestRoad(p) {
         return eligible.reduce((d, r) => Math.min(d, distance2(p, r.a, r.b) - r.width * 0.5), 110);
     }
     const occupied = p => buildings.some(h => model.dist(h.place, p) < 39 && model.contains(p, h.outline));
     const gates = [];
+    function access(p) {
+        const links=eligible.map(r=>({r,q:model.project(p,r.a,r.b)}))
+            .map(({r,q})=>({q,d:model.dist(p,q)-r.width*.5})).sort((a,b)=>a.d-b.d);
+        for(const link of links){
+            if(link.d>19)break;
+            if(link.d<=0)return link;
+            const steps=Math.ceil(link.d/.4);
+            let clear=true;
+            for(let j=1;j<=steps;j++){
+                const v=model.lerp(p,link.q,j/steps);
+                if(model.contains(v,ring)||occupied(v)){clear=false;break;}
+            }
+            if(clear)return link;
+        }
+        return null;
+    }
     for (const [a, b] of model.segments(ring)) {
         const length = model.dist(a, b);
         if (length < 2.2) continue;
-        for (const t of [0.28, 0.5, 0.72]) {
+        for (const t of [.08,.16,.28,.39,.5,.61,.72,.84,.92]) {
             if (length * Math.min(t, 1 - t) < 0.76) continue;
             const near = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], distance = nearestRoad(near);
-            if (distance > -0.3 && distance < 19 && valid(near) && !occupied(near)) gates.push({ a, near, distance });
+            if(distance>-1.9 && distance<19 && valid(near) && !occupied(near)) {
+                const link=access(near);
+                if(link)gates.push({a,near,distance:link.d,road:link.q});
+            }
         }
     }
     function reaches(gate, home) {
@@ -199,28 +236,52 @@ for (const [parcel, group] of parcelHomes) {
         for (const { home } of group) yardSummary.push({ id: home.building.id, parcel, reason: "No verified street-facing parcel edge" });
         continue;
     }
+    const chosen=group.map(({home})=>gates.find(g=>reaches(g,home)) ??
+        model.around(home.outline,ring,gates,p=>valid(p)&&!occupied(p)) ?? gates[0]);
     for (const { home } of group) {
         const tile = at(home.place);
+        if(home.shared && yardSummary.some(y=>y.shared===home.shared && y.path)){
+            yardSummary.push({id:home.building.id,parcel,fence:ring.every(yardBounds)?true:"visible part",shared:home.shared,path:true});
+            continue;
+        }
         const path = (a, b) => paved.push({ a, b, length: model.dist(a, b), kind: 3, width: 0.95 });
-        const ok = model.yard(tile.mesh, ring, gates[0], home.outline, ground, path, used, valid, occupied);
-        yardSummary.push({ id: home.building.id, parcel, fence: ring.every(valid) ? true : "visible part", path: ok });
+        const gate=chosen[group.findIndex(member=>member.home===home)];
+        const blocked=p=>occupied(p)||eligible.some(r=>distance2(p,r.a,r.b)<r.width*.5+.15);
+        const first = tile.mesh.walls.length;
+        const ok = model.yard(tile.mesh, ring, gate, home.outline, yardGround, path, used, yardBounds, occupied,blocked,chosen);
+        const across = tile.mesh.walls.slice(first).filter(w => tile.z + Math.max(w[1], w[3]) > NORTH).length;
+        if(ok && gate.distance>0)path(gate.road,gate.near);
+        yardSummary.push({ id: home.building.id, parcel, fence: ring.every(yardBounds) ? true : "visible part", path: ok, shared: home.shared, detour: gate.walk, boundaryPanels: across || undefined });
     }
 }
 
-const forest = osm.filter(w => w.tags.natural === "wood" || w.tags.landuse === "forest").map(w => w.points);
+const forest = osm.filter(w => w.tags.natural === "wood" || w.tags.landuse === "forest")
+    .map(w=>w.points).filter(r=>r.some(p=>p[1]<NORTH) && r.some(p=>p[1]>SOUTH));
 const wooded = (p) => forest.some(ring => model.contains(p, ring));
 const modelRows = lookup("models.t").data.toString("utf8").split("\n").map(line => line.split(";"));
 const trees = [];
+for(const tile of tiles) {
+    const near=(a,b)=>distance2([tile.x,tile.z],a,b)<120;
+    tile.roads=paved.filter(r=>near(r.a,r.b));
+    tile.houses=buildings.filter(h=>model.dist(h.place,[tile.x,tile.z])<150);
+}
+const buckets=new Map();
 function tree(p, name, scale, angle) {
-    if (!valid(p) || roads.some(r => distance2(p, r.a, r.b) < r.width * 0.5 + 2.4) ||
-        buildings.some(b => model.dist(b.place, p) < 30 && model.signedDistance(p, b.outline) > -2.4) ||
-        trees.some(t => model.dist(t.p, p) < 3.8)) return;
+    const nearby=at(p);
+    const i=Math.floor(p[0]/4),j=Math.floor(p[1]/4);
+    if(p[0]>-205 && p[0]<-140 && rail.lines.some(l=>Math.abs(p[0]-l.x(p[1]))<4.2))return;
+    for(let x=i-1;x<=i+1;x++)for(let z=j-1;z<=j+1;z++)if(buckets.get(x+"_"+z)?.some(q=>model.dist(p,q)<3.8))return;
+    if (!valid(p) || nearby.roads.some(r => distance2(p, r.a, r.b) < r.width * 0.5 + 2.4) ||
+        nearby.houses.some(b => model.dist(b.place, p) < 40 && model.signedDistance(p, b.outline) > -2.4)) return;
+    if(!buckets.has(i+"_"+j))buckets.set(i+"_"+j,[]);
+    buckets.get(i+"_"+j).push(p);
     const id = modelRows.findIndex(m => m[0] === name);
     if (id < 0 || modelRows[id][7] !== "1") throw new Error("Missing existing tree model " + name);
     const tile = at(p), y = ground(...p);
     (tile.trees ??= []).push({ p, y, id, scale, angle });
     trees.push({ p, id });
     tile.mesh.post(p, 0.26 * scale, y - 0.16, y + Number(modelRows[id][4]) * scale);
+    return true;
 }
 // Individual crowns along the station, located on LGB DOP20 at the visible trunk base where possible.
 for (const [e, n, scale] of [[394617.6,5840589.5,0.82],[394611.4,5840588.0,0.74],
@@ -228,13 +289,7 @@ for (const [e, n, scale] of [[394617.6,5840589.5,0.82],[394611.4,5840588.0,0.74]
     [394596.4,5840541.2,0.95],[394638.6,5840567.3,0.74],[394636.8,5840602.2,0.97]]) {
     tree(geo.local(e,n), "linden1", scale, e % 6);
 }
-// Use only the mapped woodland footprint. Individual trees in the stand are representative.
-for (let z = SOUTH + 7; z < NORTH - 7; z += 8.6) for (let x = WEST + 7; x < EAST - 7; x += 8.6) {
-    const p = [x + 2.6 * Math.sin(x * 0.89 + z * 0.53), z + 2.9 * Math.sin(x * 1.55 - z * 0.77)];
-    if (!wooded(p)) continue;
-    const [r, g, b] = ortho(...p);
-    if (g > r * 0.95 && g > b * 1.08 && r+g+b < 425) tree(p, "pine1", 0.79 + 0.19 * Math.sin(x * 1.923 + z), x % 6);
-}
+require("./trees.cjs").crowns(cache, absolute, ortho, [WEST,SOUTH,EAST,NORTH], tree);
 
 function treeBlocks(tile) {
     const trees = (tile.trees ?? []).sort((a,b) => a.id - b.id);
@@ -289,21 +344,26 @@ function surfaceData(tile) {
     const mask = Buffer.alloc(pixels * 4), light = Buffer.alloc(pixels * 2), kind = Buffer.alloc(pixels), colors = Buffer.alloc(pixels * 3);
     const local = paved.filter(r => Math.max(r.a[0], r.b[0]) + 13 > from && Math.min(r.a[0], r.b[0]) - 13 < from + TILE &&
         Math.max(r.a[1], r.b[1]) + 13 > top - TILE && Math.min(r.a[1], r.b[1]) - 13 < top);
+    const strips = Array.from({length:256},(_,j)=>{
+        const z=top-(j+.5)*.6;
+        return local.filter(r=> Math.min(r.a[1],r.b[1])-10<z && Math.max(r.a[1],r.b[1])+10>z);
+    });
     const palette = [[103, 119, 68], [113, 109, 105], [119, 113, 106], [144, 136, 121], [136, 128, 101]];
     for (let j = 0; j < SURFACE; j++) for (let i = 0; i < SURFACE; i++) {
         const p = [from + (i + 0.5) * 0.6, top - (j + 0.5) * 0.6], offset = j * SURFACE + i;
         const distances = [0, -2.55, -2.55, -2.55, -2.55];
-        for (const road of local) {
+        for (const road of strips[j]) {
+            if(p[0]<Math.min(road.a[0],road.b[0])-10||p[0]>Math.max(road.a[0],road.b[0])+10)continue;
             const distance = road.width * 0.5 - distance2(p, road.a, road.b);
             distances[road.kind] = Math.max(distances[road.kind], distance);
         }
-        if (p[0] > 170 && p[0] < 242 && p[1] > -962 && p[1] < -901) {
+        if (p[0] > 185 && p[0] < 264 && p[1] > -962 && p[1] < -901) {
             const distance = Math.min(model.signedDistance(p, model.site.court), -model.signedDistance(p, model.site.island));
             distances[3] = Math.max(distances[3], distance);
         }
         if (tile.iz === Z1 && j < 4) {
             const past = seams.get(tile.ix).kind[i];
-            if (past > 0) distances[past] = Math.max(distances[past], 0.9 - j * 0.40);
+            if (past > 0 && past <= 4) distances[past] = Math.max(distances[past], 0.9 - j * 0.40);
         }
         const pavement = [1, 2, 3, 4].find(c => distances[c] > 0) ?? 0;
         const wood = !pavement && wooded(p);
@@ -337,37 +397,26 @@ function markings() {
             const tile = at(from);
             if (!tile || tile !== at(to)) continue;
             if (roads.some(r => !r.main && r.drive && distance2(from, r.a, r.b) < 4)) continue;
-            const paint = model.strip(from, to, 0.055).reverse().map(([x, z]) => [x, ground(x, z) + 0.018, z]);
+            const paint = model.strip(from, to, 0.055).map(([x, z]) => [x, ground(x, z) + 0.018, z]);
             tile.mesh.face(paint, [200, 202, 195]);
         }
     }
 }
 markings();
+streetsDetail.edges(roads,at,ground,distance2);
 
 const blocks = [];
 const put = (key, data, a = 0) => blocks.push({ key, data, a });
-put("limits", Buffer.concat([lookup("limits").data, pack.floats(limits)]));
+const town=Buffer.from(lookup("limits").data);
+town.writeFloatLE(1525,12); // Stiegenweg joins Prenzlauer Straße at z=1512.43.
+put("limits", Buffer.concat([town,pack.floats(limits)]));
 put("south.esso", pack.floats([...model.site.stop, ...model.site.pumps.flat()]));
-const streets = Buffer.from("\nPrenzlauer Straße;217;-741;80\nKornblumenweg;338;-925;12");
-put("streets", Buffer.concat([lookup("streets").data, streets]));
+const repairs=network.repair(allRoads,lookup,put);
+const streets=network.labels(roads,lookup,limits,put);
+network.navigation(allRoads,lookup,limits,put);
+const trains=rail.trains(put);
+console.log("Network",repairs.tiles,"existing tiles repaired",streets.length,"street names",trains);
 
-const nav = Buffer.alloc(1024 * 1216 / 8), originalNav = lookup("nav").data;
-originalNav.copy(nav);
-for (let j = 970; j < 1216; j++) {
-    const z = 1843.2 - (j + 0.5) * 2.4;
-    for (let i = 0; i < 1024; i++) {
-        const x = -614.4 + (i + 0.5) * 2.4;
-        if (x < limits[0] || x > limits[2] || z < limits[1] || z > limits[3]) continue;
-        if (roads.some(r => r.drive && distance2([x, z], r.a, r.b) < r.width * 0.5)) {
-            const bit = j * 1024 + i;
-            nav[bit >> 3] |= 1 << (bit & 7);
-        }
-    }
-}
-put("south.nav", nav);
-
-const mapWidth = (X1 - X0 + 1) * SURFACE, mapHeight = (Z1 - Z0 + 1) * SURFACE;
-const mapPixels = Buffer.alloc(mapWidth * mapHeight * 4);
 for (const tile of tiles) {
     const prefix = tile.id + ".";
     put(prefix + "in", pack.floats([tile.x, 0, tile.z, 0]));
@@ -410,27 +459,15 @@ for (const tile of tiles) {
     put(prefix + "pr", pack.dxt(256, 7, wallTexture(256, [116, 105, 92])));
     put(prefix + "pm", pack.texturePlanes(4, surface.mask));
     put(prefix + "pa", pack.texturePlanes(2, surface.light));
-    const column = (tile.ix - X0) * SURFACE, row = (tile.iz - Z0) * SURFACE;
-    for (let j = 0; j < SURFACE; j++) for (let i = 0; i < SURFACE; i++) {
-        const p = (j * SURFACE + i) * 3;
-        const q = ((row + SURFACE - 1 - j) * mapWidth + column + i) * 4;
-        const ink = surface.kind[j * SURFACE + i] === 1 ? [169, 167, 146] : surface.colors.subarray(p, p + 3);
-        mapPixels[q] = ink[0];
-        mapPixels[q + 1] = ink[1];
-        mapPixels[q + 2] = ink[2];
-        mapPixels[q + 3] = 255;
-    }
-    console.log(tile.id, "terrain vertices", nearGround.length, "town vertices", shell.length, "wall colliders", tile.mesh.walls.length);
 }
-put("south.map", mapPixels, mapWidth);
-put("south.bounds", pack.floats([WEST, SOUTH, EAST, NORTH]));
-const routeStart = [199, -547], stop = model.site.stop;
+require("./cartography.cjs").chart(tiles,blocks,lookup,buildings,rail,[WEST,SOUTH,EAST,NORTH+TILE],put);
+const routeStart = [177.7, -403], stop = model.site.stop;
 console.log("Esso stop", stop.map(n => n.toFixed(2)).join(", "), "terrain height", ground(...stop).toFixed(2));
 console.log("Locations:", JSON.stringify({ routeStart, stop, pumps: model.site.pumps }));
 console.log("Buildings:", buildings.length, "single-storey candidates:", homes.length, "paths:", yardSummary.filter(y => y.path).length,
     "unresolved", yardSummary.filter(y => !y.path).length);
 pack.save(output, blocks);
 fs.writeFileSync(path.join(cache, "south-audit.json"), JSON.stringify({
-    boxes: limits, buildings: buildings.length, trees: trees.length, skippedFaces: tiles.reduce((n, t) => n + t.mesh.skippedFaces, 0),
+    boxes: limits, repairs, trains, streets, wiesenpark: buildings.filter(b=>wiesen.isBlock(b.building)).length, buildings: buildings.length, trees: trees.length, skippedFaces: tiles.reduce((n, t) => n + t.mesh.skippedFaces, 0),
     yards: yardSummary, routeStart, stop, roadSurfaces: roads.length
 }, null, 2) + "\n");

@@ -39,6 +39,26 @@ public sealed class Check : MonoBehaviour {
    else if(q[0]=="hour"){a.SetHour(int.Parse(q[1]));yield return null;}
    else if(q[0]=="place"){int i=int.Parse(q[1]);yield return Visit(Places.All[i]);yield return Shoot("place"+i.ToString("00")+(q.Length>2?q[2]:""));}
    else if(q[0]=="places"){for(int i=0;i<Places.All.Length;i++){yield return Visit(Places.All[i]);yield return Shoot("place"+i.ToString("00"));}}
+   else if(q[0]=="pass"){
+    // Load the crossing and check actual player clearances against the streamed collision shapes.
+    double radius=F(q[2]),x=F(q[3]),z=F(q[4]),x1=F(q[5]),z1=F(q[6]);
+    yield return Visit(new Places.Place{name="pass",x=(x+x1)/2,z=(z+z1)/2,yaw=0,eye=true,car=new double[]{x+12,z,0}});
+    int n=(int)Math.Ceiling(Math.Sqrt((x1-x)*(x1-x)+(z1-z)*(z1-z))/.2);
+    string status="ok";
+    for(int k=0;k<=n;k++){
+     double X=x+(x1-x)*k/n,Z=z+(z1-z)*k/n,Y=a.solid.Ground(X,Z);
+     if(!a.game.Inside(X,Z,-radius)||!a.solid.Free(X,Z,radius,Y+.30,Y+1.6)){
+      status="WRONG blocked at "+X.ToString("0.0")+" "+Z.ToString("0.0");break;
+     }
+    }
+    L(status+" pass "+q[1]);
+   }
+   else if(q[0]=="survey"){
+    // Inspect the ground ahead without putting a parked vehicle in the measurement.
+    yield return Visit(new Places.Place{name="survey",x=F(q[2]),z=F(q[3]),yaw=F(q[4]),up=F(q[5]),eye=true,
+        car=new double[]{F(q[2])-Math.Sin(F(q[4])*Math.PI/180)*7,F(q[3])-Math.Cos(F(q[4])*Math.PI/180)*7,F(q[4])}});
+    yield return Shoot(q[1]);
+   }
    else if(q[0]=="at"){yield return Visit(new Places.Place{name="at",x=F(q[2]),z=F(q[3]),yaw=F(q[4]),up=F(q[5]),eye=true});yield return Shoot(q[1]);}              // at name x z yaw up
    else if(q[0]=="eye"){yield return Visit(new Places.Place{name="eye",x=F(q[2]),z=F(q[4]),yaw=F(q[5]),up=F(q[6]),eye=true});a.fly=new Vector3(F(q[2]),F(q[3]),F(q[4]));a.flying=true;yield return Shoot(q[1]);a.flying=false;}     // eye name x y z yaw up
    else if(q[0]=="car"){yield return Visit(new Places.Place{name="car",x=F(q[2]),z=F(q[3]),yaw=F(q[4]),car=new double[]{F(q[2]),F(q[3]),F(q[4])},eye=false});a.game.driving=true;a.game.view=int.Parse(q[5]);a.game.NewPlace();a.game.pit=(q[5]=="3"?a.game.rig.down:12)*Math.PI/180;yield return Wait(1.2f);yield return Shoot(q[1]);if(!Application.isBatchMode)yield return Screenshot(q[1]+"window");a.game.driving=false;a.game.view=0;}     // car name x z yaw view
@@ -153,11 +173,43 @@ public sealed class Check : MonoBehaviour {
   L("render "+W+"x"+H+", quality "+a.quality+", "+Hour.All[a.hour].name+": "+(all/n).ToString("0.0")+" ms together, processor "+(cpu/n).ToString("0.0")+" ms, draws "+a.view.draws+", things "+a.view.instances+", memory of the graphics card "+UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver()/1048576+" MB, C# "+GC.GetTotalMemory(false)/1048576+" MB");Destroy(t);rt.Release();Destroy(rt);
  }
  /// <summary>Drives along the navigation from one place to another and notes jolts of the picture while the map loads.</summary>
+ // Navigation marks the street. Steer the test driver along its right-hand lane,
+ // measuring both verges from the loaded surface. Keep the route at turns and pumps.
+ void LaneTarget(List<double[]> way,int k,out double x,out double z){
+  x=way[k][0];z=way[k][1];
+  if(k<3||k+3>=way.Count)return;
+  var before=way[k-3];var after=way[k+3];
+  double dx=after[0]-before[0],dz=after[1]-before[1],length=Math.Sqrt(dx*dx+dz*dz);
+  if(length<12)return;
+  double rx=dz/length,rz=-dx/length;
+  double shift=0;int samples=0;
+  for(int j=k-2;j<=k+2;j++){
+   var p=way[j];
+   int kind=a.solid.Surface(p[0],p[1]);if(kind!=1&&kind!=2)continue;
+   double Verge(int sign){
+    for(double d=.15;d<=6.5;d+=.15)
+     if(a.solid.Surface(p[0]+rx*sign*d,p[1]+rz*sign*d)!=kind)return d-.075;
+    return 7;
+   }
+   double left=Verge(-1),right=Verge(1),width=left+right;
+   if(width<4.4||width>8.6||right>6.5||left>6.5)continue;
+   double lane=Math.Min(width*.25,width*.5-1.10);
+   shift+=(p[0]-x)*rx+(p[1]-z)*rz+(right-left)*.5+lane;
+   samples++;
+  }
+  if(samples<2)return;
+  double d0=Math.Max(-2.8,Math.Min(3.2,shift/samples));
+  double tx=x+rx*d0,tz=z+rz*d0;
+  int surface=a.solid.Surface(tx,tz);
+  if(surface==1||surface==2){x=tx;z=tz;}
+ }
  IEnumerator Drive(float x,float z,float X,float Z){
-  yield return Visit(new Places.Place{name="drive",x=x,z=z,yaw=0,car=new double[]{x,z,0},eye=false});var g=a.game;var r=new Route(Pak.Read(Pak.Has("south.nav")?"south.nav":"nav"));var w=r.Search(x,z,X,Z);if(w==null){L("drive: no way");yield break;}g.driving=true;g.view=0;g.c.x=w[0][0];g.c.z=w[0][1];g.c.y=a.solid.Ground(g.c.x,g.c.z);g.c.yaw=Math.Atan2(w[Math.Min(6,w.Count-1)][0]-w[0][0],w[Math.Min(6,w.Count-1)][1]-w[0][1]);g.NewPlace();int at=0,jolts=0,n=0;float worst=0,still=0,end=Time.realtimeSinceStartup+120;double far=0;QualitySettings.vSyncCount=0;
+  yield return Visit(new Places.Place{name="drive",x=x,z=z,yaw=0,car=new double[]{x,z,0},eye=false});var g=a.game;var r=new Route(Pak.Read(Pak.Has("south.nav")?"south.nav":"nav"));var w=r.Search(x,z,X,Z);if(w==null){L("WRONG drive: no way");yield break;}g.driving=true;g.mech.power=Machine.Power.Run;g.mech.rpm=900;g.view=0;g.c.x=w[0][0];g.c.z=w[0][1];g.c.y=a.solid.Ground(g.c.x,g.c.z);g.c.yaw=Math.Atan2(w[Math.Min(6,w.Count-1)][0]-w[0][0],w[Math.Min(6,w.Count-1)][1]-w[0][1]);g.NewPlace();int at=0,jolts=0,n=0;float worst=0,still=0,end=Time.realtimeSinceStartup+120;double far=0;QualitySettings.vSyncCount=0;
   while(Time.realtimeSinceStartup<end&&at<w.Count-4){
-   int b=at;double d=1e9;for(int i=at;i<Math.Min(w.Count,at+30);i++){double q=Math.Sqrt((w[i][0]-g.c.x)*(w[i][0]-g.c.x)+(w[i][1]-g.c.z)*(w[i][1]-g.c.z));if(q<d){d=q;b=i;}}at=b;int k=Math.Min(w.Count-1,at+4+(int)(Math.Abs(g.c.v)*.35));double t=Game.Wrap(Math.Atan2(w[k][0]-g.c.x,w[k][1]-g.c.z)-g.c.yaw);g.wish.x=Math.Max(-1,Math.Min(1,t*2.2));double want=Math.Abs(t)>.5?5:Math.Abs(t)>.2?9:14;g.wish.y=g.c.v<want?1:g.c.v>want+2?-1:0;
-   if(still>2){g.c.x=w[k][0];g.c.z=w[k][1];g.c.y=a.solid.Ground(g.c.x,g.c.z);still=0;L("drive: stuck at "+w[at][0].ToString("0")+" "+w[at][1].ToString("0"));}if(Math.Abs(g.c.v)<.4)still+=Time.unscaledDeltaTime;else still=0;
+   int b=at;double d=1e9;for(int i=at;i<Math.Min(w.Count,at+30);i++){double q=Math.Sqrt((w[i][0]-g.c.x)*(w[i][0]-g.c.x)+(w[i][1]-g.c.z)*(w[i][1]-g.c.z));if(q<d){d=q;b=i;}}at=b;int k=Math.Min(w.Count-1,at+3+(int)(Math.Abs(g.c.v)*.22));
+   LaneTarget(w,k,out double tx,out double tz);
+   double t=Game.Wrap(Math.Atan2(tx-g.c.x,tz-g.c.z)-g.c.yaw);g.wish.x=Math.Max(-1,Math.Min(1,t*2.2));double want=Math.Abs(t)>.5?5:Math.Abs(t)>.2?9:14;g.wish.y=g.c.v<want?1:g.c.v>want+2?-1:0;
+   if(still>4){L("WRONG drive: stuck at "+g.c.x.ToString("0.0")+" "+g.c.z.ToString("0.0"));yield return Shoot("stuck"+Math.Round(x));break;}if(Math.Abs(g.c.v)<.4)still+=Time.unscaledDeltaTime;else still=0;
    yield return null;float ms=Time.unscaledDeltaTime*1000;n++;if(ms>34)jolts++;worst=Mathf.Max(worst,ms);far+=Math.Abs(g.c.v)*Time.unscaledDeltaTime;
   }
   g.wish.x=g.wish.y=0;g.driving=false;QualitySettings.vSyncCount=a.vsync?1:0;L("drive: "+far.ToString("0")+" m, "+n+" pictures, longer than 34 ms: "+jolts+", longest "+worst.ToString("0")+" ms, reached "+(at>=w.Count-4));

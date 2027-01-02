@@ -7,6 +7,8 @@ const zlib = require("node:zlib");
 
 const ORIGIN = [394395.4716896508, 5841491.284925146];
 const DATUM = 62;
+const ANGLE = 1.243 * Math.PI / 180, C = Math.cos(ANGLE), S = Math.sin(ANGLE);
+const km = [393, 394, 395];
 
 function extract(directory, archive, member) {
     return execFileSync("tar", ["-xOf", path.join(directory, archive), member], { maxBuffer: 80 * 1024 * 1024 });
@@ -33,7 +35,13 @@ function utm(lat, lon) {
 }
 
 function local(east, north) {
-    return [east - ORIGIN[0], north - ORIGIN[1]];
+    const x = east - ORIGIN[0], z = north - ORIGIN[1];
+    return [C * x - S * z, S * x + C * z];
+}
+
+// DGM, DOP, LoD2, ALKIS and OSM must use the same true-north grid as the old tiles.
+function utmAt(x, z) {
+    return [ORIGIN[0] + C * x + S * z, ORIGIN[1] - S * x + C * z];
 }
 
 function fromLatLon(lat, lon) {
@@ -68,8 +76,8 @@ function lzw(bytes, length) {
     return output;
 }
 
-function readHeights(directory) {
-    const name = "dgm_33394-5840";
+function readTile(directory, east, sourceName) {
+    const name = sourceName+"_33" + east + "-5840";
     const source = extract(directory, name + ".zip", name + ".tif");
     if (source.toString("ascii", 0, 2) !== "II" || source.readUInt16LE(2) !== 42) throw new Error("Expected little-endian LGB GeoTIFF");
     const directoryOffset = source.readUInt32LE(4);
@@ -104,15 +112,27 @@ function readHeights(directory) {
         }
     }
     const scale = tags.get(33550), tie = tags.get(33922);
-    return (x, z) => {
-        const u = (x + ORIGIN[0] - tie[3]) / scale[0] - 0.5;
-        const v = (tie[4] - z - ORIGIN[1]) / scale[1] - 0.5;
-        const i = Math.floor(u), j = Math.floor(v);
-        if (i < 0 || j < 0 || i + 1 >= width || j + 1 >= height) throw new Error("Missing DGM at " + [x, z].join(", "));
-        const du = u - i, dv = v - j, at = j * width + i;
-        const a = grid[at], b = grid[at + 1], c = grid[at + width], d = grid[at + width + 1];
-        if (![a, b, c, d].every(y => y > 45 && y < 100)) throw new Error("Invalid DGM sample at " + [x, z].join(", "));
-        return (a + (b - a) * du) * (1 - dv) + (c + (d - c) * du) * dv - DATUM;
+    return { width, height, grid, scale, tie };
+}
+
+function readHeights(directory, sourceName="dgm") {
+    const tiles = km.map(e => readTile(directory, e, sourceName));
+    const { width, height, scale, tie } = tiles[0];
+    for (const [i,t] of tiles.entries()) {
+        if (width !== t.width || height !== t.height || t.tie[3] !== tie[3] + i*width*scale[0] ||
+            t.tie[4] !== tie[4] || t.scale[0] !== scale[0] || t.scale[1] !== scale[1]) throw Error("Inconsistent DGM grid");
+    }
+    const value = (i,j) => tiles[Math.floor(i/width)].grid[j*width+i%width];
+    return (x,z) => {
+        const [e,n] = utmAt(x,z);
+        const u=(e-tie[3])/scale[0]-0.5, v=(tie[4]-n)/scale[1]-0.5, i=Math.floor(u), j=Math.floor(v);
+        if (i<0 || j<0 || i+1>=width*tiles.length || j+1>=height) throw Error("Missing DGM at "+[x,z]);
+        const du=u-i, dv=v-j, a=value(i,j), b=value(i+1,j), c=value(i,j+1), d=value(i+1,j+1);
+        if (![a,b,c,d].every(y=>y>45 && y<145)) {
+            if(sourceName==="bdom")return NaN;
+            throw Error("Invalid DGM at "+[x,z]);
+        }
+        return (a+(b-a)*du)*(1-dv)+(c+(d-c)*du)*dv-DATUM;
     };
 }
 
@@ -129,13 +149,14 @@ function rings(xml, dimension) {
 }
 
 function readBuildings(directory) {
-    const xml = extract(directory, "lod2-33394-5840.zip", "lod2_33394-5840_geb.gml").toString("utf8");
+    const xml = km.map(e => extract(directory, "lod2-33"+e+"-5840.zip", "lod2_33"+e+"-5840_geb.gml").toString("utf8")).join("\n");
     return Array.from(xml.matchAll(/<bldg:Building\b[^>]*gml:id="([^"]+)"[^>]*>([\s\S]*?)<\/bldg:Building>/g), match => {
         const id = match[1], body = match[2], faces = [];
         for (const surface of body.matchAll(/<bldg:(RoofSurface|WallSurface|GroundSurface)\b[^>]*>([\s\S]*?)<\/bldg:\1>/g)) {
             for (const polygon of surface[2].matchAll(/<gml:Polygon\b[^>]*>([\s\S]*?)<\/gml:Polygon>/g)) {
                 const [outer, ...holes] = rings(polygon[1], 3);
-                if (outer) faces.push({ kind: surface[1], outer, holes });
+                // East, north, elevation -> x, y, z swaps two axes and reverses winding.
+                if (outer) faces.push({kind:surface[1],outer:outer.reverse(),holes:holes.map(h=>h.reverse())});
             }
         }
         const use = body.match(/<bldg:function>([^<]+)/)?.[1];
@@ -161,4 +182,4 @@ function readOsm(directory) {
         .map(w => ({ id: w.id, tags: w.tags, points: w.nodes.map(n => nodes.get(n)) }));
 }
 
-module.exports = { local, readHeights, readBuildings, readParcels, readOsm };
+module.exports = { local, utmAt, ANGLE, fromLatLon, readHeights, readBuildings, readParcels, readOsm };
