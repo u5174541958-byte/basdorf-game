@@ -4,22 +4,39 @@ using UnityEngine;
 
 /// <summary>Map of the town: small one in the corner, large one with M, and the one on the touch screen of the car.</summary>
 public sealed class Maps : IDisposable {
- const float X0=-614.4f,Z0=-614.4f,Size=2457.6f;readonly Texture2D picture;readonly Ink ink;readonly Game g;readonly Route route;
+ const float X0=-614.4f,Z0=-614.4f,Size=2457.6f;readonly Texture2D picture,southPicture;readonly float[] town,south;readonly Ink ink;readonly Game g;readonly Route route;
  struct Street {public string n;public float x,z,turn;}struct Spot {public string n,letter;public float x,z;public Color c;public bool main;}
  readonly List<Street> streets=new List<Street>();readonly List<Spot> spots=new List<Spot>();readonly float[] limit;
  static readonly HashSet<string> Main=new HashSet<string>{"Prenzlauer Straße","Bahnstraße","Zühlsdorfer Straße","Mühlenbecker Damm","Fontanestraße","Waldheimtrift","Am Dorfanger","Dimitroffstraße"};
  public RenderTexture mini,big;public float range=95,zoom=1;public Vector2 mid;
  public Maps(Textures t,Ink ink,Game g,Route r){
-  picture=t.Map;this.ink=ink;this.g=g;route=r;limit=Pak.RawFloats("limits");var c=System.Globalization.CultureInfo.InvariantCulture;
+  picture=t.Map;this.ink=ink;this.g=g;route=r;var areas=Pak.RawFloats("limits");town=new[]{areas[0],areas[1],areas[2],areas[3]};limit=(float[])town.Clone();
+  for(int i=4;i<areas.Length;i+=4){limit[0]=Math.Min(limit[0],areas[i]);limit[1]=Math.Min(limit[1],areas[i+1]);limit[2]=Math.Max(limit[2],areas[i+2]);limit[3]=Math.Max(limit[3],areas[i+3]);}
+  if(Pak.Has("south.map")){
+   south=Pak.RawFloats("south.bounds");var e=Pak.Find("south.map");var data=Pak.Read(e);
+   southPicture=new Texture2D(e.a,data.Length/(e.a*4),TextureFormat.RGBA32,false,false){name="south map",hideFlags=HideFlags.HideAndDontSave,wrapMode=TextureWrapMode.Clamp};
+   southPicture.LoadRawTextureData(data);southPicture.Apply(false,true);
+  }
+  var c=System.Globalization.CultureInfo.InvariantCulture;
   foreach(var l in Pak.Text("streets").Split('\n')){var q=l.Split(';');if(q.Length>3)streets.Add(new Street{n=q[0],x=float.Parse(q[1],c),z=float.Parse(q[2],c),turn=float.Parse(q[3],c)});}
   void S(string n,float x,float z,string l,uint col,bool main=false)=>spots.Add(new Spot{n=n,x=x,z=z,letter=l,c=Ink.Hex(col),main=main});
   S("REWE",232,-347,"R",0xffd9b2,true);S("Вокзал",-179,314,"B",0xa9d8ff,true);S("Netto",57,420,"N",0xf6dd86,true);S("Sparkasse",93,348,"S",0xd4ddbe,true);S("dm",263,-400,"D",0xd4ddbe,true);S("Netto",-160.6f,631,"N",0xefd34d);S("Скейт-парк",-125,751,"S",0x9fe1d1);S("Переезд",-117.2f,806.6f,"X",0xe4b491);S("Переезд",-200,481,"X",0xe4b491);
+  if(Pak.Has("south.esso")){var p=Pak.RawFloats("south.esso");S("Esso",p[0],p[1],"E",0xffd0ac,true);}
   mid=new Vector2((limit[0]+limit[2])/2,(limit[1]+limit[3])/2);
  }
  struct Sight {public float w,h,cx,cz,k,s;public Vector2 At(float x,float z)=>new Vector2(w/2+(x-cx)*k,h/2-(z-cz)*k);}
  void Ground(in Sight v,Color tint){
-  ink.Rect(0,0,v.w,v.h,Ink.Hex(0x1a2423));float l=Mathf.Max(v.cx-v.w/2/v.k,limit[0]),r=Mathf.Min(v.cx+v.w/2/v.k,limit[2]),b=Mathf.Max(v.cz-v.h/2/v.k,limit[1]),t=Mathf.Min(v.cz+v.h/2/v.k,limit[3]);if(r<=l||t<=b)return;
-  var p=v.At(l,t);ink.Image(picture,p.x,p.y,(r-l)*v.k,(t-b)*v.k,(l-X0)/Size,(b-Z0)/Size,(r-l)/Size,(t-b)/Size,Color.white);if(tint.a>0)ink.Rect(0,0,v.w,v.h,tint);
+  ink.Rect(0,0,v.w,v.h,Ink.Hex(0x1a2423));Area(v,picture,town[0],town[1],town[2],town[3],X0,Z0,Size,Size);
+  if(southPicture){
+   var r=g.limits[g.limits.Length-1];Area(v,picture,(float)r[0],south[3],(float)r[2],town[1],X0,Z0,Size,Size);
+   Area(v,southPicture,(float)r[0],(float)r[1],(float)r[2],south[3],south[0],south[1],south[2]-south[0],south[3]-south[1]);
+  }
+  if(tint.a>0)ink.Rect(0,0,v.w,v.h,tint);
+ }
+ void Area(in Sight v,Texture2D image,float west,float bottom,float east,float top,float x0,float z0,float width,float height){
+  float l=Mathf.Max(v.cx-v.w/2/v.k,west),r=Mathf.Min(v.cx+v.w/2/v.k,east),b=Mathf.Max(v.cz-v.h/2/v.k,bottom),t=Mathf.Min(v.cz+v.h/2/v.k,top);
+  if(r<=l||t<=b)return;
+  var p=v.At(l,t);ink.Image(image,p.x,p.y,(r-l)*v.k,(t-b)*v.k,(l-x0)/width,(b-z0)/height,(r-l)/width,(t-b)/height,Color.white);
  }
  void Way(in Sight v,float w){
   var W=route.way;if(W.Count==0)return;for(int pass=0;pass<2;pass++){var c=pass==0?Ink.Hex(0x183f62):Ink.Hex(0x76c6ff);float k=pass==0?w:w*.5f;Vector2 a=default;bool has=false;for(int i=route.progress;i<W.Count;i++){var b=v.At((float)W[i][0],(float)W[i][1]);if(has){if(Mathf.Max(a.x,b.x)>-20&&Mathf.Min(a.x,b.x)<v.w+20&&Mathf.Max(a.y,b.y)>-20&&Mathf.Min(a.y,b.y)<v.h+20){if((b-a).sqrMagnitude<9&&i<W.Count-1)continue;ink.Line(a.x,a.y,b.x,b.y,k,c);}}a=b;has=true;}}
@@ -87,7 +104,7 @@ public sealed class Maps : IDisposable {
  public void Pan(Vector2 d,int w,int h,float s){if(zoom<=1)return;var v=View(w,h,s);mid+=new Vector2(-d.x/v.k,d.y/v.k);Keep();}
  public void All(){zoom=1;mid=new Vector2((limit[0]+limit[2])/2,(limit[1]+limit[3])/2);}
  public void Center(Vector3 me){mid=new Vector2(me.x,me.z);zoom=Mathf.Max(4,zoom);Keep();}
- public bool Place(Vector2 at,int w,int h,float s,out Vector2 p){var v=View(w,h,s);p=new Vector2(v.cx+(at.x-w/2f)/v.k,v.cz-(at.y-h/2f)/v.k);return p.x>=limit[0]&&p.x<=limit[2]&&p.y>=limit[1]&&p.y<=limit[3];}
+ public bool Place(Vector2 at,int w,int h,float s,out Vector2 p){var v=View(w,h,s);p=new Vector2(v.cx+(at.x-w/2f)/v.k,v.cz-(at.y-h/2f)/v.k);return g.Inside(p.x,p.y,0);}
  // ---- map on the touch screen of a car
  /// <summary>Names of streets near a place, the nearest first.</summary>
  public List<(string n,float x,float z,float turn)> Names80(float x,float z,float far){var l=new List<(string n,float x,float z,float turn)>();foreach(var q in streets)if((q.x-x)*(q.x-x)+(q.z-z)*(q.z-z)<far*far)l.Add((q.n,q.x,q.z,q.turn));l.Sort((p,q)=>((p.x-x)*(p.x-x)+(p.z-z)*(p.z-z)).CompareTo((q.x-x)*(q.x-x)+(q.z-z)*(q.z-z)));return l;}
@@ -95,6 +112,6 @@ public sealed class Maps : IDisposable {
  Sight Board(int w,int h,float s)=>new Sight{w=w,h=h,cx=boardFree?boardAt.x:(float)g.c.x,cz=boardFree?boardAt.y:(float)g.c.z,k=Mathf.Min(w,h)/2f/boardRange,s=s};
  public RenderTexture DrawBoard(int w,int h,float s){var v=Board(w,h,s);Make(ref board,w,h,"map of the car");ink.Begin(board);Plan(v,boardRange<420,new Vector3((float)g.c.x,(float)g.c.yaw,(float)g.c.z),false);Ground(v,Ink.Hex(0x06131b,.22f));Way(v,8*s);Names(v,boardRange<420);Things(v,(float)g.c.yaw);Ruler(v);ink.End();return board;}
  public void DragBoard(Vector2 d,int w,int h,float s){var v=Board(w,h,s);if(!boardFree){boardFree=true;boardAt=new Vector2((float)g.c.x,(float)g.c.z);}boardAt+=new Vector2(-d.x/v.k,d.y/v.k);boardAt.x=Mathf.Clamp(boardAt.x,limit[0],limit[2]);boardAt.y=Mathf.Clamp(boardAt.y,limit[1],limit[3]);}
- public bool OnBoard(Vector2 at,int w,int h,float s,out Vector2 p){var v=Board(w,h,s);p=new Vector2(v.cx+(at.x-w/2f)/v.k,v.cz-(at.y-h/2f)/v.k);return p.x>=limit[0]&&p.x<=limit[2]&&p.y>=limit[1]&&p.y<=limit[3];}
- public void Dispose(){foreach(var t in new[]{mini,big,board})if(t){t.Release();UnityEngine.Object.Destroy(t);}}
+ public bool OnBoard(Vector2 at,int w,int h,float s,out Vector2 p){var v=Board(w,h,s);p=new Vector2(v.cx+(at.x-w/2f)/v.k,v.cz-(at.y-h/2f)/v.k);return g.Inside(p.x,p.y,0);}
+ public void Dispose(){if(southPicture)UnityEngine.Object.Destroy(southPicture);foreach(var t in new[]{mini,big,board})if(t){t.Release();UnityEngine.Object.Destroy(t);}}
 }

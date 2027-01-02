@@ -42,3 +42,10 @@
 - Модель электросамоката (Xiaomi Electric Scooter 4 Pro): скачал автор игры. В репозитории её нет, автор модели и лицензия будут указаны после проверки. Поворотники и картинка дисплея добавлены в этом проекте.
 - Модель Porsche 911 Carrera S: Sketchfab, скачал автор игры. В репозитории её нет, автор модели и лицензия будут указаны после проверки.
 - Музыка в машине: посчитана программой `tools/unity/music/music.py`, чужих записей в ней нет.
+
+## Южный участок Unity 2.9.0
+
+- Рельеф DGM1 и здания CityGML LoD2, плитка 33394–5840, GeoBasis-DE/LGB, dl-de/by-2-0, данные изменены. [DGM1](https://data.geobasis-bb.de/geobasis/daten/dgm/tif/dgm_33394-5840.zip) · [LoD2](https://data.geobasis-bb.de/geobasis/daten/3d_gebaeude/lod2_gml/lod2_33394-5840.zip)
+- Границы участков ALKIS и снимок DOP20, GeoBasis-DE/LGB, dl-de/by-2-0, данные изменены. [Границы участков](https://inspire.brandenburg.de/services/cp_alkis_wfs) · [Ортофото](https://isk.geobasis-bb.de/mapproxy/dop20c/service/wms)
+- Дорожная сеть, проезды, контур навеса и граница леса по OpenStreetMap, ODbL 1.0, выгрузка 02.01.2027. [Условия использования](https://www.openstreetmap.org/copyright) · [Esso на карте](https://www.openstreetmap.org/node/6595668063)
+- Внешний вид Esso сверен по пяти изображениям от автора игры. Изображения служат референсами. Модель и надписи сделаны из геометрии игры. Размеры колонн, оград и части дворовых предметов приблизительные. Деревья в отмеченном лесу размещены по границе леса и цвету ортофото, отдельные кроны у Esso сверены по снимку.

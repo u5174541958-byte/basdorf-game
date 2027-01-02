@@ -97,6 +97,15 @@ public sealed class Check : MonoBehaviour {
    else if(q[0]=="hud"){yield return Wait(.5f);yield return Screenshot("hud"+(q.Length>1?q[1]:""));}
    else if(q[0]=="speed")yield return Speed(q.Length>1?float.Parse(q[1]):4);
    else if(q[0]=="render")yield return Render(int.Parse(q[1]),int.Parse(q[2]));
+   else if(q[0]=="fuel"){
+    if(!Pak.Has("south.esso")){L("WRONG Esso pack missing");continue;}
+    var p=Pak.RawFloats("south.esso");var g=a.game;
+    yield return Visit(new Places.Place{name="fuel",x=p[0],z=p[1],yaw=165,car=new double[]{p[0],p[1],165},eye=false});
+    g.driving=true;g.mech.fuel=g.mech.make.tank*.55;g.mech.power=Machine.Power.Run;double before=g.mech.fuel;
+    a.Refuel();bool blocked=g.mech.fuel==before;g.mech.Stop();bool atPump=a.AtFuelPump;a.Refuel();
+    L((blocked&&atPump&&g.mech.fuel==g.mech.make.tank?"ok":"WRONG")+" Esso: engine-off refuel, "+g.mech.fuel.ToString("0.0")+" L");
+    g.driving=false;
+   }
    else if(q[0]=="drive")yield return Drive(F(q[1]),F(q[2]),F(q[3]),F(q[4]));
    else if(q[0]=="forget"){for(int i=1;i<q.Length;i++)PlayerPrefs.DeleteKey("bf."+q[i]);PlayerPrefs.Save();}                // saved settings: quality hour sharp volume vsync fps place drove sens zoom flip follow
    else if(q[0]=="size"){Screen.SetResolution(int.Parse(q[1]),int.Parse(q[2]),false);yield return Wait(1);}
@@ -145,7 +154,7 @@ public sealed class Check : MonoBehaviour {
  }
  /// <summary>Drives along the navigation from one place to another and notes jolts of the picture while the map loads.</summary>
  IEnumerator Drive(float x,float z,float X,float Z){
-  yield return Visit(new Places.Place{name="drive",x=x,z=z,yaw=0,car=new double[]{x,z,0},eye=false});var g=a.game;var r=new Route(Pak.Read("nav"));var w=r.Search(x,z,X,Z);if(w==null){L("drive: no way");yield break;}g.driving=true;g.view=0;g.c.x=w[0][0];g.c.z=w[0][1];g.c.y=a.solid.Ground(g.c.x,g.c.z);g.c.yaw=Math.Atan2(w[6][0]-w[0][0],w[6][1]-w[0][1]);g.NewPlace();int at=0,jolts=0,n=0;float worst=0,still=0,end=Time.realtimeSinceStartup+120;double far=0;QualitySettings.vSyncCount=0;
+  yield return Visit(new Places.Place{name="drive",x=x,z=z,yaw=0,car=new double[]{x,z,0},eye=false});var g=a.game;var r=new Route(Pak.Read(Pak.Has("south.nav")?"south.nav":"nav"));var w=r.Search(x,z,X,Z);if(w==null){L("drive: no way");yield break;}g.driving=true;g.view=0;g.c.x=w[0][0];g.c.z=w[0][1];g.c.y=a.solid.Ground(g.c.x,g.c.z);g.c.yaw=Math.Atan2(w[Math.Min(6,w.Count-1)][0]-w[0][0],w[Math.Min(6,w.Count-1)][1]-w[0][1]);g.NewPlace();int at=0,jolts=0,n=0;float worst=0,still=0,end=Time.realtimeSinceStartup+120;double far=0;QualitySettings.vSyncCount=0;
   while(Time.realtimeSinceStartup<end&&at<w.Count-4){
    int b=at;double d=1e9;for(int i=at;i<Math.Min(w.Count,at+30);i++){double q=Math.Sqrt((w[i][0]-g.c.x)*(w[i][0]-g.c.x)+(w[i][1]-g.c.z)*(w[i][1]-g.c.z));if(q<d){d=q;b=i;}}at=b;int k=Math.Min(w.Count-1,at+4+(int)(Math.Abs(g.c.v)*.35));double t=Game.Wrap(Math.Atan2(w[k][0]-g.c.x,w[k][1]-g.c.z)-g.c.yaw);g.wish.x=Math.Max(-1,Math.Min(1,t*2.2));double want=Math.Abs(t)>.5?5:Math.Abs(t)>.2?9:14;g.wish.y=g.c.v<want?1:g.c.v>want+2?-1:0;
    if(still>2){g.c.x=w[k][0];g.c.z=w[k][1];g.c.y=a.solid.Ground(g.c.x,g.c.z);still=0;L("drive: stuck at "+w[at][0].ToString("0")+" "+w[at][1].ToString("0"));}if(Math.Abs(g.c.v)<.4)still+=Time.unscaledDeltaTime;else still=0;

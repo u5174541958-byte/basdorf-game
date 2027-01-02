@@ -38,7 +38,7 @@ public sealed class App : MonoBehaviour {
   progress=.46f;message="Строим город";yield return null;models=new Models();yield return null;solid=new Solid();solid.LoadPads();solid.Shop=ShopPlan.Floor;world=new World(solid,models);while(!world.LoadFar(14)){progress=.48f+.27f*world.ready/Mathf.Max(1,world.FarCount);yield return null;}
   progress=.76f;yield return null;view=new View(textures,models,world,solid);view.SetQuality(Quality.All[quality]);view.SetHour(Hour.Any(clockTime,grey,rain,fogged));view.scale=sharp;life=view.life=new Life(solid);life.want=Traffic[quality];
   var st=Pak.RawFloats("start");var L=Pak.RawFloats("limits");var lim=new double[L.Length/4][];for(int i=0;i<lim.Length;i++)lim[i]=new double[]{L[i*4],L[i*4+1],L[i*4+2],L[i*4+3]};
-  game=new Game(solid,lim,new double[]{st[0],st[1],st[2]},new double[]{st[3],st[4],st[5]});signals=new Signals(Pak.RawFloats("push"),Pak.RawFloats("radar"));route=new Route(Pak.Read("nav"));lanes=Pak.Read("lanes");maps=new Maps(textures,ink,game,route);media=new Media(this,ink);game.push=media.push;game.keys=Array.ConvertAll(Media.Keys80,q=>new V3(q.x/1000,q.y/1000,0));ui=new CarUi(this,ink);wave=new RadioUi(this,ink);radio.mood=Mood;game.mech.power=Machine.Power.Off;game.mech.rpm=0;if(Pak.Has("porsche.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Porsche),rig=Rig.Read(Pak.Text("porsche.rig"))});if(Pak.Has("scooter.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Scooter){lamps=Machine.Lamps.Auto},rig=Rig.Read(Pak.Text("scooter.rig"))});
+  game=new Game(solid,lim,new double[]{st[0],st[1],st[2]},new double[]{st[3],st[4],st[5]});signals=new Signals(Pak.RawFloats("push"),Pak.RawFloats("radar"));route=new Route(Pak.Read(Pak.Has("south.nav")?"south.nav":"nav"));fuelPumps=Pak.Has("south.esso")?Pak.RawFloats("south.esso"):Array.Empty<float>();lanes=Pak.Read("lanes");maps=new Maps(textures,ink,game,route);media=new Media(this,ink);game.push=media.push;game.keys=Array.ConvertAll(Media.Keys80,q=>new V3(q.x/1000,q.y/1000,0));ui=new CarUi(this,ink);wave=new RadioUi(this,ink);radio.mood=Mood;game.mech.power=Machine.Power.Off;game.mech.rpm=0;if(Pak.Has("porsche.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Porsche),rig=Rig.Read(Pak.Text("porsche.rig"))});if(Pak.Has("scooter.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Scooter){lamps=Machine.Lamps.Auto},rig=Rig.Read(Pak.Text("scooter.rig"))});
   var a=Place();double x=a!=null?a[0]>.5?a[5]:a[1]:st[0],z=a!=null?a[0]>.5?a[6]:a[3]:st[1];if(!game.Inside(x,z,1)){a=null;x=st[0];z=st[1];}yield return Near(x,z,.78f,1);game.Reset();started=a!=null&&game.Recall(a);Garage();ready=true;media.Draw(0,1.6f,.9f,false);state=State.Menu;progress=1;
  }
  /// <summary>Waits until the surroundings of a place are there.</summary>
@@ -100,6 +100,18 @@ public sealed class App : MonoBehaviour {
  }
 
  // ---- hints
+ float[] fuelPumps=Array.Empty<float>();
+ public bool AtFuelPump{get{
+  if(!game.driving||game.mech.make!=Make.Mercedes||flying)return false;
+  for(int i=2;i+1<fuelPumps.Length;i+=2){double x=game.c.x-fuelPumps[i],z=game.c.z-fuelPumps[i+1];if(x*x+z*z<4.2*4.2)return true;}
+  return false;
+ }}
+ public string FuelStatus=>Math.Abs(game.c.v)>.4?"Остановись":game.mech.power!=Machine.Power.Off?"Заглуши двигатель":game.mech.fuel>=game.mech.make.tank-.05?"Бак полон":"До полного бака";
+ public void Refuel(){
+  if(!AtFuelPump)return;
+  var m=game.mech;if(Math.Abs(game.c.v)>.4||m.power!=Machine.Power.Off||m.fuel>=m.make.tank-.05){Say(FuelStatus,3);return;}
+  double liters=m.make.tank-m.fuel;m.fuel=m.make.tank;Say("Заправлено "+liters.ToString("0.0")+" л",4);
+ }
  void Say(string t,float s){tipText=t;tip=s;}
  public string Hint{get{if(hold>.35f)return world.error!=""?"Участок карты не загрузился: "+world.error:"Загружаю участок карты…";if(game.rim>0)return "Край карты: дальше ещё не построено";if(game.outT>0)return "Отсюда не выбраться. Возвращаю назад";if(tip>0)return tipText;if(!game.driving&&!flying&&game.Dist<=3.6)return game.mech.make.two?"F — встать на самокат":"F — сесть в "+game.mech.make.name;if(game.driving&&!flying&&state==State.Play&&!ui.open){if(touch)return "Щелчок: нажать на экран · Esc: назад за руль";if(aim)return "Щелчок: наклониться к экрану";if(game.mech.power==Machine.Power.Off&&Math.Abs(game.c.v)<.5)return game.mech.make.two?"W или T — включить самокат":"W или T — завести двигатель";}return "";}}
  public string FpsText=>Mathf.RoundToInt(fps)+" кадров · "+frameTime.ToString("0.0")+" мс";

@@ -56,7 +56,11 @@ public sealed class World : IDisposable {
   for(int x=-64;x<=64;x++)for(int z=-64;z<=64;z++){var k=x+"_"+z+".";if(!Pak.Has(k+"in"))continue;var p=new Part{ix=x,iz=z,key=k};parts.Add(p);at[Id(x,z)]=p;}
   ground=Window("ground colour",512,TextureFormat.DXT1,8);roofs=Window("roof colour",256,TextureFormat.DXT1,7);surface=Window("surfaces",256,TextureFormat.RGBA32,9);light=Window("forest and light",256,TextureFormat.RG16,9);
  }
- public void Bind(){Shader.SetGlobalTexture("tB",ground);Shader.SetGlobalTexture("tR",roofs);Shader.SetGlobalTexture("t1",surface);Shader.SetGlobalTexture("t2",light);}
+ public void Bind(){
+  Shader.SetGlobalTexture("tB",ground);Shader.SetGlobalTexture("tR",roofs);Shader.SetGlobalTexture("t1",surface);Shader.SetGlobalTexture("t2",light);
+  var south=Vector4.zero;if(Pak.Has("south.bounds")){var b=Pak.RawFloats("south.bounds");south=new Vector4(b[0],b[1],b[2],-500);}
+  Shader.SetGlobalVector("_BfSouthArea",south);
+ }
  static Texture2D Window(string name,int tile,TextureFormat f,int mips){var t=new Texture2D(tile*16,tile*16,f,mips,true){name=name,wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=8,hideFlags=HideFlags.HideAndDontSave};t.Apply(false,true);return t;}
 
  // ---- light versions: all of them, behind the loading screen

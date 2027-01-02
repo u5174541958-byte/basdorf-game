@@ -38,6 +38,7 @@ public sealed class CarUi : IDisposable {
   if(two)Key(dock,"mode",8,"Режим",m.mode==0?"ECO 15":m.mode==1?"DRIVE 25":"SPORT 30",m.mode==2,Red,()=>m.Mode(1));else Key(dock,"mode",8,"Режим",m.sport?"Sport":"Обычный",m.sport,Red,()=>m.sport=!m.sport);
   if(g.rig.screen!=null)Key(dock,"screen",10,"Экран",m.On?"Открыть":"Спит",a.touch,Mint,()=>{Close();a.Touch(true);},Size,Tall1,!m.On);
   if(R.Q!=null){Key(dock,"music",17,m.On?R.Q.name:"Радио",!m.On?"Включится с двигателем":R.on?(R.Q.Now!=null?R.Q.Now.title:"играет"):"Выключено",false,Mint,()=>{if(m.On)R.Toggle();},two?250:292,Tall1,!m.On);dock[dock.Count-1].side=d=>{if(m.On)R.Turn(d);};}
+  if(a.AtFuelPump)Key(dock,"fuel",24,"Заправить",a.FuelStatus,false,Amber,a.Refuel,146);
   Key(dock,"more",wide?23:22,"Ещё","",false,Mint,()=>{wide=!wide;row=0;},76);
   // what is needed now and then
   const float h=62;void X(string id,int icon,string name,string state,bool on,Color c,Action press)=>Key(more,id,icon,name,state,on,c,press,0,h);
@@ -104,6 +105,7 @@ public sealed class CarUi : IDisposable {
  void Icon(int i,float x,float y,float q,Color c){
   void L(float ax,float ay,float bx,float by,float w=3.4f)=>ink.Line((x+ax*q)*k,(y+ay*q)*k,(x+bx*q)*k,(y+by*q)*k,w*q*k,c);void T(float ax,float ay,float bx,float by,float cx,float cy)=>ink.Tri((x+ax*q)*k,(y+ay*q)*k,(x+bx*q)*k,(y+by*q)*k,(x+cx*q)*k,(y+cy*q)*k,c);
   switch(i){
+   case 24:L(-15,18,-15,-17);L(-15,-17,4,-17);L(4,-17,4,18);L(-21,18,10,18);L(-14,-4,3,-4);L(4,9,13,9);L(13,9,17,5);L(17,5,17,-8);L(17,-8,12,-14);break;
    case 22:for(int j=-1;j<=1;j++)ink.Disc((x+j*15*q)*k,y*k,5*q*k,c);break;
    case 23:L(-15,-6,0,9,5);L(0,9,15,-6,5);break;
    case 0:ink.Ring(x*k,(y+1*q)*k,16*q*k,20.5f*q*k,32,328,c);L(0,-21,0,-4,4.4f);break;

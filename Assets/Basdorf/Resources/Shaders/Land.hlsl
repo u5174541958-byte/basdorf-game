@@ -10,6 +10,7 @@ float3 lin(float3 c){return c*c*(c*.305+.68)+c*.0125;}
 static float2 DX,DY;                                  // how far apart neighbouring pixels are on the ground
 /// noise, k = how fine
 float4 nz(float2 p,float k){return tQ.SampleGrad(samplertQ,p/256.,DX*k/256.,DY*k/256.);}
+float4 _BfSouthArea;
 float2 detailCoord(float2 p){return clamp(float2((p.x+614.4)/2457.6,(1843.2-p.y)/2457.6),.001,.999);}
 float3 worldDetail(float2 p,float band){float2 q=detailCoord(p);return tDetail.SampleLevel(samplertDetail,float2(q.x,(q.y+band)/3.),0.).rgb;}
 float lineMask(float d,float halfWidth,float pixel){
@@ -89,7 +90,12 @@ void Main(){
  float4 n1=nz(p*3.1,3.1),n2=nz(p.yx*.62+31.,.62),n3=nz(p*17.,17.);float e=max(.03,(abs(dx.x)+abs(dy.x)+abs(dx.y)+abs(dy.y))*.5);float r=(n1.r-.5)*.34+(n3.g-.5)*.16;
  // shares: street, setts, paving, loose, grown over
  float a=smoothstep(-e,e,d1.r+(n3.r-.5)*.03),c=smoothstep(-e,e,ds)*(1.-a),v=smoothstep(-e*1.5,e*1.5,d1.g+r*.30)*(1.-a)*(1.-c),l=smoothstep(-.10-e*2.,.10+e*2.,d1.b+r*1.3)*(1.-a)*(1.-c)*(1.-v);
- float skirt=smoothstep(0.,24.,max(abs(p.x-500.)-1000.,max(-500.-p.y,p.y-1500.)));a*=1.-skirt;c*=1.-skirt;v*=1.-skirt;l*=1.-skirt;float w=max(0.,1.-a-c-v-l);
+ float outer=max(abs(p.x-500.)-1000.,max(-500.-p.y,p.y-1500.));
+ if(_BfSouthArea.z>_BfSouthArea.x){
+  float south=max(max(_BfSouthArea.x-p.x,p.x-_BfSouthArea.z),max(_BfSouthArea.y-p.y,p.y-_BfSouthArea.w));
+  outer=min(outer,south);
+ }
+ float skirt=smoothstep(0.,24.,outer);a*=1.-skirt;c*=1.-skirt;v*=1.-skirt;l*=1.-skirt;float w=max(0.,1.-a-c-v-l);
  float shelter=opt.y>.5?tG.SampleLevel(samplertG,detailCoord(p),0.).g:0.,ao=lerp(1.,d2.g,.85)*(1.-.35*shelter);
  float2 none=float2(1.,0.),rim=(tPave.SampleLevel(sampler_LinearClamp,uv,0.).gb-.50196)*6.;int turn=(int)Way(uv),rust=rim.y>0.?2:rim.x>0.?1:0;float kerb=min(abs(rim.x)+(rust==2?9.:0.),abs(rim.y));      // direction of the stones; 1 red clinker, 2 running track; metres to the border between two kinds of stones
  if(rust==2){a=saturate(a+v+c);v=0.;c=0.;w=max(0.,1.-a-l);}
