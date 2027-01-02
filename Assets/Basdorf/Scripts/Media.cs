@@ -129,8 +129,8 @@ public sealed partial class Media : IDisposable {
   if(B("Фары",LampName(M.lamps),M.LowOn,Mint))M.NextLamps();if(B("Дальний свет",M.HighOn?"Включён":"Выключен",M.HighOn,Blue))M.ToggleHigh();if(B("Противотуманные",M.FogOn?"Включены":"Выключены",M.FogOn,Mint)){M.fog=!M.fog;if(M.fog&&!M.ParkOn)M.lamps=Machine.Lamps.Low;}
   if(B("Поворотник","Левый",M.blink==-1&&M.lit,Mint))M.Blink(-1);if(B("Аварийка",M.blink==2?"Включена":"Выключена",M.blink==2&&M.lit,Red))M.Blink(2);if(B("Поворотник","Правый",M.blink==1&&M.lit,Mint))M.Blink(1);
   if(B("Свет в салоне",M.cabin?"Включён":"Выключен",M.cabin,Amber))M.cabin=!M.cabin;B("Масло",M.oil.ToString("0")+" °C · "+M.Oil.ToString("0.0")+" бар",false,Mint);B("Охлаждение",M.water.ToString("0")+" °C",M.water>105,Red);
-  B("Топливо",M.fuel.ToString("0")+" л · "+M.Range.ToString("0")+" км",M.fuel<8,Amber);B("Сеть",M.volts.ToString("0.0")+" В",false,Mint);B("Пробег",M.km.ToString("0")+" км",false,Mint);
-  if(B("Выхлоп",M.loud?"Открыт":"Тихий",M.loud,Red))M.loud=!M.loud;if(B("Антикрыло",M.wing?"Поднято":"Само",M.wing,Mint))M.wing=!M.wing;var gl=Machine.Glow[M.glow];if(B("Подсветка салона",gl.name,M.glow>0,M.glow>0?C(gl.c):Mint))M.glow=(M.glow+1)%Machine.Glow.Length;
+  B("Топливо",M.fuel.ToString("0")+" л · "+M.Range.ToString("0")+" км",M.fuel<8,Amber);
+  if(B("Выхлоп",M.loud?"Открыт":"Тихий",M.loud,Red))M.loud=!M.loud;if(B("Антикрыло",M.wing?"Поднято":"Само",M.wing,Mint))M.wing=!M.wing;var gl=Machine.Glow[M.glow];if(B("Цвет кузова",Machine.Paints[M.paint].name,M.paint>0,Mint))a.Paint(G.now,M.paint+1);if(B("Дворники",Machine.Wipers[M.wipers],M.wiping,Mint))M.wipers=(M.wipers+1)%4;if(B("Подсветка салона",gl.name,M.glow>0,M.glow>0?C(gl.c):Mint))M.glow=(M.glow+1)%Machine.Glow.Length;
  }
  public static string LampName(Machine.Lamps l)=>l==Machine.Lamps.Auto?"Авто":l==Machine.Lamps.Off?"Выключены":l==Machine.Lamps.Park?"Габариты":"Ближний";
  /// <summary>The car from above with everything that burns right now.</summary>

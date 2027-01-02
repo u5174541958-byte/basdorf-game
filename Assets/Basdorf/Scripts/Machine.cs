@@ -34,6 +34,16 @@ public sealed class Machine {
  /// <summary>New car: speed that is held and the highest one in metres per second, 0 none; open exhaust, wing kept up, colour of the lights in the cabin, heaters 0 to 3, air.</summary>
  public double cruise,limit;public bool loud,wing,air=true,inner,glassF,glassR,sync=true;public int glow=2,seatL,seatR,coolL,coolR,hands,fan=2;public float tempL=21,tempR=21;
  public static readonly (string name,uint c)[] Glow={("Выкл",0),("Белый",0xdfe9ff),("Синий",0x3f7dff),("Красный",0xff3b30),("Мятный",0x4fe8c0),("Фиолетовый",0xa35bff),("Янтарь",0xff9a3c)};
+ /// <summary>Windows: water on them, breath in front and elsewhere, 0 to 1. Wipers 0 off, 1 by themselves, 2 slow, 3 fast. Colour of the body, 0 as it came.</summary>
+ public float wet,mist,mistR,wipeT,wipeHalf=.6f,wipeC=2;public int wipers=1,paint;public bool wiping;public static readonly string[] Wipers={"Выключены","Авто","Медленно","Быстро"};
+ public static readonly (string name,uint c)[] Paints={("Заводской",0),("Белый",0xe9eae7),("Чёрный",0x0a0b0d),("Графит",0x33383d),("Серебро",0xaab0b6),("Красный",0xa30f18),("Синий",0x12358c),("Бирюзовый",0x1293a8),("Жёлтый",0xe3a800),("Зелёный",0x0e4630),("Оранжевый",0xd44a08),("Фиолетовый",0x462680)};
+ void Stroke(float rain){bool auto=wipers==1;wipeHalf=wipers==3||auto&&rain>.8f?.42f:.62f;wipeC=2*wipeHalf+(wipers==2?1.1f:auto?Math.Max(0,(1-rain*1.3f)*4):0);}
+ /// <summary>sit: somebody breathes inside. Without the blower the windows mist over in the rain; the old car has an automatic heater.</summary>
+ public void Windows(float dt,float rain,bool sit,double v){
+  if(make.two)return;wet=rain>wet?Math.Min(rain,wet+dt*.4f):Math.Max(rain,wet-dt*(v>12?.10f:.035f));bool want=power!=Power.Off&&(wipers>1||wipers==1&&rain>.04f);if(wiping){wipeT+=dt;if(wipeT>=wipeC){if(want){wipeT-=wipeC;Stroke(rain);}else wiping=false;}}else if(want){wiping=true;wipeT=0;Stroke(rain);}
+  if(make.simple){if(mist>.5f)glassF=true;else if(mist<.04f)glassF=false;if(mistR>.5f)glassR=true;else if(mistR<.04f)glassR=false;}bool on=power==Power.Run;float damp=rain>.05f&&sit?.011f+.022f*rain:-.012f,dry=on?fan*.0052f+(air?.010f:0):0;
+  mist=Math.Max(0,Math.Min(.86f,mist+dt*(damp-dry-(on&&glassF?.17f:0))));mistR=Math.Max(0,Math.Min(.9f,mistR+dt*(damp-dry*.7f-(on&&glassR?.11f:0))));
+ }
  public Lamps lamps;public bool high,fog,dusk,cabin;
  /// <summary>-1 left, 1 right, 2 all; lit: the lamps of the indicator burn at this moment.</summary>
  public int blink;public bool lit;public double beat;double swing,turned;public int ticks;

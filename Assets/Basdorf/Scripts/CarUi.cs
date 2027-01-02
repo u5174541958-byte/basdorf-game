@@ -38,6 +38,7 @@ public sealed class CarUi : IDisposable {
   else Add(0,8,"Режим",m.sport?"Sport: злее газ, позже передачи, громче выхлоп":"Обычный",m.sport?"обычный":"Sport",m.sport,Red,()=>m.sport=!m.sport);
   if(!m.make.simple&&!m.make.two)Add(0,9,"Коробка",m.auto?"Автомат":"Вручную: колесо мыши или R и Z",m.auto?"вручную":"автомат",!m.auto,Mint,()=>m.auto=!m.auto,m.GearText);
   if(G.rig.screen!=null)Add(0,10,"Экран в машине","Радио, карта, поездка, настройки","наклониться к экрану",a.touch,Mint,()=>{Close();a.Touch(true);});
+  if(!m.make.two){Add(0,18,"Дворники",Machine.Wipers[m.wipers],"другой режим",m.wiping,Mint,()=>m.wipers=(m.wipers+1)%4);Add(0,19,"Цвет кузова",Machine.Paints[m.paint].name,"другой цвет",m.paint>0,m.paint>0?C(Machine.Paints[m.paint].c):Mint,()=>a.Paint(g.now,m.paint+1));}
   Add(0,11,"Вид",new[]{"Сзади","Сзади, дальше","Сзади, ближе","Из глаз водителя","На водителя"}[Mathf.Clamp(g.view,0,4)],"другой",false,Mint,()=>g.NextView());
   if(g.own.Count>1)Add(0,12,"Пересесть","В гараже "+g.own[(g.now+1)%g.own.Count].mech.make.name,"сменить машину",false,Mint,()=>a.Swap());
   // music
@@ -106,6 +107,8 @@ public sealed class CarUi : IDisposable {
    case 14:ink.Round((x-14*q)*k,(y-16*q)*k,10*q*k,32*q*k,3*q*k,c);ink.Round((x+4*q)*k,(y-16*q)*k,10*q*k,32*q*k,3*q*k,c);break;
    case 15:ink.Round((x-16*q)*k,(y-3*q)*k,32*q*k,6*q*k,3*q*k,c);break;
    case 16:ink.Round((x-16*q)*k,(y-3*q)*k,32*q*k,6*q*k,3*q*k,c);ink.Round((x-3*q)*k,(y-16*q)*k,6*q*k,32*q*k,3*q*k,c);break;
+   case 18:ink.Ring(x*k,(y+13*q)*k,24*q*k,27*q*k,-62,62,c);L(0,14,15,-10,3.6f);ink.Disc(x*k,(y+14*q)*k,4*q*k,c);break;
+   case 19:T(-13,5,13,5,0,-20);ink.Disc(x*k,(y+6*q)*k,13.5f*q*k,c);break;
    case 17:L(-6,13,-6,-16,4);L(14,8,14,-20,4);L(-8,-16,16,-21,6);ink.Disc((x-12*q)*k,(y+14*q)*k,7.5f*q*k,c);ink.Disc((x+8*q)*k,(y+9*q)*k,7.5f*q*k,c);break;
   }
  }

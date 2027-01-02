@@ -58,6 +58,9 @@ public sealed class Radio : MonoBehaviour {
  public void Skip(){var q=Q;if(q==null)return;Forward(q);if(q.Now.length>600)q.pos=q.Now.length*rnd.NextDouble()*.8;on=true;sign=4.5f;Crackle();Keep();}
  public void SetVolume(float v){volume=Mathf.Clamp01(v);if(keep)PlayerPrefs.SetFloat("bf.music",volume);}
  public void Tick()=>fx.PlayOneShot(tick,.35f);AudioClip beep;
+ AudioClip swish;
+ /// <summary>The blade of the wiper.</summary>
+ public void Swish(float v=.16f){if(!swish){var d=new float[15000];var r=new System.Random(8);float a=0,b=0;for(int i=0;i<d.Length;i++){float t=i/(float)d.Length,x=(float)(r.NextDouble()*2-1);a+=(x-a)*.16f;b+=(a-b)*.03f;d[i]=(a-b)*Mathf.Sin(t*Mathf.PI)*1.6f+(t>.93f?Mathf.Sin(i*.045f)*(1-t)*5:0);}swish=Make("swish",d);}fx.PlayOneShot(swish,v);}
  /// <summary>Parking aid.</summary>
  public void Beep(float v=.5f){if(!beep){var d=new float[3600];for(int i=0;i<d.Length;i++)d[i]=Mathf.Sin(i*.1710f)*Mathf.Min(1,Mathf.Min(i,d.Length-i)/160f)*.35f;beep=Make("beep",d);}fx.PlayOneShot(beep,v);}
  void Crackle(){quick=true;rise=3.4f;wait=.13f;fx.PlayOneShot(hiss,.55f);}

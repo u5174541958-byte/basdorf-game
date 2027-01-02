@@ -293,5 +293,7 @@ public sealed class Game {
   fov=Rad(74);if(k==0){o=new V3(0,5.3,-.25);d=new V3(0,-1,.05);}else if(k==1){o=new V3(0,.98,M.tail-.05);d=new V3(0,-.52,-1);}else if(k==2){o=new V3(0,.66,M.nose+.05);d=new V3(0,-.34,1);}else{double s=k==3?-1:1;o=new V3(s*(M.Wide/2+.14),1.0,.55);d=new V3(s*.75,-1,.12);fov=Rad(96);}d=d*(1/d.Length);
  }
  public Shot Eye(int k){Lens(k,out var o,out var d,out double fov);var q=k==0?Turn.Y(c.yaw):CarTurn;return new Shot{p=Cabin(q,o),f=q.Of(d),fov=fov,focus=new V3(c.x,c.y+.5,c.z)};}
+ /// <summary>Middle of the left, inner and right mirror.</summary>
+ public V3 Mirror(int i)=>Cabin(CarTurn,M.simple?i==1?new V3(0,1.316,.392):new V3(i==0?-.927:.926,1.047,.481):i==1?new V3(0,1.143,.24):new V3(i==0?-.891:.891,.896,.269));
  public void NewPlace(){cpSet=false;idle=9;way.Clear();tryT=0;}
 }

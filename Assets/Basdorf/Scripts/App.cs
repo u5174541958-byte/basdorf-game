@@ -55,7 +55,7 @@ public sealed class App : MonoBehaviour {
    }
   }catch(Exception){}
   // the place that was kept with the player counts for the car he was in or next to
-  if(!had[0]||g.own.Count==1)g.own[0].c=g.c;else if(inside){g.own[who].c=g.c;}g.now=who;g.c=g.own[who].c;g.mech=g.own[who].mech;g.rig=g.own[who].rig;drove=who;foreach(var o in g.own)g.Settle(o.c,o.mech.make);
+  if(!had[0]||g.own.Count==1)g.own[0].c=g.c;else if(inside){g.own[who].c=g.c;}g.now=who;g.c=g.own[who].c;g.mech=g.own[who].mech;g.rig=g.own[who].rig;foreach(var o in g.own)o.mech.paint=Mathf.Clamp(PlayerPrefs.GetInt("bf.paint."+o.mech.make.id,0),0,Machine.Paints.Length-1);drove=who;foreach(var o in g.own)g.Settle(o.c,o.mech.make);
   for(int i=1;i<g.own.Count;i++)if(!had[i]&&!(inside&&i==who)){double d=g.Bring(lanes,(x,z,r)=>world.Ready(x,z,r),i);if(d<0){var c=g.CarOf(0);g.own[i].c=new Game.Car{x=c.x+Math.Cos(c.yaw)*2.9,z=c.z-Math.Sin(c.yaw)*2.9,yaw=c.yaw};g.Settle(g.own[i].c,g.own[i].mech.make);}}
   g.c=g.own[g.now].c;if(inside){g.p.x=g.c.x;g.p.z=g.c.z;}
  }
@@ -121,14 +121,32 @@ public sealed class App : MonoBehaviour {
   if(play&&flying)FlyStep(dt);
   else if(play){hold=world.Ready(eye.x,eye.z,game.driving?26:12)?0:hold+dt;game.rim=Math.Max(0,game.rim-dt);game.outT=Math.Max(0,game.outT-dt);int n=Mathf.Max(1,Mathf.CeilToInt(dt*60-.2f));if(hold==0)for(int i=0;i<n;i++)game.Step(dt/n);}
   game.time=time;game.clock=clockTime;signals.Step(play?dt:0,game);route.Step(dt,game.driving?game.c.x:game.p.x,game.driving?game.c.z:game.p.z,game.driving?game.c.yaw:game.yaw,game.driving);if(play&&(saved+=dt)>4)Keep();
-  if(!frozen)life.Step(play&&hold==0?dt:0,game,signals,shot.p,shot.f,view.hour.dark>.25f||view.hour.rain>.3f,(x,z)=>world.Ready(x,z,1));game.Pose(flying);life.Show(game.actors,shot.p);sound.Feed(game,life,view.hour,play,dt);Listen(play||state==State.Map,raw);if(state!=State.Loading||shot.fov==0)shot=game.Camera(play?dt:.0001);if(play||!touch)lean=Mathf.MoveTowards(lean,touch?1:0,raw*3.2f);if(lean>.001f&&game.driving&&game.view==3)shot=Bend(shot,game.Lean(),lean*lean*(3-2*lean));if(flying)shot=new Game.Shot{p=new V3(fly.x,fly.y,fly.z),f=Dir(),fov=60*Math.PI/180,focus=new V3(fly.x,fly.y,fly.z)};
+  if(!frozen)life.Step(play&&hold==0?dt:0,game,signals,shot.p,shot.f,view.hour.dark>.25f||view.hour.rain>.3f,(x,z)=>world.Ready(x,z,1));game.Pose(flying);life.Show(game.actors,shot.p);sound.Feed(game,life,view.hour,play,dt);Listen(play||state==State.Map,raw);if(play)Weather(dt);if(state!=State.Loading||shot.fov==0)shot=game.Camera(play?dt:.0001);if(play||!touch)lean=Mathf.MoveTowards(lean,touch?1:0,raw*3.2f);if(lean>.001f&&game.driving&&game.view==3)shot=Bend(shot,game.Lean(),lean*lean*(3-2*lean));if(flying)shot=new Game.Shot{p=new V3(fly.x,fly.y,fly.z),f=Dir(),fov=60*Math.PI/180,focus=new V3(fly.x,fly.y,fly.z)};
   int dim=view.hour.dark>.3f||rain>.6f||fogged>.5f?1:0;if(dim!=dusk&&state!=State.Loading){bool one=dusk<0;dusk=dim;foreach(var o in game.own)o.mech.dusk=dim==1;if(one)Night(900);}       // the switch for the lamps stands on "auto": on in the dark, in rain and fog, and off again
   view.lampOn=game.mech.LowOn?(float)game.mech.make.beam:0;if(game.driving||game.Dist<14)media.Draw(time,(float)game.rig.screenW,(float)game.rig.screenH,game.view>=3);if((small-=dt)<=0&&play){small=.03f;int k=Mathf.RoundToInt(226*Mathf.Clamp(Screen.height/1080f,.66f,3));maps.Mini(k,k,k/226f,Me,flying);}
  }
  void LateUpdate(){
-  if(!ready||state==State.Failed)return;if(media.Camera)Cameras();try{var c=view.Frame(shot,time,Mathf.Min(Time.unscaledDeltaTime,.066f),Screen.width,Screen.height,game,signals,BuiltinRenderTextureType.CameraTarget,QualitySettings.activeColorSpace==ColorSpace.Linear,game.driving||flying?(Vector3?)null:new Vector3((float)game.p.x,(float)game.p.y,(float)game.p.z));if(!added){cam.AddCommandBuffer(CameraEvent.AfterEverything,c);added=true;}}catch(Exception x){Fail(x);}
+  if(!ready||state==State.Failed)return;if(media.Camera)Cameras();Mirrors();try{var c=view.Frame(shot,time,Mathf.Min(Time.unscaledDeltaTime,.066f),Screen.width,Screen.height,game,signals,BuiltinRenderTextureType.CameraTarget,QualitySettings.activeColorSpace==ColorSpace.Linear,game.driving||flying?(Vector3?)null:new Vector3((float)game.p.x,(float)game.p.y,(float)game.p.z));if(!added){cam.AddCommandBuffer(CameraEvent.AfterEverything,c);added=true;}}catch(Exception x){Fail(x);}
  }
  bool added;
+ // ---- mirrors: one wide camera at the tail, three pieces of glass show their part of it
+ View back;RenderTexture backT;int backN;static readonly int iRear=Shader.PropertyToID("_BfRear"),iMir=Shader.PropertyToID("_BfMir");readonly Vector4[] mir=new Vector4[3];
+ void Mirrors(){
+  bool want=game.driving&&game.view==3&&!flying&&!game.mech.make.two&&view.q.level>0&&!camBad;if(!want){Shader.SetGlobalVector(iRear,Vector4.zero);return;}
+  try{
+   if(back==null){back=new View(textures,models,world,solid,view){life=view.life};back.SetQuality(Quality.Camera);backT=new RenderTexture(960,300,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){name="mirrors",hideFlags=HideFlags.HideAndDontSave,wrapMode=TextureWrapMode.Clamp};backT.Create();Shader.SetGlobalTexture("tRear",backT);}
+   if((backN++&1)==0){var q=game.CarTurn;var f=q.Of(new V3(0,-.05,-1));back.hour=view.hour;back.lampOn=view.lampOn;Graphics.ExecuteCommandBuffer(back.Frame(new Game.Shot{p=game.Cabin(q,new V3(0,1.16,game.mech.make.tail-.04)),f=f*(1/f.Length),fov=2*Math.Atan(.5),focus=new V3(game.c.x,game.c.y+.5,game.c.z)},time,Mathf.Min(Time.unscaledDeltaTime*2,.1f),960,300,game,signals,backT,true,null));
+    var z=new Vector3((float)f.x,(float)f.y,(float)f.z).normalized;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x);Shader.SetGlobalVector("_BfRearX",x);Shader.SetGlobalVector("_BfRearY",y);Shader.SetGlobalVector("_BfRearZ",z);}
+   for(int i=0;i<3;i++){var m=game.Mirror(i);mir[i]=new Vector4((float)m.x,(float)m.y,(float)m.z,0);}Shader.SetGlobalVectorArray(iMir,mir);Shader.SetGlobalVector(iRear,new Vector4(1.6f,.5f,1,0));
+  }catch(Exception e){camBad=true;Shader.SetGlobalVector(iRear,Vector4.zero);Debug.LogWarning("mirrors: "+e);}
+ }
+ /// <summary>Rain on the windows, wipers, marks of the tyres.</summary>
+ public Tyres tyres;int blade;
+ void Weather(float dt){
+  if(tyres==null)view.tyres=tyres=new Tyres();float rain=view.hour.rain;for(int i=0;i<game.own.Count;i++){var m=game.own[i].mech;bool sit=game.driving&&i==game.now;m.Windows(dt,rain,sit,Math.Abs(game.CarOf(i).v));if(sit&&m.wiping){int b=m.wipeT<m.wipeHalf?1:m.wipeT<2*m.wipeHalf?2:0;if(b!=blade){blade=b;if(b>0&&game.view>=3)radio.Swish();}}}
+  tyres.Feed(game,dt,rain);
+ }
+ public void Paint(int i,int c){game.own[i].mech.paint=(c%Machine.Paints.Length+Machine.Paints.Length)%Machine.Paints.Length;Save(()=>PlayerPrefs.SetInt("bf.paint."+game.own[i].mech.make.id,game.own[i].mech.paint));}
  /// <summary>The cameras of the new car: from above and in the direction that was chosen, each gets a new picture every other time.</summary>
  public void Cameras(){
   if(camBad)return;try{

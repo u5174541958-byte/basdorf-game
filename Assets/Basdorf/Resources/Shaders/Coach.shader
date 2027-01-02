@@ -10,6 +10,8 @@ Shader "Basdorf/Coach"{
    struct V2F{float4 pos:SV_Position;float3 w:TEXCOORD0;float3 n:TEXCOORD1;float4 t:TEXCOORD2;float2 u:TEXCOORD3;nointerpolation float3 c:TEXCOORD4;};
    V2F Vert(In v){V2F o;o.w=mul(_BfNow,float4(v.p,1.)).xyz;o.n=mul((float3x3)_BfNow,v.n.xyz);o.t=float4(mul((float3x3)_BfNow,v.t.xyz),v.t.w);o.u=v.u;o.c=floor(v.c.xyz*255.+.5);o.pos=mul(VP,float4(o.w,1.));return o;}
    float3 Screen(float3 l){l=saturate(l);return l/(1.06-.9*l)*.9/clamp(tEye.Load(int3(0,0,0)).r,.1,8.);}
+   #include "Mirror.hlsl"
+   float4 _BfPaint;   // other colour of the body, w: how much of it
    float Luma(float3 c){return dot(c,float3(.2126,.7152,.0722));}
    /// light of a lamp as it is seen from the camera: a lens is bright only inside of its beam
    float3 Shines(int id,bool right,float3 w,float3 n,float3 alb){
@@ -36,7 +38,7 @@ Shader "Basdorf/Coach"{
     gl_FragCoord=i.pos;float4 a=tA.Sample(sampler_tA,i.u),b=tB.Sample(sampler_tA,i.u);int cl=(int)i.c.z,id=(int)i.c.x;if(cl==4&&a.a<.35)discard;
     float3 N=normalize(i.n),T=normalize(i.t.xyz),B=cross(N,T)*i.t.w;float2 q=b.xy*2.-1.;float3 n=normalize(T*q.x+B*q.y+N*sqrt(saturate(1.-dot(q,q))));if(dot(N,cam.xyz-i.w)<0.)n=-n;
     float ao=cl==4?1.:a.a,ro=max(b.z,.05),me=b.w,f0=.04;float3 alb=a.rgb,em=0.;
-    if(cl==1){me=0.;ro=.06;f0=.045;ao=lerp(1.,ao,.6);alb*=.86;}
+    if(cl==1){me=0.;ro=.06;f0=.045;ao=lerp(1.,ao,.6);alb=lerp(alb*.86,_BfPaint.rgb*lerp(.75,1.,saturate(Luma(alb)*1.3)),_BfPaint.w);}
     if(cl==2){em=Shines(id,i.c.y>127.,i.w,n,alb);me*=.9;if(id==1||id==2){ro=.04;me=0.;alb=.03;f0=.06;}}
     if(cl==3){
      float on=_BfOn3.y;float2 u=i.u;em=Screen(alb*alb*1.5)*on;me=0.;ro=.5;
@@ -50,6 +52,7 @@ Shader "Basdorf/Coach"{
     if(_BfOn3.w>.5&&cl!=1&&cl!=2&&abs(l.x)<.74&&l.y>.20&&l.y<1.215&&l.z>-1.25&&l.z<.80){float3 up=normalize(n+float3(0.,.5,0.));float3 c=max(alb,.012)*(1.-me*.6);em+=c*(Ambient(up)*.55+_BfOn3.x*.30/clamp(tEye.Load(int3(0,0,0)).r,.1,8.))*ao;
      float3 L=float3(0.,1.17,.16)-l;float d=length(L);float3 nl=float3(dot(n,_BfNow._m00_m10_m20),dot(n,_BfNow._m01_m11_m21),dot(n,_BfNow._m02_m12_m22));em+=c*_BfCabin.rgb*(.55*(.25+.75*saturate(dot(nl,L/d)))/(d*d+.25));}
     if(cl==10){alb=.88;me=1.;ro=.05;ao=1.;em=0.;}
+    {float3 k;if((cl==10||cl==0&&abs(l.x)<.123&&l.y>1.083&&l.y<1.204&&l.z>.20&&l.z<.31&&dot(n,_BfNow._m02_m12_m22)<-.70&&me>.4)&&Mirror(i.w,cam.xyz,k)){em=Screen(k);alb=.01;me=0.;ro=.10;f0=.02;}}
     return Pack(em,alb,ao,n,ro,1.,me,f0,0.,KPLAIN,1.);
    }
    ENDHLSL

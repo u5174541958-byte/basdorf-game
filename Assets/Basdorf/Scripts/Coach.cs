@@ -8,8 +8,8 @@ using UnityEngine.Rendering;
 public sealed class Coach : IDisposable {
  sealed class Group {public int cl,mi,sub;}readonly Dictionary<string,List<Group>> parts=new Dictionary<string,List<Group>>();readonly Mesh mesh;readonly Material m;readonly Texture2D[] a=new Texture2D[16],b=new Texture2D[16];readonly Queue<(Texture2D[] to,int i,Pak.Entry e,Task<byte[]> t,bool srgb)> wait=new Queue<(Texture2D[],int,Pak.Entry,Task<byte[]>,bool)>();
  readonly Dictionary<string,Matrix4x4> was=new Dictionary<string,Matrix4x4>(),now=new Dictionary<string,Matrix4x4>();readonly MaterialPropertyBlock p=new MaterialPropertyBlock();
- static readonly int iNow=Shader.PropertyToID("_BfNow"),iWas=Shader.PropertyToID("_BfWas"),iA=Shader.PropertyToID("tA"),iB=Shader.PropertyToID("tB"),iOn=Shader.PropertyToID("_BfOn"),iOn2=Shader.PropertyToID("_BfOn2"),iCabin=Shader.PropertyToID("_BfCabin"),iOn3=Shader.PropertyToID("_BfOn3"),iDial=Shader.PropertyToID("tA_Dial");
- readonly string id;readonly Make make;
+ static readonly int iNow=Shader.PropertyToID("_BfNow"),iWas=Shader.PropertyToID("_BfWas"),iA=Shader.PropertyToID("tA"),iB=Shader.PropertyToID("tB"),iOn=Shader.PropertyToID("_BfOn"),iOn2=Shader.PropertyToID("_BfOn2"),iCabin=Shader.PropertyToID("_BfCabin"),iPaint=Shader.PropertyToID("_BfPaint"),iOn3=Shader.PropertyToID("_BfOn3"),iDial=Shader.PropertyToID("tA_Dial");
+ readonly string id;public readonly Make make;
  public static List<Coach> Open(){var l=new List<Coach>();foreach(var m in new[]{Make.Porsche,Make.Scooter})if(Pak.Has(m.id+".v"))l.Add(new Coach(m));return l;}
  Coach(Make make){
   this.make=make;id=make.id;var e=Pak.Find(id+".v");var v=Pak.Read(e);var i=Pak.RawInts(id+".i");mesh=new Mesh{name="car",hideFlags=HideFlags.HideAndDontSave,indexFormat=IndexFormat.UInt32};
@@ -22,7 +22,7 @@ public sealed class Coach : IDisposable {
  /// <summary>Once per picture: one picture goes to the graphics card, lamps are switched.</summary>
  public void Tick(Game g){
   if(wait.Count>0&&wait.Peek().t.IsCompleted){var (to,i,e,t,srgb)=wait.Dequeue();var x=new Texture2D(e.a,e.b,TextureFormat.BC7,e.c,!srgb){name="car",hideFlags=HideFlags.HideAndDontSave,wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=8};x.LoadRawTextureData(t.Result);x.Apply(false,true);to[i]=x;}
-  foreach(var (k,v) in now)was[k]=v;now.Clear();foreach(var o in g.own){var q=o.mech;if(q.make!=make)continue;float B(bool v)=>v?1:0;bool sit=g.driving&&g.mech==q;m.SetVector(iOn,new Vector4(B(q.LowOn),B(q.HighOn),B(q.DayOn),B(q.ParkOn)));m.SetVector(iOn2,new Vector4(B(q.Left),B(q.Right),sit?(float)q.brake:0,(float)q.reverse));{var g0=Ink.Hex(make.two?0:Machine.Glow[q.glow].c).linear;float gk=q.power!=Machine.Power.Off&&!make.simple?.30f:0;m.SetVector(iCabin,new Vector4((q.cabin?1:0)+g0.r*gk,(q.cabin?.84f:0)+g0.g*gk,(q.cabin?.62f:0)+g0.b*gk,0));}m.SetVector(iOn3,new Vector4(B(sit),B(q.On||q.power==Machine.Power.Crank),B(q.cabin),make.two?0:1));}
+  foreach(var (k,v) in now)was[k]=v;now.Clear();foreach(var o in g.own){var q=o.mech;if(q.make!=make)continue;float B(bool v)=>v?1:0;bool sit=g.driving&&g.mech==q;m.SetVector(iOn,new Vector4(B(q.LowOn),B(q.HighOn),B(q.DayOn),B(q.ParkOn)));m.SetVector(iOn2,new Vector4(B(q.Left),B(q.Right),sit?(float)q.brake:0,(float)q.reverse));{var g0=Ink.Hex(make.two?0:Machine.Glow[q.glow].c).linear;float gk=q.power!=Machine.Power.Off&&!make.simple?.30f:0;m.SetVector(iCabin,new Vector4((q.cabin?1:0)+g0.r*gk,(q.cabin?.84f:0)+g0.g*gk,(q.cabin?.62f:0)+g0.b*gk,0));}{var pc=Ink.Hex(Machine.Paints[q.paint].c).linear;m.SetVector(iPaint,new Vector4(pc.r,pc.g,pc.b,q.paint>0?1:0));}m.SetVector(iOn3,new Vector4(B(sit),B(q.On||q.power==Machine.Power.Crank),B(q.cabin),make.two?0:1));}
  }
  /// <summary>pass 0 surfaces, 1 glass, 2 shadow, 3 movement.</summary>
  public void Draw(CommandBuffer c,List<Game.Actor> A,int pass){
@@ -31,5 +31,7 @@ public sealed class Coach : IDisposable {
    foreach(var g in l){if((g.cl>=7&&g.cl<=9)!=(pass==1)||pass==2&&g.cl==4)continue;p.Clear();p.SetMatrix(iNow,w);p.SetMatrix(iWas,old);p.SetFloat(iDial,g.cl==3&&o.m=="porsche_body"?1:0);if(a[g.mi])p.SetTexture(iA,a[g.mi]);if(b[g.mi])p.SetTexture(iB,b[g.mi]);c.DrawMesh(mesh,Matrix4x4.identity,m,g.sub,pass,p);}
   }
  }
+ /// <summary>The windows once more with another material.</summary>
+ public void Panes(CommandBuffer c,string part,Material wet,MaterialPropertyBlock b){if(wait.Count>0||!parts.TryGetValue(part,out var l))return;foreach(var g in l)if(g.cl>=7&&g.cl<=9)c.DrawMesh(mesh,Matrix4x4.identity,wet,g.sub,0,b);}
  public void Dispose(){if(mesh)UnityEngine.Object.Destroy(mesh);if(m)UnityEngine.Object.Destroy(m);foreach(var t in a)if(t)UnityEngine.Object.Destroy(t);foreach(var t in b)if(t)UnityEngine.Object.Destroy(t);}
 }
