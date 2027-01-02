@@ -26,13 +26,22 @@ public sealed class Route {
  public void Plan(string n,double x,double z,double X,double Z){name=n;goal=new[]{X,Z};way.Clear();progress=0;remaining=0;status="Ищу дорогу…";planned=new[]{x,z};work=Task.Run(()=>Search(x,z,X,Z));}
  public void Clear(){goal=null;way.Clear();progress=0;remaining=0;status="";name="";work=null;}
  public static string Far(double m)=>m>=1000?(m/1000).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture).Replace('.',',')+" км":Math.Round(m)+" м";
+ /// <summary>The next bend on the way: metres to it, angle (right is more than 0), 0 none. chime grows by one when it is time to say so.</summary>
+ public double turnIn,turnBy;public int chime;int told=-1,stage;
+ void Ahead(int at){
+  turnIn=turnBy=0;const double B=9;double run=0;int n=way.Count;double[] P(int i,double d,int dir){double x=way[i][0],z=way[i][1];while(d>0&&i+dir>=0&&i+dir<n){double a=way[i+dir][0]-x,b=way[i+dir][1]-z,l=Hyp(a,b);if(l>=d){return new[]{x+a/l*d,z+b/l*d};}d-=l;i+=dir;x=way[i][0];z=way[i][1];}return new[]{x,z};}
+  double Bend(int i){var a=P(i,B,-1);var b=P(i,B,1);var c=way[i];if(Hyp(c[0]-a[0],c[1]-a[1])<B*.6||Hyp(b[0]-c[0],b[1]-c[1])<B*.6)return 0;return Game.Wrap(Math.Atan2(b[0]-c[0],b[1]-c[1])-Math.Atan2(c[0]-a[0],c[1]-a[1]));}
+  for(int i=at+1;i<n&&run<900;i++){run+=Hyp(way[i][0]-way[i-1][0],way[i][1]-way[i-1][1]);double t=Bend(i);if(Math.Abs(t)<.62)continue;int k=i;double r=run,best=t,bestRun=run;for(int j=i+1;j<n&&r-run<16;j++){r+=Hyp(way[j][0]-way[j-1][0],way[j][1]-way[j-1][1]);double u=Bend(j);if(Math.Abs(u)>Math.Abs(best)){best=u;bestRun=r;k=j;}}
+   turnIn=bestRun;turnBy=best;if(told<0||Math.Abs(k-told)>6){stage=0;}told=k;int s=turnIn<38?2:turnIn<165?1:0;if(s>stage){stage=s;chime++;}return;}
+ }
+ static string Near(double m)=>m<12?"":"через "+(m>=300?Math.Round(m/100)*100:m>=100?Math.Round(m/50)*50:Math.Max(10,Math.Round(m/10)*10))+" м ";
  public void Step(double dt,double x,double z,double yaw,bool car){
   if(work!=null&&work.IsCompleted){var p=work.IsFaulted?null:work.Result;work=null;way.Clear();if(p==null||p.Count==0)status="По дорогам туда не проехать";else way.AddRange(p);wait=0;}
   if(goal==null||way.Count==0||(wait-=dt)>0)return;wait=.3;
   double best=1e18;int at=progress;for(int i=Math.Max(0,progress-8);i<Math.Min(way.Count,progress+100);i++){double d=Hyp(x-way[i][0],z-way[i][1]);if(d<best){best=d;at=i;}}
   progress=at;double rem=best;for(int i=at+1;i<way.Count;i++)rem+=Hyp(way[i][0]-way[i-1][0],way[i][1]-way[i-1][1]);remaining=rem;if(rem<9){status="Ты на месте";return;}
   if(best>25&&car&&Hyp(x-planned[0],z-planned[1])>25){Plan(name,x,z,goal[0],goal[1]);return;}
-  var q=way[Math.Min(way.Count-1,at+7)];double t=Game.Wrap(Math.Atan2(q[0]-x,q[1]-z)-yaw);status=best>14?"Выезжай на отмеченную дорогу":Math.Abs(t)>2.35?"Развернись":t>.55?"Держись правее":t<-.55?"Держись левее":"Прямо";
+  var q=way[Math.Min(way.Count-1,at+7)];double t=Game.Wrap(Math.Atan2(q[0]-x,q[1]-z)-yaw);status=best>14?"Выезжай на отмеченную дорогу":Math.Abs(t)>2.35?"Развернись":"";Ahead(at);if(status==""){string w=turnBy==0?"Прямо":Near(turnIn)+(Math.Abs(turnBy)<.95?turnBy>0?"правее":"левее":turnBy>0?"направо":"налево");status=char.ToUpper(w[0])+w.Substring(1);}
  }
  static double Hyp(double a,double b)=>Math.Sqrt(a*a+b*b);
 }

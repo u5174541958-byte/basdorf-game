@@ -102,11 +102,18 @@ public sealed partial class Media : IDisposable {
  void Map(RenderTexture m){
   float x=150,y=72,w=W-150,h=H-72;if(m)ink.Image(m,x,y,w,h,0,0,1,1,Color.white);
   float bx=W-92,by=H/2f-96;for(int i=0;i<3;i++){float u=by+i*82;ink.Round(bx,u,66,66,18,C(0x111a1e,.94f));if(i==0){ink.Round(bx+17,u+30,32,6,3,White);ink.Round(bx+30,u+17,6,32,3,White);}else if(i==1)ink.Round(bx+17,u+30,32,6,3,White);else ink.Arrow(bx+33,u+34,17,0,a.maps.boardFree?White:Mint,C(0x111a1e));if(Tap(bx-8,u-6,90,78)){if(i==0)a.maps.boardRange=Mathf.Max(50,a.maps.boardRange/1.5f);else if(i==1)a.maps.boardRange=Mathf.Min(1400,a.maps.boardRange*1.5f);else a.maps.boardFree=false;}}
+  if(a.route.goal!=null&&a.route.way.Count>0){ink.Round(x+18,y+18,300,104,22,C(0x0c1519,.95f));Turn(x+72,y+70,1,a.route.turnBy);ink.Text(a.route.turnBy==0?"Прямо":a.route.turnIn<12?"Сейчас":Route.Far(Math.Round(a.route.turnIn/10)*10),x+128,y+54,34,White,-1,true,180);ink.Text(a.route.turnBy==0?Route.Far(a.route.remaining):Math.Abs(a.route.turnBy)<.95?a.route.turnBy>0?"правее":"левее":a.route.turnBy>0?"направо":"налево",x+128,y+90,22,Soft,-1,false,180);}
   // goals along the lower edge
   float gx=x+18,gy=H-78;ink.Fade(x,H-130,w,130,C(0x080c0e,0),C(0x080c0e,.92f));if(a.route.goal!=null){if(Button(gx,gy,190,58,"Убрать метку",false,21,Red)){a.route.Clear();}gx+=204;ink.Text(a.route.status,gx+10,gy+29,22,White,-1,false,W-gx-120);}
   else foreach(var q in Goals){float bw=ink.Width(q.n,21)+48;if(gx+bw>W-110)break;if(Button(gx,gy,bw,58,q.n,false,21)){a.SetGoal(q.n,q.x,q.z);Tell("Веду: "+q.n);}gx+=bw+12;}
   if(tap&&!used&&In(x,y,w,h)){drag=0;was=true;used=true;}else if(was&&hold&&last.x>=0){var d=p-last;drag+=d.magnitude;if(drag>8)a.maps.DragBoard(d,W-150,H-72,2);}
   else if(was&&!hold){was=false;if(drag<=8&&last.x>=0&&a.maps.OnBoard(last-new Vector2(x,y),W-150,H-72,2,out var g)){a.SetGoal("Метка на карте",g.x,g.y);Tell("Метка поставлена");}}
+ }
+
+ /// <summary>Arrow of the navigation.</summary>
+ void Turn(float x,float y,float k,double by){
+  if(by==0){ink.Line(x,y+30*k,x,y-12*k,9*k,Mint);ink.Tri(x,y-36*k,x-20*k,y-8*k,x+20*k,y-8*k,Mint);return;}float d=by>0?1:-1;bool soft=Math.Abs(by)<.95;if(soft){ink.Line(x-d*8*k,y+30*k,x-d*8*k,y+4*k,9*k,Mint);ink.Line(x-d*8*k,y+4*k,x+d*8*k,y-14*k,9*k,Mint);ink.Tri(x+d*26*k,y-34*k,x-d*6*k,y-24*k,x+d*16*k,y-2*k,Mint);}
+  else{ink.Line(x-d*16*k,y+30*k,x-d*16*k,y-10*k,9*k,Mint);ink.Disc(x-d*16*k,y-10*k,4.5f*k,Mint);ink.Line(x-d*16*k,y-10*k,x+d*10*k,y-10*k,9*k,Mint);ink.Tri(x+d*34*k,y-10*k,x+d*8*k,y-30*k,x+d*8*k,y+10*k,Mint);}
  }
 
  // ---- trip

@@ -35,13 +35,13 @@ public sealed class Radio : MonoBehaviour {
    foreach(var i in old)if(!files.Contains(i.file)){st.items.Remove(i);st.queue.Remove(i);}foreach(var f in files)if(!old.Exists(i=>i.file==f)){var i=new Item{title=Title(Path.GetFileNameWithoutExtension(f)),file=f,own=true};st.items.Add(i);if(st.queue.Count>0)st.queue.Insert(rnd.Next(1,st.queue.Count+1),i);}if(st.items.Count==0)stations.Remove(st);
   }
   try{if(Directory.Exists(Folder)){foreach(var d in Directory.GetDirectories(Folder))Folder2(d,Path.GetFileName(d),Path.GetFileName(d));Folder2(Folder,"*","Мои файлы");}}catch(Exception x){note="Папка с музыкой не читается: "+x.Message;}
-  foreach(var q in stations)if(q.queue.Count==0)Start(q);if(keep!=null)at=Mathf.Max(0,stations.FindIndex(q=>q.id==keep));return n;
+  foreach(var q in stations)if(q.queue.Count==0)Air(q);if(keep!=null)at=Mathf.Max(0,stations.FindIndex(q=>q.id==keep));return n;
  }
  public void OpenFolder(){try{Directory.CreateDirectory(Folder);Application.OpenURL("file:///"+Folder.Replace('\\','/'));}catch(Exception x){note=x.Message;}}
 
  // ---- program: every round each piece once, in a new order, never the same twice in a row
  void Fill(Station q){var l=new List<Item>(q.items);for(int i=l.Count-1;i>0;i--){int k=rnd.Next(i+1);var t=l[i];l[i]=l[k];l[k]=t;}if(q.queue.Count>0&&l.Count>1&&l[0]==q.queue[q.queue.Count-1]){int k=rnd.Next(1,l.Count);l[0]=l[k];l[k]=q.queue[q.queue.Count-1];}q.queue.AddRange(l);}
- void Start(Station q){q.queue.Clear();if(q.items.Count==0)return;Fill(q);var last=PlayerPrefs.GetString("bf.air."+q.id,"");if(q.items.Count>1&&q.queue[0].file==last){int k=rnd.Next(1,q.queue.Count);var t=q.queue[0];q.queue[0]=q.queue[k];q.queue[k]=t;}Save("bf.air."+q.id,q.Now.file);q.pos=Math.Max(0,q.Now.length-90)*rnd.NextDouble();}       // not the one of the last time, and somewhere in the middle
+ void Air(Station q){q.queue.Clear();if(q.items.Count==0)return;Fill(q);var last=PlayerPrefs.GetString("bf.air."+q.id,"");if(q.items.Count>1&&q.queue[0].file==last){int k=rnd.Next(1,q.queue.Count);var t=q.queue[0];q.queue[0]=q.queue[k];q.queue[k]=t;}Save("bf.air."+q.id,q.Now.file);q.pos=Math.Max(0,q.Now.length-90)*rnd.NextDouble();}       // not the one of the last time, and somewhere in the middle
  void Forward(Station q){if(q.queue.Count<2)Fill(q);q.queue.RemoveAt(0);q.pos=0;Save("bf.air."+q.id,q.Now.file);}
  static float Over(Item i)=>i.length>60?2.5f:.3f;
  void Pass(Station q,double d){if(q.Now==null||q.Now.length<=0)return;q.pos+=d;if(q.pos>=q.Now.length-Over(q.Now))Forward(q);}
@@ -58,6 +58,9 @@ public sealed class Radio : MonoBehaviour {
  public void Skip(){var q=Q;if(q==null)return;Forward(q);if(q.Now.length>600)q.pos=q.Now.length*rnd.NextDouble()*.8;on=true;sign=4.5f;Crackle();Keep();}
  public void SetVolume(float v){volume=Mathf.Clamp01(v);if(keep)PlayerPrefs.SetFloat("bf.music",volume);}
  public void Tick()=>fx.PlayOneShot(tick,.35f);AudioClip beep;
+ AudioClip gong;
+ /// <summary>The navigation has something to say.</summary>
+ public void Chime(){if(!gong){var d=new float[30000];for(int i=0;i<d.Length;i++){float t=i/44100f;d[i]=(Mathf.Sin(t*880*6.2832f)*Mathf.Exp(-t*7)+(t>.16f?Mathf.Sin((t-.16f)*1174.7f*6.2832f)*Mathf.Exp(-(t-.16f)*6):0))*.22f*Mathf.Min(1,t*200);}gong=Make("gong",d);}fx.PlayOneShot(gong,.6f);}
  AudioClip swish;
  /// <summary>The blade of the wiper.</summary>
  public void Swish(float v=.16f){if(!swish){var d=new float[15000];var r=new System.Random(8);float a=0,b=0;for(int i=0;i<d.Length;i++){float t=i/(float)d.Length,x=(float)(r.NextDouble()*2-1);a+=(x-a)*.16f;b+=(a-b)*.03f;d[i]=(a-b)*Mathf.Sin(t*Mathf.PI)*1.6f+(t>.93f?Mathf.Sin(i*.045f)*(1-t)*5:0);}swish=Make("swish",d);}fx.PlayOneShot(swish,v);}

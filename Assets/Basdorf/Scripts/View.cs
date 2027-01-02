@@ -294,10 +294,13 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
  public Tyres tyres;readonly Material mWet;readonly MaterialPropertyBlock wb=new MaterialPropertyBlock();static readonly int iCar=Id("_BfCar"),iWA=Id("_BfWetA"),iWB=Id("_BfWetB"),iWC=Id("_BfWetC"),iWD=Id("_BfWetD"),iBack=Id("tBack"),iSoft=Id("tSoft");
  void Windows(Game g,Vector3 eye,float time,Texture back){
   foreach(var o in g.own){
-   var m=o.mech;if(m.make.two||m.wet<.004f&&m.mist<.01f&&m.mistR<.01f)continue;int i=g.actors.FindIndex(x=>x.m==o.rig.body);if(i<0)continue;var b=g.actors[i];var at=V(b.p);if((at-eye).sqrMagnitude>3600)continue;bool old=m.make.simple;
-   cmd.SetGlobalTexture(iBack,back);cmd.SetGlobalTexture(iSoft,half);wb.Clear();wb.SetMatrix(iCar,Matrix4x4.TRS(at,new Quaternion((float)b.q.x,(float)b.q.y,(float)b.q.z,(float)b.q.w),Vector3.one));wb.SetVector(iWA,new Vector4(m.wet,time%3600,(float)Math.Abs(g.CarOf(g.own.IndexOf(o)).v),m.mist));
-   wb.SetVector(iWB,old?new Vector4(.84f,1.0f,1.85f,m.mistR):new Vector4(.845f,.905f,2.27f,m.mistR));wb.SetVector(iWC,new Vector4(m.wipeT,m.wipeHalf,m.wipeC,m.wiping?1:0));wb.SetVector(iWD,old?new Vector4(-.44f,.10f,.10f,.60f):new Vector4(-.42f,.09f,.09f,.56f));
-   if(old)cmd.DrawMesh(models.mesh,Matrix4x4.identity,mWet,models.by["mercedes_glass"].sub[0],0,wb);else foreach(var k in coach)if(k.make==m.make)k.Panes(cmd,o.rig.body,mWet,wb);draws++;
+   var m=o.mech;if(m.make.two||m.wet<.004f&&m.mist<.01f&&m.mistR<.01f)continue;bool old=m.make.simple;string id=m.make.id;
+   foreach(var part in old?new[]{"mercedes_glass","mercedes_doorl_glass","mercedes_doorr_glass"}:new[]{o.rig.body,id+"_doorl",id+"_doorr"}){
+    int i=g.actors.FindIndex(x=>x.m==part);if(i<0)continue;var b=g.actors[i];var at=V(b.p);if((at-eye).sqrMagnitude>3600)continue;
+    cmd.SetGlobalTexture(iBack,back);cmd.SetGlobalTexture(iSoft,half);wb.Clear();wb.SetMatrix(iCar,Matrix4x4.TRS(at,new Quaternion((float)b.q.x,(float)b.q.y,(float)b.q.z,(float)b.q.w),Vector3.one));wb.SetVector(iWA,new Vector4(m.wet,time%3600,(float)Math.Abs(g.CarOf(g.own.IndexOf(o)).v),m.mist));
+    wb.SetVector(iWB,old?new Vector4(.84f,1.0f,1.85f,m.mistR):new Vector4(.845f,.905f,2.27f,m.mistR));wb.SetVector(iWC,new Vector4(m.wipeT,m.wipeHalf,m.wipeC,m.wiping?1:0));wb.SetVector(iWD,old?new Vector4(-.44f,.10f,.10f,.60f):new Vector4(-.42f,.09f,.09f,.56f));
+    if(old)cmd.DrawMesh(models.mesh,Matrix4x4.identity,mWet,models.by[part].sub[0],0,wb);else foreach(var k in coach)if(k.make==m.make)k.Panes(cmd,part,mWet,wb);draws++;
+   }
   }
  }
  // ---- rain: streaks around the camera, rings on the ground; none under a roof and in the car

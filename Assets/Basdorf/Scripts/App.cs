@@ -121,7 +121,7 @@ public sealed class App : MonoBehaviour {
   if(play&&flying)FlyStep(dt);
   else if(play){hold=world.Ready(eye.x,eye.z,game.driving?26:12)?0:hold+dt;game.rim=Math.Max(0,game.rim-dt);game.outT=Math.Max(0,game.outT-dt);int n=Mathf.Max(1,Mathf.CeilToInt(dt*60-.2f));if(hold==0)for(int i=0;i<n;i++)game.Step(dt/n);}
   game.time=time;game.clock=clockTime;signals.Step(play?dt:0,game);route.Step(dt,game.driving?game.c.x:game.p.x,game.driving?game.c.z:game.p.z,game.driving?game.c.yaw:game.yaw,game.driving);if(play&&(saved+=dt)>4)Keep();
-  if(!frozen)life.Step(play&&hold==0?dt:0,game,signals,shot.p,shot.f,view.hour.dark>.25f||view.hour.rain>.3f,(x,z)=>world.Ready(x,z,1));game.Pose(flying);life.Show(game.actors,shot.p);sound.Feed(game,life,view.hour,play,dt);Listen(play||state==State.Map,raw);if(play)Weather(dt);if(state!=State.Loading||shot.fov==0)shot=game.Camera(play?dt:.0001);if(play||!touch)lean=Mathf.MoveTowards(lean,touch?1:0,raw*3.2f);if(lean>.001f&&game.driving&&game.view==3)shot=Bend(shot,game.Lean(),lean*lean*(3-2*lean));if(flying)shot=new Game.Shot{p=new V3(fly.x,fly.y,fly.z),f=Dir(),fov=60*Math.PI/180,focus=new V3(fly.x,fly.y,fly.z)};
+  if(!frozen)life.Step(play&&hold==0?dt:0,game,signals,shot.p,shot.f,view.hour.dark>.25f||view.hour.rain>.3f,(x,z)=>world.Ready(x,z,1));game.Pose(flying);life.Show(game.actors,shot.p);sound.Feed(game,life,view.hour,play,dt);Listen(play||state==State.Map,raw);if(play)Weather(dt);if(chimed!=route.chime){chimed=route.chime;if(game.driving&&!game.mech.make.two)radio.Chime();}if(game.slam){game.slam=false;sound.Door();}if(game.latch){game.latch=false;radio.Tick();}if(game.seated){game.seated=false;drove=game.now;if(PlayerPrefs.GetInt("bf.drove2",0)==0)Save(()=>{PlayerPrefs.SetInt("bf.drove2",1);keysLeft=14;});}if(state!=State.Loading||shot.fov==0)shot=game.Camera(play?dt:.0001);Glide(raw);if(play||!touch)lean=Mathf.MoveTowards(lean,touch?1:0,raw*3.2f);if(lean>.001f&&game.driving&&game.view==3)shot=Bend(shot,game.Lean(),lean*lean*(3-2*lean));if(flying)shot=new Game.Shot{p=new V3(fly.x,fly.y,fly.z),f=Dir(),fov=60*Math.PI/180,focus=new V3(fly.x,fly.y,fly.z)};
   int dim=view.hour.dark>.3f||rain>.6f||fogged>.5f?1:0;if(dim!=dusk&&state!=State.Loading){bool one=dusk<0;dusk=dim;foreach(var o in game.own)o.mech.dusk=dim==1;if(one)Night(900);}       // the switch for the lamps stands on "auto": on in the dark, in rain and fog, and off again
   view.lampOn=game.mech.LowOn?(float)game.mech.make.beam:0;if(game.driving||game.Dist<14)media.Draw(time,(float)game.rig.screenW,(float)game.rig.screenH,game.view>=3);if((small-=dt)<=0&&play){small=.03f;int k=Mathf.RoundToInt(226*Mathf.Clamp(Screen.height/1080f,.66f,3));maps.Mini(k,k,k/226f,Me,flying);}
  }
@@ -141,7 +141,7 @@ public sealed class App : MonoBehaviour {
   }catch(Exception e){camBad=true;Shader.SetGlobalVector(iRear,Vector4.zero);Debug.LogWarning("mirrors: "+e);}
  }
  /// <summary>Rain on the windows, wipers, marks of the tyres.</summary>
- public Tyres tyres;int blade;
+ public Tyres tyres;int blade,chimed;
  void Weather(float dt){
   if(tyres==null)view.tyres=tyres=new Tyres();float rain=view.hour.rain;for(int i=0;i<game.own.Count;i++){var m=game.own[i].mech;bool sit=game.driving&&i==game.now;m.Windows(dt,rain,sit,Math.Abs(game.CarOf(i).v));if(sit&&m.wiping){int b=m.wipeT<m.wipeHalf?1:m.wipeT<2*m.wipeHalf?2:0;if(b!=blade){blade=b;if(b>0&&game.view>=3)radio.Swish();}}}
   tyres.Feed(game,dt,rain);
@@ -155,17 +155,23 @@ public sealed class App : MonoBehaviour {
   }catch(Exception x){camBad=true;Debug.LogWarning("camera of the car: "+x);}
  }
  void Commands(){
-  var g=game;var m=g.mech;if(controls.Hit(Controls.Act.Use)){if(!g.driving&&g.Dist>3.6){if(g.Dist>14)Bring();else Say(g.mech.make.two?"Подойди к самокату ближе":"Подойди к машине ближе",2);}else if(g.driving&&Math.Abs(g.c.v)>=1)Say("Сначала остановись",2);else Sit();}
+  var g=game;var m=g.mech;if(g.step>0){for(int i=0;i<(int)Controls.Act.Count;i++)if(i!=(int)Controls.Act.View)controls.Hit((Controls.Act)i);if(controls.Hit(Controls.Act.View)&&!g.driving)g.NextView();return;}if(controls.Hit(Controls.Act.Use)){if(!g.driving&&g.Dist>3.6){if(g.Dist>14)Bring();else Say(g.mech.make.two?"Подойди к самокату ближе":"Подойди к машине ближе",2);}else if(g.driving&&Math.Abs(g.c.v)>=1)Say("Сначала остановись",2);else Sit();}
   if(controls.Hit(Controls.Act.Bring)&&!g.driving)Bring();if(controls.Hit(Controls.Act.Lights)&&(g.driving||g.Dist<14))m.ToggleLow();if(controls.Hit(Controls.Act.View)){if(touch)Touch(false);g.NextView();}if(controls.Hit(Controls.Act.Jump))g.Jump();
   if(controls.Hit(Controls.Act.Panel)){if(touch)Touch(false);ui.Toggle();}if(!g.driving)return;
   if(controls.Hit(Controls.Act.Engine))m.Key();if(controls.Hit(Controls.Act.High))m.ToggleHigh();if(controls.Hit(Controls.Act.Left))m.Blink(-1);if(controls.Hit(Controls.Act.Right))m.Blink(1);if(controls.Hit(Controls.Act.Hazard))m.Blink(2);
   if(m.make.two){int d=controls.Hit(Controls.Act.Up)?1:controls.Hit(Controls.Act.Down)?-1:0;if(d!=0){m.Mode(d);Say("Режим "+Machine.Modes[m.mode]+", до "+m.TopSpeed.ToString("0")+" км/ч",2);}}if(controls.Hit(Controls.Act.Up)&&m.Manual)m.Up();if(controls.Hit(Controls.Act.Down)&&m.Manual)m.Down(g.c.v);if(controls.Hit(Controls.Act.Touch))Touch(!touch);if(controls.Hit(Controls.Act.Track))radio.Turn(1);
  }
+ // the picture does not jump from the street onto the seat
+ Game.Shot old;float glide;bool satOld;
+ void Glide(float dt){
+  if(game.driving!=satOld){satOld=game.driving;if(!game.quick&&!game.mech.make.two&&old.fov>0&&(old.p-shot.p).Length>.25)glide=.38f;}
+  if(glide>0){glide-=dt;double e=1-Math.Max(0,glide)/.38;e=e*e*(3-2*e);var f=old.f+(shot.f-old.f)*e;shot.p=old.p+(shot.p-old.p)*e;if(f.Length>1e-3)shot.f=f*(1/f.Length);shot.fov=old.fov+(shot.fov-old.fov)*e;}else old=shot;
+ }
  /// <summary>In or out.</summary>
- void Sit(){Hands();var g=game;bool d=g.driving;g.Enter();if(d==g.driving){if(d)Say("Здесь не выйти: нет места",2);return;}if(!g.mech.make.two)sound.Door();if(g.driving){drove=g.now;if(PlayerPrefs.GetInt("bf.drove2",0)==0){PlayerPrefs.SetInt("bf.drove2",1);keysLeft=14;}}}
+ void Sit(){var g=game;if(g.step>0)return;if(!g.mech.make.two&&g.Board()){Hands();return;}Hands();bool d=g.driving;g.Enter();if(d==g.driving){if(d)Say("Здесь не выйти: нет места",2);return;}if(!g.mech.make.two)sound.Door();if(g.driving){drove=g.now;if(PlayerPrefs.GetInt("bf.drove2",0)==0){PlayerPrefs.SetInt("bf.drove2",1);keysLeft=14;}}}
  /// <summary>The car he drove last comes; it is here already: the other one.</summary>
  void Bring(){var g=game;int i=g.DistTo(drove)<25&&g.own.Count>1?(drove+1)%g.own.Count:drove;Call(i);}
- public void Call(int i){var g=game;if(g.driving||i<0||i>=g.own.Count)return;if(g.DistTo(i)<=3.6){g.Take(i);if(g.now==i)Sit();return;}ui.Close();double d=g.Bring(lanes,(x,z,r)=>world.Ready(x,z,r),i);if(d>=0){drove=i;g.own[i].mech.after=Math.Max(g.own[i].mech.after,60);}Say(d<0?"Рядом нет свободной улицы. Подойди ближе к дороге":g.own[i].mech.make.name+" ждёт на улице, "+Math.Round(d)+" м",4);}
+ public void Call(int i){var g=game;if(g.driving||g.step>0||i<0||i>=g.own.Count)return;if(g.DistTo(i)<=3.6){g.Take(i);if(g.now==i)Sit();return;}ui.Close();double d=g.Bring(lanes,(x,z,r)=>world.Ready(x,z,r),i);if(d>=0){drove=i;g.own[i].mech.after=Math.Max(g.own[i].mech.after,60);}Say(d<0?"Рядом нет свободной улицы. Подойди ближе к дороге":g.own[i].mech.make.name+" ждёт на улице, "+Math.Round(d)+" м",4);}
  public void Swap(){var g=game;if(Math.Abs(g.c.v)>=1){Say("Сначала остановись",2);return;}if(g.Swap((g.now+1)%g.own.Count)){Hands();drove=g.now;sound.Door();Say(g.mech.make.name,2);}else Say("Здесь мало места для другой машины",2);}
  // ---- hands: on the wheel, on the switches, on the touch screen
  public bool touch;bool aim,loose;float lean,slow=1;int viewWas;

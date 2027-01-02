@@ -15,10 +15,12 @@ public sealed class Make {
  /// <summary>two: two wheels in a row with an electric motor. beam: how strong the headlamp is, 1 = a car.</summary>
  public bool two;public double beam=1;
  public static readonly Make Scooter=new Make{id="scooter",name="Электросамокат",two=true,simple=false,led=true,beam=.30,L=.91,Front=.455,Rear=-.455,nose=.60,tail=-.62,Wide=.50,WheelF=.1305,WheelR=.1305,trackF=0,trackR=0,high=1.2,round=new[]{.42,-.42},roundR=.25,mass=95,tank=1,start=.35};
- public static readonly Make Mercedes=new Make{id="mercedes",name="Mercedes 560 SEL"};
+  /// <summary>Upright line around which the front doors turn: distance from the middle, metres ahead.</summary>
+ public double[] hinge;
+ public static readonly Make Mercedes=new Make{id="mercedes",name="Mercedes 560 SEL",hinge=new[]{.90,.80}};
  /// <summary>911 Carrera S of 2015: 3.8 litres, 400 hp at 7400, 440 Nm at 5600, seven gears with two clutches, 20 inch wheels.</summary>
  public static readonly Make Porsche=new Make{
-  id="porsche",name="Porsche 911 Carrera S",L=2.45,Rear=-1.225,Front=1.225,nose=2.22,tail=-2.27,Wide=1.808,WheelF=.340,WheelR=.3425,trackF=.769,trackR=.758,high=1.295,round=new[]{1.42,.48,-.48,-1.44},roundR=.87,simple=false,
+  id="porsche",name="Porsche 911 Carrera S",hinge=new[]{.86,.70},L=2.45,Rear=-1.225,Front=1.225,nose=2.22,tail=-2.27,Wide=1.808,WheelF=.340,WheelR=.3425,trackF=.769,trackR=.758,high=1.295,round=new[]{1.42,.48,-.48,-1.44},roundR=.87,simple=false,
   mass=1490,drag=.425,grip=1.06,soft=.55,brake=11.6,hand=5.2,quick=13,steer=35,lean=.55,idle=750,red=7800,limit=7900,change=.11,start=.72,tank=64,thirst=1,
   turns=new double[]{600,1000,2000,3000,4000,5000,5600,6500,7400,7900},force=new double[]{160,260,330,368,398,428,440,424,380,330},gears=new[]{3.91,2.29,1.65,1.30,1.08,.88,.62},back=3.55,final=3.44,cylinders=6,led=true};
  public double Torque(double rpm){if(rpm<=turns[0])return force[0]*Math.Max(0,rpm/turns[0]);for(int i=1;i<turns.Length;i++)if(rpm<turns[i])return force[i-1]+(force[i]-force[i-1])*(rpm-turns[i-1])/(turns[i]-turns[i-1]);return force[force.Length-1];}
