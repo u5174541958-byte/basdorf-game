@@ -31,6 +31,8 @@ public sealed class View : IDisposable {
  public IEnumerable<(string,RenderTexture,int)> Layers(){yield return ("1colour",g[1],0);yield return ("2normal",g[2],0);yield return ("3material",g[3],0);yield return ("4own",g[0],1);yield return ("5open",near[0],2);yield return ("6walls",near[0],1);yield return ("7mirror",mirror,1);yield return ("8lit",lit,1);yield return ("9shadow",shadow[0],3);}
  public void Show(RenderTexture from,RenderTexture to,int how){var c=new CommandBuffer();c.SetGlobalTexture(iIn,from);c.SetGlobalVector(iK,new Vector4(how,0,0,0));c.SetRenderTarget(to);c.DrawProcedural(Matrix4x4.identity,mLens,5,MeshTopology.Triangles,3,1);Graphics.ExecuteCommandBuffer(c);c.Release();}
  public RenderTexture Light=>mean[(number)&1];
+ public int FrameWidth=>W0;
+ public int FrameHeight=>H0;
  public string Say(){var t=new Texture2D(1,1,TextureFormat.RFloat,false);var o=RenderTexture.active;RenderTexture.active=eyes[ping];t.ReadPixels(new Rect(0,0,1,1),0,0);RenderTexture.active=o;float e=t.GetPixel(0,0).r;UnityEngine.Object.Destroy(t);return "sun "+hour.up.ToString("0.0")+", eye "+e.ToString("0.00")+", tufts "+string.Join(" ",blades);}
  readonly Material mSolid,mFar,mDecal,mDecalFar,mCut,mPane,mThing,mGlass,mGround,mGroundFar,mLeaf,mGrass,mCards,mShadow,mHalo,mLight,mNear,mLens,mMoving,mFarCube,mGroundCube,mRain;
  readonly CommandBuffer cmd=new CommandBuffer{name="BASDORF"};readonly MaterialPropertyBlock mpb=new MaterialPropertyBlock();
@@ -224,7 +226,7 @@ var z=-sun;var x=Vector3.Cross(Vector3.up,z).normalized;var y=Vector3.Cross(z,x)
  }
  /// <summary>Records one picture. target: back buffer of the camera or a texture (screenshots). still: how many pictures of the same view follow each other (pictures for the check).</summary>
  public CommandBuffer Frame(Game.Shot s,float time,float dt,int W,int H,Game game,Signals signals,RenderTargetIdentifier target,bool toLinear,Vector3? walker){
-  cmd.Clear();draws=instances=0;int w=Mathf.Max(64,Mathf.RoundToInt(W*q.scale*scale)),h=Mathf.Max(64,Mathf.RoundToInt(H*q.scale*scale));Targets(w,h);number++;var o=hour;
+  cmd.Clear();draws=instances=0;int w=Mathf.Max(64,Mathf.RoundToInt(W*scale)),h=Mathf.Max(64,Mathf.RoundToInt(H*scale));Targets(w,h);number++;var o=hour;
   Vector3 eye=V(s.p),fwd=V(s.f).normalized,focus=V(s.focus),sun=o.light;float fov=(float)s.fov,aspect=(float)W/H;var A=game.actors;
   var VW=Look(eye,fwd);float ty=Mathf.Tan(fov/2),far=q.far*1.25f;var PR=Matrix4x4.Perspective(fov*Mathf.Rad2Deg,aspect,.1f,far);var vp=PR*VW;var gpu0=GL.GetGPUProjectionMatrix(PR,true);
   float jx=(Halton(number%16+1,2)-.5f)*2/w,jy=(Halton(number%16+1,3)-.5f)*2/h;var PJ=PR;PJ.m02-=jx;PJ.m12-=jy;var gpu=GL.GetGPUProjectionMatrix(PJ,true)*VW;var vp0=gpu0*VW;if((eye-eyeOld).sqrMagnitude>400)age=0;if(age==0)vpOld=vp0;

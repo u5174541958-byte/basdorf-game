@@ -27,10 +27,20 @@ public sealed class Check : MonoBehaviour {
   foreach(var line in job.Split('\n')){
    Machine.instant=true;var q=line.Trim().Split(' ');if(q.Length<1||q[0]==""||q[0][0]=='#')continue;
    if(q[0]=="quality"){a.SetQuality(int.Parse(q[1]));yield return null;}
+   else if(q[0]=="display"){
+    if(q.Length>1&&q[1]=="native")a.NativeScreen();
+    else if(q.Length>1)a.SetSharp((float)F(q[1]));
+    yield return Wait(.5f);
+    int sw=Screen.width,sh=Screen.height,rw=a.view.FrameWidth,rh=a.view.FrameHeight;
+    bool ok=rw==Mathf.RoundToInt(sw*a.sharp)&&rh==Mathf.RoundToInt(sh*a.sharp);
+    if(q.Length>1&&q[1]=="native")ok&=a.sharp==1&&sw==Display.main.systemWidth&&sh==Display.main.systemHeight&&Screen.fullScreen;
+    L((ok?"ok":"WRONG")+" display: "+sw+"x"+sh+" "+Screen.fullScreenMode+", frame "+rw+"x"+rh+", scale "+a.sharp+", quality "+a.quality);
+   }
    else if(q[0]=="why"){var tx=new StringBuilder("grass around "+q[1]+" "+q[2]+", north up, 1 m:\n");for(int j=8;j>=-8;j--){for(int i=-12;i<=12;i++)tx.Append(a.view.Why(F(q[1])+i,F(q[2])+j));tx.Append('\n');}L(tx.ToString());}
    else if(q[0]=="train"){a.frozen=true;a.life.Hold(int.Parse(q[1]),F(q[2]),q.Length>3);}      // train: track, place of the nose, has it been at the platform
    else if(q[0]=="flow"){a.frozen=true;flow=F(q[1]);}          // seconds the traffic runs before every picture
    else if(q[0]=="live"){a.frozen=false;flow=0;}
+   else if(q[0]=="screenShots")nativeShots=q[1]=="1";
    else if(q[0]=="rows")rows=int.Parse(q[1]);                  // pictures in a row before one is saved
    else if(q[0]=="raw")raw=q[1]=="1";                             // light before the film curve, half size, 16 bit floats
    else if(q[0]=="layers")layers=q[1]=="1";                       // save what the picture is made of, too
@@ -148,13 +158,13 @@ public sealed class Check : MonoBehaviour {
  IEnumerator Visit0(Places.Place p){var w=Stopwatch.StartNew();a.Run(a.Go(p,false));yield return null;while(a.veil&&a.state!=App.State.Failed)yield return null;a.state=App.State.Play;double ms=w.Elapsed.TotalMilliseconds;float end=Time.realtimeSinceStartup+6;while(Time.realtimeSinceStartup<end&&!(a.world.Ready(p.x,p.z,a.view.q.near-10)&&a.world.FineReady(p.x,p.z,a.view.q.yards-10)))yield return null;yield return Wait(.25f);L(p.name+": "+ms.ToString("0")+" ms until walking, "+w.Elapsed.TotalSeconds.ToString("0.0")+" s until everything is there, draws "+a.view.draws+", things "+a.view.instances+", y "+a.game.p.y.ToString("0.00"));}
  /// <summary>One view many times in a row, so that the mean over time, the light from wall to wall and the brightness have settled.</summary>
  IEnumerator Shoot(string name){
-  yield return null;int W=1600,H=900;var rt=new RenderTexture(W,H,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);rt.Create();var g=a.game;var s=a.CurrentShot;var who=g.driving||a.flying?(Vector3?)null:new Vector3((float)g.p.x,(float)g.p.y,(float)g.p.z);a.view.Refresh();
+  yield return null;int W=nativeShots?Screen.width:1600,H=nativeShots?Screen.height:900;var rt=new RenderTexture(W,H,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);rt.Create();var g=a.game;var s=a.CurrentShot;var who=g.driving||a.flying?(Vector3?)null:new Vector3((float)g.p.x,(float)g.p.y,(float)g.p.z);a.view.Refresh();
   for(int i=0;i<rows;i++)Graphics.ExecuteCommandBuffer(a.view.Frame(s,a.Clock+i*.016f,.016f,W,H,g,a.signals,rt,true,who));
   var old=RenderTexture.active;RenderTexture.active=rt;var t=new Texture2D(W,H,TextureFormat.RGB24,false);t.ReadPixels(new Rect(0,0,W,H),0,0);t.Apply();RenderTexture.active=old;File.WriteAllBytes(Path.Combine(Folder,name+".jpg"),t.EncodeToJPG(90));var p=t.GetPixels32();long sum=0;int dark=0;for(int i=0;i<p.Length;i+=97){int v=p[i].r+p[i].g+p[i].b;sum+=v;if(v<12)dark++;}L("picture "+name+": mean "+(sum*97/3/p.Length)+", black "+(dark*9700L/p.Length)+" %, "+a.view.Say());Destroy(t);rt.Release();Destroy(rt);
   if(raw){var q=new RenderTexture(800,450,0,RenderTextureFormat.ARGBHalf);q.Create();Graphics.Blit(a.view.Light,q);RenderTexture.active=q;var f=new Texture2D(800,450,TextureFormat.RGBAHalf,false);f.ReadPixels(new Rect(0,0,800,450),0,0);f.Apply();RenderTexture.active=null;File.WriteAllBytes(Path.Combine(Folder,name+".half"),f.GetRawTextureData());Destroy(f);q.Release();Destroy(q);}
   if(layers)foreach(var (n,b,k) in a.view.Layers()){if(!b)continue;var q=new RenderTexture(b.width,b.height,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);q.Create();a.view.Show(b,q,k);Save(q,name+"-"+n);q.Release();Destroy(q);}
  }
- int rows=28;bool layers,raw;
+ int rows=28;bool layers,raw,nativeShots;
  IEnumerator Quick(){while(a==null||a.game==null)yield return null;a.game.quick=true;}
  void Save(RenderTexture r,string name){var old=RenderTexture.active;RenderTexture.active=r;var t=new Texture2D(r.width,r.height,TextureFormat.RGB24,false);t.ReadPixels(new Rect(0,0,r.width,r.height),0,0);t.Apply();RenderTexture.active=old;File.WriteAllBytes(Path.Combine(Folder,name+".jpg"),t.EncodeToJPG(90));Destroy(t);}
  IEnumerator Screenshot(string name){yield return new WaitForEndOfFrame();var t=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes(Path.Combine(Folder,name+".jpg"),t.EncodeToJPG(88));Destroy(t);}

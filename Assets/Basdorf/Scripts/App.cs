@@ -20,7 +20,8 @@ public sealed class App : MonoBehaviour {
   I=this;CultureInfo.DefaultThreadCurrentCulture=CultureInfo.InvariantCulture;foreach(var c in FindObjectsByType<Camera>(FindObjectsSortMode.None))c.gameObject.SetActive(false);foreach(var l in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))l.enabled=false;
   cam=gameObject.AddComponent<Camera>();cam.cullingMask=0;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.04f,.08f,.075f);cam.allowMSAA=false;cam.allowHDR=false;cam.useOcclusionCulling=false;cam.nearClipPlane=.1f;cam.farClipPlane=10;
   gameObject.AddComponent<AudioListener>();sound=gameObject.AddComponent<Sound>();var music=new GameObject("music of the car");music.transform.SetParent(transform);radio=music.AddComponent<Radio>();
-  controls=new Controls();controls.Load();quality=PlayerPrefs.GetInt("bf.quality",SystemInfo.graphicsMemorySize>=5500?3:SystemInfo.graphicsMemorySize>=3500?2:1);quality=Mathf.Clamp(quality,0,3);hour=Mathf.Clamp(PlayerPrefs.GetInt("bf.hour",0),0,3);weather=Mathf.Clamp(PlayerPrefs.GetInt("bf.weather",0),0,3);flows=PlayerPrefs.GetInt("bf.flows",1)==1;clockTime=PlayerPrefs.GetFloat("bf.clock",Hour.All[hour].time);grey=weather==1?1:0;rain=weather==2?1:0;fogged=weather==3?1:0;sharp=PlayerPrefs.GetFloat("bf.sharp",1);volume=PlayerPrefs.GetFloat("bf.volume",.8f);vsync=PlayerPrefs.GetInt("bf.vsync",1)==1;fpsOn=PlayerPrefs.GetInt("bf.fps",0)==1;sound.volume=volume;Sync();
+  RestoreScreen();
+  controls=new Controls();controls.Load();quality=PlayerPrefs.GetInt("bf.quality",SystemInfo.graphicsMemorySize>=5500?3:SystemInfo.graphicsMemorySize>=3500?2:1);quality=Mathf.Clamp(quality,0,3);hour=Mathf.Clamp(PlayerPrefs.GetInt("bf.hour",0),0,3);weather=Mathf.Clamp(PlayerPrefs.GetInt("bf.weather",0),0,3);flows=PlayerPrefs.GetInt("bf.flows",1)==1;clockTime=PlayerPrefs.GetFloat("bf.clock",Hour.All[hour].time);grey=weather==1?1:0;rain=weather==2?1:0;fogged=weather==3?1:0;sharp=Mathf.Clamp(PlayerPrefs.GetFloat("bf.sharp",Quality.All[quality].scale),.5f,1);volume=PlayerPrefs.GetFloat("bf.volume",.8f);vsync=PlayerPrefs.GetInt("bf.vsync",1)==1;fpsOn=PlayerPrefs.GetInt("bf.fps",0)==1;sound.volume=volume;Sync();
   var n=Resources.Load<Font>("Fonts/Inter-Medium");var b=Resources.Load<Font>("Fonts/Inter-Bold");if(!n)n=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");if(!b)b=n;ink=new Ink(n,b);hud=new Hud(this,n,b);Run(Load());
  }
  void Sync(){QualitySettings.vSyncCount=vsync?1:0;Application.targetFrameRate=vsync?-1:240;}
@@ -70,7 +71,8 @@ public sealed class App : MonoBehaviour {
  public void OpenMap(){Hands();mapFromMenu=state==State.Menu;state=State.Map;controls.Lock(false);}
  public void CloseMap(){if(mapFromMenu)state=State.Menu;else{state=State.Play;controls.Lock(true);}}
  static readonly int[] Traffic={10,16,22,28};
- public void SetQuality(int i){quality=i;if(life!=null)life.want=Traffic[i];Save(()=>PlayerPrefs.SetInt("bf.quality",i));view.SetQuality(Quality.All[i]);}
+ bool manualScale;
+ public void SetQuality(int i){if(!manualScale&&!PlayerPrefs.HasKey("bf.sharp"))sharp=view.scale=Quality.All[i].scale;quality=i;if(life!=null)life.want=Traffic[i];Save(()=>PlayerPrefs.SetInt("bf.quality",i));view.SetQuality(Quality.All[i]);}
  public void SetHour(int i){hour=i;clockTime=Hour.All[i].time;Save(()=>{PlayerPrefs.SetInt("bf.hour",i);PlayerPrefs.SetFloat("bf.clock",clockTime);});view.SetHour(Hour.Any(clockTime,grey,rain,fogged));}
  // ---- weather and the time that goes on by itself: a whole day in 48 minutes
  public int weather;public bool flows=true;public float clockTime=15.7f;float grey,rain,fogged,skyWait;
@@ -81,9 +83,34 @@ public sealed class App : MonoBehaviour {
   float a=weather==1?1:0,b=weather==2?1:0,c=weather==3?1:0;bool change=grey!=a||rain!=b||fogged!=c;if(change){grey=Mathf.MoveTowards(grey,a,dt/6);rain=Mathf.MoveTowards(rain,b,dt/9);fogged=Mathf.MoveTowards(fogged,c,dt/9);}
   bool go=flows&&state==State.Play&&test==null;if(go)clockTime=(clockTime+dt/120)%24;if(!change&&!go||(skyWait-=dt)>0)return;skyWait=change?.1f:.5f;view.Flow(Hour.Any(clockTime,grey,rain,fogged));float u=Hour.Height(clockTime);hour=u>9?0:u>1?1:u>-7?2:3;
  }
- public void SetSharp(float v){sharp=v;view.scale=v;Save(()=>PlayerPrefs.SetFloat("bf.sharp",v));}public void SetVolume(float v){volume=v;sound.volume=v;Save(()=>PlayerPrefs.SetFloat("bf.volume",v));}
+ public void SetSharp(float v){manualScale=true;v=Mathf.Clamp(v,.5f,1);sharp=v;view.scale=v;Save(()=>PlayerPrefs.SetFloat("bf.sharp",v));}public void SetVolume(float v){volume=v;sound.volume=v;Save(()=>PlayerPrefs.SetFloat("bf.volume",v));}
  public void SetVsync(bool on){vsync=on;Save(()=>PlayerPrefs.SetInt("bf.vsync",on?1:0));Sync();}public void SetFps(bool on){fpsOn=on;Save(()=>PlayerPrefs.SetInt("bf.fps",on?1:0));}
- public void ToggleScreen(){if(Screen.fullScreen){int h=Mathf.RoundToInt(Display.main.systemHeight*.75f);Screen.SetResolution(h*16/9,h,FullScreenMode.Windowed);}else Screen.SetResolution(Display.main.systemWidth,Display.main.systemHeight,FullScreenMode.FullScreenWindow);}
+ // Unity can remember a small test window between launches. Only persist a
+ // windowed preference chosen in the game. Leave explicit launch flags alone.
+ void RestoreScreen(){
+  if(Application.isEditor||Application.isBatchMode)return;
+  var args=Environment.GetCommandLineArgs();
+  if(args.Any(x=>x=="-check"||x.StartsWith("-screen-",StringComparison.OrdinalIgnoreCase)||x=="-popupwindow"))return;
+  bool windowed=PlayerPrefs.GetInt("bf.windowed",0)==1;
+  if(windowed==Screen.fullScreen||(!windowed&&(Screen.width!=Display.main.systemWidth||Screen.height!=Display.main.systemHeight)))ApplyScreen(windowed);
+ }
+ static void ApplyScreen(bool windowed){
+  int w=Display.main.systemWidth,h=Display.main.systemHeight;
+  if(w<=0||h<=0)return;
+  if(windowed)Screen.SetResolution(Mathf.RoundToInt(w*.75f),Mathf.RoundToInt(h*.75f),FullScreenMode.Windowed);
+  else Screen.SetResolution(w,h,FullScreenMode.FullScreenWindow);
+ }
+ public void ToggleScreen(){
+  bool windowed=Screen.fullScreen;
+  ApplyScreen(windowed);
+  Save(()=>PlayerPrefs.SetInt("bf.windowed",windowed?1:0));
+ }
+ public void NativeScreen(){
+  SetSharp(1);
+  if(Application.isEditor)return;
+  ApplyScreen(false);
+  Save(()=>PlayerPrefs.SetInt("bf.windowed",0));
+ }
  public void Quit(){Keep();
 #if UNITY_EDITOR
   UnityEditor.EditorApplication.isPlaying=false;

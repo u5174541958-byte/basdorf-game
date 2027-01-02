@@ -45,7 +45,7 @@ using UnityEngine.Rendering;
   if(EditorBuildSettings.scenes.Length!=1||EditorBuildSettings.scenes[0].path!=Scene){EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(Scene,true)};changed=true;}
   if(string.IsNullOrEmpty(EditorSceneManager.GetActiveScene().path))EditorSceneManager.OpenScene(Scene);if(changed){AssetDatabase.SaveAssets();Debug.Log("BASDORF: проект настроен. Нажми Play или выбери в меню BASDORF пункт «Играть».");}
  }
- public const string Version="2.10.0";
+ public const string Version="2.10.1";
  [MenuItem("BASDORF/Играть",priority=0)] static void Play(){if(EditorApplication.isPlaying)return;if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()){EditorSceneManager.OpenScene(Scene);EditorApplication.isPlaying=true;}}
  [MenuItem("BASDORF/Собрать игру для Windows",priority=20)] static void Windows(){Build(BuildOptions.None,Game,true);}
  [MenuItem("BASDORF/Открыть папку с игрой",priority=21)] static void Open(){var d=Path.GetFullPath("Builds/Windows");if(!Directory.Exists(d))EditorUtility.DisplayDialog("BASDORF","Сначала собери игру: меню BASDORF, «Собрать игру для Windows».","Хорошо");else EditorUtility.RevealInFinder(Path.Combine(d,"BASDORF.exe"));}
