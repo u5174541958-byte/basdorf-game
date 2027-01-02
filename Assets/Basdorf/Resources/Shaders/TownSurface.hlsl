@@ -42,8 +42,8 @@ void Tiles(float3 N,float3 tint,float dist,float3 wx,float3 wy,inout float3 alb,
  float clay=smoothstep(.018,.108,tint.r-tint.b);float k=clay>.43?0.:1.;float4 a=tRoofA.SampleGrad(samplertRoofA,float3(q,k),x,y),b=tRoofB.SampleGrad(samplertRoofA,float3(q,k),x,y);float3 base=clamp(tint,float3(.032,.029,.028),float3(.46,.32,.29)),own=lerp(float3(.082,.088,.096),float3(.300,.085,.042),clay);
  alb=lerp(base,own,.55)*a.rgb*4.;n=normalize(N+(axis*(b.x*2.-1.)+up*(b.y*2.-1.))*1.25);ro=lerp(.78,b.z,.6);ao*=lerp(1.,b.w,.9);
 }
-float carLamp(){return vT.w>2.5?(frac((vT.w-3.)*.5)>.25?1.:0.):(lamp.w>.5&&vT.w>1.5?1.:0.);}
-float carBrake(){return vT.w>2.5?(vT.w>4.5?1.:vT.w>3.5?.4:0.):(vT.w>1.5&&lampD.w>.2?lampD.w:0.);}
+float4 _BfOld;float carLamp(){return vT.w>2.5?(frac((vT.w-3.)*.5)>.25?1.:0.):(vT.w>1.5?_BfOld.x:0.);}
+float carBrake(){return vT.w>2.5?(vT.w>4.5?1.:vT.w>3.5?.4:0.):(vT.w>1.5?_BfOld.y:0.);}
 static const float3 ZEN=float3(.235,.325,.47),HOR=float3(.49,.555,.65),GND=float3(.195,.161,.116);
 float4 nz(float2 p){return tQ.Sample(samplertQ,p/256.);}
 float3 beam(float3 wp,float3 n){if(lamp.w<.5)return ((float3)(0.));float3 l=lamp.xyz-wp;float d=length(l);l/=d;float c=dot(-l,lampD.xyz);return float3(1.,.93,.80)*smoothstep(.86,.97,c)*max(dot(n,l),0.)*26./(1.+d*d*.16)*(1.-smoothstep(14.,42.,d));}

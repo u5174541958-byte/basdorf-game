@@ -50,7 +50,7 @@ public sealed class Game {
  public sealed class Own {public Car c;public Machine mech;public Rig rig;}
  public readonly List<Own> own=new List<Own>();public int now;public Machine mech;public Rig rig;Make M=>mech.make;double L=>mech.make.L;double Front=>mech.make.Front;double Rear=>mech.make.Rear;
  public sealed class Walker {public double x,y,z,vx,vy,vz,yaw,ph,sp,air,soon,late;public bool gr=true;}
- public sealed class Car {public double x,y,z,yaw,vx,vz,r,st,spin,pit,rol,ax,ay,v,thr,brk;public double[] w=new double[4];}
+ public sealed class Car {public double x,y,z,yaw,vx,vz,r,st,spin,pit,rol,ax,ay,v,thr,brk,up;public double[] w=new double[4];}
  /// <summary>One moving piece: model, place, turn. key: the same piece in the next picture; dyed: paint r g b (linear).</summary>
  public struct Actor {public string m;public V3 p;public Turn q;public double len,f;public bool glass,dyed;public int key,lod;public float r,g,b;}
  public struct Shot {public V3 p,f,focus;public double fov;}
@@ -77,12 +77,12 @@ public sealed class Game {
  /// <summary>A car that is put somewhere stands on its wheels at once.</summary>
  public void Settle(Car o,Make m){
   double s=Math.Sin(o.yaw),k=Math.Cos(o.yaw);double R(double u,double v){double a=o.x+k*u+s*v,b=o.z-s*u+k*v;return S.Ground(a,b)+S.Lift(a,b);}double h=m.simple?.8:m.trackF;o.w[0]=R(-h,m.Front);o.w[1]=R(h,m.Front);o.w[2]=R(-h,m.Rear);o.w[3]=R(h,m.Rear);
-  double f=(o.w[0]+o.w[1])/2,e=(o.w[2]+o.w[3])/2;o.y=(f+e)/2;o.pit=Math.Atan2(e-f,m.L);o.rol=Math.Atan2((o.w[1]+o.w[3]-o.w[0]-o.w[2])/2,1.6);
+  double f=(o.w[0]+o.w[1])/2,e=(o.w[2]+o.w[3])/2;o.y=(f+e)/2;o.pit=Math.Atan2(e-f,m.L);o.rol=m.two?.11:Math.Atan2((o.w[1]+o.w[3]-o.w[0]-o.w[2])/2,1.6);
  }
  /// <summary>The driver gets another car of his: the two change their places. false: the other one has no room here.</summary>
  public bool Swap(int b){
-  if(!driving||b==now||Math.Abs(c.v)>=1)return false;own[now].c=c;var A=own[now];var B=own[b];double s=Math.Sin(c.yaw),k=Math.Cos(c.yaw);foreach(double u in B.mech.make.round){double x=c.x+s*u,z=c.z+k*u,y=S.Ground(x,z);if(!S.Free(x,z,B.mech.make.roundR-.06,y+.25,y+1.4))return false;}
-  var at=new Car{x=c.x,z=c.z,yaw=c.yaw};var to=new Car{x=B.c.x,z=B.c.z,yaw=B.c.yaw};A.mech.Stop();A.mech.blink=0;A.c=to;B.c=at;Settle(to,A.mech.make);Settle(at,B.mech.make);now=b;c=at;mech=B.mech;rig=B.rig;steerKey=0;cpSet=false;yaw=c.yaw;if(view==3)pit=Rad(12);return true;
+  if(!driving||b==now||Math.Abs(c.v)>=1)return false;own[now].c=c;var A=own[now];var B=own[b];double s=Math.Sin(c.yaw),k=Math.Cos(c.yaw);var R=B.mech.make.round;double go=-1,most=-9;foreach(double u in R)most=Math.Max(most,u);for(double o=0;o<3.7&&go<0;o+=.6){bool ok=true;foreach(double u in R){double x=c.x+s*(u+o),z=c.z+k*(u+o),y=S.Ground(x,z);if(S.Free(x,z,B.mech.make.roundR-.06,y+.25,y+1.4))continue;ok=false;if(u==most)return false;}if(ok)go=o;}if(go<0)return false;       // somebody stands close behind: a bit further ahead
+  var at=new Car{x=c.x+s*go,z=c.z+k*go,yaw=c.yaw};var to=new Car{x=B.c.x,z=B.c.z,yaw=B.c.yaw};A.mech.Stop();A.mech.blink=0;A.c=to;B.c=at;Settle(to,A.mech.make);Settle(at,B.mech.make);now=b;c=at;mech=B.mech;rig=B.rig;steerKey=0;cpSet=false;yaw=c.yaw;if(view==3)pit=Rad(rig.down);return true;
  }
  /// <summary>On foot the nearest car counts.</summary>
  void Nearest(){if(driving||own.Count<2)return;own[now].c=c;int b=now;double n=Dist-.6;for(int i=0;i<own.Count;i++){if(i==now)continue;double e=Hyp(p.x-own[i].c.x,p.z-own[i].c.z);if(e<n){n=e;b=i;}}if(b!=now)Take(b);}
@@ -98,15 +98,15 @@ public sealed class Game {
  public double Dist=>Hyp(p.x-c.x,p.z-c.z);
  /// <summary>In and out of the car.</summary>
  public void Enter(){
-  if(!driving){if(Dist>3.6)return;driving=true;view=3;yaw=c.yaw;pit=Rad(12);cpSet=false;steerKey=0;return;}
-  if(Math.Abs(c.v)>=1)return;double fx=Math.Sin(c.yaw),fz=Math.Cos(c.yaw);
-  foreach(var q in new[]{new[]{-1.45,.1},new[]{1.45,.1},new[]{-1.5,-1.6},new[]{1.5,-1.6},new[]{0,-3.1},new[]{0,3.1}}){double x=c.x+fz*q[0]+fx*q[1],z=c.z-fx*q[0]+fz*q[1],y=S.Ground(x,z);if(S.Free(x,z,.3,y+.36,y+1.75)){p=new Walker{x=x,z=z,y=y,yaw=c.yaw};c.vx=c.vz=0;driving=false;mech.Stop();if(view==4)view=0;cpSet=false;return;}}
+  if(!driving){if(Dist>3.6)return;driving=true;view=3;yaw=c.yaw;pit=Rad(rig.down);cpSet=false;steerKey=0;return;}
+  if(Math.Abs(c.v)>=1)return;double fx=Math.Sin(c.yaw),fz=Math.Cos(c.yaw);double near=M.two?.48:1;
+  foreach(var q in new[]{new[]{-1.45,.1},new[]{1.45,.1},new[]{-1.5,-1.6},new[]{1.5,-1.6},new[]{0,-3.1},new[]{0,3.1}}){double x=c.x+(fz*q[0]+fx*q[1])*near,z=c.z+(-fx*q[0]+fz*q[1])*near,y=S.Ground(x,z);if(S.Free(x,z,.3,y+.36,y+1.75)){p=new Walker{x=x,z=z,y=y,yaw=c.yaw};c.vx=c.vz=0;driving=false;mech.Stop();if(view==4)view=0;cpSet=false;return;}}
  }
- public void NextView(){view=(view+1)%(driving?5:4);cpSet=false;pit=Rad(view==3&&driving?12:8);if(view==3)yaw=driving?c.yaw:p.yaw;}
+ public void NextView(){view=(view+1)%(driving?5:4);cpSet=false;pit=Rad(view==3&&driving?rig.down:8);if(view==3)yaw=driving?c.yaw:p.yaw;}
  public void Jump(){if(driving)return;if(p.gr){p.vy=5.1;p.gr=false;p.late=9;}else p.soon=.16;}
  public void TurnBy(double x,double y){yaw=Wrap(yaw+x);pit=Clamp(pit+y,Rad(view==3?driving?-25:-62:-26),Rad(view==3&&!driving?74:65));}
  public void Step(double dt){
-  Nearest();for(int i=0;i<own.Count;i++)if(i!=now)own[i].mech.Step(dt,0,0,0,false,false);if(!driving){Walk(dt);c.thr=c.brk=0;c.st*=.9;CarStep(dt,0,1,0,1);}else Drive(dt);
+  Nearest();for(int i=0;i<own.Count;i++)if(i!=now)own[i].mech.Step(dt,0,0,0,false,false);if(!driving){Walk(dt);c.thr=c.brk=0;if(M.two)Ride(dt,0,1,0,1);else{c.st*=.9;CarStep(dt,0,1,0,1);}}else Drive(dt);
   mech.Step(dt,c.v,c.r,c.st,driving,c.brk>0&&driving);double s=p.x+p.y+p.z+p.vx+p.vz+c.x+c.y+c.z+c.vx+c.vz+c.yaw+yaw;if(double.IsNaN(s)||double.IsInfinity(s))Reset();
  }
  void Walk(double dt){
@@ -134,20 +134,39 @@ public sealed class Game {
   wt+=dt;if(wt>1){wt=0;if(p.gr){way.Add(new V3(p.x,p.y,p.z));if(way.Count>40)way.RemoveAt(0);}}if(!want){tryT=0;return;}if(tryT==0){tryX=p.x;tryZ=p.z;}tryT+=dt;if(tryT<4)return;tryT=0;if(Hyp(p.x-tryX,p.z-tryZ)>3||!Closed(p.x,p.z))return;
   while(way.Count>0){var a=way[way.Count-1];way.RemoveAt(way.Count-1);if(Hyp(a.x-p.x,a.z-p.z)>2&&!Closed(a.x,a.z)){p.x=a.x;p.y=a.y;p.z=a.z;p.vx=p.vy=p.vz=0;p.gr=true;cpSet=false;outT=2.5;return;}}
  }
- void NotCar(ref double X,ref double Z,double r,double y){
+ void NotCar(ref double X,ref double Z,double r,double y,int skip=-1){
   for(int i=0;i<own.Count;i++){
-   var c=i==now?this.c:own[i].c;var m=own[i].mech.make;if(y>c.y+m.high-.09)continue;double fx=Math.Sin(c.yaw),fz=Math.Cos(c.yaw),dx=X-c.x,dz=Z-c.z,u=dx*fz-dz*fx,v=dx*fx+dz*fz,a=m.Wide/2+r,b=Math.Max(m.nose,-m.tail)+(m.simple?.33:.06)+r;
+   if(i==skip)continue;   var c=i==now?this.c:own[i].c;var m=own[i].mech.make;if(y>c.y+m.high-.09)continue;double fx=Math.Sin(c.yaw),fz=Math.Cos(c.yaw),dx=X-c.x,dz=Z-c.z,u=dx*fz-dz*fx,v=dx*fx+dz*fz,a=m.Wide/2+r,b=Math.Max(m.nose,-m.tail)+(m.simple?.33:.06)+r;
    if(Math.Abs(u)<a&&Math.Abs(v)<b){if(a-Math.Abs(u)<b-Math.Abs(v))u=u<0?-a:a;else v=v<0?-b:b;X=c.x+u*fz+v*fx;Z=c.z-u*fx+v*fz;}
   }
  }
  // ---- driving
  double pedal;       // a key knows only all or nothing: held, it goes down gently, with Shift at once
  void Drive(double dt){
-  double sx=Clamp(wish.x,-1,1),sy=Clamp(wish.y+wish.gas-wish.brake,-1,1),hb=wish.hand?1:0,th=0,br=0;if(sy>0){if(c.v< -.6)br=sy;else th=sy;}else if(sy<0){if(c.v>.6)br=-sy;else th=sy;}if(!M.simple){double full=Math.Abs(th);if(full<1||wish.gas>0||wish.run)pedal=full;else pedal=Mv(pedal,1,dt*(pedal<.45?3.6:.62));th=Math.Sign(th)*pedal;}if(!mech.On){if(th!=0&&mech.power==Machine.Power.Off)mech.Start();th=0;}       // whoever steps on the gas starts the engine
+  double sx=Clamp(wish.x,-1,1),sy=Clamp(wish.y+wish.gas-wish.brake,-1,1),hb=wish.hand?1:0,th=0,br=0;if(sy>0){if(c.v< -.6)br=sy;else th=sy;}else if(sy<0){if(c.v>.6)br=-sy;else th=sy;}if(M.two){if(!mech.On){if(th!=0&&mech.power==Machine.Power.Off)mech.Start();th=0;}Ride(dt,th,br,sx,hb);p.x=c.x;p.z=c.z;p.y=c.y;return;}if(!M.simple){double full=Math.Abs(th);if(full<1||wish.gas>0||wish.run)pedal=full;else pedal=Mv(pedal,1,dt*(pedal<.45?3.6:.62));th=Math.Sign(th)*pedal;}if(!mech.On){if(th!=0&&mech.power==Machine.Power.Off)mech.Start();th=0;}       // whoever steps on the gas starts the engine
   CarStep(dt,th,br,sx,hb);p.x=c.x;p.z=c.z;p.y=c.y;
   if(!M.simple||!mech.On)return;
   // Mercedes: gearbox and engine speed only for the instruments and the sound
   double kmh=Math.Abs(c.v)*3.6;int g=kmh<19?1:kmh<37?2:kmh<57?3:kmh<84?4:kmh<114?5:6;mech.gear=kmh<.5?c.thr<0?-1:c.thr>0?1:0:c.v< -.2?-1:g;if(mech.gear<1)g=1;double low=new[]{0d,0,19,37,57,84,114}[g],to=kmh<.5?800+Math.Abs(c.thr)*1200:Math.Min(6500,1100+(kmh-low)*Math.Max(58,145-g*15)+Math.Abs(c.thr)*950);mech.rpm+=(to-mech.rpm)*E(dt*5);mech.load=Math.Abs(c.thr);
+ }
+ /// <summary>Two wheels: the motor pulls up to the speed of the mode, into a bend it leans, a kerb is only a jolt.</summary>
+ void Ride(double dt,double th,double br,double sx,double hb){
+  double v=c.v,top=mech.TopSpeed/3.6,a=(v==0?0:-Math.Sign(v)*(.09+.004*v*v))+(Math.Abs(v)>.05?9.81*Math.Sin(c.pit)*.7:0);int m=mech.mode;
+  if(th>0&&v<top)a+=th*Math.Min(m==0?1.2:m==1?1.9:2.6,(m==0?330:m==1?560:800)/M.mass/Math.Max(.6,v))*Clamp((top-v)*12,0,1);if(th<0&&v<.5&&v>-.9)a+=th*1.1;if(v>top)a-=Math.Min(1.8,(v-top)*3);
+  double stop=(br*4.4+hb*3.2)*dt;v+=a*dt;v=v>0?Math.Max(0,v-stop):Math.Min(0,v+stop);if(Math.Abs(v)<.03&&th==0)v=0;c.thr=th;c.brk=Math.Max(br,hb);
+  double most=Math.Min(Math.Tan(.60)/L,3.4/Math.Max(.01,v*v));c.st+=(Math.Atan(L*most*sx)-c.st)*E(dt*7);double r=v*Math.Tan(c.st)/L;c.r=r;c.yaw=Wrap(c.yaw+r*dt);double s=Math.Sin(c.yaw),k=Math.Cos(c.yaw),ox=c.x,oz=c.z,X=ox+s*v*dt,Z=oz+k*v*dt;
+  c.up=Mv(c.up,driving?1:0,dt*3.2);foreach(double u in M.round){double px=X+s*u,pz=Z+k*u,x0=px,z0=pz;if(!S.Push(ref px,ref pz,M.roundR,c.y+.24,c.y+1.5,out var nx,out var nz,out _))continue;X+=px-x0;Z+=pz-z0;double n=(s*nx+k*nz)*Math.Sign(v);if(n<0){double hit=-n*Math.Abs(v);if(hit>.8)bump=Math.Max(bump,Math.Min(1,hit/6));v*=Math.Max(0,1+n);}}
+  NotCar(ref X,ref Z,.25,c.y,now);KeepIn(ref X,ref Z,ox,oz,1);double F(double u)=>S.Floor(X+s*u,Z+k*u,c.y+.40);double f=F(M.Front),e=F(M.Rear);
+  if(f-c.w[0]>.20&&v>0||e-c.w[2]>.20&&v<0){if(Math.Abs(v)>.8)bump=Math.Max(bump,Math.Min(1,Math.Abs(v)/6));v*=-.15;X=ox;Z=oz;f=c.w[0];e=c.w[2];}
+  double q=E(dt*24);c.w[0]+=(f-c.w[0])*q;c.w[2]+=(e-c.w[2])*q;c.w[1]=c.w[0];c.w[3]=c.w[2];c.x=X;c.z=Z;c.y=(c.w[0]+c.w[2])/2;c.pit=Math.Atan2(c.w[2]-c.w[0],L);c.rol+=((driving?-Math.Atan(v*r/9.81):.11)-c.rol)*E(dt*9);c.spin=(c.spin+v*dt/M.WheelF)%TAU;c.v=v;c.vx=s*v;c.vz=k*v;c.ax=c.ay=0;
+ }
+ /// <summary>The scooter is put down next to the player.</summary>
+ double Beside(int i){
+  double Y=driving?c.yaw:p.yaw;for(double r=driving?2.6:1.3;r<7;r+=.5)for(int k=0;k<12;k++){
+   double w=Y+(k%2==0?1:-1)*(k/2*.5+.9),x=p.x+Math.Sin(w)*r,z=p.z+Math.Cos(w)*r,y=S.Ground(x,z);if(double.IsNaN(y)||Math.Abs(y-p.y)>.5||!Inside(x,z,1)||!S.Free(x,z,.62,y+.25,y+1.4))continue;bool ok=true;for(int o=0;o<own.Count&&ok;o++)if(o!=i){var q=CarOf(o);ok=Hyp(q.x-x,q.z-z)>=2.9;}if(!ok)continue;
+   var n=new Car{x=x,z=z,yaw=Wrap(Y)};Settle(n,own[i].mech.make);own[i].c=n;if(i==now)c=n;return r;
+  }
+  return -1;
  }
  double Road(double u,double v){double fx=Math.Sin(c.yaw),fz=Math.Cos(c.yaw),a=c.x+fz*u+fx*v,b=c.z-fx*u+fz*v;return S.Ground(a,b)+S.Lift(a,b);}
  void CarStep(double dt,double th,double br,double sx,double hb){
@@ -176,7 +195,7 @@ public sealed class Game {
  }
  // ---- the car comes to the next free place of a street. lanes: place, direction, half width of the carriageway
  public double Bring(byte[] lanes,Func<double,double,double,bool> ready,int i=-1){
-  if(i<0)i=now;own[now].c=c;if(driving&&i==now)return -1;
+  if(i<0)i=now;own[now].c=c;if(driving&&i==now)return -1;if(own[i].mech.make.two)return Beside(i);
   var l=new List<double[]>();
   for(int o=0;o+6<=lanes.Length;o+=6){double x=BitConverter.ToInt16(lanes,o)/16.0,z=BitConverter.ToInt16(lanes,o+2)/16.0;if(Hyp(x-p.x,z-p.z)>95)continue;double a=lanes[o+4]/256.0*TAU,h=lanes[o+5]/20.0;for(int k=0;k<2;k++){double t=a+k*Math.PI,s=Math.Sin(t),q=Math.Cos(t),w=h>2.2?h*.5:0,X=x+q*w,Z=z-s*w;l.Add(new[]{Hyp(X-p.x,Z-p.z)+(h>2.2?0:3),X,Z,t});}}
   l.Sort((a,b)=>a[0].CompareTo(b[0]));
@@ -192,13 +211,14 @@ public sealed class Game {
  void Show(string m,V3 p,Turn q,double f=0,double len=1,bool glass=false)=>actors.Add(new Actor{m=m,p=p,q=q,f=f,len=len,glass=glass});
  public void Pose(bool free=false){
   actors.Clear();int me=now;own[now].c=c;for(int i=0;i<own.Count;i++)if(i!=me){c=own[i].c;mech=own[i].mech;rig=own[i].rig;Body(false);}c=own[me].c;mech=own[me].mech;rig=own[me].rig;
-  bool inside=driving&&view==3&&!free;Body(true);var q=CarTurn;if(driving&&!(inside&&!M.simple))Driver(q,inside);if(!driving&&(view!=3||free))Figure();
+  bool inside=driving&&view==3&&!free;Body(true);var q=CarTurn;if(driving&&M.two)Rider(q,inside);else if(driving&&!(inside&&!M.simple))Driver(q,inside);if(!driving&&(view!=3||free))Figure();
   var l=q.Of((rig.Low(-1)+rig.Low(1))*.5+new V3(0,.02,.12));lampP=new V3(c.x+l.x,c.y+l.y,c.z+l.z);lampF=q.Of(new V3(0,0,1));brakeLight=mech.brake>0&&driving?1:mech.ParkOn?.4:0;
  }
  /// <summary>What a hand of the instruments shows.</summary>
  double Value(string what){var t=DateTime.Now.TimeOfDay;double h=clock>=0?clock:t.TotalHours;switch(what){case "speed":return Math.Abs(c.v)*3.6;case "rpm":return mech.rpm;case "oil":return mech.On?mech.oil:0;case "press":return mech.Oil;case "water":return mech.On?mech.water:0;case "fuel":return mech.On?mech.fuel/M.tank:0;case "volts":return mech.On?mech.volts:0;case "clockh":return h%12;case "clockm":return h*60%60;case "clocks":return h*3600%60;}return 0;}
  public double clock=-1;bool wing;double rise;
  void Body(bool mine){
+  if(M.two){var q2=CarTurn;Show(rig.body,Cabin(q2,new V3(0,-.008,0)),q2,2);var s=Turn.Axis(rig.steerAxis.x,rig.steerAxis.y,rig.steerAxis.z,c.st);Show(rig.steering,Cabin(q2,rig.steerAt),q2*s);Show(rig.wheel[0],Cabin(q2,rig.steerAt+s.Of(rig.wheelAt[0]-rig.steerAt)),q2*s*Turn.X(c.spin));Show(rig.wheel[2],Cabin(q2,rig.wheelAt[2]),q2*Turn.X(c.spin));if(rig.stand!=null)Show(rig.stand,Cabin(q2,rig.standAt),q2*Turn.X(1.5*c.up));return;}
   var q=CarTurn;var at=new V3(c.x,c.y+.012,c.z);Show(rig.body,at,q,2);if(rig.glass!=null)Show(rig.glass,at,q,0,1,true);
   double t=-Clamp(c.st*rig.steerRatio,-rig.steerMost,rig.steerMost);if(rig.steering!=null)Show(rig.steering,Cabin(q,rig.steerAt),q*SteerAxis(t));
   foreach(var h in rig.hands)Show(h.m,Cabin(q,h.at),q*Turn.Axis(h.axis.x,h.axis.y,h.axis.z,h.At(Value(h.what))));
@@ -215,6 +235,16 @@ public sealed class Game {
    var thigh=new V3(hip.x+s*.095,rig.hip.y-.032,hip.z+.006);var r=Turn.X(rig.thigh);Add("p_thigh",thigh,r);Add("p_shin",thigh+r.Of(new V3(0,-.42,0)),Turn.X(rig.shin+(s>0?c.thr:0)*.05));
    var sh=Joint(new V3(s*.20,.432,0));var hand=rig.steerAt+rim.Of(new V3(s*rig.rimR,.016,-.009));var wrist=hand+rim.Of(new V3(s*.012,0,-.074));var d=wrist-sh;double D=d.Length,dot=new V3(s*.32,-1,-.12).Dot(d)/(D*D);var o=new V3(s*.32,-1,-.12)-d*dot;double bend=Math.Sqrt(Math.Max(.00025,.284*.284-(D/2)*(D/2)))/o.Length;var el=sh+d*.52+o*bend;
    ArmTo(sh,el,out var upper,out var l);ArmTo(el,wrist,out var lower,out var h);Add("p_uarm",sh,upper,l/.285);Add("forearm",el,lower,h/.26);Add("hand_grip",wrist,rim*(Turn.X(-Math.PI/2)*Turn.Y(s>0?Math.PI:0)));
+  }
+ }
+ /// <summary>Stands on the board of the scooter, one foot behind the other, hands on the bar.</summary>
+ void Rider(Turn q,bool inside){
+  double fast=Clamp(Math.Abs(c.v)/7,0,1);void Add(string m,V3 a,Turn r,double len=1)=>Show(m,Cabin(q,a),q*r,0,len);var hip=rig.hip+new V3(0,.003*Math.Sin(time*1.95)-.02*fast,-.03*fast-.05*c.brk);var spine=Turn.X(rig.lean+.10*fast)*Turn.Y(.14);V3 J(V3 a)=>hip+spine.Of(a);
+  if(!inside){Add("p_body",hip,spine);Add("p_head",J(new V3(0,.686,.021)),Turn.Y(Clamp(c.st*.9,-.5,.5))*Turn.X(.03+.018*Math.Sin(time*1.7)));}var bar=Turn.Axis(rig.steerAxis.x,rig.steerAxis.y,rig.steerAxis.z,c.st);
+  for(int s=-1;s<=1;s+=2){
+   var j=hip+new V3(s*.095,-.025,0);var d=new V3(s*.038,.163,s<0?.13:-.19)-j;double l=Hyp(d.y,d.z),D=Math.Min(.884,l),A=Math.Atan2(d.z,-d.y),h=A+Math.Acos(Clamp((.1764+D*D-.2209)/(.84*D),-1,1)),k=Math.PI-Math.Acos(Clamp((.3973-D*D)/.3948,-1,1));var q1=Turn.Z(Math.Atan2(d.x,-d.y))*Turn.X(-h);Add("p_thigh",j,q1);Add("p_shin",j+q1.Of(new V3(0,-.42,0)),q1*Turn.X(k));
+   var hold=bar*Turn.Z(s*Math.PI/2);var sh=J(new V3(s*.195,.425,0));var wrist=rig.steerAt+bar.Of(new V3(s*rig.rimR,1.183,.2675)-rig.steerAt)+hold.Of(new V3(s*.012,0,-.074));var w=wrist-sh;double W=w.Length,dot=new V3(s*.30,-1,-.30).Dot(w)/(W*W);var o=new V3(s*.30,-1,-.30)-w*dot;double bend=Math.Sqrt(Math.Max(.00025,.284*.284-(W/2)*(W/2)))/o.Length;var el=sh+w*.52+o*bend;
+   ArmTo(sh,el,out var upper,out var a1);ArmTo(el,wrist,out var lower,out var a2);if(inside){el=wrist+(el-wrist)*1.35;a2*=1.35;}else Add("p_uarm",sh,upper,a1/.285);Add("forearm",el,lower,a2/.26);Add("hand_grip",wrist,hold*(Turn.X(-Math.PI/2)*Turn.Y(s>0?Math.PI:0)));
   }
  }
  void Figure(){
@@ -235,12 +265,12 @@ public sealed class Game {
   if(view==4&&driving){var q=CarTurn;var f0=q.Of(new V3(-.538,-.145,-.830));return new Shot{p=Cabin(q,rig.look),f=f0*(1/f0.Length),fov=Rad(60),focus=Cabin(q,rig.eye+new V3(0,-.12,.05))};}
   if(view==3){
    if(driving){
-    if(idle>2.7&&Math.Abs(c.v)>1.2){yaw=Wrap(yaw+Wrap(c.yaw-yaw)*E(dt*1.6));pit+=(Rad(12)-pit)*E(dt*1.2);}var q=CarTurn;double y=Clamp(Wrap(yaw-c.yaw),-1.6,1.6);yaw=Wrap(c.yaw+y);double a=Clamp(pit,Rad(-25),Rad(63));
+    if(idle>2.7&&Math.Abs(c.v)>1.2){yaw=Wrap(yaw+Wrap(c.yaw-yaw)*E(dt*1.6));pit+=(Rad(rig.down)-pit)*E(dt*1.2);}var q=CarTurn;double y=Clamp(Wrap(yaw-c.yaw),-1.6,1.6);yaw=Wrap(c.yaw+y);double a=Clamp(pit,Rad(-25),Rad(63));
     return new Shot{p=Cabin(q,rig.eye),f=q.Of(new V3(Math.Sin(y)*Math.Cos(a),-Math.Sin(a),Math.Cos(y)*Math.Cos(a))),fov=Rad(70),focus=new V3(c.x,c.y+1,c.z)};
    }
    double bob=p.gr?Math.Sin(p.ph*2)*.018*Clamp(p.sp/2,0,1):0,k=Math.Cos(pit);return new Shot{p=new V3(p.x,p.y+1.65+bob,p.z),f=new V3(Math.Sin(yaw)*k,-Math.Sin(pit),Math.Cos(yaw)*k),fov=Rad(69),focus=new V3(p.x,p.y+1.5,p.z)};
   }
-  double Dd=(driving?CarView:FootView)[view]*zoom,H=driving?1.14:1.46;
+  double Dd=(driving?CarView:FootView)[view]*zoom*(driving&&M.two?.50:1),H=driving?M.two?1.32:1.14:1.46;
   if(driving){
    double v=c.v,s=Math.Abs(v);back=v< -.9?back+dt:v>.5?0:back;
    if(!(idle<(follow?1.1:1.75)||s<1.2)){bool r=follow&&back>.8;double way=follow?Wrap(c.yaw+(r?Math.PI:c.st*.5*Math.Min(1,s/7))):c.yaw,fast=follow?r?3.2:2.5+Math.Min(2,s*.12):2.6;yaw=Wrap(yaw+Wrap(way-yaw)*E(dt*fast));pit+=(Rad(9)-pit)*E(dt*1.6);}

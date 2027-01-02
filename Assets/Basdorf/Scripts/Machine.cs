@@ -12,6 +12,9 @@ public sealed class Make {
  public double mass=1760,drag=.42,grip=.92,soft=.62,brake=8.6,hand=4.6,quick=9,steer=33,lean=1,idle=700,red=6200,limit=6500,change=.45,start=1.05,tank=90,thirst=1.25;
  public double[] turns={1000,3750,5000,6500},force={300,455,420,330},gears={3.87,2.25,1.44,1};public double back=5.59,final=2.47;
  public int cylinders=8;public bool led;
+ /// <summary>two: two wheels in a row with an electric motor. beam: how strong the headlamp is, 1 = a car.</summary>
+ public bool two;public double beam=1;
+ public static readonly Make Scooter=new Make{id="scooter",name="Электросамокат",two=true,simple=false,led=true,beam=.30,L=.91,Front=.455,Rear=-.455,nose=.60,tail=-.62,Wide=.50,WheelF=.1305,WheelR=.1305,trackF=0,trackR=0,high=1.2,round=new[]{.42,-.42},roundR=.25,mass=95,tank=1,start=.35};
  public static readonly Make Mercedes=new Make{id="mercedes",name="Mercedes 560 SEL"};
  /// <summary>911 Carrera S of 2015: 3.8 litres, 400 hp at 7400, 440 Nm at 5600, seven gears with two clutches, 20 inch wheels.</summary>
  public static readonly Make Porsche=new Make{
@@ -36,7 +39,9 @@ public sealed class Machine {
  public Machine(Make m){make=m;rpm=0;fuel=m.tank*.72;if(m==Make.Mercedes)km=187340;}
  public bool On=>power==Power.Run;
  /// <summary>The driver changes the gears.</summary>
- public bool Manual=>!auto&&!make.simple;
+ public bool Manual=>!auto&&!make.simple&&!make.two;
+ /// <summary>Scooter: 0 Eco, 1 Drive, 2 Sport, and how fast each of them goes.</summary>
+ public int mode=1;public static readonly string[] Modes={"ECO","DRIVE","SPORT"};public double TopSpeed=>mode==0?15:mode==1?25:30;public void Mode(int d){mode=(mode+d+3)%3;}
  public bool LowOn=>lamps==Lamps.Low||lamps==Lamps.Auto&&dusk&&(power!=Power.Off||after>0);
  public bool HighOn=>high&&LowOn;
  /// <summary>Daytime lamps: only where the car has them, while the engine runs.</summary>
@@ -53,7 +58,7 @@ public sealed class Machine {
  public void NextLamps(int d=1){lamps=(Lamps)(((int)lamps+d+4)%4);if(!LowOn)high=false;}
  /// <summary>The key for the lamps: on or off, whatever the switch says.</summary>
  public void ToggleLow(){lamps=LowOn?Lamps.Off:Lamps.Low;if(!LowOn)high=false;}
- public void ToggleHigh(){if(!LowOn){lamps=Lamps.Low;high=true;}else high=!high;}
+ public void ToggleHigh(){if(make.two)return;if(!LowOn){lamps=Lamps.Low;high=true;}else high=!high;}
  bool sportOnce;
  static double Mv(double a,double b,double d)=>a<b?Math.Min(a+d,b):Math.Max(a-d,b);static double E(double k)=>1-Math.Exp(-k);static double Mix(double a,double b,double t)=>a+(b-a)*t;
 
@@ -94,13 +99,14 @@ public sealed class Machine {
    if(Math.Abs(blink)==1){swing+=yawRate*dt*blink;if(swing>.55)turned=1;if(turned>0&&steer*blink<.02)Blink(blink);}}
   else{lit=false;beat=0;}
   double run=On?1:0;km+=Math.Abs(v)*dt/1000;if(driving){trip+=Math.Abs(v)*dt/1000;if(On)tripTime+=dt;top=Math.Max(top,Math.Abs(v)*3.6);}
+  if(make.two){rpm=0;fuel=Math.Max(0,Math.Min(1,fuel-run*Math.Abs(v)*dt/1000/(mode==0?55:mode==1?45:35)+(driving?0:dt/900)));if(fuel<=0&&On)Stop();return;}       // the battery fills up while nobody rides
   double burn=run*(.00022+.0000016*rpm*.1+.0023*Math.Max(0,load)*rpm/5000)*make.thirst*dt;used+=burn;fuel=Math.Max(0,fuel-burn);if(fuel<=0&&power==Power.Run)Stop();
   water+=((On?91:14)-water)*(On?dt/75:dt/900);oil+=((On?96+6*load:14)-oil)*(On?dt/140:dt/1200);volts+=((power==Power.Crank?10.4:On?14.1:12.5)-volts)*E(dt*5);
  }
  double flare;
  /// <summary>Oil pressure in bar.</summary>
  public double Oil=>On?Math.Min(5.2,1.1+rpm/7800*4.6)*(oil<60?1.08:1):0;
- public double Mean=>tripTime>1?trip/(tripTime/3600):0;public double Use=>trip>.05?used/trip*100:0;public double Range=>fuel/Math.Max(8,Use>0?Math.Min(Use,24):12)*100;
+ public double Mean=>tripTime>1?trip/(tripTime/3600):0;public double Use=>trip>.05?used/trip*100:0;public double Range=>make.two?fuel*(mode==0?55:mode==1?45:35):fuel/Math.Max(8,Use>0?Math.Min(Use,24):12)*100;
  public void Reset(){trip=tripTime=used=top=0;}
- public string GearText=>!On?"P":gear<0?"R":gear==0?"P":auto?"D"+gear:"M"+gear;
+ public string GearText=>!On?"P":make.two?Modes[mode]:gear<0?"R":gear==0?"P":auto?"D"+gear:"M"+gear;
 }

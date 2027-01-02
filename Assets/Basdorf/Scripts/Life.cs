@@ -101,7 +101,7 @@ public sealed class Life {
  void Streets(double dt,Game g,Signals sg,V3 eye,V3 look,Func<double,double,bool> ready){
   double gx=g.driving?g.c.x:g.p.x,gz=g.driving?g.c.z:g.p.z;things.Clear();
   foreach(var c in autos)things.Add(new Thing{x=c.x,z=c.z,s=Math.Sin(c.yaw),c=Math.Cos(c.yaw),v=c.v,l=Kinds[c.kind].L/2,w=Kinds[c.kind].W/2,id=c.id,main=vmax[c.path]>13||kind[c.path]==1,legit=c.legit});
-  for(int i=0;i<g.own.Count;i++){var C=g.CarOf(i);things.Add(new Thing{x=C.x,z=C.z,s=Math.Sin(C.yaw),c=Math.Cos(C.yaw),v=i==g.now?Math.Abs(C.v):0,l=2.6,w=.95,id=i==g.now?1:-3-i,main=i==g.now});}if(!g.driving)things.Add(new Thing{x=g.p.x,z=g.p.z,s=0,c=1,v=0,l=.35,w=.35,id=2});
+  for(int i=0;i<g.own.Count;i++){var C=g.CarOf(i);things.Add(new Thing{x=C.x,z=C.z,s=Math.Sin(C.yaw),c=Math.Cos(C.yaw),v=i==g.now?Math.Abs(C.v):0,l=g.own[i].mech.make.two?.7:2.6,w=g.own[i].mech.make.two?.35:.95,id=i==g.now?1:-3-i,main=i==g.now});}if(!g.driving)things.Add(new Thing{x=g.p.x,z=g.p.z,s=0,c=1,v=0,l=.35,w=.35,id=2});
   honk=Math.Max(0,honk-dt*3);
   for(int i=autos.Count-1;i>=0;i--){
    var c=autos[i];var K=Kinds[c.kind];double far=Hyp(c.x-gx,c.z-gz),away=(c.x-eye.x)*look.x+(c.z-eye.z)*look.z;bool seen=away>0&&far<210;

@@ -57,7 +57,7 @@ Shader "Basdorf/Deferred"{
      float3 H=normalize(V+sun.xyz);S+=key*pow(saturate(dot(n,H)),24.)*.10*saturate(nl*4.);
     }else Shine(n,V,sun.xyz,dif,F0,ro,.004,D,S,key);
     // headlamps and lamps of the town
-    float3 L;float3 b=Beam(w,n,L);if(lamp.w>.5)Shine(n,V,L,dif,F0,ro,.02,D,S,b);if(_BfBeamN>.5)Beams(w,n,V,dif,F0,ro,D,S);if(_BfSmallN>.5)Small(w,n,V,dif,F0,ro,D,S);if(_BfSky.x>.001)Lamps(w,n,V,dif,F0,ro,ao,D,S);
+    float3 L;float3 b=Beam(w,n,L);if(lamp.w>.02)Shine(n,V,L,dif,F0,ro,.02,D,S,b);if(_BfBeamN>.5)Beams(w,n,V,dif,F0,ro,D,S);if(_BfSmallN>.5)Small(w,n,V,dif,F0,ro,D,S);if(_BfSky.x>.001)Lamps(w,n,V,dif,F0,ro,ao,D,S);
     // sky and light from wall to wall
     float4 nearby=float4(0.,0.,0.,1.);if(_BfFx.y>.5)nearby=Near(uv,z);float open=min(ao,1.)*nearby.a;
     float3 multi=max(open,((open*(2.0404*alb-.3324)+(-4.7951*alb+.6417))*open+(2.7552*alb+.6903))*open);

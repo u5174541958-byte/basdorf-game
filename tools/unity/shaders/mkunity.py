@@ -155,7 +155,7 @@ def photo(c):
     # lamps of other cars and of the train: number of the piece 3 dark, 4 lamps on, 5 brakes, 6 both; windows and letters of the train
     for a,b in(('lamp.w>.5&&vT.w>1.5?4.:.05','carLamp()>.5?4.:.05'),('vT.w>1.5&&lampD.w>.2?lampD.w*3.5:.10','carBrake()>.1?carBrake()*3.5:.10')):assert c.count(a)==1,a;c=c.replace(a,b)
     a=c.index('float dist=distance(vW,cam.xyz);')+len('float dist=distance(vW,cam.xyz);');return c[:a]+'if(m>=200){if(m==200)G((float3)(.013),N,.05,.06,0.,1.,tint*(carLamp()>.5?.30:.003),3.,1.,1.);else G((float3)(.02),N,.4,.04,0.,1.,tint*1.5,0.,1.,1.);return;}'+c[a:]
-CAR='float carLamp(){return vT.w>2.5?(frac((vT.w-3.)*.5)>.25?1.:0.):(lamp.w>.5&&vT.w>1.5?1.:0.);}\nfloat carBrake(){return vT.w>2.5?(vT.w>4.5?1.:vT.w>3.5?.4:0.):(vT.w>1.5&&lampD.w>.2?lampD.w:0.);}\n'
+CAR='float4 _BfOld;float carLamp(){return vT.w>2.5?(frac((vT.w-3.)*.5)>.25?1.:0.):(vT.w>1.5?_BfOld.x:0.);}\nfloat carBrake(){return vT.w>2.5?(vT.w>4.5?1.:vT.w>3.5?.4:0.):(vT.w>1.5?_BfOld.y:0.);}\n'
 W={'vW':'vec3','vU':'vec2'};S_={'P':'vec3','tex':'vec2'}
 WIN=('vec2(vW.x+614.4,614.4-vW.z)/1228.8','vec2(vW.x+614.4,1843.2-vW.z)/2457.6')
 town=body('03','town',W,[WIN,('float((uSig[id>>5]>>(id&31))&1)','sigOn(id)')],[('fwidth(al)','fwidth(al)')],lambda t:prune(town_patch(t)));town['code']=photo(town['code']);surface(town,'TownSurface.hlsl',skip=('uSig',),extra='float sigOn(int i){return _BfSig[i>>2][i&3];}\n'+INDOOR+PHOTO+CAR)

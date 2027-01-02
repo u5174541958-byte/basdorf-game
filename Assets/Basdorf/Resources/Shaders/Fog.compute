@@ -10,7 +10,7 @@ float Puff(float3 p){p=p*.07+float3(cam.w*.05,0.,cam.w*.03);return .5+.25*(sin(p
 [numthreads(8,8,1)] void Fill(uint3 id:SV_DispatchThreadID){
  float n=frac(Dither(id.xy)+id.z*.6180339);float2 uv=(id.xy+.5)/_Grid.xy;float k=(id.z+n)/_Grid.z;float3 r=RayOf(uv),v=normalize(r),w=cam.xyz+r*SliceZ(k);
  float d=_BfAir.x*exp(-max(w.y,-20.)*_BfAir.y)*lerp(1.,Puff(w)*2.,_Mist.x);float s=SunFast(w)*CloudShade(w);float c=dot(v,sun.xyz);
- float3 L=_BfAirS*s*(Glow(c,.62)*.8+Glow(c,.1)*.2)+_BfAirC*(.55+.45*s)+(_BfSky.x>.001?LampAir(w,v,.45)*_Mist.y:0.)+(lamp.w>.5?Beam(w,v,r)*.35:0.);
+ float3 L=_BfAirS*s*(Glow(c,.62)*.8+Glow(c,.1)*.2)+_BfAirC*(.55+.45*s)+(_BfSky.x>.001?LampAir(w,v,.45)*_Mist.y:0.)+(lamp.w>.02?Beam(w,v,r)*.35:0.);
  float4 f=float4(L*d,d);
  if(_Grid.w>.5){float3 wm=cam.xyz+RayOf(uv)*SliceZ((id.z+.5)/_Grid.z);float4 q=mul(_BfVPOld,float4(wm,1.));float2 u=q.xy/max(q.w,1e-4);
  #if UNITY_UV_STARTS_AT_TOP

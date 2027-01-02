@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class Sound : MonoBehaviour {
  public float volume=.8f;[NonSerialized] public float engine,rpm=800,load,wind,skid,inside,hit;[NonSerialized] public int steps;
  // own car: kind of engine, starter, loud exhaust, pops in the exhaust, horn; ticks of the relay and doors are counted
- volatile float gSix,gCrank,gOpen,gPop,gHoot,gRoad;volatile int gTicks,gDoors,gCracks;float six,crank,open,pop,hoot,road,rd1,rd2,tick,tickF,door,doorN,doorT,crack;double cr1,cr2,cr3,h1,h2,tk,dr;int ticks,doors,cracks,gears=1;Boxer boxer;
+ volatile float gSix,gCrank,gOpen,gPop,gHoot,gRoad;volatile int gTicks,gDoors,gCracks,gDings;volatile float gEl,gElV;float el,elV,ding,dingT;double ew;int dings;bool rang;float six,crank,open,pop,hoot,road,rd1,rd2,tick,tickF,door,doorN,doorT,crack;double cr1,cr2,cr3,h1,h2,tk,dr;int ticks,doors,cracks,gears=1;Boxer boxer;
  public void Door(){gDoors++;}
  double rate=48000,ph,half;float e,r=800,l,w,s,i,h,n1,n2,n3,lp,lp2,lp3,bp1,bp2,st,stf;int seen;uint seed=12345;
  // the town: loudness and side, written by the game, followed softly by the audio thread
@@ -20,7 +20,7 @@ public sealed class Sound : MonoBehaviour {
  float Noise(){seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;return seed/2147483648f-1;}float One(){return Noise()*.5f+.5f;}
  /// <summary>Once per picture from the state of the game.</summary>
  public void Feed(Game g,Life q,Hour o,bool live,float dt){
-  bool car=live&&g.driving;float v=car?Mathf.Abs((float)g.c.v):0;var m=g.mech;engine=car&&m.On?1:0;rpm=(float)g.rpm;load=car&&m.On?(float)(m.make.simple?Math.Abs(g.c.thr):m.throttle*(m.shift>0?.25:1)):0;gSix=m.make.simple?0:1;gCrank=car&&m.power==Machine.Power.Crank?1:0;gOpen=m.sport?1:0;gPop=car&&m.pop>0?1:0;gHoot=live&&m.horn?1:0;gTicks=car?m.ticks:gTicks;gRoad=car?Mathf.Clamp01(v/48):0;if(car&&m.gear>gears&&gears>0&&!m.make.simple&&m.throttle>.55)gCracks++;gears=m.gear;wind=live?.20f+Mathf.Min(1,v/38)*.8f:0;inside=car&&g.view>=3?1:0;
+  bool car=live&&g.driving;float v=car?Mathf.Abs((float)g.c.v):0;var m=g.mech;bool two=m.make.two;engine=car&&m.On&&!two?1:0;gEl=car&&two&&m.On?1:0;gElV=v;if(two&&m.horn&&live&&!rang)gDings++;rang=m.horn;rpm=(float)g.rpm;load=car&&two?Mathf.Clamp01((float)g.c.thr):car&&m.On?(float)(m.make.simple?Math.Abs(g.c.thr):m.throttle*(m.shift>0?.25:1)):0;gSix=m.make.simple?0:1;gCrank=car&&!two&&m.power==Machine.Power.Crank?1:0;gOpen=m.sport?1:0;gPop=car&&m.pop>0?1:0;gHoot=live&&m.horn&&!two?1:0;gTicks=car?m.ticks:gTicks;gRoad=car?Mathf.Clamp01(v/48):0;if(car&&m.gear>gears&&gears>0&&!m.make.simple&&m.throttle>.55)gCracks++;gears=m.gear;wind=live?.20f+Mathf.Min(1,v/38)*.8f:0;inside=car&&g.view>=3?1:0;
   double sx=Math.Sin(g.c.yaw),cz=Math.Cos(g.c.yaw),side=Math.Abs(g.c.vx*cz-g.c.vz*sx);skid=car?Mathf.Clamp01(((float)side-1.6f)/3)+(g.wish.hand&&v>3?.45f:0):0;if(g.bump>0){hit=Mathf.Max(hit,(float)g.bump);g.bump=0;}
   int k=(int)Math.Floor(g.p.ph/Math.PI);if(k!=seen){seen=k;if(live&&!g.driving&&g.p.gr&&g.p.sp>.6)steps++;}
   float a=live?inside>.5f?.45f:1:0;gLive=a;gRoll=a*(float)q.roll;gRollP=(float)q.rollSide;gHorn=a*(float)q.horn;gHornP=(float)q.hornSide;gBell=a*(float)q.bell;gBellP=(float)q.bellSide;gCars=a*(float)q.cars;gCarsP=(float)q.carSide;gHonk=q.honk>.25?a:0;gHonkP=(float)q.honkSide;gHiss=a*(float)(q.hiss*q.roll*6);
@@ -37,6 +37,8 @@ public sealed class Sound : MonoBehaviour {
    if(six>.01f&&(e>.0005f||pop>.01f)){if(cracks!=gCracks){cracks=gCracks;crack=1;}crack*=1-(float)(28/rate);boxer.Next(r,l,open*.8f+.2f*l,i,Math.Min(1,pop*.8f+crack*(.35f+.65f*open)),e,out var bl,out var br);float q=1.55f*six;L+=bl*q;R+=br*q;}
    if(crank>.003f){        // starter: small motor that runs slower against each compression
     double w=1+.16*Math.Sin(cr2);cr1+=T*295*w;cr2+=T*(r/60*(gSix>.5f?3:4));cr3+=T*1180*w;if(cr2>1e5)cr2-=1e5-1e5%(2*Math.PI);float sq=(float)(Math.Sin(cr1)+.5*Math.Sin(2*cr1)+.35*Math.Sin(3*cr1)+.22*Math.Sin(cr3)),pu=(float)Math.Max(0,Math.Sin(cr2));o+=crank*(sq*(.030f+.030f*pu)+n1*.10f*pu)*(1-.35f*i);n1+=(z-n1)*.08f;}
+   el+=(gEl-el)*k*2;elV+=(gElV-elV)*k;if(el>.01f&&elV>.05f){ew+=T*elV*18.3;if(ew>1e5)ew-=1e5-1e5%(2*Math.PI);o+=(float)(Math.Sin(ew)*.5+Math.Sin(ew*6)*(.16+.5*l)+Math.Sin(ew*12+.6)*(.05+.20*l)+Math.Sin(ew*18)*.10*l)*el*Math.Min(1,elV/1.6f)*.050f;}
+   if(dings!=gDings){dings=gDings;ding=1;dingT=0;}if(ding>.001f){ding*=(float)(1-4.2/rate);dingT+=(float)(1/rate);float b2=dingT>.16f?(float)Math.Exp(-(dingT-.16f)*4.2):0;o+=(float)(Math.Sin(dingT*T*rate*2480)+.6*Math.Sin(dingT*T*rate*3925)+.35*Math.Sin(dingT*T*rate*6130))*(ding*ding*.6f+b2*b2*.6f)*.060f;}
    if(hoot>.002f){h1+=T*418;h2+=T*526;double a0=0;for(int q=1;q<=9;q++)a0+=(Math.Sin(h1*q)+Math.Sin(h2*q+.7*q))/(.55+q*.45)*(q==4||q==5?1.5:1);o+=(float)a0*hoot*.055f*(1-.45f*i);}
    if(ticks!=gTicks){ticks=gTicks;tick=1;tickF=(ticks&1)!=0?1:.72f;tk=0;}if(tick>.002f){tick*=(float)(1-170/rate);tk+=T*tickF;o+=(float)(Math.Sin(tk*2150)*tick*tick+.7*Math.Sin(tk*930)*tick+.35*z*tick*tick*tick)*(.018f+.040f*i);}
    if(doors!=gDoors){doors=gDoors;door=1;doorT=0;dr=0;}if(door>.002f){door*=(float)(1-13/rate);doorT+=(float)(1/rate);dr+=T*(64+30*door);doorN+=(z-doorN)*.055f;float la=doorT>.055f?(float)Math.Exp(-(doorT-.055f)*190)*.5f:0;o+=((float)Math.Sin(dr)*door*door*.34f+doorN*door*door*1.2f+(z*.4f+(float)Math.Sin(dr*19)*.6f)*la*.22f);}

@@ -36,3 +36,4 @@ __pycache__/
 
 # 3D model whose licence has not been checked yet
 /Assets/StreamingAssets/basdorf/car_911_*
+/Assets/StreamingAssets/basdorf/car_scooter*

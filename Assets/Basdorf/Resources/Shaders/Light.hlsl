@@ -65,9 +65,9 @@ float Pattern(float h,float v){
  float a=-.010+clamp(h*.268,0.,.026),d=a-v,low=smoothstep(-.004,.004,d)*(exp(-pow((h-.03)/.13,2.)-max(d,0.)/.022)+.38*exp(-pow(h/.60,2.)-max(d,0.)/.09)+.17*exp(-pow(h/.85,2.)-max(d,0.)/.30))+.0004;
  return low+_BfHeadU.w*(1.5*exp(-(h*h+v*v*1.6)/.0060)+.35*exp(-(h*h+v*v*2.)/.05));}
 float3 Beam(float3 w,float3 n,out float3 L){
- L=float3(0.,1.,0.);if(lamp.w<.5)return 0.;float s=0.;float3 m=0.;
+ L=float3(0.,1.,0.);if(lamp.w<.02)return 0.;float s=0.;float3 m=0.;
  [unroll]for(int i=0;i<2;i++){float3 r=w-(lamp.xyz+_BfHeadR.xyz*_BfHeadR.w*(i*2.-1.));float z=dot(r,lampD.xyz),d2=dot(r,r);if(z<.05||d2>16000.)continue;float k=Pattern(dot(r,_BfHeadR.xyz)/z,dot(r,_BfHeadU.xyz)/z)*230./(d2+6.)*(1.-smoothstep(70.,126.,sqrt(d2)))*smoothstep(.12,.55,z/sqrt(d2));s+=k;m-=r/sqrt(d2)*k;}
- if(s>0.)L=normalize(m);return float3(.95,.97,1.)*s;}
+ if(s>0.)L=normalize(m);return float3(.95,.97,1.)*s*lamp.w;}
 // indicators, brake lights, reversing lights of the car of the player: place and reach, direction, colour
 float4 _BfSmallP[10],_BfSmallD[10],_BfSmallC[10];float _BfSmallN;
 void Small(float3 w,float3 n,float3 V,float3 dif,float3 F0,float ro,inout float3 D,inout float3 S){
@@ -98,7 +98,7 @@ float3 Through(float3 c,float3 w,float2 uv){
 /// everything at once for things that are drawn over the finished picture: panes, car windows
 float3 Forward(float3 w,float3 n,float3 alb,float ro,float f0,float metal,float ao,float3 em,float mirror,out float3 spec){
  float3 V=normalize(cam.xyz-w);if(dot(n,V)<0.)n=-n;float3 F0=lerp((float3)f0,alb,metal),dif=alb*(1.-metal),d=0.,s=0.;
- Shine(n,V,sun.xyz,dif,F0,ro,.006,d,s,_BfKey.rgb*SunFast(w+n*.05)*CloudShade(w));float3 L;float3 b=Beam(w,n,L);if(lamp.w>.5)Shine(n,V,L,dif,F0,ro,.02,d,s,b);
+ Shine(n,V,sun.xyz,dif,F0,ro,.006,d,s,_BfKey.rgb*SunFast(w+n*.05)*CloudShade(w));float3 L;float3 b=Beam(w,n,L);if(lamp.w>.02)Shine(n,V,L,dif,F0,ro,.02,d,s,b);
  if(_BfSky.x>.001)Lamps(w,n,V,dif,F0,ro,ao,d,s);d+=dif*Ambient(n)*ao;
  float3 R=reflect(-V,n);float3 e=tE.SampleLevel(sampler_TrilinearClamp,R,ro*6.).rgb;if(_BfFx.z>.5){float4 h=tTownCube.SampleLevel(sampler_TrilinearClamp,R,ro*5.);e=lerp(e,h.rgb/max(h.a,1e-3),saturate(h.a*1.2));}
  s+=e*EnvBrdf(F0,ro,saturate(dot(n,V)))*ao*mirror;spec=s;return d+em;

@@ -38,7 +38,7 @@ public sealed class App : MonoBehaviour {
   progress=.46f;message="Строим город";yield return null;models=new Models();yield return null;solid=new Solid();solid.LoadPads();solid.Shop=ShopPlan.Floor;world=new World(solid,models);while(!world.LoadFar(14)){progress=.48f+.27f*world.ready/Mathf.Max(1,world.FarCount);yield return null;}
   progress=.76f;yield return null;view=new View(textures,models,world,solid);view.SetQuality(Quality.All[quality]);view.SetHour(Hour.Any(clockTime,grey,rain,fogged));view.scale=sharp;life=view.life=new Life(solid);life.want=Traffic[quality];
   var st=Pak.RawFloats("start");var L=Pak.RawFloats("limits");var lim=new double[L.Length/4][];for(int i=0;i<lim.Length;i++)lim[i]=new double[]{L[i*4],L[i*4+1],L[i*4+2],L[i*4+3]};
-  game=new Game(solid,lim,new double[]{st[0],st[1],st[2]},new double[]{st[3],st[4],st[5]});signals=new Signals(Pak.RawFloats("push"),Pak.RawFloats("radar"));route=new Route(Pak.Read("nav"));lanes=Pak.Read("lanes");maps=new Maps(textures,ink,game,route);media=new Media(this,ink);ui=new CarUi(this,ink);game.mech.power=Machine.Power.Off;game.mech.rpm=0;if(Pak.Has("porsche.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Porsche),rig=Rig.Read(Pak.Text("porsche.rig"))});
+  game=new Game(solid,lim,new double[]{st[0],st[1],st[2]},new double[]{st[3],st[4],st[5]});signals=new Signals(Pak.RawFloats("push"),Pak.RawFloats("radar"));route=new Route(Pak.Read("nav"));lanes=Pak.Read("lanes");maps=new Maps(textures,ink,game,route);media=new Media(this,ink);ui=new CarUi(this,ink);game.mech.power=Machine.Power.Off;game.mech.rpm=0;if(Pak.Has("porsche.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Porsche),rig=Rig.Read(Pak.Text("porsche.rig"))});if(Pak.Has("scooter.rig"))game.own.Add(new Game.Own{c=new Game.Car(),mech=new Machine(Make.Scooter){lamps=Machine.Lamps.Auto},rig=Rig.Read(Pak.Text("scooter.rig"))});
   var a=Place();double x=a!=null?a[0]>.5?a[5]:a[1]:st[0],z=a!=null?a[0]>.5?a[6]:a[3]:st[1];if(!game.Inside(x,z,1)){a=null;x=st[0];z=st[1];}yield return Near(x,z,.78f,1);game.Reset();started=a!=null&&game.Recall(a);Garage();ready=true;media.Draw(0,1.6f,.9f,false);state=State.Menu;progress=1;
  }
  /// <summary>Waits until the surroundings of a place are there.</summary>
@@ -51,7 +51,7 @@ public sealed class App : MonoBehaviour {
   try{
    var l=PlayerPrefs.GetString("bf.cars","").Split('|');for(int i=1;i<l.Length;i++){
     var q=l[i].Split(' ');int k=g.own.FindIndex(o=>o.mech.make.id==q[0]);if(k<0||q.Length<14)continue;var v=new double[q.Length];for(int j=1;j<q.Length;j++){v[j]=double.Parse(q[j],CultureInfo.InvariantCulture);if(double.IsNaN(v[j])||double.IsInfinity(v[j]))throw new FormatException();}
-    var m=g.own[k].mech;if(g.Inside(v[1],v[2],1)){g.own[k].c=new Game.Car{x=v[1],z=v[2],yaw=v[3]};had[k]=true;}m.fuel=Math.Max(6,Math.Min(m.make.tank,v[4]));m.km=v[5];m.trip=v[6];m.tripTime=v[7];m.used=v[8];m.top=v[9];m.lamps=(Machine.Lamps)Mathf.Clamp((int)v[10],0,3);m.sport=v[11]>.5;m.auto=v[12]>.5;if(v[13]>.5)who=k;
+    var m=g.own[k].mech;if(g.Inside(v[1],v[2],1)){g.own[k].c=new Game.Car{x=v[1],z=v[2],yaw=v[3]};had[k]=true;}m.fuel=Math.Max(m.make.two?.05:6,Math.Min(m.make.tank,v[4]));if(m.make.two)m.mode=Mathf.Clamp((int)v[11],0,2);m.km=v[5];m.trip=v[6];m.tripTime=v[7];m.used=v[8];m.top=v[9];m.lamps=(Machine.Lamps)Mathf.Clamp((int)v[10],0,3);m.sport=!m.make.two&&v[11]>.5;m.auto=v[12]>.5;if(v[13]>.5)who=k;
    }
   }catch(Exception){}
   // the place that was kept with the player counts for the car he was in or next to
@@ -59,7 +59,7 @@ public sealed class App : MonoBehaviour {
   for(int i=1;i<g.own.Count;i++)if(!had[i]&&!(inside&&i==who)){double d=g.Bring(lanes,(x,z,r)=>world.Ready(x,z,r),i);if(d<0){var c=g.CarOf(0);g.own[i].c=new Game.Car{x=c.x+Math.Cos(c.yaw)*2.9,z=c.z-Math.Sin(c.yaw)*2.9,yaw=c.yaw};g.Settle(g.own[i].c,g.own[i].mech.make);}}
   g.c=g.own[g.now].c;if(inside){g.p.x=g.c.x;g.p.z=g.c.z;}
  }
- string Cars(){var g=game;var b=new System.Text.StringBuilder("1");for(int i=0;i<g.own.Count;i++){var c=g.CarOf(i);var m=g.own[i].mech;b.Append('|').Append(m.make.id);foreach(double v in new[]{c.x,c.z,c.yaw,m.fuel,m.km,m.trip,m.tripTime,m.used,m.top,(int)m.lamps,m.sport?1:0,m.auto?1:0,i==g.now?1:0})b.Append(' ').Append(v.ToString("0.####",CultureInfo.InvariantCulture));}return b.ToString();}
+ string Cars(){var g=game;var b=new System.Text.StringBuilder("1");for(int i=0;i<g.own.Count;i++){var c=g.CarOf(i);var m=g.own[i].mech;b.Append('|').Append(m.make.id);foreach(double v in new[]{c.x,c.z,c.yaw,m.fuel,m.km,m.trip,m.tripTime,m.used,m.top,(int)m.lamps,m.make.two?m.mode:m.sport?1:0,m.auto?1:0,i==g.now?1:0})b.Append(' ').Append(v.ToString("0.####",CultureInfo.InvariantCulture));}return b.ToString();}
  /// <summary>A check of the game leaves the settings and the place of the player alone.</summary>
  void Save(Action f){if(test==null)f();}
  void Keep(){if(!ready||test!=null)return;saved=0;PlayerPrefs.SetFloat("bf.clock",clockTime);PlayerPrefs.SetString("bf.place",string.Join(" ",game.Note().Select(v=>v.ToString("R",CultureInfo.InvariantCulture))));PlayerPrefs.SetString("bf.cars",Cars());PlayerPrefs.Save();}
@@ -101,7 +101,7 @@ public sealed class App : MonoBehaviour {
 
  // ---- hints
  void Say(string t,float s){tipText=t;tip=s;}
- public string Hint{get{if(hold>.35f)return world.error!=""?"Участок карты не загрузился: "+world.error:"Загружаю участок карты…";if(game.rim>0)return "Край карты: дальше ещё не построено";if(game.outT>0)return "Отсюда не выбраться. Возвращаю назад";if(tip>0)return tipText;if(!game.driving&&!flying&&game.Dist<=3.6)return "F — сесть в "+game.mech.make.name;if(game.driving&&!flying&&state==State.Play&&!ui.open){if(touch)return "Щелчок: нажать на экран · Esc: назад за руль";if(aim)return "Щелчок: наклониться к экрану";if(game.mech.power==Machine.Power.Off&&Math.Abs(game.c.v)<.5)return "W или T — завести двигатель";}return "";}}
+ public string Hint{get{if(hold>.35f)return world.error!=""?"Участок карты не загрузился: "+world.error:"Загружаю участок карты…";if(game.rim>0)return "Край карты: дальше ещё не построено";if(game.outT>0)return "Отсюда не выбраться. Возвращаю назад";if(tip>0)return tipText;if(!game.driving&&!flying&&game.Dist<=3.6)return game.mech.make.two?"F — встать на самокат":"F — сесть в "+game.mech.make.name;if(game.driving&&!flying&&state==State.Play&&!ui.open){if(touch)return "Щелчок: нажать на экран · Esc: назад за руль";if(aim)return "Щелчок: наклониться к экрану";if(game.mech.power==Machine.Power.Off&&Math.Abs(game.c.v)<.5)return game.mech.make.two?"W или T — включить самокат":"W или T — завести двигатель";}return "";}}
  public string FpsText=>Mathf.RoundToInt(fps)+" кадров · "+frameTime.ToString("0.0")+" мс";
  public Vector3 Me=>flying?new Vector3(fly.x,(float)game.yaw,fly.z):game.driving?new Vector3((float)game.c.x,(float)game.c.yaw,(float)game.c.z):new Vector3((float)game.p.x,(float)game.p.yaw,(float)game.p.z);
 
@@ -123,21 +123,21 @@ public sealed class App : MonoBehaviour {
   game.time=time;game.clock=clockTime;signals.Step(play?dt:0,game);route.Step(dt,game.driving?game.c.x:game.p.x,game.driving?game.c.z:game.p.z,game.driving?game.c.yaw:game.yaw,game.driving);if(play&&(saved+=dt)>4)Keep();
   if(!frozen)life.Step(play&&hold==0?dt:0,game,signals,shot.p,shot.f,view.hour.dark>.25f||view.hour.rain>.3f,(x,z)=>world.Ready(x,z,1));game.Pose(flying);life.Show(game.actors,shot.p);sound.Feed(game,life,view.hour,play,dt);radio.Feed((play||state==State.Map)&&game.driving&&!flying,game.view>=3,volume,raw);if(state!=State.Loading||shot.fov==0)shot=game.Camera(play?dt:.0001);if(play||!touch)lean=Mathf.MoveTowards(lean,touch?1:0,raw*3.2f);if(lean>.001f&&game.driving&&game.view==3)shot=Bend(shot,game.Lean(),lean*lean*(3-2*lean));if(flying)shot=new Game.Shot{p=new V3(fly.x,fly.y,fly.z),f=Dir(),fov=60*Math.PI/180,focus=new V3(fly.x,fly.y,fly.z)};
   int dim=view.hour.dark>.3f||rain>.6f||fogged>.5f?1:0;if(dim!=dusk&&state!=State.Loading){bool one=dusk<0;dusk=dim;foreach(var o in game.own)o.mech.dusk=dim==1;if(one)Night(900);}       // the switch for the lamps stands on "auto": on in the dark, in rain and fog, and off again
-  view.lampOn=game.mech.LowOn?1:0;if(game.driving||game.Dist<14)media.Draw(time,(float)game.rig.screenW,(float)game.rig.screenH,game.view>=3);if((small-=dt)<=0&&play){small=.03f;int k=Mathf.RoundToInt(226*Mathf.Clamp(Screen.height/1080f,.66f,3));maps.Mini(k,k,k/226f,Me,flying);}
+  view.lampOn=game.mech.LowOn?(float)game.mech.make.beam:0;if(game.driving||game.Dist<14)media.Draw(time,(float)game.rig.screenW,(float)game.rig.screenH,game.view>=3);if((small-=dt)<=0&&play){small=.03f;int k=Mathf.RoundToInt(226*Mathf.Clamp(Screen.height/1080f,.66f,3));maps.Mini(k,k,k/226f,Me,flying);}
  }
  void LateUpdate(){
   if(!ready||state==State.Failed)return;try{var c=view.Frame(shot,time,Mathf.Min(Time.unscaledDeltaTime,.066f),Screen.width,Screen.height,game,signals,BuiltinRenderTextureType.CameraTarget,QualitySettings.activeColorSpace==ColorSpace.Linear,game.driving||flying?(Vector3?)null:new Vector3((float)game.p.x,(float)game.p.y,(float)game.p.z));if(!added){cam.AddCommandBuffer(CameraEvent.AfterEverything,c);added=true;}}catch(Exception x){Fail(x);}
  }
  bool added;
  void Commands(){
-  var g=game;var m=g.mech;if(controls.Hit(Controls.Act.Use)){if(!g.driving&&g.Dist>3.6){if(g.Dist>14)Bring();else Say("Подойди к машине ближе",2);}else if(g.driving&&Math.Abs(g.c.v)>=1)Say("Сначала остановись",2);else Sit();}
+  var g=game;var m=g.mech;if(controls.Hit(Controls.Act.Use)){if(!g.driving&&g.Dist>3.6){if(g.Dist>14)Bring();else Say(g.mech.make.two?"Подойди к самокату ближе":"Подойди к машине ближе",2);}else if(g.driving&&Math.Abs(g.c.v)>=1)Say("Сначала остановись",2);else Sit();}
   if(controls.Hit(Controls.Act.Bring)&&!g.driving)Bring();if(controls.Hit(Controls.Act.Lights)&&(g.driving||g.Dist<14))m.ToggleLow();if(controls.Hit(Controls.Act.View)){if(touch)Touch(false);g.NextView();}if(controls.Hit(Controls.Act.Jump))g.Jump();
   if(controls.Hit(Controls.Act.Panel)){if(touch)Touch(false);ui.Toggle();}if(!g.driving)return;
   if(controls.Hit(Controls.Act.Engine))m.Key();if(controls.Hit(Controls.Act.High))m.ToggleHigh();if(controls.Hit(Controls.Act.Left))m.Blink(-1);if(controls.Hit(Controls.Act.Right))m.Blink(1);if(controls.Hit(Controls.Act.Hazard))m.Blink(2);
-  if(controls.Hit(Controls.Act.Up)&&m.Manual)m.Up();if(controls.Hit(Controls.Act.Down)&&m.Manual)m.Down(g.c.v);if(controls.Hit(Controls.Act.Touch))Touch(!touch);if(controls.Hit(Controls.Act.Track)){radio.Next();if(radio.Now!=null)Say(radio.Now.title+" · "+radio.Now.by,2.5f);}
+  if(m.make.two){int d=controls.Hit(Controls.Act.Up)?1:controls.Hit(Controls.Act.Down)?-1:0;if(d!=0){m.Mode(d);Say("Режим "+Machine.Modes[m.mode]+", до "+m.TopSpeed.ToString("0")+" км/ч",2);}}if(controls.Hit(Controls.Act.Up)&&m.Manual)m.Up();if(controls.Hit(Controls.Act.Down)&&m.Manual)m.Down(g.c.v);if(controls.Hit(Controls.Act.Touch))Touch(!touch);if(controls.Hit(Controls.Act.Track)){radio.Next();if(radio.Now!=null)Say(radio.Now.title+" · "+radio.Now.by,2.5f);}
  }
  /// <summary>In or out.</summary>
- void Sit(){Hands();var g=game;bool d=g.driving;g.Enter();if(d==g.driving){if(d)Say("Здесь не выйти: нет места",2);return;}sound.Door();if(g.driving){drove=g.now;if(PlayerPrefs.GetInt("bf.drove2",0)==0){PlayerPrefs.SetInt("bf.drove2",1);keysLeft=14;}}}
+ void Sit(){Hands();var g=game;bool d=g.driving;g.Enter();if(d==g.driving){if(d)Say("Здесь не выйти: нет места",2);return;}if(!g.mech.make.two)sound.Door();if(g.driving){drove=g.now;if(PlayerPrefs.GetInt("bf.drove2",0)==0){PlayerPrefs.SetInt("bf.drove2",1);keysLeft=14;}}}
  /// <summary>The car he drove last comes; it is here already: the other one.</summary>
  void Bring(){var g=game;int i=g.DistTo(drove)<25&&g.own.Count>1?(drove+1)%g.own.Count:drove;Call(i);}
  public void Call(int i){var g=game;if(g.driving||i<0||i>=g.own.Count)return;if(g.DistTo(i)<=3.6){g.Take(i);if(g.now==i)Sit();return;}ui.Close();double d=g.Bring(lanes,(x,z,r)=>world.Ready(x,z,r),i);if(d>=0){drove=i;g.own[i].mech.after=Math.Max(g.own[i].mech.after,60);}Say(d<0?"Рядом нет свободной улицы. Подойди ближе к дороге":g.own[i].mech.make.name+" ждёт на улице, "+Math.Round(d)+" м",4);}

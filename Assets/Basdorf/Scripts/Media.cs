@@ -35,7 +35,7 @@ public sealed class Media : IDisposable {
    for(int i=rings.Count-1;i>=0;i--){float k=(clock-rings[i].t)/.4f;if(k<0||k>1){rings.RemoveAt(i);continue;}ink.Ring(rings[i].x,rings[i].y,8+46*k,13+50*k,0,360,C(0xffffff,.45f*(1-k)));}
    if(light<.999f)ink.Rect(0,0,W,H,C(0x000000,1-light));
   }
-  ink.End();t.GenerateMips();Shader.SetGlobalTexture("tConsole",t);tap=false;last=p;if(!M.make.simple||c==null)Cluster();
+  ink.End();t.GenerateMips();Shader.SetGlobalTexture("tConsole",t);tap=false;last=p;if(M.make.two)Handlebar();else if(!M.make.simple||c==null)Cluster();
  }
  static readonly string[] Names={"Музыка","Карта","Поездка","Машина","Ещё"};
  void Rail(){
@@ -146,11 +146,23 @@ public sealed class Media : IDisposable {
   if(y+58<H-80&&Button(x,y,w/2-6,58,"Погасить экран",false,22))off=true;
  }
  // ---- round display between the instruments, number of the gear
+ public RenderTexture bar;
+ /// <summary>Display on the handlebar of the scooter: only the left half of the picture is seen.</summary>
+ void Handlebar(){
+  if(!bar){bar=new RenderTexture(320,512,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){name="handlebar",hideFlags=HideFlags.HideAndDontSave,filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Clamp,antiAliasing=4,useMipMap=true,autoGenerateMips=false};bar.Create();}
+  ink.Begin(bar,true);ink.Rect(0,0,320,512,Color.black);const float x=80;var q=M.mode==0?Mint:M.mode==1?White:Red;
+  if(M.On){
+   ink.Tri(18,76,42,58,42,94,M.Left?Mint:C(0x1c2a28));ink.Tri(142,76,118,58,118,94,M.Right?Mint:C(0x1c2a28));if(M.LowOn){ink.Ring(x+4,76,0,15,0,180,Mint);for(int i=0;i<3;i++)ink.Line(x-3,66+i*10,x-20,70+i*10,3.5f,Mint);}
+   ink.Text(Mathf.RoundToInt(Mathf.Abs((float)G.c.v)*3.6f).ToString(),x,170,118,White,0,true);ink.Text("км/ч",x,240,24,Soft,0);ink.Round(18,268,124,44,14,C(0x14201f));ink.Text(Machine.Modes[M.mode],x,290,27,q,0,true);
+   float f=(float)M.fuel;for(int i=0;i<5;i++)ink.Round(27+i*22,340,17,30,4,f>i*.2f+.02f?f<.2f?Red:Mint:C(0x1c2a28));ink.Text(Mathf.RoundToInt(f*100)+" %",x,394,24,White,0,true);ink.Text(M.Range.ToString("0")+" км",x,428,22,Soft,0);
+  }
+  ink.End();bar.GenerateMips();Shader.SetGlobalTexture("tCluster",bar);
+ }
  RenderTexture c;void Cluster(){
   if(!c){c=new RenderTexture(512,256,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){name="instruments",hideFlags=HideFlags.HideAndDontSave,filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Clamp,antiAliasing=4,useMipMap=true,autoGenerateMips=false};c.Create();}
   ink.Begin(c,true);ink.Rect(0,0,512,256,Color.black);if(G.driving){const float x=128;ink.Text(a.ClockText,x,40,24,White,0,true);ink.Text(Degrees()+"°",x,66,17,Soft,0);ink.Rect(44,82,168,2,M.sport?Red:Mint);
    void Row0(float y,string n,string v,Color q){ink.Text(n,30,y,17,Soft);ink.Text(v,226,y,19,q,1,true);}Row0(104,"Масло",M.oil.ToString("0")+"° "+M.Oil.ToString("0.0"),White);Row0(132,"Вода",M.water.ToString("0")+"°",M.water>105?Red:White);Row0(160,"Запас",M.Range.ToString("0")+" км",M.fuel<8?Amber:White);ink.Rect(44,178,168,2,Line);ink.Text(M.trip.ToString("0.0")+" км",x,200,20,White,0,true);ink.Text(M.sport?"SPORT":M.auto?"AUTO":"MANUAL",x,226,15,M.sport?Red:Mint,0,true);}
   string g=!M.On?"P":M.gear<0?"R":M.gear==0?"P":M.gear.ToString();ink.Text(g,288,43,66,White,0,true);ink.End();c.GenerateMips();Shader.SetGlobalTexture("tCluster",c);
  }
- public void Dispose(){if(c){c.Release();UnityEngine.Object.Destroy(c);}if(t){t.Release();UnityEngine.Object.Destroy(t);}}
+ public void Dispose(){if(bar){bar.Release();UnityEngine.Object.Destroy(bar);}if(c){c.Release();UnityEngine.Object.Destroy(c);}if(t){t.Release();UnityEngine.Object.Destroy(t);}}
 }

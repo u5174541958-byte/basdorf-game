@@ -9,7 +9,7 @@ public sealed class Rig {
   public double At(double v){if(val==null)return from+(to-from)*Math.Max(0,Math.Min(1,(v-lo)/(hi-lo)));int n=val.Length;if(v<=val[0])return turn[0];for(int i=1;i<n;i++)if(v<val[i])return turn[i-1]+(turn[i]-turn[i-1])*(v-val[i-1])/(val[i]-val[i-1]);return turn[n-1];}}
  /// <summary>A place that shines. kind: low, high, day, park, blinkf, blinkr, tail, brake, back, fogf, fogr, plate; side -1 left, 1 right, 0 middle.</summary>
  public sealed class Lamp {public string kind;public int side;public V3 at,dir;}
- public string body,glass,steering,screen,spoiler,lift;public readonly string[] hub=new string[4];public readonly string[] wheel=new string[4];public readonly V3[] wheelAt=new V3[4];public V3 steerAt,steerAxis=new V3(0,0,1);public double steerRatio=14,steerMost=7.8;
+ public string stand;public V3 standAt;public string body,glass,steering,screen,spoiler,lift;public readonly string[] hub=new string[4];public readonly string[] wheel=new string[4];public readonly V3[] wheelAt=new V3[4];public V3 steerAt,steerAxis=new V3(0,0,1);public double steerRatio=14,steerMost=7.8;
  public readonly List<Hand> hands=new List<Hand>();public readonly List<Lamp> lamps=new List<Lamp>();
  public V3 screenAt;public Turn screenTurn=Turn.X(0);public double screenW=.2,screenH=.12;
  public V3 eye=new V3(-.386,1.249,-.1665),hip=new V3(-.386,.562,-.111),look=new V3(.065,1.197,.489);public double lean=-.111,thigh=-1.59,shin=-.59,rimR=.182,down=12,tilt=.278;
@@ -29,7 +29,7 @@ public sealed class Rig {
   foreach(var line in text.Split('\n')){
    var q=line.Trim().Split(';');if(q.Length<2)continue;double N(int i)=>double.Parse(q[i],c);V3 P(int i)=>new V3(N(i),N(i+1),N(i+2));
    switch(q[0]){
-    case "body":r.body=q[1];break;case "glass":r.glass=q[1];break;case "wheel":r.wheel[w]=q[1];if(q.Length>5)r.hub[w]=q[5];r.wheelAt[w++]=P(2);break;case "spoiler":r.spoiler=q[1];r.lift=q[2];break;
+    case "stand":r.stand=q[1];r.standAt=P(2);break;case "body":r.body=q[1];break;case "glass":r.glass=q[1];break;case "wheel":r.wheel[w]=q[1];if(r.wheel[w]=="")r.wheel[w]=null;if(q.Length>5)r.hub[w]=q[5];r.wheelAt[w++]=P(2);break;case "spoiler":r.spoiler=q[1];r.lift=q[2];break;
     case "dial":{var k=q[9].Split(' ');var h=new Hand{m=q[1],what=q[2],at=P(3),axis=P(6),val=new double[k.Length],turn=new double[k.Length]};for(int i=0;i<k.Length;i++){var z=k[i].Split(':');h.val[i]=double.Parse(z[0],c);h.turn[i]=double.Parse(z[1],c);}r.hands.Add(h);break;}
     case "steering":r.steering=q[1];r.steerAt=P(2);r.steerAxis=P(5);r.steerRatio=N(8);r.steerMost=N(9);r.rimR=N(10);r.tilt=N(11);break;
     case "hand":r.hands.Add(new Hand{m=q[1],what=q[2],at=P(3),axis=P(6),lo=N(9),hi=N(10),from=N(11),to=N(12)});break;

@@ -23,20 +23,21 @@ public sealed class CarUi : IDisposable {
  void Build(){
   rows[0].Clear();rows[1].Clear();var g=G;var m=M;
   if(!g.driving){
-   for(int i=0;i<g.own.Count;i++){int k=i;var o=g.own[i];double d=i==g.now?g.Dist:Math.Sqrt((g.p.x-o.c.x)*(g.p.x-o.c.x)+(g.p.z-o.c.z)*(g.p.z-o.c.z));Add(0,12,o.mech.make.name,d<4?"Стоит рядом":"До неё "+Route.Far(d),d<4?"сесть за руль":"позвать сюда",d<4,Mint,()=>a.Call(k),o.mech.make.name.Split(' ')[0],250);}
+   for(int i=0;i<g.own.Count;i++){int k=i;var o=g.own[i];double d=i==g.now?g.Dist:Math.Sqrt((g.p.x-o.c.x)*(g.p.x-o.c.x)+(g.p.z-o.c.z)*(g.p.z-o.c.z));Add(0,12,o.mech.make.name,d<4?"Стоит рядом":(o.mech.make.two?"До него ":"До неё ")+Route.Far(d),d<4?o.mech.make.two?"встать на него":"сесть за руль":"позвать сюда",d<4,Mint,()=>a.Call(k),o.mech.make.name.Split(' ')[0],250);}
    row=0;return;
   }
-  Add(0,0,"Двигатель",m.On?"Работает":m.power==Machine.Power.Crank?"Запускается":"Заглушён",m.power==Machine.Power.Off?"завести":"заглушить",m.On,Mint,()=>m.Key());
+  Add(0,0,m.make.two?"Питание":"Двигатель",m.On?"Работает":m.power==Machine.Power.Crank?"Запускается":"Заглушён",m.power==Machine.Power.Off?"завести":"заглушить",m.On,Mint,()=>m.Key());
   Add(0,1,"Фары",Media.LampName(m.lamps)+(m.lamps==Machine.Lamps.Auto?m.LowOn?", сейчас горят":", зажгутся сами в темноте":""),"переключить",m.LowOn,Mint,()=>m.NextLamps());
-  Add(0,2,"Дальний свет",m.HighOn?"Включён":"Выключен",m.HighOn?"выключить":"включить",m.HighOn,Blue,()=>m.ToggleHigh());
-  Add(0,3,"Противотуманные фары",m.FogOn?"Включены":"Выключены",m.FogOn?"выключить":"включить",m.FogOn,Mint,()=>{m.fog=!m.FogOn;if(m.fog&&!m.ParkOn)m.lamps=Machine.Lamps.Low;});
+  if(!m.make.two)Add(0,2,"Дальний свет",m.HighOn?"Включён":"Выключен",m.HighOn?"выключить":"включить",m.HighOn,Blue,()=>m.ToggleHigh());
+  if(!m.make.two)Add(0,3,"Противотуманные фары",m.FogOn?"Включены":"Выключены",m.FogOn?"выключить":"включить",m.FogOn,Mint,()=>{m.fog=!m.FogOn;if(m.fog&&!m.ParkOn)m.lamps=Machine.Lamps.Low;});
   Add(0,4,"Левый поворотник",m.blink==-1?"Мигает":"Выключен",m.blink==-1?"выключить":"включить",m.Left&&m.blink==-1,Mint,()=>m.Blink(-1));
   Add(0,5,"Аварийка",m.blink==2?"Мигает":"Выключена",m.blink==2?"выключить":"включить",m.blink==2&&m.lit,Red,()=>m.Blink(2));
   Add(0,6,"Правый поворотник",m.blink==1?"Мигает":"Выключен",m.blink==1?"выключить":"включить",m.Right&&m.blink==1,Mint,()=>m.Blink(1));
-  Add(0,7,"Свет в салоне",m.cabin?"Включён":"Выключен",m.cabin?"выключить":"включить",m.cabin,Amber,()=>m.cabin=!m.cabin);
-  Add(0,8,"Режим",m.sport?"Sport: злее газ, позже передачи, громче выхлоп":"Обычный",m.sport?"обычный":"Sport",m.sport,Red,()=>m.sport=!m.sport);
-  if(!m.make.simple)Add(0,9,"Коробка",m.auto?"Автомат":"Вручную: колесо мыши или R и Z",m.auto?"вручную":"автомат",!m.auto,Mint,()=>m.auto=!m.auto,m.GearText);
-  Add(0,10,"Экран в машине","Музыка, карта, поездка, настройки","наклониться к экрану",a.touch,Mint,()=>{Close();a.Touch(true);});
+  if(!m.make.two)Add(0,7,"Свет в салоне",m.cabin?"Включён":"Выключен",m.cabin?"выключить":"включить",m.cabin,Amber,()=>m.cabin=!m.cabin);
+  if(m.make.two)for(int i=0;i<3;i++){int z=i;Add(0,8,"Режим "+Machine.Modes[i],"До "+(i==0?15:i==1?25:30)+" км/ч",m.mode==i?"уже включён":"включить",m.mode==i,i==2?Red:Mint,()=>m.mode=z,i==0?"ECO":i==1?"D":"S");}
+  else Add(0,8,"Режим",m.sport?"Sport: злее газ, позже передачи, громче выхлоп":"Обычный",m.sport?"обычный":"Sport",m.sport,Red,()=>m.sport=!m.sport);
+  if(!m.make.simple&&!m.make.two)Add(0,9,"Коробка",m.auto?"Автомат":"Вручную: колесо мыши или R и Z",m.auto?"вручную":"автомат",!m.auto,Mint,()=>m.auto=!m.auto,m.GearText);
+  if(G.rig.screen!=null)Add(0,10,"Экран в машине","Музыка, карта, поездка, настройки","наклониться к экрану",a.touch,Mint,()=>{Close();a.Touch(true);});
   Add(0,11,"Вид",new[]{"Сзади","Сзади, дальше","Сзади, ближе","Из глаз водителя","На водителя"}[Mathf.Clamp(g.view,0,4)],"другой",false,Mint,()=>g.NextView());
   if(g.own.Count>1)Add(0,12,"Пересесть","В гараже "+g.own[(g.now+1)%g.own.Count].mech.make.name,"сменить машину",false,Mint,()=>a.Swap());
   // music
@@ -117,9 +118,9 @@ public sealed class CarUi : IDisposable {
  }
  // ---- the gauge in the corner: engine speed around it, speed and gear in it
  void Gauge(float s){
-  k=s;var m=M;const float cx=128,cy=128,r=112;ink.Begin(gauge);ink.Clear();ink.Disc(cx*k,cy*k,(r+12)*k,C(0x0a1213,.80f));float most=m.make.limit>7000?9000:7000,lo=-128,hi=128;rpm+=((float)m.rpm-rpm)*.5f;float A(float v)=>Mathf.Lerp(lo,hi,Mathf.Clamp01(v/most));
-  float red=(float)m.make.red;ink.Ring(cx*k,cy*k,(r-9)*k,r*k,lo,A(red),C(0x22302f));ink.Ring(cx*k,cy*k,(r-9)*k,r*k,A(red),hi,C(0x5a2422));if(rpm>60){ink.Ring(cx*k,cy*k,(r-9)*k,r*k,lo,A(Mathf.Min(rpm,red)),m.sport?Amber:Mint);if(rpm>red)ink.Ring(cx*k,cy*k,(r-9)*k,r*k,A(red),A(rpm),Red);}
-  for(int i=0;i<=most/1000;i++){float w=A(i*1000)*Mathf.Deg2Rad,sn=Mathf.Sin(w),cs=-Mathf.Cos(w);ink.Line((cx+sn*(r-16))*k,(cy+cs*(r-16))*k,(cx+sn*(r-11))*k,(cy+cs*(r-11))*k,2*k,C(0x7d908c));Word(i.ToString(),cx+sn*(r-27),cy+cs*(r-27),12,i*1000>=red-10?Red:Soft,0);}
+  k=s;var m=M;const float cx=128,cy=128,r=112;ink.Begin(gauge);ink.Clear();ink.Disc(cx*k,cy*k,(r+12)*k,C(0x0a1213,.80f));bool two=m.make.two;float most=two?35:m.make.limit>7000?9000:7000,step=two?5:1000,lo=-128,hi=128;rpm+=((two?Mathf.Abs((float)G.c.v)*3.6f:(float)m.rpm)-rpm)*.5f;float A(float v)=>Mathf.Lerp(lo,hi,Mathf.Clamp01(v/most));
+  float red=two?(float)m.TopSpeed:(float)m.make.red;ink.Ring(cx*k,cy*k,(r-9)*k,r*k,lo,A(red),C(0x22302f));ink.Ring(cx*k,cy*k,(r-9)*k,r*k,A(red),hi,C(0x5a2422));if(rpm>(two?.3f:60)){ink.Ring(cx*k,cy*k,(r-9)*k,r*k,lo,A(Mathf.Min(rpm,red)),m.sport?Amber:Mint);if(rpm>red)ink.Ring(cx*k,cy*k,(r-9)*k,r*k,A(red),A(rpm),Red);}
+  for(int i=0;i<=most/step;i++){float w=A(i*step)*Mathf.Deg2Rad,sn=Mathf.Sin(w),cs=-Mathf.Cos(w);ink.Line((cx+sn*(r-16))*k,(cy+cs*(r-16))*k,(cx+sn*(r-11))*k,(cy+cs*(r-11))*k,2*k,C(0x7d908c));Word((two?i*5:i).ToString(),cx+sn*(r-27),cy+cs*(r-27),12,i*step>=red+(two?1:-10)?Red:Soft,0);}
   {float w=A(rpm)*Mathf.Deg2Rad,sn=Mathf.Sin(w),cs=-Mathf.Cos(w);ink.Line((cx+sn*(r-19))*k,(cy+cs*(r-19))*k,(cx+sn*(r+2))*k,(cy+cs*(r+2))*k,4*k,White);}
   Word(Mathf.RoundToInt(Mathf.Abs((float)G.c.v)*3.6f).ToString(),cx,cy+2,56,White,0,true);Word("км/ч",cx,cy+37,14,Soft,0);string g=m.GearText;float gw=Mathf.Max(38,ink.Width(g,Px(22),true)/k+20);ink.Round((cx-gw/2)*k,(cy-64)*k,gw*k,31*k,9*k,m.On?C(0x1f3331):C(0x1a2424));Word(g,cx,cy-48.5f,22,m.On?m.auto?White:Mint:Dim,0,true);
   void Arrow(int d,bool lit){float x=cx+d*(gw/2+22),y=cy-48.5f;var c=lit?Mint:C(0x2b3b3a);ink.Tri((x+d*11)*k,y*k,(x-d*1)*k,(y-10)*k,(x-d*1)*k,(y+10)*k,c);ink.Rect((d>0?x-10:x)*k,(y-4.5f)*k,10*k,9*k,c);}
